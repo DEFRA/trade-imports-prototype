@@ -1,6 +1,6 @@
 # trade-imports-prototype
 
-`Node.js` prototype template, using the [GOV.UK Prototype Kit](https://github.com/alphagov/govuk-prototype-kit) and
+The design prototype for the trade imports services, built on the CDP prototype template with the content engine. It uses the [GOV.UK Prototype Kit](https://github.com/alphagov/govuk-prototype-kit) and
 the [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend).
 
 > Basically the `GOV.UK Prototype Kit` and `GOV.UK Frontend` wrapped up and provided on the Core Delivery Platform
@@ -8,7 +8,10 @@ the [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend).
 - [Requirements](#requirements)
   - [Node.js](#nodejs)
 - [GOV.UK Prototype Kit and GOV.UK Frontend](#govuk-prototype-kit-and-govuk-frontend)
-- [Using the refreshed GOV.UK brand](#using-the-refreshed-govuk-brand)
+- [Running and testing](#running-and-testing)
+- [Content designers and interaction designers](#content-designers-and-interaction-designers)
+- [Taking changes from the content engine](#taking-changes-from-the-content-engine)
+- [Credits](#credits)
 - [Setting a password](#setting-a-password)
 - [Setting multiple passwords](#setting-multiple-passwords)
 - [Removing the need for a password](#removing-the-need-for-a-password)
@@ -67,21 +70,46 @@ template provides both tools in a wrapper that runs on the Core Delivery Platfor
 > designed to be used in production or to be resilient, secure or performant, nor should it be. It is designed to be
 > used for prototyping ideas and testing them with users. It's a great tool for prototyping GOV web applications.
 
-## Using the refreshed GOV.UK brand
+## Running and testing
 
-The refreshed GOV.UK brand is available and turned on by default in the `trade-imports-prototype`. To turn it
-off simply go to [app/config.json](./app/config.json) and set the `"rebrand"` property to `false`. This will turn off
-the refreshed brand and use the legacy brand instead.
-
-```json
-{
-  "plugins": {
-    "govuk-frontend": {
-      "rebrand": true
-    }
-  }
-}
+```bash
+npm install
+npm run dev     # the prototype, on http://localhost:3000
+npm test        # Vitest: the engine's unit tests
+npm run test:fit:ci   # Playwright: every spec in tests/e2e, on PORT (default 3054)
+npm run test:production   # the published image's password challenge, on port 3056
 ```
+
+The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
+says what each spec covers.
+
+The Playwright specs run on one worker, because they share the session store and write under `content/`.
+
+## Content designers and interaction designers
+
+Journeys are written as content in [content/](./content/), and the designer guide is [DESIGNERS.md](./DESIGNERS.md).
+The content engine that turns `journey.yaml` and the markdown pages into running pages is documented in
+[content/README.md](./content/README.md).
+
+## Taking changes from the content engine
+
+The engine in `app/` comes from [DEFRA/content-driven-prototype](https://github.com/DEFRA/content-driven-prototype).
+[upstream.json](./upstream.json) records the upstream commit last taken and the paths the sync does not merge: some
+never taken, others merged by hand. To take what has changed upstream since:
+
+```bash
+npm run sync:upstream -- --dry-run   # what would change
+npm run sync:upstream                # three-way merge from the recorded commit
+```
+
+The sync merges each file from the recorded commit, this repo's copy and upstream's latest, writes conflict markers
+where the two disagree, and lists the paths it left alone. It then records the new commit.
+
+## Credits
+
+The content engine, its tools page and its tests come from DEFRA/content-driven-prototype; the handoff history,
+`includes`, `:::each` and the other additions come from DEFRA's NRF prototypes. The example journeys are from the
+content-driven prototype.
 
 ## Setting a password
 

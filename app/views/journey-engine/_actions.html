@@ -1,0 +1,33 @@
+{# From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/) #}
+{#
+Renders `actions` from a page's frontmatter inside a form posting to the
+page. Kinds: submit (default), secondary, warning, start, link, destructive.
+A submit or secondary action with a `goto` is a button that links there
+instead of submitting (the "Create your GOV.UK One Login" button).
+#}
+{% if content.actions | length %}
+{% if not actionsOnly %}
+<form action="{{ page.path }}" method="post" novalidate>
+  {% include "journey-engine/_change-inputs.html" %}
+{% endif %}
+  <div class="govuk-button-group">
+    {% for action in content.actions %}
+      {% if action.kind == 'link' %}
+        <a class="govuk-link" href="{{ action.href }}">{{ action.text }}</a>
+      {% elif action.kind == 'destructive' %}
+        <a class="govuk-link govuk-link--destructive" href="{{ action.href }}">{{ action.text }}{% if action.hidden %}<span class="govuk-visually-hidden"> {{ action.hidden }}</span>{% endif %}</a>
+      {% elif action.kind == 'warning' %}
+        {{ govukButton({ text: action.text, classes: "govuk-button--warning" }) }}
+      {% elif action.kind == 'secondary' %}
+        {{ govukButton({ text: action.text, href: action.href, classes: "govuk-button--secondary" }) }}
+      {% elif action.kind == 'start' %}
+        {{ govukButton({ text: action.text, isStartButton: true }) }}
+      {% else %}
+        {{ govukButton({ text: action.text, href: action.href }) }}
+      {% endif %}
+    {% endfor %}
+  </div>
+{% if not actionsOnly %}
+</form>
+{% endif %}
+{% endif %}

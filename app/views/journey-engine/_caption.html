@@ -1,0 +1,7 @@
+{# From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/) #}
+{#
+  Grey caption above a page heading (`caption:` in the page's frontmatter),
+  "Apply for a licence" say. Include inside the h1 or legend so screen
+  readers announce it with the heading.
+#}
+{% if content.caption %}<span class="govuk-caption-l">{{ content.caption }}</span> {% endif %}

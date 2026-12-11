@@ -1,0 +1,17 @@
+---
+description: Project overview: the design prototype, its layout and the commands
+globs: "*.*"
+alwaysApply: true
+---
+
+# Project overview
+
+The design prototype for the trade imports services, on the GOV.UK Prototype Kit with a content engine.
+
+- Journeys are content: `content/<journey>/journey.yaml` (flow) and `content/<journey>/pages/*.md` (words).
+- The engine is `app/lib/journey-engine/`; a journey's own views are in `app/views/<journey>/`.
+- `npm run dev` runs the prototype, `npm test` the unit tests, `npm run test:fit:ci` the Playwright specs.
+- Read `DESIGNERS.md` for how designers work here and `content/README.md` for the content files.
+- Pull from main before every push.
+- Ask the user before changing shared copy in `content/shared/` or an older journey version.
+- Use British English and GOV.UK Design System components.

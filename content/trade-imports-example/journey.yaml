@@ -1,0 +1,54 @@
+# Flow and logic for the "Trade imports example" journey: a content page,
+# a page with a hand-written template that lists the pages it links to, a
+# question, a confirmation, and a plain kit page that sits outside the
+# journey.
+
+id: trade-imports-example
+name: Trade imports example
+serviceName: Trade imports example
+start: start
+feedbackUrl: https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs
+
+homepage:
+  family: trade-imports-example
+  version: '1'
+  status: in-progress
+  title: Trade imports example
+  description: >-
+    The smallest journey that shows the pieces a trade imports design uses:
+    a start page, a hub with its own template and links, a question and a
+    confirmation, with a survey link and a user research link.
+  changesTitle: What to look at
+  changes:
+    - The hub page has its own template, app/views/trade-imports-example/hub.html, and `links:` draws its arrows on the flow diagram
+    - A plain kit page, app/views/trade-imports-example/plain.html, sits outside the journey
+
+session:
+  - consignmentKind
+
+research:
+  - text: Read the research brief
+    href: /trade-imports-example/plain
+
+preview:
+  data:
+    consignmentKind: animals
+
+pages:
+  - id: start
+    handoff: 2026-12-01
+    next: hub
+
+  - id: hub
+    template: trade-imports-example/hub
+    links:
+      - { goto: consignment-kind, text: Describe the consignment }
+      - { goto: done, text: Finish }
+    next: consignment-kind
+
+  - id: consignment-kind
+    field: consignment-kind
+    sessionKey: consignmentKind
+    next: done
+
+  - id: done
