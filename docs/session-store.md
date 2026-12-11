@@ -1,0 +1,18 @@
+# Session store
+
+The Prototype Kit keeps each session in `.tmp/sessions/<id>.json` and runs its session middleware for every request, static files included.
+
+The kit writes the file in place. A request that reads it mid-write (the map pages' dozens of ES modules, still loading while the user presses Continue) finds half a file, which the kit takes for a broken session and deletes. The user is signed out, or their answers vanish.
+
+Saving also reads every other session file and deletes the ones it cannot parse, which catches sessions mid-write the same way.
+
+## What `AtomicFileStore` changes
+
+- It writes a session to a temporary file and renames it over the old one, so a reader only ever sees a whole file. A failed write removes its temporary file.
+- Saving deletes only expired sessions. A file that does not parse is left and logged.
+- Saving also removes temporary files older than a minute, which a crashed write leaves behind.
+- Everything else is the kit's own store.
+
+## Why it replaces `set` on the kit's class
+
+The kit builds its store inside its own session setup and takes no store class, so `useAtomicFileStore()` puts `AtomicFileStore`'s `set` on the kit's `FileStore`. `app/routes.js` calls it before the first request.

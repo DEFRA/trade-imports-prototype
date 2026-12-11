@@ -1,0 +1,14 @@
+---
+description: Written copy under content/ belongs to the content designer; never change it without an explicit request
+globs: "content/**/*.md"
+alwaysApply: true
+---
+
+# Written copy is owned by the content designer
+
+The markdown files under `content/` are the content designer's words: headings, body text, hints, option labels, error messages and button text.
+
+- Do not edit a `.md` file under `content/` unless the user has asked for that specific change in this conversation. "Make the flow work" or "fix the tests" is not permission to reword copy.
+- If a code or test change seems to need a copy change, stop and propose the exact before and after wording, then wait for a yes. Prefer changing the code or the test to match the copy.
+- `journey.yaml` (flow, branching, remembered answers) and the `README.md` files are not copy.
+- Work goes into the latest version of a journey. Ask the user first before editing an older version: its `homepage:` block's `family` and `version` say which is the latest.

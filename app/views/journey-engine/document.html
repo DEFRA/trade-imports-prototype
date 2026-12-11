@@ -1,0 +1,14 @@
+{# From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/) #}
+{#
+  `type: document`: a full-width document such as a commitment certificate.
+  Uses the `document` layout (bare crown header, no banner or back link).
+  A `:::map` block in the copy shows on a real basemap (see _page.html).
+#}
+{% extends "journey-engine/_page.html" %}
+
+{% block pageBody %}
+{% if not content.headingInBody %}<h1 class="govuk-heading-l">{{ content.heading }}</h1>{% endif %}
+{{ content.html | safe }}
+{% include "journey-engine/_actions.html" %}
+{% endblock %}
+

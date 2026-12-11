@@ -1,0 +1,4 @@
+{# From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/) #}
+{% if isChange %}<input type="hidden" name="isChange" value="true">{% endif %}
+{% if navFromSummary %}<input type="hidden" name="navFromSummary" value="{{ navFromSummary }}">{% endif %}
+{% if inPreview %}<input type="hidden" name="{{ previewMarker.name }}" value="{{ previewMarker.value }}">{% endif %}

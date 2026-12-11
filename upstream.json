@@ -1,0 +1,27 @@
+{
+  "repository": "https://github.com/DEFRA/content-driven-prototype.git",
+  "branch": "main",
+  "commit": "9d3aba095a5d8f8db070632bc194ff34a3845154",
+  "excluded": [
+    ".github/workflows/test.yml",
+    ".husky",
+    "PLAN.md",
+    "ISSUES.md",
+    "README.md",
+    "CLAUDE.md",
+    "package.json",
+    "package-lock.json",
+    "Dockerfile",
+    ".github/workflows/publish.yml",
+    ".claude/settings.json",
+    ".gitignore",
+    ".dockerignore",
+    ".prettierignore",
+    "app/config.json",
+    "playwright.config.js"
+  ],
+  "notes": {
+    "excluded": "The first group is not taken at all. The second group is the template's file merged by hand with upstream's, so an upstream change to one is listed for a person to carry over.",
+    "playwright": "Upstream's specs run on the Playwright version the workspace's playwright set is on. tests/e2e/smoke.spec.js runs axe on every page it opens."
+  }
+}

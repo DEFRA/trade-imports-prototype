@@ -1,22 +1,42 @@
 {
   "name": "trade-imports-prototype",
   "version": "0.1.0",
-  "description": "trade-imports-prototype. GOV.UK Prototype Kit with CDP Platform running capabilities",
+  "description": "GOV.UK Prototype Kit with content-driven journeys (pages in markdown, flow in YAML) and tools for user research and design handoff, running on the Core Delivery Platform",
   "author": "Defra DDTS",
   "license": "(OGL-UK-3, MIT) see licenses in /LICENSES",
   "scripts": {
     "dev": "govuk-prototype-kit dev",
     "serve": "govuk-prototype-kit serve",
     "start": "govuk-prototype-kit start",
-    "format": "prettier --write \"**/*.{cjs,js,json,md}\"",
-    "format:check": "prettier --check \"**/*.{cjs,js,json,md}\""
+    "screenshot:journey": "node scripts/export-screens.js",
+    "handoff:manifest": "node scripts/content-history.js",
+    "handoff:tags": "node scripts/handoff-tags.js",
+    "handoff:snapshots": "node scripts/handoff-snapshots.js",
+    "sync:upstream": "node scripts/sync-upstream/sync.js",
+    "ci:classify": "node scripts/ci-check.js",
+    "test": "vitest run",
+    "test:fit": "playwright test",
+    "test:fit:ci": "playwright test --forbid-only --reporter=list,html",
+    "test:production": "playwright test --config playwright.production.config.js",
+    "format": "prettier --write \"**/*.{cjs,js,mjs,json,md,scss}\"",
+    "format:check": "prettier --check \"**/*.{cjs,js,mjs,json,md,scss}\"",
+    "format:check:content": "prettier --check \"content/**/*.md\""
   },
   "dependencies": {
     "@govuk-prototype-kit/common-templates": "3.0.1",
+    "archiver": "7.0.1",
+    "elkjs": "0.9.3",
     "govuk-frontend": "6.6.0",
-    "govuk-prototype-kit": "14.0.4"
+    "govuk-prototype-kit": "14.0.4",
+    "js-yaml": "4.3.2",
+    "markdown-it": "14.3.3",
+    "markdown-it-container": "4.0.0",
+    "multer": "2.4.0"
   },
   "devDependencies": {
-    "prettier": "3.9.10"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "prettier": "3.9.10",
+    "vitest": "5.1.2"
   }
 }

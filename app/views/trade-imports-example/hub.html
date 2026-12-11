@@ -1,0 +1,9 @@
+{% extends "journey-engine/_page.html" %}
+
+{% block pageBody %}
+<h1 class="govuk-heading-l">{{ content.heading }}</h1>
+<ul class="govuk-list govuk-list--bullet">
+  <li><a class="govuk-link" href="{{ journey.basePath }}/consignment-kind">{{ content.text.describe }}</a></li>
+  <li><a class="govuk-link" href="{{ journey.basePath }}/done">{{ content.text.finish }}</a></li>
+</ul>
+{% endblock %}

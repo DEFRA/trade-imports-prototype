@@ -1,0 +1,28 @@
+# trade-imports-prototype
+
+The design prototype for the trade imports services: the CDP prototype template (GOV.UK Prototype Kit 14) with the content engine. Journeys are content in `content/<journey>/`; the engine in `app/lib/journey-engine/` turns them into pages.
+
+Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented in [content/README.md](./content/README.md).
+
+## Commands
+
+| Command                   | What it does                                                              |
+| ------------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`             | The prototype on http://localhost:3000                                    |
+| `npm test`                | Vitest unit tests                                                         |
+| `npm run test:fit:ci`     | Playwright specs in `tests/e2e`, on `PORT` (default 3054)                 |
+| `npm run test:production` | The published settings and the password challenge, on port 3056           |
+| `npm run sync:upstream`   | Three-way merge of the content engine from DEFRA/content-driven-prototype |
+| `npm run format`          | Prettier                                                                  |
+
+## Rules
+
+- Written copy is the content designer's. Do not change a `.md` file under `content/` unless the user asked for that change.
+- Work goes into the latest version of a journey (the `homepage:` block's `family` and `version`).
+- Tests read copy from `content/` through `tests/e2e/helpers/journey.js`; never spell a heading or error out in a spec.
+- A change to the engine (`app/`, `scripts/`, workflows) gets unit tests. A change to `content/` only needs the content check.
+- `upstream.json` lists the commit last taken from upstream and the paths `sync:upstream` does not merge.
+- Start each day's work on a new branch cut from the latest main.
+- Pull (`git pull --rebase origin main`) before every push.
+- If a pull shows someone else changed a page you changed, stop and ask the user before resolving it.
+- No new code outside the engine's own folders for one journey: a journey's own views go in `app/views/<journey>/` and its hooks in `app/lib/<journey>/`.

@@ -1,0 +1,71 @@
+const { test, expect } = require('@playwright/test')
+const { copyOf } = require('./helpers/journey')
+
+const lazyJourneyId = 'renew-juggling-licence'
+const linkingJourneyId = 'trade-imports-example'
+const EMBED = /[?&]embed=1(&|$)/
+
+test.describe('screen wall', () => {
+  test('fetches only the screens near the viewport until it scrolls, then shows the last page', async ({
+    page
+  }) => {
+    const copy = copyOf(lazyJourneyId)
+    await page.setViewportSize({ width: 500, height: 500 })
+    const requested = new Set()
+    let lastScreenUrl = null
+    page.on('request', (request) => {
+      if (EMBED.test(request.url())) {
+        requested.add(request.url())
+      }
+    })
+    await page.route(EMBED, (route) =>
+      lastScreenUrl && route.request().url().endsWith(lastScreenUrl)
+        ? route.continue()
+        : route.fulfill({ status: 200, contentType: 'text/html', body: '' })
+    )
+
+    await page.goto(`/tools/journeys/${lazyJourneyId}`)
+    const frames = page.locator('.wall-card__frame iframe')
+    const total = await frames.count()
+
+    await expect.poll(() => requested.size).toBeGreaterThan(0)
+    const beforeScrolling = requested.size
+    expect(beforeScrolling).toBeLessThan(total)
+
+    lastScreenUrl =
+      (await frames.last().getAttribute('data-src')) ||
+      (await frames.last().getAttribute('src'))
+    await frames.last().scrollIntoViewIfNeeded()
+    await expect.poll(() => requested.size).toBeGreaterThan(beforeScrolling)
+
+    const lastPage = copy.journey.pages.find((item) =>
+      lastScreenUrl.startsWith(`${item.path}?`)
+    )
+    const expectedHeading =
+      lastPage.type === 'confirmation'
+        ? copy.panelTitle(lastPage.id)
+        : copy.heading(lastPage.id)
+    await expect(
+      page
+        .frameLocator('.wall-card__frame iframe')
+        .last()
+        .getByRole('heading', { level: 1 })
+    ).toContainText(expectedHeading)
+  })
+
+  test("draws one labelled edge and one card for each page the hub's links: list", async ({
+    page
+  }) => {
+    const copy = copyOf(linkingJourneyId)
+    await page.goto(`/tools/journeys/${linkingJourneyId}`)
+
+    for (const link of copy.pageOf('hub').links) {
+      await expect(
+        page
+          .locator('[id^="flow-diagram"] .flow-edge-label')
+          .filter({ hasText: link.text })
+      ).toHaveCount(1)
+      await expect(page.locator(`#screen-${link.goto}`)).toHaveCount(1)
+    }
+  })
+})
