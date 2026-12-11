@@ -1,0 +1,9 @@
+{
+  "frontend": "plants",
+  "set": "high-risk-plants",
+  "pin": "5d8335270bd87ce0c76534c535f340c3576c7b2e",
+  "homepage": {
+    "name": "High-risk plants",
+    "description": "The real high-risk plants notification journey, as it is today."
+  }
+}

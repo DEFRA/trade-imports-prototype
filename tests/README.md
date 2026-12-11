@@ -2,6 +2,10 @@
 
 Playwright tests for the prototype: the app starts, every journey's first page loads, and the journey engine, the tools page, the design handoff and the research aids work.
 
+## The real frontends
+
+`npm run test:base` starts the prototype in production mode (port 3057) with each pinned frontend behind it. `npm run test:image` builds the Docker image and runs it (port 3058). Both need `git` and network access, and the first run prepares each pin. The tables under [What the specs cover](#what-the-specs-cover) say what each spec checks.
+
 ## Running the tests
 
 ```bash
@@ -37,6 +41,19 @@ The first time, install the browser with `npx playwright install chromium`.
 | `custom-page-links.spec.js`            | `links:` on a page with its own template draws arrows on the flow diagram                                  |
 | `screen-wall.spec.js`                  | The screen wall fetches only the screens near the viewport until it scrolls                                |
 | `export-screens.spec.js`               | The JPG export works with a very large cookie and names the file after the journey                         |
+
+The real frontends' specs run with `npm run test:base` (`tests/base/`, port 3057) and `npm run test:image` (`tests/image/`, port 3058):
+
+| Spec                                 | What it checks                                                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `base/password-and-loopback.spec.js` | Every path to a real frontend asks for the password first, and each frontend refuses the machine's own address  |
+| `base/pass-through.spec.js`          | The frontend's health, assets, refused answers and saved answers come back through the prototype                |
+| `base/sign-in.spec.js`               | Stub sign-in lands on each overlay's own dashboard                                                              |
+| `base/examples.spec.js`              | Adding examples lists them for the participant who added them and for nobody else                               |
+| `base/screen-wall.spec.js`           | Each overlay's tools page has one card per page of its navigation, a take action and a flow diagram             |
+| `base/plants-smoke.spec.js`          | The pinned plants frontend's own journey smoke passes through the prototype                                     |
+| `base/germinal-walk.spec.js`         | The germinal journey runs from sign-in to confirmation with an uploaded document                                |
+| `image/image.spec.js`                | The built image asks for the password, opens the plants dashboard, and keeps every frontend off its own address |
 
 Every page `smoke.spec.js` opens is also checked with axe. `npm run test:production` runs `tests/production/` against the published image's settings, on port 3056.
 
@@ -78,4 +95,4 @@ Branching options carry an explicit `value:` in their page file, and the loader 
 
 **Port 3054 in use:** stop the leftover test server, or set `PORT`.
 
-**Tests time out:** check the test server starts with `npm run dev`.
+**Tests time out:** check the test server starts with `npm run dev:kit-only`, the Kit alone with no real frontends.

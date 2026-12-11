@@ -32,7 +32,7 @@ module.exports = defineConfig({
   ],
 
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run dev:kit-only',
     url: BASE_URL,
     env: { PORT: String(PORT), USE_BROWSER_SYNC: 'false' },
     reuseExistingServer: !process.env.CI,

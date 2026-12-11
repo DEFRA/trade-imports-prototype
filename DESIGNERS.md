@@ -31,6 +31,10 @@ A journey has one live version: the one in `content/`. To keep an old design, do
 - The footer's **Turn errors off** link lets a participant click through without filling anything in. It applies to every journey.
 - `?copy=<variant>` shows a variation of a page for the session.
 
+## Starting from a real journey
+
+Run `npm run overlay:new -- <set>` (`high-risk-plants`, `live-animals` or `germinal-products`) to pin the journey as it is today. `npm run dev` then runs it behind the prototype with stub data, on the Node version it asks for. Open `/tools/real-journeys/<set>` for every page of the journey as a wall of screens and a flow diagram. Press **Add examples to your dashboard** to put example notifications on your own dashboard, and nobody else's.
+
 ## Before you ask for a review
 
 1. `npm test` and `npm run test:fit:ci` pass.

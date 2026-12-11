@@ -1,0 +1,9 @@
+{
+  "frontend": "animals",
+  "set": "germinal-products",
+  "pin": "81a43da1e5ed3c8d0988c8a8244d06e5b3efaf0a",
+  "homepage": {
+    "name": "Germinal products",
+    "description": "The real germinal products notification journey, as it is today."
+  }
+}

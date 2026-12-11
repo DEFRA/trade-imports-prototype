@@ -1,0 +1,9 @@
+{
+  "frontend": "animals",
+  "set": "live-animals",
+  "pin": "3761d465cd096e52b76434ef43eaff4d5aa5aaef",
+  "homepage": {
+    "name": "Live animals",
+    "description": "The real live animals notification journey, as it is today."
+  }
+}

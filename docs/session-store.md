@@ -6,6 +6,8 @@ The kit writes the file in place. A request that reads it mid-write (the map pag
 
 Saving also reads every other session file and deletes the ones it cannot parse, which catches sessions mid-write the same way.
 
+Requests the pass-through sends on to a real frontend leave the Kit's session data unchanged, apart from the current overlay. The pass-through reloads the stored session before it proxies, so the Kit's automatic storing of request data cannot write into it.
+
 ## What `AtomicFileStore` changes
 
 - It writes a session to a temporary file and renames it over the old one, so a reader only ever sees a whole file. A failed write removes its temporary file.

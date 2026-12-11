@@ -7,36 +7,15 @@
 
 {% block head %}
 {{ super() }}
+{% include "tools/includes/flow-diagram-styles.html" %}
 <style>
-  /* The screen wall and flow diagram want room: up to 1600px, not 960px */
-  .govuk-width-container { max-width: 1600px; }
-  .tools-wrap { padding: 0 30px 60px; }
   .tools-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 20px; }
   .tools-header .govuk-heading-l { margin-bottom: 10px; }
   .tools-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 15px; margin: 15px 0 25px; font-family: "GDS Transport", arial, sans-serif; font-size: 16px; }
   .tools-controls input[type="range"] { width: 200px; }
-  .flow-diagram { overflow-x: auto; border: 1px solid #b1b4b6; padding: 20px; margin-bottom: 40px; background: #fff; }
-  .flow-diagram svg { height: auto; display: block; }
-  .flow-diagram a:focus { outline: none; }
-  .flow-diagram a:focus .flow-node, .flow-diagram a:hover .flow-node { stroke: #ffdd00; stroke-width: 3; }
-  .flow-node { stroke-width: 1; }
-  .flow-node--start { fill: #1d70b8; stroke: #1d70b8; }
-  .flow-node--confirmation { fill: #00703c; stroke: #00703c; }
-  .flow-node--main { fill: #d2e2f1; stroke: #1d70b8; }
-  .flow-node--exit { fill: #f3f2f1; stroke: #505a5f; }
-  .flow-node--external { fill: #ffffff; stroke: #505a5f; stroke-dasharray: 4 4; }
-  .flow-node--group { fill: #efe6f7; stroke: #4c2c92; stroke-width: 2; }
   .tools-section { margin-top: 30px; }
   .tools-section__heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 10px; }
   .tools-section__count { font-family: "GDS Transport", arial, sans-serif; font-size: 16px; color: #505a5f; }
-  .flow-node__label { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 8px 10px; min-height: 100%; font-family: "GDS Transport", arial, sans-serif; font-size: 13px; line-height: 1.3; color: #0b0c0c; overflow-wrap: anywhere; }
-  .flow-node__text--start .flow-node__label, .flow-node__text--confirmation .flow-node__label { color: #ffffff; }
-  .flow-node__text { pointer-events: none; }
-  .flow-edge { fill: none; stroke: #0b0c0c; stroke-width: 1.5; }
-  .flow-edge--dashed { stroke: #505a5f; stroke-dasharray: 4 4; }
-  .flow-edge-label { box-sizing: border-box; display: inline-block; padding: 3px 6px; background: #f3f2f1; font-family: "GDS Transport", arial, sans-serif; font-size: 12px; line-height: 1.3; color: #0b0c0c; text-align: center; white-space: normal; }
-  .flow-measure { position: absolute; left: -9999px; top: 0; visibility: hidden; }
-  .flow-measure .flow-node__label { min-height: 0; }
   .screen-wall { overflow-x: auto; border: 1px solid #b1b4b6; padding: 0 20px; margin-bottom: 40px; background: #fff; }
   .screen-wall__inner { width: max-content; min-width: 100%; }
   .wall-level { padding: 20px 0; border-top: 1px solid #b1b4b6; }
