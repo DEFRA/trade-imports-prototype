@@ -39,6 +39,7 @@ const cacheWithOwnNode = () => {
 afterEach(() => {
   removeAll()
   vi.restoreAllMocks()
+  vi.unstubAllEnvs()
 })
 
 describe('#prepareOverlay', { timeout: 30000 }, () => {
@@ -61,6 +62,58 @@ describe('#prepareOverlay', { timeout: 30000 }, () => {
     expect(JSON.parse(fs.readFileSync(inventoryFile, 'utf8'))).toEqual([
       { section: 'only', id: 'first', slug: 'first', order: 1 }
     ])
+  })
+
+  it('installs the dev dependencies the build needs when the prototype runs in production', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    const { repoDir } = initStandInFrontend()
+    const pin = commitFiles(
+      repoDir,
+      {
+        'package.json': JSON.stringify({
+          name: 'stand-in-frontend',
+          version: '1.0.0',
+          type: 'module',
+          main: 'index.js',
+          scripts: {
+            'build:frontend': 'test -f node_modules/build-tool/package.json'
+          },
+          devDependencies: { 'build-tool': 'file:build-tool' }
+        }),
+        'package-lock.json': JSON.stringify({
+          name: 'stand-in-frontend',
+          version: '1.0.0',
+          lockfileVersion: 3,
+          requires: true,
+          packages: {
+            '': {
+              name: 'stand-in-frontend',
+              version: '1.0.0',
+              devDependencies: { 'build-tool': 'file:build-tool' }
+            },
+            'build-tool': { version: '1.0.0', dev: true },
+            'node_modules/build-tool': {
+              resolved: 'build-tool',
+              link: true,
+              dev: true
+            }
+          }
+        }),
+        'build-tool/package.json': JSON.stringify({
+          name: 'build-tool',
+          version: '1.0.0'
+        })
+      },
+      'build with a dev dependency'
+    )
+
+    const { checkoutDir } = await prepareOverlay({
+      overlay: overlayAt(pin),
+      registry: registryFor(repoDir),
+      cacheRoot: cacheWithOwnNode()
+    })
+
+    expect(fs.existsSync(path.join(checkoutDir, '.ready'))).toBe(true)
   })
 
   it('refuses a commit the origin lacks, naming the overlay and the pin', async () => {

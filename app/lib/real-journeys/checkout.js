@@ -100,7 +100,7 @@ const prepareOverlay = async ({
       atStep(step, overlay, () =>
         runWithRuntime({ runtime, checkoutDir, command, args })
       )
-    run('npm ci', 'npm', ['ci'])
+    run('npm ci', 'npm', ['ci', '--include=dev'])
     run('build:frontend', 'npm', ['run', 'build:frontend'])
     atStep('navigation', overlay, () =>
       readNavigation({
