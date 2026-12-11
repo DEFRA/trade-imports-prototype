@@ -1,0 +1,28 @@
+const path = require('path')
+
+const REGISTRY_FILE = path.join(
+  __dirname,
+  '..',
+  '..',
+  'config',
+  'real-frontends.json'
+)
+
+const readRegistry = () => require(REGISTRY_FILE)
+
+const frontendOf = (registry, frontendKey) => registry.frontends[frontendKey]
+
+const setOf = (registry, frontendKey, setId) =>
+  frontendOf(registry, frontendKey)?.sets[setId]
+
+const frontendKeyOfSet = (registry, setId) =>
+  Object.keys(registry.frontends).find(
+    (frontendKey) => setOf(registry, frontendKey, setId) !== undefined
+  )
+
+module.exports = {
+  readRegistry,
+  frontendOf,
+  setOf,
+  frontendKeyOfSet
+}

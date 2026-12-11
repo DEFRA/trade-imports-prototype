@@ -1,0 +1,56 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+{{ overlay.id }} - real journey pages - GOV.UK
+{% endblock %}
+
+{% block head %}
+{{ super() }}
+{% include "tools/includes/flow-diagram-styles.html" %}
+<style>
+  .real-page-wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; padding: 0; list-style: none; }
+  .real-page-card { border: 1px solid #b1b4b6; padding: 15px; background: #fff; }
+</style>
+{% endblock %}
+
+{% block main %}
+<main class="govuk-main-wrapper tools-wrap" id="main-content">
+  {{ govukBackLink({ text: "All journeys", href: "/" }) }}
+  <h1 class="govuk-heading-l">{{ overlay.id }}</h1>
+
+  <p class="govuk-body">
+    The real {{ overlay.frontend }} service, pinned at <code>{{ overlay.pin }}</code>.
+    <a class="govuk-link" href="{{ overlay.setBase }}">Open the real journey</a> ·
+    <a class="govuk-link" href="/tools/real-journeys/{{ overlay.id }}/inventory.json">inventory.json</a>
+  </p>
+
+  {% if overlay.seeds %}
+  <form method="post" action="/tools/real-journeys/{{ overlay.id }}/seed">
+    {{ govukButton({ text: "Add examples to your dashboard", preventDoubleClick: true }) }}
+  </form>
+  {% endif %}
+
+  <h2 class="govuk-heading-m">Flow</h2>
+  <div class="flow-diagram" id="flow-diagram"></div>
+  <script type="application/json" id="flow-data">{{ graphJson | safe }}</script>
+
+  <h2 class="govuk-heading-m">Pages</h2>
+  <div id="take-status" class="govuk-body" role="status" aria-live="polite" data-take-status></div>
+  <ol class="real-page-wall" id="screens">
+    {% for page in pages %}
+    <li class="real-page-card" id="screen-{{ page.id }}">
+      <p class="govuk-caption-s">{{ page.section }}</p>
+      <h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ page.id }}</h3>
+      <p class="govuk-body-s"><code>{{ page.slug }}</code></p>
+      <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" data-module="take-request" data-take-request="{{ page.takeRequest }}">Take this page<span class="govuk-visually-hidden">: {{ page.id }}</span></button>
+    </li>
+    {% endfor %}
+  </ol>
+</main>
+
+<script src="{{ layoutLibraryPath }}"></script>
+<script src="/public/javascripts/tools/flow-diagram.js"></script>
+<script src="/public/javascripts/tools/take-request.js"></script>
+{% endblock %}
+
+{% block footer %}{% endblock %}

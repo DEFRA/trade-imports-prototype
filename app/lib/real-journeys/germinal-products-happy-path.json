@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "values": {
+    "countryOfOrigin": "FR",
+    "regionOfOriginCodeRequirement": "no",
+    "commoditySearch": "cattle",
+    "reasonForImport": "internalMarket",
+    "purposeInInternalMarket": "breeding",
+    "quantity": "40",
+    "donorNameOrId": "Donor-7731",
+    "portOfEntry": "GB ABD",
+    "meansOfTransport": "AIRPLANE",
+    "transportIdentification": "FR-892-LK",
+    "transportDocumentReference": "CMR-2026-884721",
+    "documents": [
+      {
+        "accompanyingDocumentType": "ITAHC",
+        "accompanyingDocumentReference": "ITAHC-001",
+        "accompanyingDocumentDateOfIssue": "3/1/2026",
+        "filename": "certificate.pdf"
+      }
+    ],
+    "declaration": "confirmed"
+  }
+}

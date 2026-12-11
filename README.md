@@ -37,6 +37,8 @@ the [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend).
 Install [Node.js](http://nodejs.org/) `>= v24` and [npm](https://nodejs.org/) `>= v11`. You will find it easier to use
 the Node Version Manager [nvm](https://github.com/creationix/nvm)
 
+Each real frontend in `overlays/` runs on the Node version its own `.nvmrc` names. The first run downloads that version into `.real-frontends/node/` and checks it against nodejs.org's published checksums, so no second Node install is needed. It needs `git` and network access once, and no Docker.
+
 To use the correct version of Node.js for this application, via nvm:
 
 ```bash
@@ -74,13 +76,17 @@ template provides both tools in a wrapper that runs on the Core Delivery Platfor
 
 ```bash
 npm install
-npm run dev     # the prototype, on http://localhost:3000
+npm run dev     # prepares and starts each pinned real frontend, then the prototype on http://localhost:3000
 npm test        # Vitest: the engine's unit tests
 npm run test:fit:ci   # Playwright: every spec in tests/e2e, on PORT (default 3054)
 npm run test:production   # the published image's password challenge, on port 3056
+npm run test:base         # the pinned real frontends behind the prototype, on port 3057
+npm run test:image        # builds the image and opens a real journey in it, on port 3058
+npm run overlay:new -- <set>   # pins a real journey at its latest commit
+npm run dev:kit-only      # the prototype alone, with no real frontends
 ```
 
-The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
+The first `npm run dev` prepares each pin (fetch, `npm ci`, build), which takes several minutes. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
 says what each spec covers.
 
 The Playwright specs run on one worker, because they share the session store and write under `content/`.
@@ -226,7 +232,7 @@ the CDP Portal.
 
 For the most part you will not need to be concerned with `docker` when running this prototype. Everything is set up and
 your `docker` will automatically be built, published and pushed when you deploy a new version of your prototype via the
-UI in the CDP Portal.
+UI in the CDP Portal. The build fetches each pinned real frontend from GitHub, so it needs network access to github.com.
 
 ### Development image
 
@@ -242,7 +248,11 @@ Run:
 docker run -e PORT=3000 -p 3000:3000 trade-imports-prototype:development
 ```
 
+The image holds the Kit and every pinned real frontend: it installs git, copies the frontends' Node version from the parent image, and prepares each pin at build time. The frontends listen on the container's loopback only, behind the password.
+
 ### Production image
+
+The image holds every pinned real frontend and the overlays. The real frontends are reachable only through the prototype's password.
 
 Build:
 

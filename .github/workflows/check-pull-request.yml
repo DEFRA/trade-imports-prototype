@@ -87,10 +87,15 @@ jobs:
         if: steps.choose.outputs.change == 'full'
         run: npm run test:production
 
-      - name: Test Docker image build
+      - name: Check the real frontends behind the prototype
+        id: base
+        if: steps.choose.outputs.change == 'full'
+        run: npm run test:base
+
+      - name: Build the Docker image and open a real journey in it
         id: docker
         if: steps.choose.outputs.change == 'full'
-        run: docker build --no-cache --tag trade-imports-prototype .
+        run: npm run test:image
 
       - name: Upload the Playwright report
         if: failure()
@@ -104,5 +109,5 @@ jobs:
         run: |
           node scripts/ci-check.js summary \
             "${{ steps.choose.outputs.change }}" \
-            "content-format=${{ steps.content-format.outcome }},loader=${{ steps.loader.outcome }},smoke=${{ steps.smoke.outcome }},format=${{ steps.format.outcome }},unit=${{ steps.unit.outcome }},fit=${{ steps.fit.outcome }},production=${{ steps.production.outcome }},docker=${{ steps.docker.outcome }}" \
+            "content-format=${{ steps.content-format.outcome }},loader=${{ steps.loader.outcome }},smoke=${{ steps.smoke.outcome }},format=${{ steps.format.outcome }},unit=${{ steps.unit.outcome }},fit=${{ steps.fit.outcome }},production=${{ steps.production.outcome }},base=${{ steps.base.outcome }},docker=${{ steps.docker.outcome }}" \
             changed.txt >> "$GITHUB_STEP_SUMMARY"

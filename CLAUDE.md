@@ -6,14 +6,18 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 
 ## Commands
 
-| Command                   | What it does                                                              |
-| ------------------------- | ------------------------------------------------------------------------- |
-| `npm run dev`             | The prototype on http://localhost:3000                                    |
-| `npm test`                | Vitest unit tests                                                         |
-| `npm run test:fit:ci`     | Playwright specs in `tests/e2e`, on `PORT` (default 3054)                 |
-| `npm run test:production` | The published settings and the password challenge, on port 3056           |
-| `npm run sync:upstream`   | Three-way merge of the content engine from DEFRA/content-driven-prototype |
-| `npm run format`          | Prettier                                                                  |
+| Command                        | What it does                                                                                   |
+| ------------------------------ | ---------------------------------------------------------------------------------------------- |
+| `npm run dev`                  | The prototype on http://localhost:3000 with each pinned real frontend behind it                |
+| `npm run overlay:new -- <set>` | Pins a real journey at its latest main commit, or its branch head while the set is not on main |
+| `npm run dev:kit-only`         | The prototype on http://localhost:3000 with no real frontends                                  |
+| `npm run test:base`            | The real frontends behind the prototype, on port 3057                                          |
+| `npm run test:image`           | Builds the image and opens a real journey in it, on port 3058                                  |
+| `npm test`                     | Vitest unit tests                                                                              |
+| `npm run test:fit:ci`          | Playwright specs in `tests/e2e`, on `PORT` (default 3054)                                      |
+| `npm run test:production`      | The published settings and the password challenge, on port 3056                                |
+| `npm run sync:upstream`        | Three-way merge of the content engine from DEFRA/content-driven-prototype                      |
+| `npm run format`               | Prettier                                                                                       |
 
 ## Rules
 
@@ -26,3 +30,4 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 - Pull (`git pull --rebase origin main`) before every push.
 - If a pull shows someone else changed a page you changed, stop and ask the user before resolving it.
 - No new code outside the engine's own folders for one journey: a journey's own views go in `app/views/<journey>/` and its hooks in `app/lib/<journey>/`.
+- An overlay pin in `overlays/<set>/overlay.json` is a full 40-character commit, never a branch name. Re-pin only with `npm run overlay:new`.

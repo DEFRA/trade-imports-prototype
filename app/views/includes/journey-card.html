@@ -37,7 +37,11 @@
   {% if compact %}</h3>{% else %}</h2>{% endif %}
 
   {% if card.error %}
+    {% if card.source == "overlay" %}
+    <p class="govuk-body">This real journey could not start. Fix the problem in <code>overlays/{{ card.id }}/</code> and restart.</p>
+    {% else %}
     <p class="govuk-body">This journey could not be loaded. Fix the problem in <code>content/{{ card.id }}/</code> and refresh.</p>
+    {% endif %}
     <pre class="govuk-body-s" style="white-space: pre-wrap">{{ card.error }}</pre>
   {% else %}
     {% if card.description %}

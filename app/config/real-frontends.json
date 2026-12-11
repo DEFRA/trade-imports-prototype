@@ -1,0 +1,25 @@
+{
+  "frontends": {
+    "plants": {
+      "cloneUrl": "https://github.com/DEFRA/trade-imports-plants-frontend.git",
+      "sets": {
+        "high-risk-plants": {
+          "flow": "src/server/app/sets/high-risk-plants/journeys/linear/flow/flow.js"
+        }
+      }
+    },
+    "animals": {
+      "cloneUrl": "https://github.com/DEFRA/trade-imports-animals-frontend.git",
+      "sets": {
+        "live-animals": {
+          "flow": "src/server/app/sets/live-animals/journeys/linear/flow/flow.js"
+        },
+        "germinal-products": {
+          "flow": "src/server/app/sets/germinal-products/journeys/linear/flow/flow.js",
+          "keptSeeder": "germinal-seed-notification.mjs",
+          "branch": "feat/EUDPA-854-design-release-2-1-germinal-products"
+        }
+      }
+    }
+  }
+}

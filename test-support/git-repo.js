@@ -48,4 +48,53 @@ function listTags(repoDir, pattern = '*') {
   return out ? out.split('\n').sort() : []
 }
 
-module.exports = { git, initRepo, commitFiles, tagCommit, listTags }
+const STAND_IN_FRONTEND_FILES = {
+  '.nvmrc': `${process.version}\n`,
+  'package.json': JSON.stringify({
+    name: 'stand-in-frontend',
+    version: '1.0.0',
+    type: 'module',
+    main: 'index.js',
+    scripts: { 'build:frontend': 'true' }
+  }),
+  'package-lock.json': JSON.stringify({
+    name: 'stand-in-frontend',
+    version: '1.0.0',
+    lockfileVersion: 3,
+    requires: true,
+    packages: { '': { name: 'stand-in-frontend', version: '1.0.0' } }
+  }),
+  'flow/flow.js': `export const sections = [{ id: 'only', pages: [{ id: 'first', slug: 'first' }] }]\n`,
+  'index.js': `import { createServer } from 'node:http'
+createServer((req, res) => res.end('stand-in frontend')).listen(
+  Number(process.env.PORT),
+  process.env.HOST
+)
+`
+}
+
+/**
+ * A stand-in frontend origin: a minimal checkout with no dependencies, a
+ * build that does nothing, an `.nvmrc` naming this process's Node, a flow
+ * module of one section and an entry point that serves HTTP on HOST and PORT.
+ * Returns the repo directory and its head commit.
+ */
+function initStandInFrontend() {
+  const repoDir = initRepo()
+  git(repoDir, ['config', 'uploadpack.allowAnySHA1InWant', 'true'])
+  const head = commitFiles(
+    repoDir,
+    STAND_IN_FRONTEND_FILES,
+    'stand-in frontend'
+  )
+  return { repoDir, head }
+}
+
+module.exports = {
+  git,
+  initRepo,
+  commitFiles,
+  tagCommit,
+  listTags,
+  initStandInFrontend
+}

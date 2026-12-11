@@ -10,6 +10,23 @@ function removeTempDir(dir) {
   fs.rmSync(dir, { recursive: true, force: true })
 }
 
+function trackTempDirs() {
+  const created = []
+  return {
+    tempDir(prefix) {
+      const dir = makeTempDir(prefix)
+      created.push(dir)
+      return dir
+    },
+    track(dir) {
+      created.push(dir)
+    },
+    removeAll() {
+      created.splice(0).forEach(removeTempDir)
+    }
+  }
+}
+
 /**
  * A content folder laid out like content/, built from
  * { <journeyId>: { yaml, pages: { <pageId>: <markdown> } } }.
@@ -101,6 +118,7 @@ pages:
 module.exports = {
   makeTempDir,
   removeTempDir,
+  trackTempDirs,
   writeContentFolder,
   writeJourney,
   loadableJourney,

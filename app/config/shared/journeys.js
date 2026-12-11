@@ -27,6 +27,7 @@ const {
 } = require('../../lib/journey-engine/loader')
 const { journeyHandoffs } = require('../../lib/journey-engine/history')
 const { journeyScenarios } = require('../../lib/journey-engine/flow')
+const { overlayJourneys } = require('../../lib/real-journeys/overlay-cards')
 
 const REGISTRY_FILE = path.join(__dirname, 'journeys.yaml')
 const STATUSES = ['tested', 'in-progress', 'spike']
@@ -219,16 +220,20 @@ function contentJourneys() {
 function getJourneys() {
   const journeys = legacyJourneys()
   const seen = new Set(journeys.map((journey) => journey.id))
-  for (const journey of contentJourneys()) {
-    if (seen.has(journey.id)) {
-      console.warn(
-        `⚠ journey '${journey.id}' is in journeys.yaml and content/; the registry entry wins`
-      )
-      continue
+  const addUnlessRegistered = (candidates, origin) => {
+    for (const journey of candidates) {
+      if (seen.has(journey.id)) {
+        console.warn(
+          `⚠ journey '${journey.id}' is in journeys.yaml and ${origin}; the registry entry wins`
+        )
+        continue
+      }
+      seen.add(journey.id)
+      journeys.push(journey)
     }
-    seen.add(journey.id)
-    journeys.push(journey)
   }
+  addUnlessRegistered(contentJourneys(), 'content/')
+  addUnlessRegistered(overlayJourneys({ normaliseEntry }), 'overlays/')
   return journeys
 }
 
