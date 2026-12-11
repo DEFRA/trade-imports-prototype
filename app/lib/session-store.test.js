@@ -21,14 +21,10 @@ describe('session store', () => {
     await fs.rm(dir, { recursive: true, force: true })
   })
 
-  async function setSession(sessionId, session) {
-    let failure
-    await store.set(sessionId, session, (err) => {
-      failure = err
+  function setSession(sessionId, session) {
+    return new Promise((resolve, reject) => {
+      store.set(sessionId, session, (err) => (err ? reject(err) : resolve()))
     })
-    if (failure) {
-      throw failure
-    }
   }
 
   it('leaves no temporary file when the rename fails', async () => {
@@ -80,7 +76,9 @@ describe('session store', () => {
 
     await setSession('new', { cookie: {} })
 
-    expect(await fs.readdir(dir)).toEqual(['new.json'])
+    await vi.waitFor(async () => {
+      expect(await fs.readdir(dir)).toEqual(['new.json'])
+    })
   })
 
   it('always leaves a whole file for a concurrent reader', async () => {
