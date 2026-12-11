@@ -22,9 +22,13 @@ describe('session store', () => {
   })
 
   async function setSession(sessionId, session) {
-    await new Promise((resolve, reject) => {
-      store.set(sessionId, session, (err) => (err ? reject(err) : resolve()))
+    let failure
+    await store.set(sessionId, session, (err) => {
+      failure = err
     })
+    if (failure) {
+      throw failure
+    }
   }
 
   it('leaves no temporary file when the rename fails', async () => {
