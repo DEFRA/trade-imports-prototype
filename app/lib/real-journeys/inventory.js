@@ -43,6 +43,6 @@ const buildFlowGraph = (rows) => ({
 })
 
 const takeRequestFor = ({ overlayId, pin }, row) =>
-  `Take the ${row.id} page (slug ${row.slug}) of the ${overlayId} overlay, pinned at ${pin}.`
+  `Run tim prototype take ${overlayId} ${row.id} to take the ${row.id} page (slug ${row.slug}) of the ${overlayId} overlay, pinned at ${pin}.`
 
 module.exports = { readNavigation, buildFlowGraph, takeRequestFor }

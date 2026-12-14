@@ -83,6 +83,15 @@ describe('#launch', { timeout: 30000 }, () => {
     ])
   })
 
+  it('records the overlays folder it was given for each running overlay', async () => {
+    const setup = setUp(['a-set'])
+
+    await launch(setup)
+
+    const report = JSON.parse(fs.readFileSync(setup.reportFile, 'utf8'))
+    expect(report.overlays[0].overlaysDir).toBe(setup.overlaysDir)
+  })
+
   it('stops every frontend when the Kit command exits', async () => {
     const setup = setUp(['a-set'])
     await launch(setup)

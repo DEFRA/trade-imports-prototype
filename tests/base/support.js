@@ -3,18 +3,17 @@ const os = require('os')
 const path = require('path')
 const { runCheckoutSpec } = require('../../test-support/checkout-playwright')
 const { CACHE_ROOT } = require('../../app/lib/real-journeys/checkout')
-const {
-  folderNames,
-  OVERLAYS_DIR
-} = require('../../app/lib/real-journeys/manifest')
+const { folderNames } = require('../../app/lib/real-journeys/manifest')
 const {
   RECORD_ENV,
   recordFileIn,
   runningOverlays: runningOverlaysIn
 } = require('../../app/lib/real-journeys/runtime-record')
 const { seederFileOf } = require('../../app/lib/real-journeys/seeding')
+const { BASE_OVERLAYS_DIR } = require('./overlays-copy')
+const { readForm } = require('../../app/lib/real-journeys/real-page')
 
-const overlaySetIds = () => folderNames(OVERLAYS_DIR)
+const overlaySetIds = () => folderNames(BASE_OVERLAYS_DIR)
 
 const runningOverlays = () =>
   runningOverlaysIn({ [RECORD_ENV]: recordFileIn(CACHE_ROOT) })
@@ -75,6 +74,131 @@ const runCheckoutSpecThroughLightTool = async ({
   })
 }
 
+const crumbIn = (html) => /name="csrf-token" content="([^"]+)"/.exec(html)?.[1]
+
+const loopbackCookieHeader = async (page) =>
+  (await page.context().cookies())
+    .map(({ name, value }) => `${name}=${value}`)
+    .join('; ')
+
+const realGet = async (page, overlay, requestPath) =>
+  fetch(`http://127.0.0.1:${overlay.port}${requestPath}`, {
+    redirect: 'manual',
+    headers: { cookie: await loopbackCookieHeader(page) }
+  })
+
+const concurrencyTokenFieldOf = (html) => {
+  const token = /name="concurrencyToken" value="([^"]*)"/.exec(html)?.[1]
+  return token === undefined ? {} : { concurrencyToken: token }
+}
+
+const realPost = async (page, overlay, requestPath, fields) => {
+  const cookie = await loopbackCookieHeader(page)
+  const html = await (await realGet(page, overlay, requestPath)).text()
+  const body = new URLSearchParams({
+    crumb: /crumb=([^;]+)/.exec(cookie)?.[1] ?? crumbIn(html),
+    ...concurrencyTokenFieldOf(html),
+    ...fields
+  })
+  return fetch(`http://127.0.0.1:${overlay.port}${requestPath}`, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { cookie, 'content-type': 'application/x-www-form-urlencoded' },
+    body
+  })
+}
+
+const addExamples = async (page, overlay) => {
+  await page.goto(`/tools/real-journeys/${overlay.id}`)
+  await page.getByRole('button', { name: /Add examples/ }).click()
+}
+
+const notificationPaths = async (page, overlay) => {
+  const dashboard = await (await page.request.get(overlay.setBase)).text()
+  return [
+    ...new Set(
+      [
+        ...dashboard.matchAll(
+          new RegExp(`${overlay.setBase}/notifications/([^/"]+)/delete`, 'g')
+        )
+      ].map((match) => `${overlay.setBase}/notifications/${match[1]}`)
+    )
+  ]
+}
+
+const draftPagesOf = async (page, overlay, slug) => {
+  const pages = []
+  for (const notificationPath of await notificationPaths(page, overlay)) {
+    const response = await realGet(page, overlay, `${notificationPath}/${slug}`)
+    const html = await response.text()
+    if (response.status === 200 && !/Submitted/.test(html)) {
+      pages.push({ notificationPath, html })
+    }
+  }
+  return pages
+}
+
+const seededPageOf = async (page, overlay, slug, minimumFields) => {
+  for (const { notificationPath, html } of await draftPagesOf(
+    page,
+    overlay,
+    slug
+  )) {
+    const form = readForm(html)
+    if (form.fields.length >= minimumFields) {
+      return { notificationPath, form }
+    }
+  }
+  throw new Error(`No draft notification renders ${slug}`)
+}
+
+const notificationWhereRealPageRenders = async (page, overlay, slug) =>
+  (await seededPageOf(page, overlay, slug, 0)).notificationPath
+
+const readFormOf = async (
+  page,
+  overlay,
+  pageId,
+  { minimumFields = 0 } = {}
+) => {
+  const { page: row } = await (
+    await page.request.get(
+      `/tools/real-journeys/${overlay.id}/pages/${pageId}/form.json`
+    )
+  ).json()
+  const { notificationPath, form } = await seededPageOf(
+    page,
+    overlay,
+    row.slug,
+    minimumFields
+  )
+  return { form, page: row, notificationPath }
+}
+
+const pageWithHtml = async (page, html) => {
+  const copy = await page.context().newPage()
+  await copy.setContent(html)
+  return copy
+}
+
+const realPageCopy = async (page, overlay, requestPath) =>
+  pageWithHtml(page, await (await realGet(page, overlay, requestPath)).text())
+
+const continueButton = (page) =>
+  page.getByRole('button', { name: /Continue|Save|Submit/ }).first()
+
+const draftNotificationPaths = async (page, overlay, slug) =>
+  (await draftPagesOf(page, overlay, slug)).map(
+    ({ notificationPath }) => notificationPath
+  )
+
+const collapsedTextOf = (locator) =>
+  locator.evaluateAll((elements) =>
+    elements
+      .map((element) => element.textContent.replace(/\s+/g, ' ').trim())
+      .join(' | ')
+  )
+
 module.exports = {
   runCheckoutSpecThroughLightTool,
   overlaySetIds,
@@ -83,5 +207,16 @@ module.exports = {
   overlayOf,
   seedShapeCount,
   givePassword,
-  signInToOverlay
+  signInToOverlay,
+  crumbIn,
+  realGet,
+  realPost,
+  addExamples,
+  notificationWhereRealPageRenders,
+  readFormOf,
+  pageWithHtml,
+  realPageCopy,
+  continueButton,
+  draftNotificationPaths,
+  collapsedTextOf
 }

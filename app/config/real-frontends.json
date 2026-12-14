@@ -4,7 +4,15 @@
       "cloneUrl": "https://github.com/DEFRA/trade-imports-plants-frontend.git",
       "sets": {
         "high-risk-plants": {
-          "flow": "src/server/app/sets/high-risk-plants/journeys/linear/flow/flow.js"
+          "flow": "src/server/app/sets/high-risk-plants/journeys/linear/flow/flow.js",
+          "liveDataPages": [
+            "dashboard",
+            "commodities",
+            "place-of-destination",
+            "consignor-select",
+            "consignment-contact-select",
+            "notification-view"
+          ]
         }
       }
     },
@@ -12,12 +20,30 @@
       "cloneUrl": "https://github.com/DEFRA/trade-imports-animals-frontend.git",
       "sets": {
         "live-animals": {
-          "flow": "src/server/app/sets/live-animals/journeys/linear/flow/flow.js"
+          "flow": "src/server/app/sets/live-animals/journeys/linear/flow/flow.js",
+          "liveDataPages": [
+            "dashboard",
+            "commodities",
+            "transit-countries",
+            "transporters",
+            "accompanying-documents",
+            "addresses",
+            "notification-view"
+          ]
         },
         "germinal-products": {
           "flow": "src/server/app/sets/germinal-products/journeys/linear/flow/flow.js",
           "keptSeeder": "germinal-seed-notification.mjs",
-          "branch": "feat/EUDPA-854-design-release-2-1-germinal-products"
+          "branch": "feat/EUDPA-854-design-release-2-1-germinal-products",
+          "liveDataPages": [
+            "dashboard",
+            "commodities",
+            "transit-countries",
+            "transporters",
+            "accompanying-documents",
+            "addresses",
+            "notification-view"
+          ]
         }
       }
     }

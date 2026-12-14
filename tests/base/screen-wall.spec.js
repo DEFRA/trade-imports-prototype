@@ -24,8 +24,7 @@ test.describe('the screen wall and flow diagram of each real journey', () => {
         const request = await card
           .getByRole('button', { name: /Take this page/ })
           .getAttribute('data-take-request')
-        expect(request).toContain(overlay.id)
-        expect(request).toContain(row.id)
+        expect(request).toContain(`tim prototype take ${overlay.id} ${row.id}`)
         expect(request).toContain(overlay.pin)
       }
       await expect(page.locator('#flow-diagram .flow-node')).toHaveCount(

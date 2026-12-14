@@ -39,3 +39,14 @@ Run `npm run overlay:new -- <set>` (`high-risk-plants`, `live-animals` or `germi
 
 1. `npm test` and `npm run test:fit:ci` pass.
 2. A pull request that changes only `content/` runs the quick content check; one that changes anything else runs the full check, and the engine owner is asked to look.
+
+## Taking a real page
+
+Run `tim prototype take <overlay> <page>` with the prototype running to take one real page into `overlays/<set>/`. Edit its words in `overlays/<set>/pages/<page>.md`. A submit writes through to the real frontend.
+
+- `placeholders:` in `journey.yaml` names a value to post for a required field your page dropped.
+- A page that drops a field the real journey reads to choose its next page is listed under "Needs a person" on the real journey tools page (`#needs-a-person`) and in the prototype log.
+- `after:` puts a page you added after a real page.
+- `tim` writes `links: []` on a taken custom page. A new custom page you add lists the pages its template links to under `links:`.
+- A taken page keeps the real header, Back link, footer and error messages.
+- Run `tim prototype let-go <overlay> <page>` to give the page back.

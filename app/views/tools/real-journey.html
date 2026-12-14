@@ -34,6 +34,28 @@
   <div class="flow-diagram" id="flow-diagram"></div>
   <script type="application/json" id="flow-data">{{ graphJson | safe }}</script>
 
+  {% if ownPages.taken.length or ownPages.added.length or ownPages.needsPerson.length %}
+  <h2 class="govuk-heading-m">Your pages</h2>
+  {% if ownPages.taken.length %}
+  <h3 class="govuk-heading-s">Taken pages</h3>
+  <ul class="govuk-list govuk-list--bullet" id="taken-pages">
+    {% for taken in ownPages.taken %}<li>{{ taken.id }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if ownPages.added.length %}
+  <h3 class="govuk-heading-s">New pages</h3>
+  <ul class="govuk-list govuk-list--bullet" id="new-pages">
+    {% for added in ownPages.added %}<li>{{ added.id }}, after {{ added.after }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if ownPages.needsPerson.length %}
+  <h3 class="govuk-heading-s">Needs a person</h3>
+  <ul class="govuk-list govuk-list--bullet" id="needs-a-person">
+    {% for refused in ownPages.needsPerson %}<li>{{ refused.id }}: {{ refused.reason }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% endif %}
+
   <h2 class="govuk-heading-m">Pages</h2>
   <div id="take-status" class="govuk-body" role="status" aria-live="polite" data-take-status></div>
   <ol class="real-page-wall" id="screens">
@@ -42,6 +64,7 @@
       <p class="govuk-caption-s">{{ page.section }}</p>
       <h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ page.id }}</h3>
       <p class="govuk-body-s"><code>{{ page.slug }}</code></p>
+      {% if page.taken %}<p class="govuk-body-s">Taken</p>{% endif %}
       <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" data-module="take-request" data-take-request="{{ page.takeRequest }}">Take this page<span class="govuk-visually-hidden">: {{ page.id }}</span></button>
     </li>
     {% endfor %}

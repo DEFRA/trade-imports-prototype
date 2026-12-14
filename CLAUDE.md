@@ -29,5 +29,6 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 - Start each day's work on a new branch cut from the latest main.
 - Pull (`git pull --rebase origin main`) before every push.
 - If a pull shows someone else changed a page you changed, stop and ask the user before resolving it.
-- No new code outside the engine's own folders for one journey: a journey's own views go in `app/views/<journey>/` and its hooks in `app/lib/<journey>/`.
+- No new code outside the engine's own folders for one journey: a journey's own views go in `app/views/<journey>/` and its hooks in `app/lib/<journey>/`, except an overlay's taken and new custom pages, whose templates live in `overlays/<set>/views/`.
 - An overlay pin in `overlays/<set>/overlay.json` is a full 40-character commit, never a branch name. Re-pin only with `npm run overlay:new`.
+- `tim prototype take` and `let-go` write and remove a taken page's page file, base record, template and journey.yaml entry. Add placeholders and new pages in the overlay's `journey.yaml`.

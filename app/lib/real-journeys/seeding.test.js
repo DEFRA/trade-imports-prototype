@@ -96,7 +96,9 @@ describe('#seedExamples', () => {
 
     const outcome = await seedExamples({ overlay, cookieHeader: '' })
 
-    expect(outcome.seeded).toEqual([{ name: 'draft', journeyId: 'j-1' }])
+    expect(outcome.seeded).toEqual([
+      { name: 'draft', journeyId: 'j-1', submitted: false }
+    ])
     expect(outcome.setCookies).toEqual([
       `${SESSION_COOKIE}=signed-in; Path=/; HttpOnly`,
       'known-journeys=one; Path=/'

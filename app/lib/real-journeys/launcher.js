@@ -46,13 +46,14 @@ const startFrontend = ({ overlay, prepared, port }) => {
   return child
 }
 
-const recordOf = ({ overlay, prepared, port }) => ({
+const recordOf = ({ overlay, prepared, port, overlaysDir }) => ({
   id: overlay.id,
   frontend: overlay.frontend,
   set: overlay.set,
   pin: overlay.pin,
   homepage: overlay.homepage,
   setBase: setBaseOf(overlay.set),
+  overlaysDir,
   port,
   checkoutDir: prepared.checkoutDir,
   inventoryFile: prepared.inventoryFile,
@@ -69,7 +70,13 @@ const failureRecordOf = (overlay) => ({
   error: overlay.error
 })
 
-const startOverlay = async ({ overlay, registry, cacheRoot, distUrl }) => {
+const startOverlay = async ({
+  overlay,
+  registry,
+  cacheRoot,
+  distUrl,
+  overlaysDir
+}) => {
   if (overlay.error) {
     return { record: failureRecordOf(overlay) }
   }
@@ -83,7 +90,10 @@ const startOverlay = async ({ overlay, registry, cacheRoot, distUrl }) => {
     const port = await pickFreePort()
     const child = startFrontend({ overlay, prepared, port })
     await waitUntilAnswering(port)
-    return { record: recordOf({ overlay, prepared, port }), child }
+    return {
+      record: recordOf({ overlay, prepared, port, overlaysDir }),
+      child
+    }
   } catch (error) {
     console.warn(`Overlay ${overlay.id} did not start`, error)
     return { record: failureRecordOf({ ...overlay, error: error.message }) }

@@ -6,7 +6,7 @@ The kit writes the file in place. A request that reads it mid-write (the map pag
 
 Saving also reads every other session file and deletes the ones it cannot parse, which catches sessions mid-write the same way.
 
-Requests the pass-through sends on to a real frontend leave the Kit's session data unchanged, apart from the current overlay. The pass-through reloads the stored session before it proxies, so the Kit's automatic storing of request data cannot write into it.
+A proxied request changes only the current overlay and, after a POST on a page a new page follows, the held target under `overlayAnswers`. The pass-through reloads the stored session before it proxies, so the Kit's automatic storing of request data cannot write into it.
 
 ## What `AtomicFileStore` changes
 
@@ -18,3 +18,7 @@ Requests the pass-through sends on to a real frontend leave the Kit's session da
 ## Why it replaces `set` on the kit's class
 
 The kit builds its store inside its own session setup and takes no store class, so `useAtomicFileStore()` puts `AtomicFileStore`'s `set` on the kit's `FileStore`. `app/routes.js` calls it before the first request.
+
+## Taken pages
+
+Answers a taken page keeps only in the prototype, and the real page a new page holds back, are stored in the session under `overlayAnswers[overlayId][journeyId]` as `{ answers, heldTarget }`.

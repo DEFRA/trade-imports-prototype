@@ -44,3 +44,46 @@ describe('#routeRequest', () => {
     expect(routeRequest({ path: requestPath, overlays })).toBeNull()
   })
 })
+
+describe('#routeRequest own pages', () => {
+  const ownPages = () => ({
+    taken: [{ id: 'commodity-details', slug: 'commodities/details' }],
+    added: [{ id: 'extra-question' }]
+  })
+  const notification = '/high-risk-plants/notifications/n1'
+
+  it('sends a taken slug, even one with a slash, to the taken page with its journey id', () => {
+    expect(
+      routeRequest({
+        path: `${notification}/commodities/details`,
+        overlays,
+        ownPages
+      })
+    ).toEqual({
+      overlay: plants,
+      via: 'taken-page',
+      page: { id: 'commodity-details', slug: 'commodities/details' },
+      journeyId: 'n1'
+    })
+  })
+
+  it('sends a new page id to the new page', () => {
+    expect(
+      routeRequest({
+        path: `${notification}/extra-question`,
+        overlays,
+        ownPages
+      })
+    ).toMatchObject({ via: 'new-page', journeyId: 'n1' })
+  })
+
+  it('sends any other path under the set base to the pass-through', () => {
+    expect(
+      routeRequest({
+        path: `${notification}/arrival-status`,
+        overlays,
+        ownPages
+      })
+    ).toEqual({ overlay: plants, via: 'set-base' })
+  })
+})

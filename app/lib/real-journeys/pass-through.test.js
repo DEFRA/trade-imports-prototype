@@ -1,66 +1,20 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { createPassThrough } from './pass-through'
 
-const {
-  express,
-  expressSession,
-  autoStoreData
-} = require('../../../test-support/kit-dependencies')
 const {
   startStandInRealFrontend,
   SET_COOKIES
 } = require('../../../test-support/stand-in-real-frontend')
+const {
+  startKitLikeApp,
+  browserAt
+} = require('../../../test-support/kit-session-app')
+const path = require('path')
+const {
+  writeOverlayFolder,
+  radiosMarkdown
+} = require('../../../test-support/overlay-folder')
 
 const closers = []
-
-const startKitLikeApp = async (overlays) => {
-  const app = express()
-  app.use(
-    expressSession({ secret: 'test', resave: false, saveUninitialized: true })
-  )
-  app.use(express.json())
-  app.use(express.urlencoded({ extended: true }))
-  app.use(autoStoreData)
-  app.get('/kit/data', (req, res) =>
-    res.json({
-      data: req.session.data,
-      currentOverlayId: req.session.currentOverlayId
-    })
-  )
-  app.use(createPassThrough(() => overlays))
-  const server = await new Promise((resolve) => {
-    const listening = app.listen(0, '127.0.0.1', () => resolve(listening))
-  })
-  closers.push(() => new Promise((done) => server.close(done)))
-  return `http://127.0.0.1:${server.address().port}`
-}
-
-const browserAt = (origin) => {
-  let cookie = ''
-  const call = async (path, init = {}) => {
-    const response = await fetch(`${origin}${path}`, {
-      redirect: 'manual',
-      ...init,
-      headers: { ...init.headers, cookie }
-    })
-    const sessionCookie = response.headers
-      .getSetCookie()
-      .find((entry) => entry.startsWith('connect.sid'))
-    if (sessionCookie) {
-      cookie = sessionCookie.split(';')[0]
-    }
-    return response
-  }
-  return {
-    get: call,
-    post: (path, body, contentType) =>
-      call(path, {
-        method: 'POST',
-        body,
-        headers: { 'content-type': contentType }
-      })
-  }
-}
 
 const setUp = async () => {
   const frontend = await startStandInRealFrontend()
@@ -70,7 +24,9 @@ const setUp = async () => {
     setBase: '/high-risk-plants',
     port: frontend.port
   }
-  return { frontend, overlay, origin: await startKitLikeApp([overlay]) }
+  const app = await startKitLikeApp([overlay])
+  closers.push(app.close)
+  return { frontend, overlay, origin: app.origin }
 }
 
 const echoed = async (response) => {
@@ -216,5 +172,40 @@ describe('#createPassThrough Kit session data', () => {
       data: {},
       currentOverlayId: 'high-risk-plants'
     })
+  })
+})
+
+describe('#createPassThrough own pages', () => {
+  it('answers a GET with no inventory warning when the inventory file is missing', async () => {
+    const frontend = await startStandInRealFrontend()
+    closers.push(() => frontend.close())
+    const overlaysDir = writeOverlayFolder({
+      set: 'high-risk-plants',
+      entries: [
+        {
+          id: 'arrival-status',
+          yaml: 'field: arrivalStatus',
+          markdown: radiosMarkdown('Taken', 'arrivalStatus', ['a', 'b'])
+        }
+      ]
+    })
+    const overlay = {
+      id: 'high-risk-plants',
+      setBase: '/high-risk-plants',
+      port: frontend.port,
+      overlaysDir,
+      inventoryFile: path.join(overlaysDir, 'missing-inventory.json')
+    }
+    const app = await startKitLikeApp([overlay])
+    closers.push(app.close)
+
+    const response = await browserAt(app.origin).get('/high-risk-plants/page')
+
+    expect(response.status).toBe(200)
+    expect(
+      console.warn.mock.calls.filter(([message]) =>
+        String(message).includes('inventory')
+      )
+    ).toEqual([])
   })
 })

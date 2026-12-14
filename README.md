@@ -76,11 +76,11 @@ template provides both tools in a wrapper that runs on the Core Delivery Platfor
 
 ```bash
 npm install
-npm run dev     # prepares and starts each pinned real frontend, then the prototype on http://localhost:3000
+npm run dev     # prepares and starts each pinned real frontend, then the prototype on http://localhost:3000; serves taken and new pages from overlays/<set>/ with no restart
 npm test        # Vitest: the engine's unit tests
 npm run test:fit:ci   # Playwright: every spec in tests/e2e, on PORT (default 3054)
 npm run test:production   # the published image's password challenge, on port 3056
-npm run test:base         # the pinned real frontends behind the prototype, on port 3057
+npm run test:base         # the pinned real frontends behind the prototype, on port 3057; serves taken and new pages from a copy in .tmp/base-overlays
 npm run test:image        # builds the image and opens a real journey in it, on port 3058
 npm run overlay:new -- <set>   # pins a real journey at its latest commit
 npm run dev:kit-only      # the prototype alone, with no real frontends

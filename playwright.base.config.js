@@ -4,6 +4,17 @@ const {
   productionWebServerEnv
 } = require('./tests/production-server')
 
+const {
+  BASE_OVERLAYS_DIR,
+  copyOverlayManifests
+} = require('./tests/base/overlays-copy')
+const { keepMacAwakeWhile } = require('./tests/base/keep-awake')
+
+if (!process.env.TEST_WORKER_INDEX) {
+  copyOverlayManifests()
+  keepMacAwakeWhile(process.pid)
+}
+
 const PORT = process.env.PORT || '3057'
 const BASE_URL = `http://localhost:${PORT}`
 
@@ -17,7 +28,7 @@ module.exports = defineConfig({
   use: { baseURL: BASE_URL },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm start',
+    command: `npm start -- --overlays ${BASE_OVERLAYS_DIR}`,
     url: `${BASE_URL}/manage-prototype/password`,
     env: productionWebServerEnv(PORT),
     reuseExistingServer: false,

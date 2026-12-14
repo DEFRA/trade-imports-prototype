@@ -2,7 +2,11 @@ const fs = require('fs')
 const path = require('path')
 import { describe, it, expect, afterEach } from 'vitest'
 const { trackTempDirs } = require('../../../test-support/content-folder')
-const { readNavigation, buildFlowGraph } = require('./inventory')
+const {
+  readNavigation,
+  buildFlowGraph,
+  takeRequestFor
+} = require('./inventory')
 
 const { tempDir, removeAll } = trackTempDirs()
 const checkoutWithFlow = (flowSource) => {
@@ -60,5 +64,17 @@ describe('#buildFlowGraph', () => {
       ['a', 'b', true],
       ['b', 'c', true]
     ])
+  })
+})
+
+describe('#takeRequestFor', () => {
+  it('names the tim take command with the set and the page id', () => {
+    const request = takeRequestFor(
+      { overlayId: 'high-risk-plants', pin: 'abc' },
+      { id: 'origin', slug: 'origin' }
+    )
+
+    expect(request).toContain('tim prototype take high-risk-plants origin')
+    expect(request).toContain('abc')
   })
 })

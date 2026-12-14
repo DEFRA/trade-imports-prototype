@@ -4,6 +4,9 @@ const {
 } = require('http-proxy-middleware')
 const { routeRequest } = require('./request-router')
 const { redirectAfterSignIn } = require('./sign-in-redirect')
+const { ownPagesOf } = require('./overlay-pages')
+const { redirectForNewPage } = require('./new-page-redirect')
+const { serveOwnPage, sessionEntryOf } = require('./taken-page-handler')
 
 const reloadStoredSession = (req) =>
   new Promise((resolve, reject) => {
@@ -32,6 +35,37 @@ const rewriteSignInRedirect = (overlay) => (proxyRes, req) => {
   }
 }
 
+const rewriteNewPageRedirect = (overlay) => (proxyRes, req) => {
+  if (req.method !== 'POST' || !proxyRes.headers.location) {
+    return
+  }
+  const redirect = redirectForNewPage({
+    overlay,
+    added: ownPagesOf(overlay).added,
+    method: req.method,
+    path: req.path,
+    location: proxyRes.headers.location
+  })
+  if (!redirect) {
+    return
+  }
+  sessionEntryOf(req, overlay, redirect.journeyId).heldTarget =
+    redirect.heldTarget
+  console.log(
+    `Overlay ${overlay.id}: ${req.path} sent notification ${redirect.journeyId} to new page ${redirect.newPage.id} before ${redirect.heldTarget}`
+  )
+  proxyRes.headers.location = redirect.location
+}
+
+const rewriteRedirects = (overlay) => {
+  const rewrites = [
+    rewriteSignInRedirect(overlay),
+    rewriteNewPageRedirect(overlay)
+  ]
+  return (proxyRes, req) =>
+    rewrites.forEach((rewrite) => rewrite(proxyRes, req))
+}
+
 const answerBadGateway = (overlay) => (error, req, res) => {
   console.warn(
     `Overlay ${overlay.id} could not be reached for ${req.path}`,
@@ -50,7 +84,7 @@ const proxyTo = (overlay) =>
     target: `http://127.0.0.1:${overlay.port}`,
     on: {
       proxyReq: fixRequestBody,
-      proxyRes: rewriteSignInRedirect(overlay),
+      proxyRes: rewriteRedirects(overlay),
       error: answerBadGateway(overlay)
     }
   })
@@ -63,11 +97,12 @@ const createPassThrough = (runningOverlays) => {
     }
     return proxies.get(overlay.id)
   }
-  return async (req, res, next) => {
+  const passThrough = async (req, res, next) => {
     const route = routeRequest({
       path: req.path,
       overlays: runningOverlays(),
-      currentOverlayId: req.session?.currentOverlayId
+      currentOverlayId: req.session?.currentOverlayId,
+      ownPages: ownPagesOf
     })
     if (!route) {
       next()
@@ -79,7 +114,18 @@ const createPassThrough = (runningOverlays) => {
       )
     }
     await prepareProxiedRequestSession(req, route.overlay)
+    if (route.via === 'taken-page' || route.via === 'new-page') {
+      await serveOwnPage(req, res, route, route.overlay)
+      return
+    }
     proxyFor(route.overlay)(req, res, next)
+  }
+  return async (req, res, next) => {
+    try {
+      await passThrough(req, res, next)
+    } catch (error) {
+      next(error)
+    }
   }
 }
 

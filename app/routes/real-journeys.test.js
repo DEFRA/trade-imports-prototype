@@ -44,10 +44,23 @@ afterEach(async () => {
   vi.unstubAllEnvs()
 })
 
-describe('inventory of an overlay', () => {
+const overlayOwningPages = (inventoryFile) => {
+  const overlaysDir = tempDir('overlays')
+  fs.mkdirSync(path.join(overlaysDir, 'a-set'))
+  fs.writeFileSync(
+    path.join(overlaysDir, 'a-set', 'journey.yaml'),
+    'id: a-set\nname: a-set\nstart: x\npages:\n  - id: x\n'
+  )
+  return overlayWith(inventoryFile, { overlaysDir })
+}
+
+describe.each([
+  { owner: 'an overlay', overlayOf: overlayWith },
+  { owner: 'an overlay that owns pages', overlayOf: overlayOwningPages }
+])('inventory of $owner', ({ overlayOf }) => {
   it('answers 404 when the inventory file is missing', async () => {
     const origin = await startApp([
-      overlayWith(path.join(tempDir('inventory'), 'missing.json'))
+      overlayOf(path.join(tempDir('inventory'), 'missing.json'))
     ])
 
     const response = await fetch(`${origin}/tools/real-journeys/a-set`)
@@ -58,7 +71,7 @@ describe('inventory of an overlay', () => {
   it('answers 502 when the inventory file is corrupt', async () => {
     const inventoryFile = path.join(tempDir('inventory'), 'corrupt.json')
     fs.writeFileSync(inventoryFile, '{ not json')
-    const origin = await startApp([overlayWith(inventoryFile)])
+    const origin = await startApp([overlayOf(inventoryFile)])
 
     const page = await fetch(`${origin}/tools/real-journeys/a-set`)
     const json = await fetch(

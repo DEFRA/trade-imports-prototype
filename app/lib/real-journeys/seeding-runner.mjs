@@ -48,7 +48,7 @@ const seedShape = async ({ seeder, client, name, shape }) => {
       cause: error
     })
   }
-  return { name, journeyId }
+  return { name, journeyId, submitted: Boolean(shape.submit) }
 }
 
 const seeder = await import(pathToFileURL(seederFile).href)

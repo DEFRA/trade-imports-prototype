@@ -6,6 +6,8 @@ Playwright tests for the prototype: the app starts, every journey's first page l
 
 `npm run test:base` starts the prototype in production mode (port 3057) with each pinned frontend behind it. `npm run test:image` builds the Docker image and runs it (port 3058). Both need `git` and network access, and the first run prepares each pin. The tables under [What the specs cover](#what-the-specs-cover) say what each spec checks.
 
+On a Mac, `npm run test:base` stops the machine sleeping until the run ends (`caffeinate -s -i`). A Mac left to idle sleep pauses the prototype, every real frontend and the browser together, so a run left unattended stalls for as long as each sleep lasts, and a real frontend that is starting when the Mac sleeps misses its start deadline.
+
 ## Running the tests
 
 ```bash
@@ -44,16 +46,22 @@ The first time, install the browser with `npx playwright install chromium`.
 
 The real frontends' specs run with `npm run test:base` (`tests/base/`, port 3057) and `npm run test:image` (`tests/image/`, port 3058):
 
-| Spec                                 | What it checks                                                                                                  |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
-| `base/password-and-loopback.spec.js` | Every path to a real frontend asks for the password first, and each frontend refuses the machine's own address  |
-| `base/pass-through.spec.js`          | The frontend's health, assets, refused answers and saved answers come back through the prototype                |
-| `base/sign-in.spec.js`               | Stub sign-in lands on each overlay's own dashboard                                                              |
-| `base/examples.spec.js`              | Adding examples lists them for the participant who added them and for nobody else                               |
-| `base/screen-wall.spec.js`           | Each overlay's tools page has one card per page of its navigation, a take action and a flow diagram             |
-| `base/plants-smoke.spec.js`          | The pinned plants frontend's own journey smoke passes through the prototype                                     |
-| `base/germinal-walk.spec.js`         | The germinal journey runs from sign-in to confirmation with an uploaded document                                |
-| `image/image.spec.js`                | The built image asks for the password, opens the plants dashboard, and keeps every frontend off its own address |
+| Spec                                 | What it checks                                                                                                                                                          |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `base/password-and-loopback.spec.js` | Every path to a real frontend asks for the password first, and each frontend refuses the machine's own address                                                          |
+| `base/pass-through.spec.js`          | The frontend's health, assets, refused answers and saved answers come back through the prototype                                                                        |
+| `base/sign-in.spec.js`               | Stub sign-in lands on each overlay's own dashboard                                                                                                                      |
+| `base/examples.spec.js`              | Adding examples lists them for the participant who added them and for nobody else                                                                                       |
+| `base/screen-wall.spec.js`           | Each overlay's tools page has one card per page of its navigation, a take action and a flow diagram                                                                     |
+| `base/plants-smoke.spec.js`          | The pinned plants frontend's own journey smoke passes through the prototype                                                                                             |
+| `base/germinal-walk.spec.js`         | The germinal journey runs from sign-in to confirmation with an uploaded document                                                                                        |
+| `base/take-a-page.spec.js`           | A taken page shows the designer's heading in the real header, footer, stylesheets and Back link, is listed as taken, and returns the real page once let go              |
+| `base/write-through.spec.js`         | A taken page of each kind moves on to the page the real page moves on to, and shows the real error messages in its own error summary                                    |
+| `base/placeholders.spec.js`          | A dropped required field gets its stated placeholder, a dropped gate-read field is listed under needs a person, and Kit-only answers stay out of the real check answers |
+| `base/added-page.spec.js`            | A new page sits after a real page, is listed as new, and sends the participant on to the page the real page named                                                       |
+| `image/image.spec.js`                | The built image asks for the password, opens the plants dashboard, and keeps every frontend off its own address                                                         |
+
+The four taken-page and new-page base specs write their pages into a copy under `.tmp/base-overlays`, never into `overlays/`.
 
 Every page `smoke.spec.js` opens is also checked with axe. `npm run test:production` runs `tests/production/` against the published image's settings, on port 3056.
 

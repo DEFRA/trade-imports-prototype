@@ -8,6 +8,9 @@ const {
 } = require('../lib/real-journeys/inventory')
 const { runningOverlays } = require('../lib/real-journeys/runtime-record')
 const { seedExamples } = require('../lib/real-journeys/seeding')
+const { ownPagesOf } = require('../lib/real-journeys/overlay-pages')
+const { readSeededPageForm } = require('../lib/real-journeys/page-form')
+const { readRegistry, setOf } = require('../lib/real-journeys/registry')
 
 const overlayNamed = (req) =>
   runningOverlays().find((overlay) => overlay.id === req.params.overlay)
@@ -24,9 +27,10 @@ const loadInventory = (overlay) => {
   }
 }
 
-const pageViewsOf = (overlay, rows) =>
+const pageViewsOf = (overlay, rows, ownPages) =>
   rows.map((row) => ({
     ...row,
+    taken: ownPages.taken.some(({ id }) => id === row.id),
     takeRequest: takeRequestFor(
       { overlayId: overlay.id, pin: overlay.pin },
       row
@@ -60,14 +64,16 @@ router.get('/tools/real-journeys/:overlay', (req, res) => {
     answerNotFound(res)
     return
   }
-  answerWithInventory(res, loadInventory(overlay), (rows) =>
+  answerWithInventory(res, loadInventory(overlay), (rows) => {
+    const ownPages = ownPagesOf(overlay)
     res.render('tools/real-journey', {
       overlay,
-      pages: pageViewsOf(overlay, rows),
+      pages: pageViewsOf(overlay, rows, ownPages),
+      ownPages,
       layoutLibraryPath: LAYOUT_LIBRARY_PATH,
       graphJson: JSON.stringify(diagramGraphsOf(rows)).replace(/</g, '\\u003c')
     })
-  )
+  })
 })
 
 router.get('/tools/real-journeys/:overlay/inventory.json', (req, res) => {
@@ -79,6 +85,43 @@ router.get('/tools/real-journeys/:overlay/inventory.json', (req, res) => {
   answerWithInventory(res, loadInventory(overlay), (rows) => res.json(rows))
 })
 
+router.get(
+  '/tools/real-journeys/:overlay/pages/:page/form.json',
+  async (req, res) => {
+    const overlay = overlayNamed(req)
+    const row = overlay
+      ? loadInventory(overlay).rows?.find(({ id }) => id === req.params.page)
+      : undefined
+    if (!row || !overlay.seeds) {
+      answerNotFound(res)
+      return
+    }
+    try {
+      const outcome = await readSeededPageForm({ overlay, row, seedExamples })
+      if (outcome.refusal) {
+        res.status(422).json(outcome.refusal)
+        return
+      }
+      res.json({
+        overlay: overlay.id,
+        set: overlay.set,
+        pin: overlay.pin,
+        checkoutDir: overlay.checkoutDir,
+        flow: setOf(readRegistry(), overlay.frontend, overlay.set).flow,
+        page: { id: row.id, slug: row.slug },
+        seeded: outcome.seeded,
+        form: outcome.form
+      })
+    } catch (error) {
+      console.warn(
+        `Reading the form of ${req.params.page} for overlay ${overlay.id} failed`,
+        error
+      )
+      answerFailure(res, `The form of ${req.params.page} could not be read`)
+    }
+  }
+)
+
 router.post('/tools/real-journeys/:overlay/seed', async (req, res) => {
   const overlay = overlayNamed(req)
   if (!overlay?.seeds) {
@@ -89,7 +132,7 @@ router.post('/tools/real-journeys/:overlay/seed', async (req, res) => {
   try {
     outcome = await seedExamples({ overlay, cookieHeader: req.headers.cookie })
   } catch (error) {
-    console.error(`Seeding overlay ${overlay.id} did not run`, error)
+    console.warn(`Seeding overlay ${overlay.id} did not run`, error)
     answerFailure(res, `Seeding overlay ${overlay.id} did not run`)
     return
   }
