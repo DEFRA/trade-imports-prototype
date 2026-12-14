@@ -9,7 +9,7 @@ const { runningOverlays } = require('../lib/real-journeys/runtime-record')
 const { seedExamples } = require('../lib/real-journeys/seeding')
 const {
   kitOnlyNamesOf,
-  readableInventoryRows,
+  readInventory,
   ownPagesOf
 } = require('../lib/real-journeys/overlay-pages')
 const { ledgerPageOf } = require('../lib/real-journeys/ledger-page')
@@ -21,7 +21,7 @@ const overlayNamed = (req) =>
 
 const takeableRowOf = (overlay, pageId) => {
   const hub = hubOf(readRegistry(), overlay.frontend, overlay.set)
-  return [...(readableInventoryRows(overlay).rows ?? []), hub].find(
+  return [...(readInventory(overlay).rows ?? []), hub].find(
     ({ id }) => id === pageId
   )
 }
@@ -63,7 +63,7 @@ router.get('/tools/real-journeys/:overlay', (req, res) => {
     answerNotFound(res)
     return
   }
-  answerWithInventory(res, readableInventoryRows(overlay), (rows) => {
+  answerWithInventory(res, readInventory(overlay), (rows) => {
     const ownPages = ownPagesOf(overlay)
     res.render('tools/real-journey', {
       overlay,
@@ -81,9 +81,7 @@ router.get('/tools/real-journeys/:overlay/inventory.json', (req, res) => {
     answerNotFound(res)
     return
   }
-  answerWithInventory(res, readableInventoryRows(overlay), (rows) =>
-    res.json(rows)
-  )
+  answerWithInventory(res, readInventory(overlay), (rows) => res.json(rows))
 })
 
 router.get('/tools/real-journeys/:overlay/status.json', (req, res) => {

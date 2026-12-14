@@ -1,6 +1,6 @@
 const fs = require('fs')
 const path = require('path')
-const { overlaysDirOf, readableInventoryRows } = require('./overlay-pages')
+const { overlaysDirOf, readInventory } = require('./overlay-pages')
 const { notificationPageOf } = require('./notification-path')
 const { isRedirectStatus } = require('./real-frontend-request')
 const { readRegistry, normalGetBranchesOf } = require('./registry')
@@ -161,7 +161,7 @@ const recordResponse = ({
   }
   const event = classifyResponse({
     overlay,
-    rows: readableInventoryRows(overlay).rows ?? [],
+    rows: readInventory(overlay).rows ?? [],
     normalBranches: normalGetBranchesOf(
       readRegistry(),
       overlay.frontend,

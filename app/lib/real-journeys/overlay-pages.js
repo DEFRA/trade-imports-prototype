@@ -232,7 +232,7 @@ const readOverlayPages = ({ overlay, overlaysDir, inventoryRows }) => {
 
 const overlaysDirOf = (overlay) => overlay.overlaysDir ?? OVERLAYS_DIR
 
-const readableInventoryRows = (overlay) => {
+const readInventory = (overlay) => {
   try {
     return { rows: JSON.parse(fs.readFileSync(overlay.inventoryFile, 'utf8')) }
   } catch (error) {
@@ -253,7 +253,7 @@ const ownPagesOf = (overlay) => {
   if (!fs.existsSync(path.join(overlaysDir, overlay.id, 'journey.yaml'))) {
     return emptyPages()
   }
-  const { rows: inventoryRows } = readableInventoryRows(overlay)
+  const { rows: inventoryRows } = readInventory(overlay)
   if (!inventoryRows) {
     return emptyPages()
   }
@@ -262,7 +262,7 @@ const ownPagesOf = (overlay) => {
 
 module.exports = {
   readOverlayPages,
-  readableInventoryRows,
+  readInventory,
   realControlNames,
   kitOnlyNamesOf,
   ownPagesOf,
