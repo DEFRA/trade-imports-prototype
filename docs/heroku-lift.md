@@ -405,9 +405,11 @@ How the two journeys split the behaviour:
 `npm run walkthrough` walks the latest Heroku version from its demo start route and cites the walk here. The route is the version's entry in `heroku.json` `demoStartPaths`, set by hand, and the walk's trace set is in the folder named in the table.
 
 <!-- walkthrough:heroku:start -->
-| Version | Start route | Outcome | Pages reached | Trace set |
-| --- | --- | --- | --- | --- |
-| design-release-2.1 | `transporter-redesign-start` | walked | 12 | `heroku-f6dd01f` |
+
+| Version            | Start route                  | Outcome | Pages reached | Trace set        |
+| ------------------ | ---------------------------- | ------- | ------------- | ---------------- |
+| design-release-2.1 | `transporter-redesign-start` | walked  | 12            | `heroku-f6dd01f` |
+
 <!-- walkthrough:heroku:end -->
 
 ## Lifting again
