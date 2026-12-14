@@ -301,3 +301,37 @@ describe('#createPassThrough ledger', () => {
     ])
   })
 })
+
+describe('#createPassThrough answers mirror', () => {
+  const page = '/high-risk-plants/notifications/n1/arrival-details'
+  const FORM = 'application/x-www-form-urlencoded'
+
+  it('copies the answers of a proxied POST the real service accepted into the notification mirror and leaves the Kit session data as it was', async () => {
+    const { origin } = await setUp()
+    const browser = browserAt(origin)
+    await browser.get('/kit/data?country=Spain')
+
+    await browser.post(
+      page,
+      'arrivalStatus=already-arrived&crumb=token&action=continue',
+      FORM
+    )
+    const afterwards = await (await browser.get('/kit/data')).json()
+
+    expect(afterwards.data).toEqual({ country: 'Spain' })
+    expect(afterwards.overlayAnswers['high-risk-plants'].n1.mirror).toEqual({
+      arrivalStatus: 'already-arrived'
+    })
+  })
+
+  it('copies nothing from a proxied POST the real service refused', async () => {
+    const { origin } = await setUp()
+    const browser = browserAt(origin)
+
+    const refused = await browser.post(page, 'crumb=token&unrelated=x', FORM)
+    const afterwards = await (await browser.get('/kit/data')).json()
+
+    expect(refused.status).toBe(400)
+    expect(afterwards.overlayAnswers).toBeUndefined()
+  })
+})

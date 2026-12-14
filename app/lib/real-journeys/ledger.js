@@ -2,6 +2,7 @@ const fs = require('fs')
 const path = require('path')
 const { overlaysDirOf, readableInventoryRows } = require('./overlay-pages')
 const { notificationPageOf } = require('./notification-path')
+const { isRedirectStatus } = require('./real-frontend-request')
 const { readRegistry, normalGetBranchesOf } = require('./registry')
 
 const LEDGER_FILE = 'ledger.json'
@@ -13,7 +14,7 @@ const isRefusedAnswer = ({ method, status }) =>
   method === 'POST' && status >= 400 && status < 500
 
 const isRedirectOnGet = ({ method, status }) =>
-  method === 'GET' && status >= 300 && status < 400
+  method === 'GET' && isRedirectStatus(status)
 
 const isLedgerResponse = (response) =>
   isRefusedAnswer(response) || isRedirectOnGet(response)
@@ -160,7 +161,7 @@ const recordResponse = ({
   }
   const event = classifyResponse({
     overlay,
-    rows: readableInventoryRows(overlay) ?? [],
+    rows: readableInventoryRows(overlay).rows ?? [],
     normalBranches: normalGetBranchesOf(
       readRegistry(),
       overlay.frontend,

@@ -79,6 +79,7 @@ const takenPageOf = ({ page, record, raw, overlaysDir }) => {
     taken: {
       id: page.id,
       slug: record.page.slug,
+      location: record.page.location,
       page,
       record,
       shownNames,
@@ -233,13 +234,13 @@ const overlaysDirOf = (overlay) => overlay.overlaysDir ?? OVERLAYS_DIR
 
 const readableInventoryRows = (overlay) => {
   try {
-    return JSON.parse(fs.readFileSync(overlay.inventoryFile, 'utf8'))
+    return { rows: JSON.parse(fs.readFileSync(overlay.inventoryFile, 'utf8')) }
   } catch (error) {
     console.warn(
-      `Overlay ${overlay.id}: could not read its inventory ${overlay.inventoryFile}, so it owns no pages`,
+      `Overlay ${overlay.id}: could not read its inventory ${overlay.inventoryFile}`,
       error
     )
-    return null
+    return { missing: error.code === 'ENOENT' }
   }
 }
 
@@ -252,7 +253,7 @@ const ownPagesOf = (overlay) => {
   if (!fs.existsSync(path.join(overlaysDir, overlay.id, 'journey.yaml'))) {
     return emptyPages()
   }
-  const inventoryRows = readableInventoryRows(overlay)
+  const { rows: inventoryRows } = readableInventoryRows(overlay)
   if (!inventoryRows) {
     return emptyPages()
   }

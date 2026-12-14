@@ -23,10 +23,23 @@ const frontendKeyOfSet = (registry, setId) =>
 const normalGetBranchesOf = (registry, frontendKey, setId) =>
   setOf(registry, frontendKey, setId)?.normalGetBranches ?? []
 
+const hubOf = (registry, frontendKey, setId) =>
+  setOf(registry, frontendKey, setId)?.hub ?? {
+    id: 'hub',
+    slug: '',
+    location: 'notification'
+  }
+
+const isLiveDataPage = (registry, frontendKey, setId, pageId) =>
+  (setOf(registry, frontendKey, setId)?.liveDataPages ?? []).includes(pageId) ||
+  pageId === hubOf(registry, frontendKey, setId).id
+
 module.exports = {
   readRegistry,
   frontendOf,
   setOf,
   frontendKeyOfSet,
-  normalGetBranchesOf
+  normalGetBranchesOf,
+  isLiveDataPage,
+  hubOf
 }

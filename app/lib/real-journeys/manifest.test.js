@@ -53,6 +53,19 @@ describe('#listOverlays', () => {
     ])
   })
 
+  it('reads research mode on from a manifest that sets it and off from one that does not', () => {
+    const base = { frontend: 'plants', set: 'high-risk-plants', pin: FULL_PIN }
+    const dir = overlaysWith({
+      'a-researching': { ...base, researchMode: true },
+      'b-ordinary': { ...base, set: 'other' }
+    })
+
+    const [researching, ordinary] = listOverlays(registry, dir)
+
+    expect(researching.researchMode).toBe(true)
+    expect(ordinary.researchMode).toBeUndefined()
+  })
+
   it.each(['main', 'latest', 'feat/some-branch', 'abc1234'])(
     'refuses the pin %s naming the folder and the pin',
     (pin) => {

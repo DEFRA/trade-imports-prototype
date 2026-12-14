@@ -81,4 +81,29 @@ describe('#readSeededPageForm', () => {
       })
     ).rejects.toThrow('seeded no unsubmitted notification')
   })
+
+  it.each([
+    ['dashboard', { id: 'dashboard', slug: '' }, '/high-risk-plants'],
+    [
+      'hub',
+      { id: 'hub', slug: '', location: 'notification' },
+      '/high-risk-plants/notifications/n1'
+    ]
+  ])(
+    'reads the form of the %s at the path it is served at',
+    async (_, row, servedPath) => {
+      const overlay = await overlayOf()
+
+      const outcome = await readSeededPageForm({
+        overlay,
+        row,
+        seedExamples: seeder([
+          { name: 'draft', journeyId: 'n1', submitted: false }
+        ])
+      })
+
+      expect(outcome.form.fields[0].name).toBe('arrivalStatus')
+      expect(frontends[0].journeyPage.gets).toEqual([servedPath])
+    }
+  )
 })

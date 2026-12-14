@@ -121,6 +121,24 @@ const overlayWithPages = ({ temp, entries, files = {}, pin }) => {
   return { id: 'high-risk-plants', pin, overlaysDir, inventoryFile }
 }
 
+/**
+ * A checkout folder with the prototype's govuk-frontend under
+ * `node_modules` and an `inventory.json` of `inventoryRows`, tracked in
+ * `tempDirs` for removal. Returns `{ checkoutDir, inventoryFile }`.
+ */
+const checkoutWithGovukFrontend = ({ tempDirs, inventoryRows }) => {
+  const checkoutDir = makeTempDir('checkout')
+  tempDirs.push(checkoutDir)
+  fs.mkdirSync(path.join(checkoutDir, 'node_modules'))
+  fs.symlinkSync(
+    path.dirname(require.resolve('govuk-frontend/package.json')),
+    path.join(checkoutDir, 'node_modules', 'govuk-frontend')
+  )
+  const inventoryFile = path.join(checkoutDir, 'inventory.json')
+  fs.writeFileSync(inventoryFile, JSON.stringify(inventoryRows))
+  return { checkoutDir, inventoryFile }
+}
+
 module.exports = {
   writeOverlayFolder,
   radiosMarkdown,
@@ -129,5 +147,6 @@ module.exports = {
   requirementsCitingReq1,
   overlayWithPages,
   writeFileIn,
+  checkoutWithGovukFrontend,
   journeyYamlOf
 }

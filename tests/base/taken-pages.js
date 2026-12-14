@@ -130,15 +130,27 @@ const entryOf = (kind, form, id, setId) => {
  * form the prototype's form route read: the page file, base record,
  * journey entry and, for a page with a date or mixed controls, a template.
  */
-const takePage = ({ setId, form, page, heading, fields, placeholders }) => {
-  const kind = pageKindOf(form)
+const takePage = ({
+  setId,
+  form,
+  page,
+  heading,
+  fields,
+  placeholders,
+  template
+}) => {
+  const kind = template ? 'custom' : pageKindOf(form)
   writeInOverlay(
     setId,
     `pages/${page.id}.md`,
     markdownOf(frontmatterOf(kind, form), heading)
   )
   if (kind === 'custom') {
-    writeInOverlay(setId, `views/${page.id}.html`, customTemplateOf(form))
+    writeInOverlay(
+      setId,
+      `views/${page.id}.html`,
+      template ?? customTemplateOf(form)
+    )
   }
   writeInOverlay(
     setId,
@@ -180,6 +192,23 @@ const addNewPage = ({ setId, id, after, heading, field, options }) => {
   addJourneyEntry(setId, { id, field, after })
 }
 
+const writeManifestWith = (setId, change) => {
+  const file = path.join(overlayFolder(setId), 'overlay.json')
+  const manifest = JSON.parse(fs.readFileSync(file, 'utf8'))
+  change(manifest)
+  fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`)
+}
+
+const turnResearchModeOn = (setId) =>
+  writeManifestWith(setId, (manifest) => {
+    manifest.researchMode = true
+  })
+
+const turnResearchModeOff = (setId) =>
+  writeManifestWith(setId, (manifest) => {
+    delete manifest.researchMode
+  })
+
 const removeOwnPages = (setId) => {
   for (const name of [
     'journey.yaml',
@@ -199,4 +228,11 @@ const removeOwnPages = (setId) => {
 const writeRequirements = (setId, pages) =>
   writeInOverlay(setId, 'requirements.json', JSON.stringify({ pages }))
 
-module.exports = { takePage, addNewPage, removeOwnPages, writeRequirements }
+module.exports = {
+  takePage,
+  addNewPage,
+  removeOwnPages,
+  writeRequirements,
+  turnResearchModeOn,
+  turnResearchModeOff
+}

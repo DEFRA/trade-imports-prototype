@@ -87,3 +87,58 @@ describe('#routeRequest own pages', () => {
     ).toEqual({ overlay: plants, via: 'set-base' })
   })
 })
+
+describe('#routeRequest taken dashboard and hub', () => {
+  const ownPages = () => ({
+    taken: [
+      { id: 'dashboard', slug: '' },
+      { id: 'hub', slug: '', location: 'notification' }
+    ],
+    added: []
+  })
+
+  it('sends the set base to the taken dashboard with no journey id', () => {
+    expect(
+      routeRequest({ path: '/high-risk-plants', overlays, ownPages })
+    ).toEqual({
+      overlay: plants,
+      via: 'taken-page',
+      page: { id: 'dashboard', slug: '' },
+      journeyId: undefined
+    })
+  })
+
+  it('sends a notification own path to the taken hub with its journey id', () => {
+    expect(
+      routeRequest({
+        path: '/high-risk-plants/notifications/n1',
+        overlays,
+        ownPages
+      })
+    ).toEqual({
+      overlay: plants,
+      via: 'taken-page',
+      page: { id: 'hub', slug: '', location: 'notification' },
+      journeyId: 'n1'
+    })
+  })
+
+  it('sends the set base and a notification own path to the pass-through when neither is taken', () => {
+    const nothingTaken = () => ({ taken: [], added: [] })
+
+    expect(
+      routeRequest({
+        path: '/high-risk-plants',
+        overlays,
+        ownPages: nothingTaken
+      })
+    ).toEqual({ overlay: plants, via: 'set-base' })
+    expect(
+      routeRequest({
+        path: '/high-risk-plants/notifications/n1',
+        overlays,
+        ownPages: nothingTaken
+      })
+    ).toEqual({ overlay: plants, via: 'set-base' })
+  })
+})

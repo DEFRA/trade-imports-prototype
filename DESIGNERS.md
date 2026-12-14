@@ -49,6 +49,12 @@ Run `tim prototype take <overlay> <page>` with the prototype running to take one
 - `after:` puts a page you added after a real page.
 - `tim` writes `links: []` on a taken custom page. A new custom page you add lists the pages its template links to under `links:`.
 - A taken page keeps the real header, Back link, footer and error messages.
+- Every page in the set's `liveDataPages` (`app/config/real-frontends.json`) is taken this way: the dashboard, the hub (a notification's task list), check answers and the address pickers, for example. Each is taken as a custom page, and its template gets `liveData`:
+  - `liveData.summaryLists`: the real page's summary lists as `{ title, rows }`, ready for `govukSummaryList({ rows: list.rows })`.
+  - `liveData.viewModel`: the real page's whole view context, for a dashboard table, a hub task list or a picker. It is empty at a pin whose frontend gives no view model.
+  - `liveData.answers`: the participant's answers by field name. On the dashboard, `liveData.answersByJourney` groups them by journey id.
+  - `liveData.answerRows`: summary rows, labelled from your page files, for the answers the real rows cannot show: your pages' extra questions and new pages, and, at a pin with no view model, every answer the participant gave through the prototype.
+- Set `"researchMode": true` in `overlays/<set>/overlay.json` for a research round. Check answers then hides every placeholder row listed under "Answered by the prototype" in the ledger.
 - Run `tim prototype let-go <overlay> <page>` to give the page back.
 - Run `tim prototype pin-bump <overlay>` with the prototype running to move to the newest real commit. It keeps your words, lists what changed since you took each page in `overlays/<set>/pin-bump.md`, and offers to let go of or re-take a page the real page now covers. Moving the pin restarts that overlay's real frontend, so its stub notifications are lost.
 - Open `/tools/real-journeys/<set>/ledger` to see what the real service refused, what the prototype answered instead, and what is not built yet or built differently. It cannot see rules the backend, PIMS or IPAFFS would refuse that the stub accepts. The ledger has four lists:

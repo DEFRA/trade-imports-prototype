@@ -13,9 +13,9 @@ const {
 } = require('../../../test-support/kit-session-app')
 const {
   writeOverlayFolder,
-  radiosMarkdown
+  radiosMarkdown,
+  checkoutWithGovukFrontend
 } = require('../../../test-support/overlay-folder')
-const { makeTempDir } = require('../../../test-support/content-folder')
 const { quietTestRun } = require('../../../test-support/quiet-test-run')
 
 const { readLedger } = require('./ledger')
@@ -25,25 +25,6 @@ const FORM = 'application/x-www-form-urlencoded'
 
 const closers = []
 const tempDirs = []
-
-const checkoutWithGovukFrontend = () => {
-  const checkoutDir = makeTempDir('checkout')
-  tempDirs.push(checkoutDir)
-  fs.mkdirSync(path.join(checkoutDir, 'node_modules'))
-  fs.symlinkSync(
-    path.dirname(require.resolve('govuk-frontend/package.json')),
-    path.join(checkoutDir, 'node_modules', 'govuk-frontend')
-  )
-  const inventoryFile = path.join(checkoutDir, 'inventory.json')
-  fs.writeFileSync(
-    inventoryFile,
-    JSON.stringify([
-      { id: 'arrival-status', slug: 'arrival-status' },
-      { id: 'arrival-details', slug: 'arrival-details' }
-    ])
-  )
-  return { checkoutDir, inventoryFile }
-}
 
 const arrivalStatusField = {
   name: 'arrivalStatus',
@@ -122,7 +103,13 @@ const setUp = async (entries) => {
     pin: 'a'.repeat(40),
     port: frontend.port,
     overlaysDir,
-    ...checkoutWithGovukFrontend()
+    ...checkoutWithGovukFrontend({
+      tempDirs,
+      inventoryRows: [
+        { id: 'arrival-status', slug: 'arrival-status' },
+        { id: 'arrival-details', slug: 'arrival-details' }
+      ]
+    })
   }
   const app = await startKitLikeApp([overlay])
   closers.push(app.close)

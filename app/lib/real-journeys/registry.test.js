@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest'
 
-const { readRegistry, normalGetBranchesOf } = require('./registry')
+const {
+  readRegistry,
+  normalGetBranchesOf,
+  isLiveDataPage,
+  hubOf
+} = require('./registry')
 
 const setsOf = (registry) =>
   Object.entries(registry.frontends).flatMap(([frontendKey, frontend]) =>
@@ -30,5 +35,37 @@ describe('the real frontends registry', () => {
     expect(
       normalGetBranchesOf(readRegistry(), 'plants', 'no-such-set')
     ).toEqual([])
+  })
+})
+
+describe('the live-data pages of the real frontends registry', () => {
+  it('counts the hub as a live-data page that no set lists, and lists check answers, for every set', () => {
+    const registry = readRegistry()
+
+    for (const { frontendKey, setId } of setsOf(registry)) {
+      expect(
+        registry.frontends[frontendKey].sets[setId].liveDataPages
+      ).not.toContain('hub')
+      expect(isLiveDataPage(registry, frontendKey, setId, 'hub')).toBe(true)
+      expect(
+        isLiveDataPage(registry, frontendKey, setId, 'notification-view')
+      ).toBe(true)
+      expect(hubOf(registry, frontendKey, setId)).toEqual({
+        id: 'hub',
+        slug: '',
+        location: 'notification'
+      })
+    }
+  })
+
+  it('holds no live-data page for a page the set does not list', () => {
+    expect(
+      isLiveDataPage(
+        readRegistry(),
+        'plants',
+        'high-risk-plants',
+        'arrival-status'
+      )
+    ).toBe(false)
   })
 })

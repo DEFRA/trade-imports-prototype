@@ -11,7 +11,8 @@ const readBody = (req) =>
 const SET_COOKIES = ['first=1; Path=/; HttpOnly', 'second=2; Path=/; Secure']
 
 const JOURNEY_PAGE =
-  /^\/high-risk-plants\/notifications\/([^/]+)\/arrival-(?:status|details)/
+  /^\/high-risk-plants\/notifications\/([^/]+)\/(?:arrival-(?:status|details)|notification-view)/
+const DASHBOARD_OR_HUB = /^\/high-risk-plants(?:\/notifications\/[^/]+)?$/
 const NOTIFICATION_PATH = '/high-risk-plants/notifications/n1'
 const NEXT_PAGE_PATH = `${NOTIFICATION_PATH}/arrival-details`
 const EMPTY_ANSWER_MESSAGE = 'Select whether the consignment has arrived'
@@ -44,7 +45,9 @@ const createJourneyPage = () => {
     gets: [],
     redirectGetsTo: undefined,
     failPostsWith: undefined,
-    refusalStatus: 400
+    refusalStatus: 400,
+    viewModel: undefined,
+    viewModelBody: undefined
   }
   const serve = async (req, res) => {
     if (req.method === 'POST') {
@@ -96,7 +99,17 @@ const createJourneyPage = () => {
 }
 
 const answerFor = (journeyPage) => async (req, res) => {
-  if (JOURNEY_PAGE.test(req.url)) {
+  if (
+    req.method === 'GET' &&
+    req.headers['x-prototype-view-model'] === '1' &&
+    (journeyPage.state.viewModel || journeyPage.state.viewModelBody)
+  ) {
+    res.writeHead(200, { 'content-type': 'application/json' })
+    res.end(
+      journeyPage.state.viewModelBody ??
+        JSON.stringify(journeyPage.state.viewModel)
+    )
+  } else if (JOURNEY_PAGE.test(req.url) || DASHBOARD_OR_HUB.test(req.url)) {
     await journeyPage.serve(req, res)
   } else if (req.url.endsWith('/echo')) {
     const body = await readBody(req)

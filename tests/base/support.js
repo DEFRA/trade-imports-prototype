@@ -17,6 +17,15 @@ const { seederFileOf } = require('../../app/lib/real-journeys/seeding')
 const { BASE_OVERLAYS_DIR } = require('./overlays-copy')
 const { readForm } = require('../../app/lib/real-journeys/real-page')
 
+const PLACEHOLDER = 'PLACEHOLDER-VALUE'
+
+const mandatory = ({ name, controls }) => ({
+  name,
+  mandatory: true,
+  gateRead: false,
+  controls
+})
+
 const overlaySetIds = () => folderNames(BASE_OVERLAYS_DIR)
 
 const runningOverlays = () =>
@@ -198,6 +207,19 @@ const pageWithHtml = async (page, html) => {
 const realPageCopy = async (page, overlay, requestPath) =>
   pageWithHtml(page, await (await realGet(page, overlay, requestPath)).text())
 
+const summaryRowsOf = (page) =>
+  page
+    .locator('.govuk-summary-list__row')
+    .evaluateAll((rows) =>
+      rows.map((row) => [
+        row.querySelector('.govuk-summary-list__key')?.textContent.trim(),
+        row.querySelector('.govuk-summary-list__value')?.textContent.trim()
+      ])
+    )
+
+const checkAnswerRowsOf = async (page, overlay, requestPath) =>
+  summaryRowsOf(await realPageCopy(page, overlay, requestPath))
+
 const continueButton = (page) =>
   page.getByRole('button', { name: /Continue|Save|Submit/ }).first()
 
@@ -283,6 +305,8 @@ const openLedger = (page, overlay) =>
   page.goto(`/tools/real-journeys/${overlay.id}/ledger`)
 
 module.exports = {
+  PLACEHOLDER,
+  mandatory,
   manifestPinOf,
   writeManifestPin,
   waitUntilRunning,
@@ -306,6 +330,8 @@ module.exports = {
   readFormOf,
   pageWithHtml,
   realPageCopy,
+  summaryRowsOf,
+  checkAnswerRowsOf,
   continueButton,
   draftNotificationPaths,
   collapsedTextOf

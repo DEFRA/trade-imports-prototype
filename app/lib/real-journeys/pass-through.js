@@ -7,6 +7,9 @@ const { redirectAfterSignIn } = require('./sign-in-redirect')
 const { ownPagesOf } = require('./overlay-pages')
 const { redirectForNewPage } = require('./new-page-redirect')
 const { recordResponse } = require('./ledger')
+const { mirrorAcceptedAnswers } = require('./answers-mirror')
+const { notificationPageOf } = require('./notification-path')
+const { isRedirectStatus } = require('./real-frontend-request')
 const { serveOwnPage, sessionEntryOf } = require('./taken-page-handler')
 
 const reloadStoredSession = (req) =>
@@ -58,6 +61,21 @@ const rewriteNewPageRedirect = (overlay) => (proxyRes, req) => {
   proxyRes.headers.location = redirect.location
 }
 
+const mirrorAcceptedPost = (overlay) => (proxyRes, req) => {
+  const posted = notificationPageOf(overlay, req.path)
+  if (
+    req.method !== 'POST' ||
+    !posted ||
+    !isRedirectStatus(proxyRes.statusCode)
+  ) {
+    return
+  }
+  mirrorAcceptedAnswers({
+    entry: sessionEntryOf(req, overlay, posted.journeyId),
+    body: req.body
+  })
+}
+
 const recordRealResponse = (overlay) => (proxyRes, req) => {
   recordResponse({
     overlay,
@@ -72,7 +90,8 @@ const handleProxiedResponse = (overlay) => {
   const handlers = [
     recordRealResponse(overlay),
     rewriteSignInRedirect(overlay),
-    rewriteNewPageRedirect(overlay)
+    rewriteNewPageRedirect(overlay),
+    mirrorAcceptedPost(overlay)
   ]
   return (proxyRes, req) => handlers.forEach((handle) => handle(proxyRes, req))
 }

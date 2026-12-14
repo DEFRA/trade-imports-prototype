@@ -1,4 +1,3 @@
-const fs = require('fs')
 const govukPrototypeKit = require('govuk-prototype-kit')
 const router = govukPrototypeKit.requests.setupRouter()
 const { LAYOUT_LIBRARY_PATH } = require('./vendor')
@@ -10,25 +9,21 @@ const { runningOverlays } = require('../lib/real-journeys/runtime-record')
 const { seedExamples } = require('../lib/real-journeys/seeding')
 const {
   kitOnlyNamesOf,
+  readableInventoryRows,
   ownPagesOf
 } = require('../lib/real-journeys/overlay-pages')
 const { ledgerPageOf } = require('../lib/real-journeys/ledger-page')
 const { readSeededPageForm } = require('../lib/real-journeys/page-form')
-const { readRegistry, setOf } = require('../lib/real-journeys/registry')
+const { readRegistry, setOf, hubOf } = require('../lib/real-journeys/registry')
 
 const overlayNamed = (req) =>
   runningOverlays().find((overlay) => overlay.id === req.params.overlay)
 
-const loadInventory = (overlay) => {
-  try {
-    return { rows: JSON.parse(fs.readFileSync(overlay.inventoryFile, 'utf8')) }
-  } catch (error) {
-    console.warn(
-      `Overlay ${overlay.id}: could not read its inventory ${overlay.inventoryFile}`,
-      error
-    )
-    return { missing: error.code === 'ENOENT' }
-  }
+const takeableRowOf = (overlay, pageId) => {
+  const hub = hubOf(readRegistry(), overlay.frontend, overlay.set)
+  return [...(readableInventoryRows(overlay).rows ?? []), hub].find(
+    ({ id }) => id === pageId
+  )
 }
 
 const pageViewsOf = (overlay, rows, ownPages) =>
@@ -68,7 +63,7 @@ router.get('/tools/real-journeys/:overlay', (req, res) => {
     answerNotFound(res)
     return
   }
-  answerWithInventory(res, loadInventory(overlay), (rows) => {
+  answerWithInventory(res, readableInventoryRows(overlay), (rows) => {
     const ownPages = ownPagesOf(overlay)
     res.render('tools/real-journey', {
       overlay,
@@ -86,7 +81,9 @@ router.get('/tools/real-journeys/:overlay/inventory.json', (req, res) => {
     answerNotFound(res)
     return
   }
-  answerWithInventory(res, loadInventory(overlay), (rows) => res.json(rows))
+  answerWithInventory(res, readableInventoryRows(overlay), (rows) =>
+    res.json(rows)
+  )
 })
 
 router.get('/tools/real-journeys/:overlay/status.json', (req, res) => {
@@ -131,9 +128,7 @@ router.get(
   '/tools/real-journeys/:overlay/pages/:page/form.json',
   async (req, res) => {
     const overlay = overlayNamed(req)
-    const row = overlay
-      ? loadInventory(overlay).rows?.find(({ id }) => id === req.params.page)
-      : undefined
+    const row = overlay ? takeableRowOf(overlay, req.params.page) : undefined
     if (!row || !overlay.seeds) {
       answerNotFound(res)
       return
@@ -150,7 +145,11 @@ router.get(
         pin: overlay.pin,
         checkoutDir: overlay.checkoutDir,
         flow: setOf(readRegistry(), overlay.frontend, overlay.set).flow,
-        page: { id: row.id, slug: row.slug },
+        page: {
+          id: row.id,
+          slug: row.slug,
+          ...(row.location && { location: row.location })
+        },
         seeded: outcome.seeded,
         form: outcome.form
       })

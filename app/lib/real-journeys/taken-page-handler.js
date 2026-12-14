@@ -8,10 +8,15 @@ const {
   notificationPagePathOf,
   notificationPathOf
 } = require('./notification-path')
-const { fetchReal, postReal } = require('./real-frontend-request')
+const {
+  fetchReal,
+  postReal,
+  isRedirectStatus
+} = require('./real-frontend-request')
 const { recordEvent, recordResponse } = require('./ledger')
-
-const NOT_ANSWERS = ['crumb', 'concurrencyToken']
+const { mirrorAcceptedAnswers, NOT_ANSWERS } = require('./answers-mirror')
+const { liveDataOf } = require('./live-data')
+const { isLiveDataPage, readRegistry } = require('./registry')
 
 const cookieValue = (cookieHeader = '', name) =>
   cookieHeader
@@ -20,15 +25,26 @@ const cookieValue = (cookieHeader = '', name) =>
     .find((pair) => pair.startsWith(`${name}=`))
     ?.slice(name.length + 1)
 
+const emptyEntry = () => ({ answers: {}, mirror: {}, heldTarget: null })
+
 const sessionEntryOf = (req, overlay, journeyId) => {
   req.session.overlayAnswers ??= {}
   req.session.overlayAnswers[overlay.id] ??= {}
-  req.session.overlayAnswers[overlay.id][journeyId] ??= {
-    answers: {},
-    heldTarget: null
-  }
+  req.session.overlayAnswers[overlay.id][journeyId] ??= emptyEntry()
   return req.session.overlayAnswers[overlay.id][journeyId]
 }
+
+const entryOfRoute = (req, overlay, route) =>
+  route.journeyId ? sessionEntryOf(req, overlay, route.journeyId) : emptyEntry()
+
+const isTakenLiveDataPage = (overlay, route) =>
+  route.via === 'taken-page' &&
+  isLiveDataPage(readRegistry(), overlay.frontend, overlay.set, route.page.id)
+
+const liveDataFor = ({ req, overlay, route, entry, path }) =>
+  isTakenLiveDataPage(overlay, route)
+    ? liveDataOf({ req, overlay, route, entry, path })
+    : undefined
 
 const saveSession = (req) =>
   new Promise((resolve, reject) => {
@@ -63,7 +79,7 @@ const pageDataOf = ({ page, realValues, kitAnswers }) => {
   return data
 }
 
-const renderBody = ({ req, res, overlay, route, data, extra }) => {
+const renderBody = ({ req, res, overlay, route, data, extra, liveData }) => {
   const overlaysDir = overlaysDirOf(overlay)
   const journey = loadJourney(overlay.id, { contentDir: overlaysDir })
   const { page } = route.page
@@ -80,6 +96,7 @@ const renderBody = ({ req, res, overlay, route, data, extra }) => {
   )
   const model = buildModel(context, extra)
   model.page = { ...model.page, path: req.originalUrl }
+  model.liveData = liveData
   return {
     title: model.content.title,
     bodyHtml: takenPageEnvironment({ overlay, overlaysDir }).render(
@@ -157,12 +174,9 @@ const recordAnswerNames = ({ overlay, route, kind, names }) => {
 }
 
 const serveGet = async (req, res, route, overlay) => {
-  const entry = sessionEntryOf(req, overlay, route.journeyId)
-  const real = await fetchReal(
-    overlay,
-    chromePathOf({ req, overlay, route, entry }),
-    req.headers.cookie
-  )
+  const entry = entryOfRoute(req, overlay, route)
+  const path = chromePathOf({ req, overlay, route, entry })
+  const real = await fetchReal(overlay, path, req.headers.cookie)
   if (real.status !== 200) {
     recordRealGetOfTakenPage({ req, overlay, route, real })
     relayRealResponse({ res, overlay, route, real })
@@ -178,7 +192,15 @@ const serveGet = async (req, res, route, overlay) => {
   respondWithBody({
     res,
     real,
-    rendered: renderBody({ req, res, overlay, route, data, extra: {} })
+    rendered: renderBody({
+      req,
+      res,
+      overlay,
+      route,
+      data,
+      extra: {},
+      liveData: await liveDataFor({ req, overlay, route, entry, path })
+    })
   })
 }
 
@@ -268,7 +290,7 @@ const isRefusedByRealService = ({ status }, errors) =>
   status >= 400 && status < 500 && errors.length > 0
 
 const serveTakenPost = async (req, res, route, overlay) => {
-  const entry = sessionEntryOf(req, overlay, route.journeyId)
+  const entry = entryOfRoute(req, overlay, route)
   const { cookie } = req.headers
   const background = await fetchReal(overlay, req.originalUrl, cookie)
   if (background.status !== 200) {
@@ -284,7 +306,19 @@ const serveTakenPost = async (req, res, route, overlay) => {
     cookie,
     writeThroughBody({ req, route, form, cookie })
   )
-  if (real.status >= 300 && real.status < 400) {
+  if (isRedirectStatus(real.status)) {
+    if (route.journeyId) {
+      mirrorAcceptedAnswers({
+        entry,
+        body: req.body,
+        names: form.fields.flatMap((field) => field.controls),
+        submitControlNames: form.submitControls.map(({ name }) => name)
+      })
+    } else {
+      console.log(
+        `Overlay ${overlay.id}, page ${route.page.id}: the real service accepted a post with no notification, so no answers were mirrored`
+      )
+    }
     await saveSession(req)
     relayRealResponse({ res, overlay, route, real })
     return
@@ -311,13 +345,20 @@ const serveTakenPost = async (req, res, route, overlay) => {
       overlay,
       route,
       data,
-      extra: errorExtraOf(route.page.shownNames, errors)
+      extra: errorExtraOf(route.page.shownNames, errors),
+      liveData: await liveDataFor({
+        req,
+        overlay,
+        route,
+        entry,
+        path: req.originalUrl
+      })
     })
   })
 }
 
 const serveNewPagePost = async (req, res, route, overlay) => {
-  const entry = sessionEntryOf(req, overlay, route.journeyId)
+  const entry = entryOfRoute(req, overlay, route)
   const { page } = route.page
   const result = validatePage(page, req.body ?? {})
   if (!result.ok) {

@@ -6,32 +6,15 @@ const {
   realGet,
   realPageCopy,
   continueButton,
+  checkAnswerRowsOf,
   notificationWhereRealPageRenders,
-  readFormOf
+  readFormOf,
+  PLACEHOLDER,
+  mandatory
 } = require('./support')
 const { takePage, removeOwnPages } = require('./taken-pages')
 
 const SET_ID = 'high-risk-plants'
-const PLACEHOLDER = 'PLACEHOLDER-VALUE'
-
-const mandatory = ({ name, controls }) => ({
-  name,
-  mandatory: true,
-  gateRead: false,
-  controls
-})
-
-const checkAnswerRowsOf = async (page, overlay, requestPath) => {
-  const copy = await realPageCopy(page, overlay, requestPath)
-  return copy
-    .locator('.govuk-summary-list__row')
-    .evaluateAll((rows) =>
-      rows.map((row) => [
-        row.querySelector('.govuk-summary-list__key')?.textContent.trim(),
-        row.querySelector('.govuk-summary-list__value')?.textContent.trim()
-      ])
-    )
-}
 
 test.describe('placeholders and Kit-only answers on a taken plants page', () => {
   let overlay

@@ -29,7 +29,7 @@ const readOverlay = (registry, overlaysDir, folder) => {
   if (error) {
     return refusal(folder, undefined, undefined, error.message)
   }
-  const { frontend, set, pin, homepage } = manifest
+  const { frontend, set, pin, homepage, researchMode } = manifest
   if (!FULL_SHA.test(String(pin))) {
     return refusal(
       folder,
@@ -46,7 +46,15 @@ const readOverlay = (registry, overlaysDir, folder) => {
       `${frontend} has no set ${set} in the real frontends registry`
     )
   }
-  return { id: folder, folder, frontend, set, pin, homepage }
+  return {
+    id: folder,
+    folder,
+    frontend,
+    set,
+    pin,
+    homepage,
+    ...(researchMode === true && { researchMode })
+  }
 }
 
 const folderNames = (overlaysDir) =>

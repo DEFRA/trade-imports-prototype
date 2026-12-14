@@ -6,12 +6,14 @@ const {
 
 const {
   BASE_OVERLAYS_DIR,
-  copyOverlayManifests
+  copyOverlayManifests,
+  writeViewModelPins
 } = require('./tests/base/overlays-copy')
 const { keepMacAwakeWhile } = require('./tests/base/keep-awake')
 
 if (!process.env.TEST_WORKER_INDEX) {
   copyOverlayManifests()
+  writeViewModelPins()
   keepMacAwakeWhile(process.pid)
 }
 

@@ -1,5 +1,5 @@
 const { readForm } = require('./real-page')
-const { notificationPagePathOf } = require('./notification-path')
+const { servedPathOf } = require('./notification-path')
 const { fetchReal } = require('./real-frontend-request')
 
 const cookieHeaderOf = (setCookies) =>
@@ -25,7 +25,7 @@ const readSeededPageForm = async ({ overlay, row, seedExamples }) => {
   }
   const real = await fetchReal(
     overlay,
-    notificationPagePathOf(overlay, seeded.journeyId, row.slug),
+    servedPathOf(overlay, seeded.journeyId, row),
     cookieHeaderOf(outcome.setCookies)
   )
   if (real.status !== 200) {
