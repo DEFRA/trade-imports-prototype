@@ -8,7 +8,11 @@ const {
 } = require('../lib/real-journeys/inventory')
 const { runningOverlays } = require('../lib/real-journeys/runtime-record')
 const { seedExamples } = require('../lib/real-journeys/seeding')
-const { ownPagesOf } = require('../lib/real-journeys/overlay-pages')
+const {
+  kitOnlyNamesOf,
+  ownPagesOf
+} = require('../lib/real-journeys/overlay-pages')
+const { ledgerPageOf } = require('../lib/real-journeys/ledger-page')
 const { readSeededPageForm } = require('../lib/real-journeys/page-form')
 const { readRegistry, setOf } = require('../lib/real-journeys/registry')
 
@@ -83,6 +87,44 @@ router.get('/tools/real-journeys/:overlay/inventory.json', (req, res) => {
     return
   }
   answerWithInventory(res, loadInventory(overlay), (rows) => res.json(rows))
+})
+
+router.get('/tools/real-journeys/:overlay/status.json', (req, res) => {
+  const overlay = overlayNamed(req)
+  if (!overlay) {
+    answerNotFound(res)
+    return
+  }
+  res.json({
+    overlay: overlay.id,
+    pin: overlay.pin,
+    move: overlay.move ?? null
+  })
+})
+
+router.get('/tools/real-journeys/:overlay/kit-only-fields.json', (req, res) => {
+  const overlay = overlayNamed(req)
+  if (!overlay) {
+    answerNotFound(res)
+    return
+  }
+  res.json(
+    Object.fromEntries(
+      ownPagesOf(overlay).taken.map((taken) => [
+        taken.id,
+        kitOnlyNamesOf(taken)
+      ])
+    )
+  )
+})
+
+router.get('/tools/real-journeys/:overlay/ledger', (req, res) => {
+  const overlay = overlayNamed(req)
+  if (!overlay) {
+    answerNotFound(res)
+    return
+  }
+  res.render('tools/ledger', { overlay, ledger: ledgerPageOf(overlay) })
 })
 
 router.get(

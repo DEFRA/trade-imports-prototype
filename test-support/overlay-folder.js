@@ -56,9 +56,78 @@ errors:
 # ${heading}
 `
 
+const arrivalStatusField = {
+  name: 'arrivalStatus',
+  mandatory: false,
+  gateRead: false,
+  controls: ['arrivalStatus']
+}
+
+const arrivalStatusRecord = (
+  options = ['already-arrived', 'not-yet-arrived']
+) => ({
+  page: { id: 'arrival-status', slug: 'arrival-status' },
+  fields: [arrivalStatusField],
+  export: {
+    fields: [
+      {
+        name: 'arrivalStatus',
+        options: options.map((value) => ({ value, label: value }))
+      }
+    ]
+  }
+})
+
+const takenFormWithNote = () => ({
+  id: 'arrival-status',
+  yaml: 'sessionKey: statusPage',
+  markdown: `---
+type: form
+fields:
+  - name: arrivalStatus
+    label: Status
+  - name: note
+    label: Note
+button: Continue
+---
+
+# Heading
+`,
+  record: arrivalStatusRecord()
+})
+
+const requirementsCitingReq1 = () => ({
+  pages: { 'arrival-status': [{ id: 'req-1', title: 'Arrival' }] }
+})
+
+const overlayWithPages = ({ temp, entries, files = {}, pin }) => {
+  const overlaysDir = writeOverlayFolder({ set: 'high-risk-plants', entries })
+  temp.track(overlaysDir)
+  for (const [name, content] of Object.entries(files)) {
+    writeFileIn(
+      path.join(overlaysDir, 'high-risk-plants'),
+      name,
+      JSON.stringify(content)
+    )
+  }
+  const inventoryFile = path.join(temp.tempDir('checkout'), 'inventory.json')
+  fs.writeFileSync(
+    inventoryFile,
+    JSON.stringify([
+      { id: 'arrival-status', slug: 'arrival-status' },
+      { id: 'arrival-details', slug: 'arrival-details' }
+    ])
+  )
+  return { id: 'high-risk-plants', pin, overlaysDir, inventoryFile }
+}
+
 module.exports = {
   writeOverlayFolder,
   radiosMarkdown,
+  arrivalStatusRecord,
+  takenFormWithNote,
+  requirementsCitingReq1,
+  overlayWithPages,
   writeFileIn,
   journeyYamlOf
 }

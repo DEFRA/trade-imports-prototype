@@ -20,9 +20,13 @@ const frontendKeyOfSet = (registry, setId) =>
     (frontendKey) => setOf(registry, frontendKey, setId) !== undefined
   )
 
+const normalGetBranchesOf = (registry, frontendKey, setId) =>
+  setOf(registry, frontendKey, setId)?.normalGetBranches ?? []
+
 module.exports = {
   readRegistry,
   frontendOf,
   setOf,
-  frontendKeyOfSet
+  frontendKeyOfSet,
+  normalGetBranchesOf
 }

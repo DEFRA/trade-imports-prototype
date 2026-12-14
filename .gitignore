@@ -17,3 +17,6 @@ test-results/
 
 # Real frontends fetched at their pins
 .real-frontends/
+
+# A running prototype records what the real service refused
+overlays/*/ledger.json

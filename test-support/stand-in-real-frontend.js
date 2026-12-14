@@ -12,7 +12,8 @@ const SET_COOKIES = ['first=1; Path=/; HttpOnly', 'second=2; Path=/; Secure']
 
 const JOURNEY_PAGE =
   /^\/high-risk-plants\/notifications\/([^/]+)\/arrival-(?:status|details)/
-const NEXT_PAGE_PATH = '/high-risk-plants/notifications/n1/arrival-details'
+const NOTIFICATION_PATH = '/high-risk-plants/notifications/n1'
+const NEXT_PAGE_PATH = `${NOTIFICATION_PATH}/arrival-details`
 const EMPTY_ANSWER_MESSAGE = 'Select whether the consignment has arrived'
 
 const journeyPageHtml = ({ token, answer, refused }) => `<!DOCTYPE html>
@@ -36,7 +37,15 @@ ${refused ? `<div class="govuk-error-summary"><ul class="govuk-error-summary__li
 <footer class="govuk-footer">Real footer</footer></body></html>`
 
 const createJourneyPage = () => {
-  const state = { token: 0, answer: undefined, posts: [], gets: [] }
+  const state = {
+    token: 0,
+    answer: undefined,
+    posts: [],
+    gets: [],
+    redirectGetsTo: undefined,
+    failPostsWith: undefined,
+    refusalStatus: 400
+  }
   const serve = async (req, res) => {
     if (req.method === 'POST') {
       const body = new URLSearchParams((await readBody(req)).toString())
@@ -45,9 +54,14 @@ const createJourneyPage = () => {
         url: req.url,
         fields: [...body.entries()]
       })
+      if (state.failPostsWith) {
+        res.writeHead(state.failPostsWith, { 'content-type': 'text/html' })
+        res.end('<html><body>The real service failed</body></html>')
+        return
+      }
       const answer = body.get('arrivalStatus')
       if (!answer) {
-        res.writeHead(400, { 'content-type': 'text/html' })
+        res.writeHead(state.refusalStatus, { 'content-type': 'text/html' })
         res.end(
           journeyPageHtml({
             token: state.token,
@@ -62,6 +76,11 @@ const createJourneyPage = () => {
         location: NEXT_PAGE_PATH,
         'set-cookie': 'seen=1; Path=/'
       })
+      res.end()
+      return
+    }
+    if (state.redirectGetsTo) {
+      res.writeHead(302, { location: state.redirectGetsTo })
       res.end()
       return
     }
@@ -90,6 +109,14 @@ const answerFor = (journeyPage) => async (req, res) => {
         body: body.toString('base64')
       })
     )
+  } else if (req.url.endsWith('/which')) {
+    res.end(`answered by stand-in on port ${req.socket.localPort}`)
+  } else if (req.url.endsWith('/guarded')) {
+    res.writeHead(302, { location: `${NOTIFICATION_PATH}/commodity-type` })
+    res.end()
+  } else if (req.url.endsWith('/commodities')) {
+    res.writeHead(302, { location: `${NOTIFICATION_PATH}/commodities/details` })
+    res.end()
   } else if (req.url.endsWith('/entry-guarded')) {
     res.writeHead(302, { location: '/high-risk-plants' })
     res.end()
@@ -110,14 +137,6 @@ const answerFor = (journeyPage) => async (req, res) => {
   }
 }
 
-/**
- * A local server standing in for one real frontend: it echoes request
- * bodies, sets cookies, redirects to / and answers gzip, and serves one
- * journey page with a crumb cookie, a concurrency token that changes on
- * each GET, a Back link, a form, a 400 with an error summary on an empty
- * answer and a 302 with a cookie on a good one. Returns its port and the
- * journey page's `state` (its POST bodies and GET urls).
- */
 async function startStandInRealFrontend() {
   const sockets = new Set()
   const journeyPage = createJourneyPage()

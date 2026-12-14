@@ -181,7 +181,14 @@ const addNewPage = ({ setId, id, after, heading, field, options }) => {
 }
 
 const removeOwnPages = (setId) => {
-  for (const name of ['journey.yaml', 'pages', 'taken', 'views']) {
+  for (const name of [
+    'journey.yaml',
+    'pages',
+    'taken',
+    'views',
+    'ledger.json',
+    'requirements.json'
+  ]) {
     fs.rmSync(path.join(overlayFolder(setId), name), {
       recursive: true,
       force: true
@@ -189,4 +196,7 @@ const removeOwnPages = (setId) => {
   }
 }
 
-module.exports = { takePage, addNewPage, removeOwnPages }
+const writeRequirements = (setId, pages) =>
+  writeInOverlay(setId, 'requirements.json', JSON.stringify({ pages }))
+
+module.exports = { takePage, addNewPage, removeOwnPages, writeRequirements }

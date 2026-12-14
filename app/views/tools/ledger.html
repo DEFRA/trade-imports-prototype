@@ -1,0 +1,73 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+{{ overlay.id }} - what the real service refused - GOV.UK
+{% endblock %}
+
+{% block main %}
+{% macro timesWord(count) %}{{ "time" if count == 1 else "times" }}{% endmacro %}
+<main class="govuk-main-wrapper tools-wrap" id="main-content">
+  {{ govukBackLink({ text: "Real journey pages", href: "/tools/real-journeys/" + overlay.id }) }}
+  <h1 class="govuk-heading-l">What the real service refused</h1>
+
+  <p class="govuk-body">
+    The real {{ overlay.frontend }} service at <code>{{ overlay.pin }}</code>, as your prototype has met it.
+  </p>
+
+  <div class="govuk-inset-text" id="ledger-blind-spot">
+    This page only sees what the real frontend answered. It cannot see rules the backend, PIMS or IPAFFS would refuse that the stub accepts.
+  </div>
+
+  <h2 class="govuk-heading-m" id="refused-by-the-real-service-heading">Refused by the real service</h2>
+  {% if ledger.refused.length %}
+  <ul class="govuk-list govuk-list--bullet" id="refused-by-the-real-service">
+    {% for entry in ledger.refused %}
+    <li>{{ entry.page }}: {{ entry.what }}. Seen {{ entry.count }} {{ timesWord(entry.count) }}.</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="govuk-body">Nothing refused yet.</p>
+  {% endif %}
+
+  <h2 class="govuk-heading-m" id="answered-by-the-prototype-heading">Answered by the prototype</h2>
+  {% if ledger.answeredByPrototype.length %}
+  <ul class="govuk-list govuk-list--bullet" id="answered-by-the-prototype">
+    {% for entry in ledger.answeredByPrototype %}
+    <li>{{ entry.page }}: a placeholder was posted for {{ entry.detail }}. Seen {{ entry.count }} {{ timesWord(entry.count) }}.</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="govuk-body">No placeholders posted yet.</p>
+  {% endif %}
+
+  <h2 class="govuk-heading-m" id="not-built-yet-heading">Not built yet</h2>
+  {% if ledger.notBuiltYet.length %}
+  <ul class="govuk-list govuk-list--bullet" id="not-built-yet">
+    {% for item in ledger.notBuiltYet %}
+    <li>
+      {{ item.pageId }}: {{ item.name }}. {{ item.check }}
+      Answered {{ item.answered }} {{ timesWord(item.answered) }}.
+      {% if item.requirements.length %}
+      Requirements: {% for requirement in item.requirements %}{{ requirement.id }}{{ ", " if not loop.last }}{% endfor %}.
+      {% else %}
+      No requirement is recorded for this page yet.
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="govuk-body">Every page, field and option in your prototype is in the real service.</p>
+  {% endif %}
+
+  <h2 class="govuk-heading-m" id="built-differently-heading">Built differently</h2>
+  {% if ledger.builtDifferently.length %}
+  <ul class="govuk-list govuk-list--bullet" id="built-differently">
+    {% for entry in ledger.builtDifferently %}
+    <li>{{ entry.page }}: {{ entry.reason }} Let it go, or take it again.</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="govuk-body">Engineering has built nothing differently from your design.</p>
+  {% endif %}
+</main>
+{% endblock %}

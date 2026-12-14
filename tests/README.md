@@ -59,6 +59,8 @@ The real frontends' specs run with `npm run test:base` (`tests/base/`, port 3057
 | `base/write-through.spec.js`         | A taken page of each kind moves on to the page the real page moves on to, and shows the real error messages in its own error summary                                    |
 | `base/placeholders.spec.js`          | A dropped required field gets its stated placeholder, a dropped gate-read field is listed under needs a person, and Kit-only answers stay out of the real check answers |
 | `base/added-page.spec.js`            | A new page sits after a real page, is listed as new, and sends the participant on to the page the real page named                                                       |
+| `base/pin-bump.spec.js`              | Changing an overlay's pin while the prototype runs starts the real frontend at the new commit, routes the set to it, and serves the new commit's copy                   |
+| `base/ledger.spec.js`                | Each set's normal GET branches name pages the real journey serves, and the ledger page shows its four categories and says what it cannot see                            |
 | `image/image.spec.js`                | The built image asks for the password, opens the plants dashboard, and keeps every frontend off its own address                                                         |
 
 The four taken-page and new-page base specs write their pages into a copy under `.tmp/base-overlays`, never into `overlays/`.

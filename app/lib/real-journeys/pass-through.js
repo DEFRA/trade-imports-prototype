@@ -6,6 +6,7 @@ const { routeRequest } = require('./request-router')
 const { redirectAfterSignIn } = require('./sign-in-redirect')
 const { ownPagesOf } = require('./overlay-pages')
 const { redirectForNewPage } = require('./new-page-redirect')
+const { recordResponse } = require('./ledger')
 const { serveOwnPage, sessionEntryOf } = require('./taken-page-handler')
 
 const reloadStoredSession = (req) =>
@@ -57,13 +58,23 @@ const rewriteNewPageRedirect = (overlay) => (proxyRes, req) => {
   proxyRes.headers.location = redirect.location
 }
 
-const rewriteRedirects = (overlay) => {
-  const rewrites = [
+const recordRealResponse = (overlay) => (proxyRes, req) => {
+  recordResponse({
+    overlay,
+    method: req.method,
+    path: req.path,
+    status: proxyRes.statusCode,
+    location: proxyRes.headers.location
+  })
+}
+
+const handleProxiedResponse = (overlay) => {
+  const handlers = [
+    recordRealResponse(overlay),
     rewriteSignInRedirect(overlay),
     rewriteNewPageRedirect(overlay)
   ]
-  return (proxyRes, req) =>
-    rewrites.forEach((rewrite) => rewrite(proxyRes, req))
+  return (proxyRes, req) => handlers.forEach((handle) => handle(proxyRes, req))
 }
 
 const answerBadGateway = (overlay) => (error, req, res) => {
@@ -84,7 +95,7 @@ const proxyTo = (overlay) =>
     target: `http://127.0.0.1:${overlay.port}`,
     on: {
       proxyReq: fixRequestBody,
-      proxyRes: rewriteRedirects(overlay),
+      proxyRes: handleProxiedResponse(overlay),
       error: answerBadGateway(overlay)
     }
   })
@@ -92,10 +103,13 @@ const proxyTo = (overlay) =>
 const createPassThrough = (runningOverlays) => {
   const proxies = new Map()
   const proxyFor = (overlay) => {
-    if (!proxies.has(overlay.id)) {
-      proxies.set(overlay.id, proxyTo(overlay))
+    const cached = proxies.get(overlay.id)
+    if (cached?.port === overlay.port && cached.pin === overlay.pin) {
+      return cached.proxy
     }
-    return proxies.get(overlay.id)
+    const proxy = proxyTo(overlay)
+    proxies.set(overlay.id, { port: overlay.port, pin: overlay.pin, proxy })
+    return proxy
   }
   const passThrough = async (req, res, next) => {
     const route = routeRequest({

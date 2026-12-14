@@ -90,5 +90,6 @@ module.exports = {
   MANIFEST_FILE,
   FULL_SHA,
   folderNames,
+  readOverlay,
   listOverlays
 }

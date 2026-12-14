@@ -12,6 +12,13 @@
             "consignor-select",
             "consignment-contact-select",
             "notification-view"
+          ],
+          "specPrefix": "plants",
+          "normalGetBranches": [
+            {
+              "from": "commodities",
+              "to": "commodity-details"
+            }
           ]
         }
       }
@@ -29,6 +36,13 @@
             "accompanying-documents",
             "addresses",
             "notification-view"
+          ],
+          "specPrefix": "live-animals",
+          "normalGetBranches": [
+            {
+              "from": "consignmentDetails",
+              "to": "commodities"
+            }
           ]
         },
         "germinal-products": {
@@ -43,6 +57,13 @@
             "accompanying-documents",
             "addresses",
             "notification-view"
+          ],
+          "specPrefix": "germinal-products",
+          "normalGetBranches": [
+            {
+              "from": "consignmentDetails",
+              "to": "commodities"
+            }
           ]
         }
       }

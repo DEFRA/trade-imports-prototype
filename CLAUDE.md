@@ -30,5 +30,6 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 - Pull (`git pull --rebase origin main`) before every push.
 - If a pull shows someone else changed a page you changed, stop and ask the user before resolving it.
 - No new code outside the engine's own folders for one journey: a journey's own views go in `app/views/<journey>/` and its hooks in `app/lib/<journey>/`, except an overlay's taken and new custom pages, whose templates live in `overlays/<set>/views/`.
-- An overlay pin in `overlays/<set>/overlay.json` is a full 40-character commit, never a branch name. Re-pin only with `npm run overlay:new`.
-- `tim prototype take` and `let-go` write and remove a taken page's page file, base record, template and journey.yaml entry. Add placeholders and new pages in the overlay's `journey.yaml`.
+- An overlay pin in `overlays/<set>/overlay.json` is a full 40-character commit, never a branch name. `npm run overlay:new` pins an overlay, and `tim prototype pin-bump <set>` moves a running prototype with taken pages to a newer commit.
+- `tim prototype take` and `let-go` write and remove a taken page's page file, base record, template and journey.yaml entry. `take` also writes `overlays/<set>/requirements.json`, and the base record holds the export that `pin-bump` merges against. Add placeholders and new pages in the overlay's `journey.yaml`.
+- `tim prototype pin-bump` moves an overlay's pin while the prototype runs. It rewrites the taken pages' page files and base records, `requirements.json`, `pin-bump.json` and `pin-bump.md`. An overlay's `ledger.json` is runtime state and is gitignored.

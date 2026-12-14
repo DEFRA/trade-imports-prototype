@@ -7,3 +7,4 @@ migrate.log
 playwright-report
 test-results
 .real-frontends/
+overlays/*/ledger.json

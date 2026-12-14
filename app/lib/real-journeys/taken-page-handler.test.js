@@ -15,10 +15,10 @@ const {
   writeOverlayFolder,
   radiosMarkdown
 } = require('../../../test-support/overlay-folder')
-const {
-  makeTempDir,
-  removeTempDir
-} = require('../../../test-support/content-folder')
+const { makeTempDir } = require('../../../test-support/content-folder')
+const { quietTestRun } = require('../../../test-support/quiet-test-run')
+
+const { readLedger } = require('./ledger')
 
 const BASE = '/high-risk-plants/notifications'
 const FORM = 'application/x-www-form-urlencoded'
@@ -62,6 +62,27 @@ const takenRadios = ({ fields = [arrivalStatusField], yaml = '' } = {}) => ({
   record: { page: { id: 'arrival-status', slug: 'arrival-status' }, fields }
 })
 
+const takenRadiosDroppingDateField = () =>
+  takenRadios({
+    fields: [
+      arrivalStatusField,
+      {
+        name: 'arrivalDate',
+        mandatory: true,
+        gateRead: false,
+        controls: ['arrivalDate']
+      }
+    ],
+    yaml: 'placeholders:\n  arrivalDate: placeholder-date'
+  })
+
+const postArrivalStatus = (browser) =>
+  browser.post(
+    `${BASE}/n1/arrival-status`,
+    'arrivalStatus=already-arrived',
+    FORM
+  )
+
 const takenForm = () => ({
   id: 'arrival-status',
   yaml: 'sessionKey: statusPage',
@@ -98,25 +119,24 @@ const setUp = async (entries) => {
     id: 'high-risk-plants',
     set: 'high-risk-plants',
     setBase: '/high-risk-plants',
+    pin: 'a'.repeat(40),
     port: frontend.port,
     overlaysDir,
     ...checkoutWithGovukFrontend()
   }
   const app = await startKitLikeApp([overlay])
   closers.push(app.close)
-  return { frontend, overlaysDir, browser: browserAt(app.origin) }
+  return { frontend, overlay, overlaysDir, browser: browserAt(app.origin) }
 }
 
-beforeEach(() => {
-  vi.spyOn(console, 'log').mockImplementation(() => {})
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
+const { silenceConsole, closeAndRemove, restoreMocks } = quietTestRun({
+  vi,
+  closers,
+  tempDirs
 })
-
-afterEach(async () => {
-  await Promise.all(closers.splice(0).map((close) => close()))
-  tempDirs.splice(0).forEach(removeTempDir)
-  vi.restoreAllMocks()
-})
+beforeEach(silenceConsole)
+afterEach(closeAndRemove)
+afterEach(restoreMocks)
 
 describe('a taken page on GET', () => {
   it('shows the designer heading inside the real header, banner, footer and Back link, with the real answer checked', async () => {
@@ -195,26 +215,9 @@ describe('a taken page on POST', () => {
   })
 
   it('posts the stated placeholder under its real field name for a required field the page dropped', async () => {
-    const { browser, frontend } = await setUp([
-      takenRadios({
-        fields: [
-          arrivalStatusField,
-          {
-            name: 'arrivalDate',
-            mandatory: true,
-            gateRead: false,
-            controls: ['arrivalDate']
-          }
-        ],
-        yaml: 'placeholders:\n  arrivalDate: placeholder-date'
-      })
-    ])
+    const { browser, frontend } = await setUp([takenRadiosDroppingDateField()])
 
-    await browser.post(
-      `${BASE}/n1/arrival-status`,
-      'arrivalStatus=already-arrived',
-      FORM
-    )
+    await postArrivalStatus(browser)
 
     expect(frontend.journeyPage.posts[0].fields).toContainEqual([
       'arrivalDate',
@@ -360,5 +363,164 @@ describe('a taken custom page', () => {
     expect(await response.text()).toContain(
       `<p id="own-error">${EMPTY_ANSWER_MESSAGE}</p>`
     )
+  })
+})
+
+describe('the ledger a taken page writes', () => {
+  const ledgerOf = (overlay) =>
+    readLedger(overlay).map(({ kind, page, detail, count }) => ({
+      kind,
+      page,
+      detail,
+      count
+    }))
+
+  const overlayWarnLines = () =>
+    console.warn.mock.calls
+      .map(([line]) => line)
+      .filter((line) => line.startsWith('Overlay '))
+
+  it('records the real refusal of a write-through with the field and its message', async () => {
+    const { browser, overlay } = await setUp([takenRadios()])
+
+    await browser.post(`${BASE}/n1/arrival-status`, 'action=continue', FORM)
+
+    expect(ledgerOf(overlay)).toEqual([
+      {
+        kind: 'refused-answer',
+        page: 'arrival-status',
+        detail: `arrivalStatus: ${EMPTY_ANSWER_MESSAGE}`,
+        count: 1
+      }
+    ])
+  })
+
+  it('records a refused answer with the real message when the real service answers 422 with an error summary', async () => {
+    const { browser, overlay, frontend } = await setUp([takenRadios()])
+    frontend.journeyPage.refusalStatus = 422
+
+    const response = await browser.post(
+      `${BASE}/n1/arrival-status`,
+      'action=continue',
+      FORM
+    )
+
+    expect(response.status).toBe(422)
+    expect(ledgerOf(overlay)).toEqual([
+      {
+        kind: 'refused-answer',
+        page: 'arrival-status',
+        detail: `arrivalStatus: ${EMPTY_ANSWER_MESSAGE}`,
+        count: 1
+      }
+    ])
+  })
+
+  it('relays a 500 to a write-through with its real status and records no refused answer', async () => {
+    const { browser, overlay, frontend } = await setUp([takenRadios()])
+    frontend.journeyPage.failPostsWith = 500
+
+    const response = await browser.post(
+      `${BASE}/n1/arrival-status`,
+      'arrivalStatus=already-arrived&action=continue',
+      FORM
+    )
+
+    expect(response.status).toBe(500)
+    expect(await response.text()).toContain('The real service failed')
+    expect(ledgerOf(overlay)).toEqual([])
+    expect(overlayWarnLines()).toEqual([
+      `Overlay high-risk-plants, page arrival-status, notification n1: real 500 relayed`
+    ])
+  })
+
+  it('logs one warn line with the overlay, pin, page, notification, kind, real status and message for a refused answer', async () => {
+    const { browser, overlay } = await setUp([takenRadios()])
+
+    await browser.post(`${BASE}/n1/arrival-status`, 'action=continue', FORM)
+
+    expect(overlayWarnLines()).toEqual([
+      `Overlay high-risk-plants at pin ${overlay.pin}: ledger refused-answer on page arrival-status, notification n1, real status 400, messages arrivalStatus: ${EMPTY_ANSWER_MESSAGE}`
+    ])
+  })
+
+  it('logs one warn line for a guard redirect', async () => {
+    const { browser, overlay, frontend } = await setUp([takenRadios()])
+    frontend.journeyPage.redirectGetsTo = `${BASE}/n1/commodity-type`
+
+    await browser.get(`${BASE}/n1/arrival-status`)
+
+    expect(overlayWarnLines()).toEqual([
+      `Overlay high-risk-plants at pin ${overlay.pin}: ledger guard-redirect on page arrival-status, notification n1, real status 302`
+    ])
+  })
+
+  it('records a posted placeholder under the prototype answering for the field', async () => {
+    const { browser, overlay } = await setUp([takenRadiosDroppingDateField()])
+
+    await postArrivalStatus(browser)
+
+    expect(ledgerOf(overlay)).toEqual([
+      {
+        kind: 'placeholder',
+        page: 'arrival-status',
+        detail: 'arrivalDate',
+        count: 1
+      }
+    ])
+  })
+
+  it('records an answer kept in the Kit session because the real form has no field for it', async () => {
+    const { browser, overlay } = await setUp([takenForm()])
+
+    await browser.post(
+      `${BASE}/n1/arrival-status`,
+      'arrivalStatus=already-arrived&note=kept&action=continue',
+      FORM
+    )
+
+    expect(ledgerOf(overlay)).toEqual([
+      {
+        kind: 'kit-only-answer',
+        page: 'arrival-status',
+        detail: 'note',
+        count: 1
+      }
+    ])
+    expect(readLedger(overlay)[0].fields).toEqual(['note'])
+  })
+
+  it('records the answers a new page stores as not built yet', async () => {
+    const { browser, overlay } = await setUp([takenRadios(), addedRadios()])
+    await browser.post(
+      `${BASE}/n1/arrival-status`,
+      'arrivalStatus=already-arrived',
+      FORM
+    )
+
+    await browser.post(`${BASE}/n1/extra-question`, 'extraQuestion=a', FORM)
+
+    expect(ledgerOf(overlay)).toContainEqual({
+      kind: 'kit-only-answer',
+      page: 'extra-question',
+      detail: 'extraQuestion',
+      count: 1
+    })
+  })
+
+  it('records a taken page the real service sent on to another page as a guard redirect', async () => {
+    const { browser, overlay, frontend } = await setUp([takenRadios()])
+    frontend.journeyPage.redirectGetsTo = `${BASE}/n1/commodity-type`
+
+    await browser.get(`${BASE}/n1/arrival-status`)
+
+    expect(ledgerOf(overlay)).toEqual([
+      {
+        kind: 'guard-redirect',
+        page: 'arrival-status',
+        detail: 'commodity-type',
+        count: 1
+      }
+    ])
   })
 })

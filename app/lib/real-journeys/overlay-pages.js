@@ -37,6 +37,14 @@ const shownNamesOf = (page, overlaysDir) => {
   return page.field ? [page.field] : []
 }
 
+const realControlNames = (record) =>
+  (record?.fields ?? []).flatMap((field) => [field.name, ...field.controls])
+
+const kitOnlyNamesOf = (taken) => {
+  const realNames = realControlNames(taken.record)
+  return taken.shownNames.filter((name) => !realNames.includes(name))
+}
+
 const isShown = (shownNames, field) =>
   [field.name, ...(field.controls ?? [])].some((name) =>
     shownNames.includes(name)
@@ -253,6 +261,9 @@ const ownPagesOf = (overlay) => {
 
 module.exports = {
   readOverlayPages,
+  readableInventoryRows,
+  realControlNames,
+  kitOnlyNamesOf,
   ownPagesOf,
   overlaysDirOf,
   pagesByOverlayDir

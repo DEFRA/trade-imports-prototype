@@ -33,7 +33,7 @@ A journey has one live version: the one in `content/`. To keep an old design, do
 
 ## Starting from a real journey
 
-Run `npm run overlay:new -- <set>` (`high-risk-plants`, `live-animals` or `germinal-products`) to pin the journey as it is today. `npm run dev` then runs it behind the prototype with stub data, on the Node version it asks for. Open `/tools/real-journeys/<set>` for every page of the journey as a wall of screens and a flow diagram. Press **Add examples to your dashboard** to put example notifications on your own dashboard, and nobody else's.
+Run `npm run overlay:new -- <set>` (`high-risk-plants`, `live-animals` or `germinal-products`) to pin the journey as it is today. `npm run dev` then runs it behind the prototype with stub data, on the Node version it asks for. Open `/tools/real-journeys/<set>` for every page of the journey as a wall of screens and a flow diagram. Moving the pin restarts that overlay's real frontend, so its stub notifications are lost. Press **Add examples to your dashboard** to put example notifications on your own dashboard, and nobody else's.
 
 ## Before you ask for a review
 
@@ -42,7 +42,7 @@ Run `npm run overlay:new -- <set>` (`high-risk-plants`, `live-animals` or `germi
 
 ## Taking a real page
 
-Run `tim prototype take <overlay> <page>` with the prototype running to take one real page into `overlays/<set>/`. Edit its words in `overlays/<set>/pages/<page>.md`. A submit writes through to the real frontend.
+Run `tim prototype take <overlay> <page>` with the prototype running to take one real page into `overlays/<set>/`. Edit its words in `overlays/<set>/pages/<page>.md`. A submit writes through to the real frontend. Take also writes `overlays/<set>/requirements.json`, the openspec requirement ids that the ledger's "needs engineering" checks cite.
 
 - `placeholders:` in `journey.yaml` names a value to post for a required field your page dropped.
 - A page that drops a field the real journey reads to choose its next page is listed under "Needs a person" on the real journey tools page (`#needs-a-person`) and in the prototype log.
@@ -50,3 +50,9 @@ Run `tim prototype take <overlay> <page>` with the prototype running to take one
 - `tim` writes `links: []` on a taken custom page. A new custom page you add lists the pages its template links to under `links:`.
 - A taken page keeps the real header, Back link, footer and error messages.
 - Run `tim prototype let-go <overlay> <page>` to give the page back.
+- Run `tim prototype pin-bump <overlay>` with the prototype running to move to the newest real commit. It keeps your words, lists what changed since you took each page in `overlays/<set>/pin-bump.md`, and offers to let go of or re-take a page the real page now covers. Moving the pin restarts that overlay's real frontend, so its stub notifications are lost.
+- Open `/tools/real-journeys/<set>/ledger` to see what the real service refused, what the prototype answered instead, and what is not built yet or built differently. It cannot see rules the backend, PIMS or IPAFFS would refuse that the stub accepts. The ledger has four lists:
+  - **Refused by the real service**: an answer the real frontend would not accept, with its error message, or a page it sent the participant back from.
+  - **Not built yet**: a field, option or new page the real service does not have. Each carries a "needs engineering" check and the requirement ids of the page it sits on. Take it to engineering with those ids.
+  - **Answered by the prototype**: a placeholder the prototype posted for a field your page dropped.
+  - **Built differently**: engineering has built it, but not as you designed it. Choose whether to let go of the page or take it again.

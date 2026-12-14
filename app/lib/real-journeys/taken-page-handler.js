@@ -3,12 +3,13 @@ const { buildContext, buildModel } = require('../journey-engine/router')
 const { validatePage } = require('../journey-engine/validation')
 const { readForm, readErrorSummary, putBodyInMain } = require('./real-page')
 const { takenPageEnvironment } = require('./taken-page-environment')
-const { overlaysDirOf } = require('./overlay-pages')
+const { overlaysDirOf, kitOnlyNamesOf } = require('./overlay-pages')
 const {
   notificationPagePathOf,
   notificationPathOf
 } = require('./notification-path')
 const { fetchReal, postReal } = require('./real-frontend-request')
+const { recordEvent, recordResponse } = require('./ledger')
 
 const NOT_ANSWERS = ['crumb', 'concurrencyToken']
 
@@ -51,9 +52,6 @@ const realValuesOf = (form) => {
   }
   return values
 }
-
-const realControlNames = (record) =>
-  (record?.fields ?? []).flatMap((field) => [field.name, ...field.controls])
 
 const pageDataOf = ({ page, realValues, kitAnswers }) => {
   const data = { ...realValues, ...kitAnswers }
@@ -98,7 +96,8 @@ const relayCookies = (res, setCookies) => {
 }
 
 const relayRealResponse = ({ res, overlay, route, real }) => {
-  console.log(
+  const log = real.status >= 400 ? console.warn : console.log
+  log(
     `Overlay ${overlay.id}, page ${route.page.id}, notification ${route.journeyId}: real ${real.status} relayed${real.location ? ` to ${real.location}` : ''}`
   )
   relayCookies(res, real.setCookies)
@@ -133,6 +132,30 @@ const errorExtraOf = (shownNames, errors) => {
   }
 }
 
+const recordRealGetOfTakenPage = ({ req, overlay, route, real }) => {
+  if (route.via === 'taken-page') {
+    recordResponse({
+      overlay,
+      method: 'GET',
+      path: req.path,
+      status: real.status,
+      location: real.location
+    })
+  }
+}
+
+const recordAnswerNames = ({ overlay, route, kind, names }) => {
+  if (names.length > 0) {
+    recordEvent(overlay, {
+      kind,
+      page: route.page.id,
+      detail: [...names].sort().join(', '),
+      fields: [...names].sort(),
+      journeyId: route.journeyId
+    })
+  }
+}
+
 const serveGet = async (req, res, route, overlay) => {
   const entry = sessionEntryOf(req, overlay, route.journeyId)
   const real = await fetchReal(
@@ -141,6 +164,7 @@ const serveGet = async (req, res, route, overlay) => {
     req.headers.cookie
   )
   if (real.status !== 200) {
+    recordRealGetOfTakenPage({ req, overlay, route, real })
     relayRealResponse({ res, overlay, route, real })
     return
   }
@@ -193,33 +217,67 @@ const writeThroughBody = ({ req, route, form, cookie }) => {
   }
   return params.toString()
 }
-
-const keepKitOnlyAnswers = ({ req, route, entry }) => {
-  const realNames = realControlNames(route.page.record)
-  for (const name of route.page.shownNames) {
-    if (!realNames.includes(name) && req.body?.[name] !== undefined) {
-      entry.answers[name] = req.body[name]
-    }
-  }
+const keepPostedAnswers = ({ overlay, route, entry, body = {}, names }) => {
+  const postedNames = names.filter((name) => body[name] !== undefined)
+  Object.assign(
+    entry.answers,
+    Object.fromEntries(postedNames.map((name) => [name, body[name]]))
+  )
+  recordAnswerNames({
+    overlay,
+    route,
+    kind: 'kit-only-answer',
+    names: postedNames
+  })
 }
 
 const placeholderNames = (route) => Object.keys(route.page.placeholders)
+
+const keepAndRecordPostedAnswers = ({ req, overlay, route, entry }) => {
+  keepPostedAnswers({
+    overlay,
+    route,
+    entry,
+    body: req.body,
+    names: kitOnlyNamesOf(route.page)
+  })
+  recordAnswerNames({
+    overlay,
+    route,
+    kind: 'placeholder',
+    names: placeholderNames(route)
+  })
+}
+
+const recordRefusedAnswer = ({ overlay, route, errors, status }) => {
+  recordEvent(
+    overlay,
+    {
+      kind: 'refused-answer',
+      page: route.page.id,
+      detail: errors
+        .map(({ field, message }) => `${field ?? 'page'}: ${message}`)
+        .join('; '),
+      journeyId: route.journeyId
+    },
+    { status }
+  )
+}
+
+const isRefusedByRealService = ({ status }, errors) =>
+  status >= 400 && status < 500 && errors.length > 0
 
 const serveTakenPost = async (req, res, route, overlay) => {
   const entry = sessionEntryOf(req, overlay, route.journeyId)
   const { cookie } = req.headers
   const background = await fetchReal(overlay, req.originalUrl, cookie)
   if (background.status !== 200) {
+    recordRealGetOfTakenPage({ req, overlay, route, real: background })
     relayRealResponse({ res, overlay, route, real: background })
     return
   }
   const form = readForm(background.text)
-  keepKitOnlyAnswers({ req, route, entry })
-  if (placeholderNames(route).length) {
-    console.log(
-      `Placeholders posted for overlay ${overlay.id}, page ${route.page.id}, notification ${route.journeyId}: ${placeholderNames(route).join(', ')}`
-    )
-  }
+  keepAndRecordPostedAnswers({ req, overlay, route, entry })
   const real = await postReal(
     overlay,
     req.originalUrl,
@@ -231,13 +289,17 @@ const serveTakenPost = async (req, res, route, overlay) => {
     relayRealResponse({ res, overlay, route, real })
     return
   }
-  const refused = readForm(real.text)
+  const errors = readErrorSummary(real.text)
+  if (!isRefusedByRealService(real, errors)) {
+    relayRealResponse({ res, overlay, route, real })
+    return
+  }
   const data = pageDataOf({
     page: route.page.page,
-    realValues: realValuesOf(refused),
+    realValues: realValuesOf(readForm(real.text)),
     kitAnswers: entry.answers
   })
-  const errors = readErrorSummary(real.text)
+  recordRefusedAnswer({ overlay, route, errors, status: real.status })
   await saveSession(req)
   respondWithBody({
     res,
@@ -279,11 +341,13 @@ const serveNewPagePost = async (req, res, route, overlay) => {
     })
     return
   }
-  for (const name of route.page.shownNames) {
-    if (req.body?.[name] !== undefined) {
-      entry.answers[name] = req.body[name]
-    }
-  }
+  keepPostedAnswers({
+    overlay,
+    route,
+    entry,
+    body: req.body,
+    names: route.page.shownNames
+  })
   const target = entry.heldTarget
   entry.heldTarget = null
   await saveSession(req)

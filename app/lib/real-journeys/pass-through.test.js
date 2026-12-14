@@ -8,13 +8,18 @@ const {
   startKitLikeApp,
   browserAt
 } = require('../../../test-support/kit-session-app')
+const fs = require('fs')
 const path = require('path')
+const { makeTempDir } = require('../../../test-support/content-folder')
+const { quietTestRun } = require('../../../test-support/quiet-test-run')
+const { readLedger } = require('./ledger')
 const {
   writeOverlayFolder,
   radiosMarkdown
 } = require('../../../test-support/overlay-folder')
 
 const closers = []
+const tempDirs = []
 
 const setUp = async () => {
   const frontend = await startStandInRealFrontend()
@@ -34,15 +39,14 @@ const echoed = async (response) => {
   return { ...echo, body: Buffer.from(echo.body, 'base64') }
 }
 
-beforeEach(() => {
-  vi.spyOn(console, 'log').mockImplementation(() => {})
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
+const { silenceConsole, closeAndRemove, restoreMocks } = quietTestRun({
+  vi,
+  closers,
+  tempDirs
 })
-
-afterEach(async () => {
-  await Promise.all(closers.splice(0).map((close) => close()))
-  vi.restoreAllMocks()
-})
+beforeEach(silenceConsole)
+afterEach(closeAndRemove)
+afterEach(restoreMocks)
 
 describe('#createPassThrough bodies', () => {
   it('re-serialises a urlencoded body with a repeated field and the crumb', async () => {
@@ -207,5 +211,93 @@ describe('#createPassThrough own pages', () => {
         String(message).includes('inventory')
       )
     ).toEqual([])
+  })
+})
+
+describe('#createPassThrough after an overlay moves', () => {
+  it('serves an untouched page from the frontend the running entry names once its port and pin change', async () => {
+    const first = await startStandInRealFrontend()
+    const second = await startStandInRealFrontend()
+    closers.push(
+      () => first.close(),
+      () => second.close()
+    )
+    const overlays = [
+      {
+        id: 'high-risk-plants',
+        setBase: '/high-risk-plants',
+        port: first.port,
+        pin: 'a'.repeat(40)
+      }
+    ]
+    const app = await startKitLikeApp(overlays)
+    closers.push(app.close)
+    const browser = browserAt(app.origin)
+
+    const before = await (await browser.get('/high-risk-plants/which')).text()
+    overlays.splice(0, 1, {
+      ...overlays[0],
+      port: second.port,
+      pin: 'b'.repeat(40)
+    })
+    const after = await (await browser.get('/high-risk-plants/which')).text()
+
+    expect(before).toBe(`answered by stand-in on port ${first.port}`)
+    expect(after).toBe(`answered by stand-in on port ${second.port}`)
+  })
+})
+
+describe('#createPassThrough ledger', () => {
+  const NOTIFICATION = '/high-risk-plants/notifications/n1'
+
+  const setUpRecording = async () => {
+    const frontend = await startStandInRealFrontend()
+    closers.push(() => frontend.close())
+    const overlaysDir = makeTempDir('overlays')
+    tempDirs.push(overlaysDir)
+    fs.mkdirSync(path.join(overlaysDir, 'high-risk-plants'))
+    const inventoryFile = path.join(overlaysDir, 'inventory.json')
+    fs.writeFileSync(
+      inventoryFile,
+      JSON.stringify([
+        { id: 'commodities', slug: 'commodities' },
+        { id: 'commodity-details', slug: 'commodities/details' },
+        { id: 'commodity-type', slug: 'commodity-type' },
+        { id: 'arrival-status', slug: 'arrival-status' },
+        { id: 'guarded', slug: 'guarded' }
+      ])
+    )
+    const overlay = {
+      id: 'high-risk-plants',
+      frontend: 'plants',
+      set: 'high-risk-plants',
+      setBase: '/high-risk-plants',
+      pin: 'a'.repeat(40),
+      port: frontend.port,
+      overlaysDir,
+      inventoryFile
+    }
+    const app = await startKitLikeApp([overlay])
+    closers.push(app.close)
+    return { overlay, browser: browserAt(app.origin) }
+  }
+
+  it('records a refused answer and a guard redirect from an untouched page, and leaves the redirect of a normal branch out', async () => {
+    const { overlay, browser } = await setUpRecording()
+
+    await browser.get(`${NOTIFICATION}/guarded`)
+    await browser.get(`${NOTIFICATION}/commodities`)
+    await browser.post(
+      `${NOTIFICATION}/arrival-status`,
+      'action=continue',
+      'application/x-www-form-urlencoded'
+    )
+
+    expect(
+      readLedger(overlay).map(({ kind, page, detail }) => [kind, page, detail])
+    ).toEqual([
+      ['guard-redirect', 'guarded', 'commodity-type'],
+      ['refused-answer', 'arrival-status', '']
+    ])
   })
 })

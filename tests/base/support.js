@@ -1,9 +1,13 @@
 const { execFileSync } = require('child_process')
+const fs = require('fs')
 const os = require('os')
 const path = require('path')
 const { runCheckoutSpec } = require('../../test-support/checkout-playwright')
 const { CACHE_ROOT } = require('../../app/lib/real-journeys/checkout')
-const { folderNames } = require('../../app/lib/real-journeys/manifest')
+const {
+  folderNames,
+  MANIFEST_FILE
+} = require('../../app/lib/real-journeys/manifest')
 const {
   RECORD_ENV,
   recordFileIn,
@@ -80,6 +84,16 @@ const loopbackCookieHeader = async (page) =>
   (await page.context().cookies())
     .map(({ name, value }) => `${name}=${value}`)
     .join('; ')
+
+const startNotification = async (page, overlay) => {
+  const dashboard = await (await page.request.get(overlay.setBase)).text()
+  const created = await page.request.post(`${overlay.setBase}/notifications`, {
+    form: { crumb: crumbIn(dashboard) },
+    maxRedirects: 0
+  })
+  const { pathname } = new URL(created.headers().location, 'http://x')
+  return /^(.*\/notifications\/[^/]+)/.exec(pathname)[1]
+}
 
 const realGet = async (page, overlay, requestPath) =>
   fetch(`http://127.0.0.1:${overlay.port}${requestPath}`, {
@@ -199,7 +213,82 @@ const collapsedTextOf = (locator) =>
       .join(' | ')
   )
 
+const manifestFileOf = (overlayId) =>
+  path.join(BASE_OVERLAYS_DIR, overlayId, MANIFEST_FILE)
+
+const manifestPinOf = (overlayId) =>
+  JSON.parse(fs.readFileSync(manifestFileOf(overlayId), 'utf8')).pin
+
+const writeManifestPin = (overlayId, pin) => {
+  if (!/^[0-9a-f]{40}$/.test(pin ?? '')) {
+    throw new Error(
+      `Cannot write ${overlayId}'s pin: ${pin} is not a 40-character commit`
+    )
+  }
+  const manifest = JSON.parse(
+    fs.readFileSync(manifestFileOf(overlayId), 'utf8')
+  )
+  fs.writeFileSync(
+    manifestFileOf(overlayId),
+    `${JSON.stringify({ ...manifest, pin }, null, 2)}\n`
+  )
+}
+
+const statusOf = async (page, overlayId) =>
+  (
+    await page.request.get(`/tools/real-journeys/${overlayId}/status.json`)
+  ).json()
+
+const MOVE_DEADLINE_MS = 15 * 60 * 1000
+const MOVE_POLL_MS = 500
+
+const waitUntilRunning = async (page, overlayId, pin) => {
+  const deadline = Date.now() + MOVE_DEADLINE_MS
+  while (Date.now() < deadline) {
+    const status = await statusOf(page, overlayId)
+    if (status.move?.failure) {
+      throw new Error(
+        `Moving ${overlayId} to ${pin} failed: ${status.move.failure}`
+      )
+    }
+    if (status.pin === pin && !status.move) {
+      return status
+    }
+    await new Promise((resolve) => setTimeout(resolve, MOVE_POLL_MS))
+  }
+  throw new Error(`${overlayId} did not run ${pin} in time`)
+}
+
+const copyLeafOf = ({ overlay, featureFolder, key }) => {
+  const file = path.join(
+    overlay.checkoutDir,
+    'src/server/app/sets',
+    overlay.set,
+    'journeys/linear/features',
+    featureFolder,
+    'copy/copy.en.js'
+  )
+  const [, leaf] = new RegExp(`^\\s+${key}: '([^']*)'`, 'm').exec(
+    fs.readFileSync(file, 'utf8')
+  )
+  return leaf
+}
+
+const servedInventoryOf = async (page, overlay) =>
+  (
+    await page.request.get(`/tools/real-journeys/${overlay.id}/inventory.json`)
+  ).json()
+
+const openLedger = (page, overlay) =>
+  page.goto(`/tools/real-journeys/${overlay.id}/ledger`)
+
 module.exports = {
+  manifestPinOf,
+  writeManifestPin,
+  waitUntilRunning,
+  copyLeafOf,
+  servedInventoryOf,
+  openLedger,
   runCheckoutSpecThroughLightTool,
   overlaySetIds,
   seedableSetIds,
@@ -209,6 +298,7 @@ module.exports = {
   givePassword,
   signInToOverlay,
   crumbIn,
+  startNotification,
   realGet,
   realPost,
   addExamples,

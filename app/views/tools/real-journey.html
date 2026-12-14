@@ -21,8 +21,15 @@
   <p class="govuk-body">
     The real {{ overlay.frontend }} service, pinned at <code>{{ overlay.pin }}</code>.
     <a class="govuk-link" href="{{ overlay.setBase }}">Open the real journey</a> ·
-    <a class="govuk-link" href="/tools/real-journeys/{{ overlay.id }}/inventory.json">inventory.json</a>
+    <a class="govuk-link" href="/tools/real-journeys/{{ overlay.id }}/inventory.json">inventory.json</a> ·
+    <a class="govuk-link" href="/tools/real-journeys/{{ overlay.id }}/ledger">What the real service refused</a>
   </p>
+
+  {% if overlay.move and not overlay.move.failure %}
+  <p class="govuk-body" id="pin-move" role="status">Moving to <code>{{ overlay.move.to }}</code>. Until it is ready, this page still shows the real service at <code>{{ overlay.pin }}</code>.</p>
+  {% elif overlay.move %}
+  <p class="govuk-body" id="pin-move" role="status">Moving to <code>{{ overlay.move.to }}</code> failed: {{ overlay.move.failure }}. The prototype still runs <code>{{ overlay.pin }}</code>.</p>
+  {% endif %}
 
   {% if overlay.seeds %}
   <form method="post" action="/tools/real-journeys/{{ overlay.id }}/seed">
