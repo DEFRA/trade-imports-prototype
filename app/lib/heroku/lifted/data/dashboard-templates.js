@@ -15,16 +15,16 @@ module.exports = [
       commodityCode: '0101',
       commonName: 'Horse',
       species: 'Horse (Equus cabalus)',
-      selectedSpecies: ['horse-equus-caballus'],
+      selectedSpecies: ['horse-equus-cabalus'],
       numberOfAnimals: '2',
       numberOfAnimalsBySpecies: {
-        'horse-equus-caballus': '2'
+        'horse-equus-cabalus': '2'
       },
       numberOfPackagesBySpecies: {
-        'horse-equus-caballus': '0'
+        'horse-equus-cabalus': '0'
       },
       animalIdentifiers: {
-        'horse-equus-caballus': [
+        'horse-equus-cabalus': [
           {
             microchip: '123456789',
             passport: '123456789',
@@ -235,7 +235,7 @@ module.exports = [
       commodityCode: '0105',
       commonName: 'Poultry',
       species: 'Gallus gallus',
-      selectedSpecies: ['chicken-gallus-domesticus'],
+      selectedSpecies: ['chicken-gallus-gallus'],
       reasonForImport: 'Internal market',
       purposeInTheMarket: 'Transfer of ownership - Sale/gift',
       certifiedFor: 'Further keeping',

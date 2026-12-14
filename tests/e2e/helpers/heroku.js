@@ -1,3 +1,5 @@
+const fs = require('fs')
+const path = require('path')
 require('../../../app/routes/heroku.js')
 const heroku = require('../../../app/lib/heroku')
 const dashboardTemplates = require('../../../app/lib/heroku/lifted/data/dashboard-templates')
@@ -58,4 +60,44 @@ const herokuRouters = () =>
 
 const exampleParameter = (name) => PARAMETER_VALUES[name]()
 
-module.exports = { herokuRouters, exampleParameter }
+const SYNCED_ANIMALS_FOLDER = path.join(
+  __dirname,
+  '..',
+  '..',
+  '..',
+  'app',
+  'data',
+  'animals'
+)
+
+const readSyncedAnimals = (file) =>
+  JSON.parse(fs.readFileSync(path.join(SYNCED_ANIMALS_FOLDER, file), 'utf8'))
+
+const syncedAnimals = {
+  addressBook: () => readSyncedAnimals('address-book.json'),
+  transporters: () => readSyncedAnimals('transporters.json'),
+  originCountryNames: () =>
+    readSyncedAnimals('origin-country-labels.json').map(({ name }) => name),
+  commodityGroup: (code) =>
+    readSyncedAnimals('live-animals/commodity-groups.json').find(
+      (group) => group.code === code
+    )
+}
+
+const latestHerokuBasePath = () => {
+  const record = JSON.parse(
+    fs.readFileSync(
+      path.join(__dirname, '..', '..', '..', 'heroku.json'),
+      'utf8'
+    )
+  )
+  return record.versions.find((version) => version.viewFolder === record.latest)
+    .basePath
+}
+
+module.exports = {
+  herokuRouters,
+  exampleParameter,
+  syncedAnimals,
+  latestHerokuBasePath
+}

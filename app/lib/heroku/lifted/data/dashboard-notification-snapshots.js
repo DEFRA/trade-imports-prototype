@@ -1,14 +1,9 @@
 'use strict'
 
-const consignmentAddresses = require('./consignment-addresses')
 const contactAddresses = require('./contact-addresses')
-const transporters = require('./transporters')
+const { partyWithRole, firstApprovedTransporter, firstAirportName } = require('../../real-data')
 
 const DESIGN_RELEASE_REFERENCE = 'GBN-AG-26-7K8M2P'
-
-function findConsignmentAddress (id) {
-  return consignmentAddresses.find((address) => address.id === id)
-}
 
 function toSessionAddress (address) {
   if (!address) {
@@ -27,13 +22,13 @@ function formatContactAddressForSession (address) {
 }
 
 function buildBaseSnapshot (notification) {
-  const placeOfOrigin = findConsignmentAddress('green-valley-livestock-farm')
-  const consignor = findConsignmentAddress('nordic-livestock-export')
-  const consignee = findConsignmentAddress('northern-livestock-imports-consignee')
-  const importer = findConsignmentAddress('northern-livestock-imports-importer')
-  const destination = findConsignmentAddress('riverside-holding-facility')
+  const placeOfOrigin = partyWithRole('place-of-origin')
+  const consignor = partyWithRole('consignor')
+  const consignee = partyWithRole('consignee')
+  const importer = partyWithRole('importer')
+  const destination = partyWithRole('place-of-destination')
   const contactAddress = contactAddresses[0]
-  const transporter = transporters.find((entry) => entry.id === 'aberdeen-livestock')
+  const transporter = firstApprovedTransporter()
 
   return {
     notificationReference: notification.reference || DESIGN_RELEASE_REFERENCE,
@@ -67,7 +62,7 @@ function buildBaseSnapshot (notification) {
     internalMarketPurpose: 'Transfer of ownership - Sale/gift',
     certificationPurpose: 'Further keeping',
     unweanedAnimals: 'No',
-    portOfEntry: 'Liverpool - SOLV',
+    portOfEntry: firstAirportName(),
     arrivalDateAtPort: notification.arrivalDate || '26 October 2026',
     meansOfTransport: 'Road',
     transportIdentification: 'ABC-123',
@@ -99,13 +94,13 @@ function buildBaseSnapshot (notification) {
 }
 
 function buildCattleSnapshot (notification) {
-  const placeOfOrigin = findConsignmentAddress('green-valley-livestock-farm')
-  const consignor = findConsignmentAddress('nordic-livestock-export')
-  const consignee = findConsignmentAddress('northern-livestock-imports-consignee')
-  const importer = findConsignmentAddress('northern-livestock-imports-importer')
-  const destination = findConsignmentAddress('riverside-holding-facility')
+  const placeOfOrigin = partyWithRole('place-of-origin')
+  const consignor = partyWithRole('consignor')
+  const consignee = partyWithRole('consignee')
+  const importer = partyWithRole('importer')
+  const destination = partyWithRole('place-of-destination')
   const contactAddress = contactAddresses[0]
-  const transporter = transporters.find((entry) => entry.id === 'aberdeen-livestock')
+  const transporter = firstApprovedTransporter()
 
   return {
     notificationReference: notification.reference || DESIGN_RELEASE_REFERENCE,
@@ -129,7 +124,7 @@ function buildCattleSnapshot (notification) {
     internalMarketPurpose: 'Transfer of ownership - Sale/gift',
     certificationPurpose: 'Slaughter',
     unweanedAnimals: 'No',
-    portOfEntry: 'London Heathrow',
+    portOfEntry: firstAirportName(),
     arrivalDateAtPort: notification.arrivalDate || '8 March 2026',
     meansOfTransport: 'Air',
     transportIdentification: 'BA0123',

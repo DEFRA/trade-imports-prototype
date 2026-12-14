@@ -1,3 +1,4 @@
+const realData = require('../../real-data')
 const generatedCommodities = require('./generated/commodities-live.json')
 const curatedFieldsById = require('./commodity-curated')
 
@@ -9,6 +10,11 @@ function withCuratedFields ({ species, ...commodity }) {
   }
 }
 
-module.exports = generatedCommodities.map(withCuratedFields).sort((a, b) =>
+const herokuCommodities = generatedCommodities.map(withCuratedFields).sort((a, b) =>
   a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
 )
+
+module.exports = realData.liveAnimalCommodities({
+  rows: herokuCommodities,
+  shapeAddedRow: withCuratedFields
+})

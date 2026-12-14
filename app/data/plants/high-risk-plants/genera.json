@@ -1,0 +1,62 @@
+[
+  {
+    "value": "Castanea",
+    "label": "Castanea (sweet chestnut)"
+  },
+  {
+    "value": "Cedrus",
+    "label": "Cedrus (cedar)"
+  },
+  {
+    "value": "Coffea",
+    "label": "Coffea (coffee)"
+  },
+  {
+    "value": "Fraxinus",
+    "label": "Fraxinus (ash)"
+  },
+  {
+    "value": "Lavandula",
+    "label": "Lavandula (lavender)"
+  },
+  {
+    "value": "Nerium oleander",
+    "label": "Nerium oleander (oleander)"
+  },
+  {
+    "value": "Olea europaea",
+    "label": "Olea europaea (olive)"
+  },
+  {
+    "value": "Picea",
+    "label": "Picea (spruce)"
+  },
+  {
+    "value": "Pinus",
+    "label": "Pinus (pine)"
+  },
+  {
+    "value": "Platanus",
+    "label": "Platanus (plane)"
+  },
+  {
+    "value": "Polygala myrtifolia",
+    "label": "Polygala myrtifolia (myrtle-leaf milkwort)"
+  },
+  {
+    "value": "Prunus",
+    "label": "Prunus (plums, cherry etc)"
+  },
+  {
+    "value": "Quercus",
+    "label": "Quercus (oak)"
+  },
+  {
+    "value": "Salvia rosmarinus",
+    "label": "Salvia rosmarinus (rosemary)"
+  },
+  {
+    "value": "Ulmus",
+    "label": "Ulmus (elm)"
+  }
+]

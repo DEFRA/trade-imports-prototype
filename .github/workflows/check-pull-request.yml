@@ -77,6 +77,11 @@ jobs:
         if: steps.choose.outputs.change == 'full'
         run: npm test
 
+      - name: Check the synced real services data
+        id: data-sync
+        if: steps.choose.outputs.change == 'full'
+        run: npm run data:sync -- --check
+
       - name: Run the Playwright suite
         id: fit
         if: steps.choose.outputs.change == 'full'
@@ -109,5 +114,5 @@ jobs:
         run: |
           node scripts/ci-check.js summary \
             "${{ steps.choose.outputs.change }}" \
-            "content-format=${{ steps.content-format.outcome }},loader=${{ steps.loader.outcome }},smoke=${{ steps.smoke.outcome }},format=${{ steps.format.outcome }},unit=${{ steps.unit.outcome }},fit=${{ steps.fit.outcome }},production=${{ steps.production.outcome }},base=${{ steps.base.outcome }},docker=${{ steps.docker.outcome }}" \
+            "content-format=${{ steps.content-format.outcome }},loader=${{ steps.loader.outcome }},smoke=${{ steps.smoke.outcome }},format=${{ steps.format.outcome }},unit=${{ steps.unit.outcome }},data-sync=${{ steps.data-sync.outcome }},fit=${{ steps.fit.outcome }},production=${{ steps.production.outcome }},base=${{ steps.base.outcome }},docker=${{ steps.docker.outcome }}" \
             changed.txt >> "$GITHUB_STEP_SUMMARY"

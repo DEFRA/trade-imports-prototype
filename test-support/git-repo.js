@@ -82,19 +82,13 @@ createServer((req, res) => res.end('stand-in frontend')).listen(
 }
 
 /**
- * A stand-in frontend origin: a minimal checkout with no dependencies, a
- * build that does nothing, an `.nvmrc` naming this process's Node, a flow
- * module of one section and an entry point that serves HTTP on HOST and PORT.
- * Returns the repo directory and its head commit.
+ * Initialises a repo holding `files`, which default to the stand-in frontend
+ * files. Returns the repo directory and its head commit.
  */
-function initStandInFrontend() {
+function initStandInFrontend({ files = STAND_IN_FRONTEND_FILES } = {}) {
   const repoDir = initRepo()
   git(repoDir, ['config', 'uploadpack.allowAnySHA1InWant', 'true'])
-  const head = commitFiles(
-    repoDir,
-    STAND_IN_FRONTEND_FILES,
-    'stand-in frontend'
-  )
+  const head = commitFiles(repoDir, files, 'stand-in frontend')
   return { repoDir, head }
 }
 

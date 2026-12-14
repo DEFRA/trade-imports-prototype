@@ -21,6 +21,7 @@ const {
   isUnder,
   destinationsOf
 } = require('./source-map')
+const { filesNeeded } = require('./data-map')
 const { transformText } = require('./transforms')
 const { writeFidelityTable } = require('./fidelity')
 const { currentClashes } = require('./clashes')
@@ -55,6 +56,15 @@ const refuseUnclassifiedTopLevel = (files) => {
   if (unclassified.length > 0) {
     throw new Error(
       `Heroku has top-level paths that are neither lifted nor listed as not lifted: ${unclassified.join(', ')}`
+    )
+  }
+}
+
+const refuseMissingDataModules = (files) => {
+  const missing = filesNeeded().filter((file) => !files.includes(file))
+  if (missing.length > 0) {
+    throw new Error(
+      `The data map names Heroku files that Heroku does not have: ${missing.join(', ')}`
     )
   }
 }
@@ -189,6 +199,7 @@ const liftHeroku = ({
   }
   const files = filesOf(herokuDir)
   refuseUnclassifiedTopLevel(files)
+  refuseMissingDataModules(files)
   const to = headCommit(herokuDir, 'HEAD')
   const converted = previous?.converted ?? []
   const lifted = liftedFiles({ herokuDir, files })

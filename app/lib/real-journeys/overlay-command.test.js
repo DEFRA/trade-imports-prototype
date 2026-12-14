@@ -3,6 +3,9 @@ const path = require('path')
 import { describe, it, expect, afterEach } from 'vitest'
 const { trackTempDirs } = require('../../../test-support/content-folder')
 const { git, initRepo, commitFiles } = require('../../../test-support/git-repo')
+const {
+  standInRegistry
+} = require('../../../test-support/stand-in-data-frontend')
 const { runOverlayCommand } = require('./overlay-command')
 
 const FLOW = 'flow/flow.js'
@@ -15,11 +18,11 @@ const frontendOrigin = () => {
   return repo
 }
 
-const registryFor = (cloneUrl, set) => ({
-  frontends: {
-    animals: { cloneUrl, sets: { 'a-set': { flow: FLOW, ...set } } }
-  }
-})
+const registryFor = (origin, set = {}) =>
+  standInRegistry({
+    cloneUrl: origin,
+    sets: { 'a-set': { flow: FLOW, ...set } }
+  })
 
 const run = (registry, overlaysDir) =>
   runOverlayCommand({
@@ -42,7 +45,7 @@ describe('#runOverlayCommand', () => {
     const head = commitFiles(origin, { [FLOW]: 'x' }, 'set arrives')
     const overlaysDir = tempDir('overlays')
 
-    run(registryFor(origin, {}), overlaysDir)
+    run(registryFor(origin), overlaysDir)
 
     expect(manifestIn(overlaysDir)).toEqual({
       frontend: 'animals',
@@ -84,7 +87,7 @@ describe('#runOverlayCommand', () => {
       })
     )
 
-    const result = run(registryFor(origin, {}), overlaysDir)
+    const result = run(registryFor(origin), overlaysDir)
 
     expect(result.previousPin).toBe(olderPin)
     expect(manifestIn(overlaysDir)).toEqual({
@@ -99,7 +102,7 @@ describe('#runOverlayCommand', () => {
   it('leaves the manifest bytes alone when the pin is already current', () => {
     const origin = frontendOrigin()
     const overlaysDir = tempDir('overlays')
-    const registry = registryFor(origin, {})
+    const registry = registryFor(origin)
     run(registry, overlaysDir)
     const file = path.join(overlaysDir, 'a-set', 'overlay.json')
     const before = fs.readFileSync(file, 'utf8')

@@ -3,6 +3,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { makeTempDir, removeTempDir } from '../../test-support/content-folder'
 import { clashesOf, currentClashes } from './clashes'
+import { DATA_MAP, HEROKU } from './data-map'
 import { writeFidelityTable, rowsOfSection, FIDELITY_FILE } from './fidelity'
 
 const REPO_ROOT = path.join(__dirname, '../..')
@@ -54,7 +55,7 @@ describe('the fidelity table', () => {
     fs.mkdirSync(path.join(repoRoot, 'docs'))
     fs.writeFileSync(
       path.join(repoRoot, FIDELITY_FILE),
-      ['versions', 'not-lifted', 'clashes', 'converted-changes']
+      ['versions', 'not-lifted', 'data', 'clashes', 'converted-changes']
         .map(
           (section) =>
             `<!-- lift:${section}:start -->\n<!-- lift:${section}:end -->`
@@ -98,6 +99,32 @@ describe('the fidelity table', () => {
     expect(text).toContain('| `/` | a prototype page | the prototype |')
     expect(text).toContain('| `app/views/heroku/first.html` | changed |')
     expect(text).toContain('| `app/views/heroku/second.html` | changed |')
+  })
+
+  it("lists every data map row between the data markers, with the postcode lookup first among Heroku's", () => {
+    writeFidelityTable({
+      repoRoot,
+      record: {
+        commit: 'b'.repeat(40),
+        latest: 'one',
+        versions: [],
+        notLifted: []
+      },
+      clashes: [],
+      convertedChanges: [],
+      from: 'a'.repeat(40)
+    })
+
+    const rows = rowsOfSection(
+      fs.readFileSync(path.join(repoRoot, FIDELITY_FILE), 'utf8'),
+      'data'
+    )
+    const herokuRows = rows.filter((row) => row.includes('| Heroku |'))
+    expect(rows).toHaveLength(DATA_MAP.length)
+    expect(herokuRows[0]).toContain('Postcode lookup')
+    expect(rows.filter((row) => row.includes('| Real services |')).length).toBe(
+      DATA_MAP.filter((entry) => entry.source !== HEROKU).length
+    )
   })
 
   it('lists every clash between the lifted routes and the prototype in docs/heroku-lift.md', () => {

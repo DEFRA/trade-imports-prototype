@@ -1,3 +1,4 @@
+const realData = require('../../real-data')
 const generatedCommodities = require('./generated/commodities-germinal.json')
 
 const germinalCertificationPurposeOptions = [
@@ -16,6 +17,11 @@ function germinalCommodity (entry) {
   }
 }
 
-module.exports = generatedCommodities.map(germinalCommodity).sort((a, b) =>
+const herokuGerminalCommodities = generatedCommodities.map(germinalCommodity).sort((a, b) =>
   a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
 )
+
+module.exports = realData.germinalCommodities({
+  rows: herokuGerminalCommodities,
+  shapeAddedRow: germinalCommodity
+})

@@ -1,6 +1,8 @@
 const fs = require('fs')
 const path = require('path')
 
+const { DATA_MAP, HEROKU } = require('./data-map')
+
 const FIDELITY_FILE = 'docs/heroku-lift.md'
 
 const markersOf = (section) => ({
@@ -69,6 +71,13 @@ const convertedChangeRows = ({ existing, changes, from, to }) => {
   return [...new Set([...existing, ...added])]
 }
 
+const dataRows = () =>
+  DATA_MAP.map(({ subject, source, reads, why }) => [
+    subject,
+    source === HEROKU ? 'Heroku' : 'Real services',
+    source === HEROKU ? why : reads
+  ])
+
 const writeFidelityTable = ({
   repoRoot,
   record,
@@ -95,6 +104,11 @@ const writeFidelityTable = ({
     text,
     'clashes',
     table(['Path', 'Also answered by', 'Who wins'], clashRows(clashes))
+  )
+  text = writeSection(
+    text,
+    'data',
+    table(['Heroku data', 'Comes from', 'What it reads, or why'], dataRows())
   )
   const existing = rowsOfSection(text, 'converted-changes')
   text = writeSection(text, 'converted-changes', [

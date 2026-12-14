@@ -128,6 +128,7 @@ module.exports = {
   fetchPin,
   extractPin,
   atStep,
+  bareRepoOf,
   CACHE_ROOT,
   READY_MARKER,
   checkoutDirOf

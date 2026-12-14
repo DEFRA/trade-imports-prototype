@@ -208,7 +208,7 @@ const mappedContactAddresses = contactAddresses.map((address) =>
 
 const mappedTransporters = transporters.map(mapTransporter)
 
-const prototypeTemplates = [
+const herokuTemplates = [
   {
     name: 'Acorn Farm',
     type: 'importer',
@@ -275,71 +275,13 @@ const prototypeTemplates = [
   }
 ]
 
-const mixedTypeAddresses = [
-  {
-    id: 'mixed-green-valley-origin-consignor',
-    name: 'Green Valley Farm',
-    types: ['place-of-origin', 'consignor'],
-    addressLines: ['Green Valley', 'Mill Lane', 'York YO1 2AB'],
-    country: 'United Kingdom',
-    email: 'info@greenvalleyfarm.co.uk',
-    telephone: '+44 1904 555 0200'
-  },
-  {
-    id: 'mixed-alpine-origin-consignor',
-    name: 'Alpine Breeding Centre',
-    types: ['place-of-origin', 'consignor-or-exporter'],
-    addressLines: ['27 Feldstrasse', 'Salzburg, 5020'],
-    country: 'Austria',
-    email: 'origin@alpinebreeding.at',
-    telephone: '+43 662 551902'
-  },
-  {
-    id: 'mixed-nordic-origin-consignor',
-    name: 'Nordic Livestock Export AB',
-    types: ['consignor', 'place-of-origin'],
-    addressLines: ['Västra Hamngatan 6', 'Floor 2', 'Gothenburg, 41117'],
-    country: 'Sweden',
-    email: 'exports@nordiclivestock.se',
-    telephone: '+46 31 772 0041'
-  },
-  {
-    id: 'mixed-northern-consignee-importer',
-    name: 'Northern Livestock Imports Ltd',
-    types: ['consignee', 'importer'],
-    addressLines: ['Dockside Business Park', 'Warehouse 3', 'Hull, HU9 5PX'],
-    country: 'United Kingdom',
-    email: 'imports@northernlivestock.co.uk',
-    telephone: '+44 1482 555921'
-  },
-  {
-    id: 'mixed-britannia-consignee-importer-destination',
-    name: 'Britannia Trade & Livestock Ltd',
-    types: ['consignee', 'importer', 'place-of-destination'],
-    addressLines: ['41 Commerce Way', 'Bristol, BS11 9DQ'],
-    country: 'United Kingdom',
-    email: 'importer@britanniatrade.co.uk',
-    telephone: '+44 117 555 4402'
-  },
-  {
-    id: 'mixed-riverside-destination-consignee',
-    name: 'Riverside Holding Facility',
-    types: ['place-of-destination', 'consignee'],
-    addressLines: ['East Farm Road', 'Leeds, LS25 3EB'],
-    country: 'United Kingdom',
-    email: 'arrivals@riversideholding.co.uk',
-    telephone: '+44 113 555 4477'
-  }
-]
+const branchAddressTemplates = herokuTemplates.filter((template) => template.type === 'branch-address')
 
 const baseAddresses = [
   ...mappedConsignmentAddresses,
   ...mappedContactAddresses,
   ...mappedTransporters,
-  ...mixedTypeAddresses.map((address, index) =>
-    mapAddress(address, address.types[0], null, index, address.types)
-  ),
-  ...prototypeTemplates.map((address, index) => {
+  ...branchAddressTemplates.map((address, index) => {
     const types = address.types || [address.type]
 
     return mapAddress({ ...address, id: `prototype-${index + 1}` }, types[0], null, index, types)
@@ -357,56 +299,6 @@ baseAddresses.forEach((address, index) => {
     viewHref: `/address-book/${id}`
   })
 })
-
-function createFilledAddress (type, duplicateIndex) {
-  const sourceTemplate = prototypeTemplates.find((item) => item.type === type) || prototypeTemplates[0]
-  const typeLabel = ADDRESS_TYPE_LABELS[type]
-  const formattedAddress = formatAddressLines(sourceTemplate.addressLines)
-  const id = `${sourceTemplate.name.toLowerCase().replace(/\s+/g, '-')}-${type}-duplicate-${duplicateIndex}`
-
-  return {
-    id,
-    name: sourceTemplate.name,
-    type,
-    typeLabel,
-    category: getAddressCategoryId(type),
-    address: formattedAddress,
-    country: sourceTemplate.country,
-    details: buildManualFieldsFromAddress({
-      name: sourceTemplate.name,
-      addressLines: sourceTemplate.addressLines,
-      country: sourceTemplate.country,
-      email: sourceTemplate.email,
-      telephone: sourceTemplate.telephone
-    }, duplicateIndex),
-    viewHref: `/address-book/${id}`,
-    searchText: buildSearchText([
-      sourceTemplate.name,
-      typeLabel,
-      formattedAddress,
-      sourceTemplate.country,
-      duplicateIndex
-    ])
-  }
-}
-
-function ensureCategoryCount (categoryId, minimumCount) {
-  const categoryTypes = ADDRESS_CATEGORIES[categoryId].types
-  let currentCount = addresses.filter((address) => addressBelongsToCategory(address, categoryId)).length
-  let duplicateIndex = 1
-
-  while (currentCount < minimumCount) {
-    const type = categoryTypes[(duplicateIndex - 1) % categoryTypes.length]
-    addresses.push(createFilledAddress(type, duplicateIndex))
-    currentCount += 1
-    duplicateIndex += 1
-  }
-}
-
-ensureCategoryCount('origin-and-consignor', 16)
-ensureCategoryCount('destination-consignee-importer', 16)
-ensureCategoryCount('transporter', 8)
-ensureCategoryCount('branch', 3)
 
 module.exports = {
   pageSize: 8,

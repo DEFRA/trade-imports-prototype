@@ -1,13 +1,25 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { commitFiles } from '../../test-support/git-repo'
+import { commitFiles, git } from '../../test-support/git-repo'
 import { initHerokuRepo, HEROKU_FILES } from '../../test-support/heroku-repo'
 import { makeTempDir, removeTempDir } from '../../test-support/content-folder'
 import { liftHeroku, parseArguments } from './lift'
 import { SOURCE_MAP, destinationsOf } from './source-map'
+import { transformText } from './transforms'
+
+const { DATA_MAP } = require('./data-map')
 
 const SOURCE = { repository: 'unused', branch: 'main' }
+
+const withDataMapEntry = (entry, action) => {
+  DATA_MAP.push(entry)
+  try {
+    return action()
+  } finally {
+    DATA_MAP.splice(DATA_MAP.indexOf(entry), 1)
+  }
+}
 
 const destinationUnder = (from) =>
   SOURCE_MAP.find((row) => row.from === from).to
@@ -212,6 +224,127 @@ describe('lift:heroku', () => {
     expect(() => lift()).toThrow(
       /Transform adapter-require found no require\('govuk-prototype-kit'\) in app\/routes\.js/
     )
+  })
+
+  describe('the lifted data modules', () => {
+    const dataModule = (name) => read(`app/lib/heroku/lifted/data/${name}.js`)
+
+    beforeEach(() => lift())
+
+    it('exports the real transporters', () => {
+      expect(dataModule('transporters')).toContain(
+        'module.exports = realData.transporters()'
+      )
+    })
+
+    it('exports the real parties as the consignment addresses', () => {
+      expect(dataModule('consignment-addresses')).toContain(
+        'module.exports = realData.parties()'
+      )
+    })
+
+    it('exports the real ports of entry as the airports', () => {
+      expect(dataModule('uk-airports')).toContain(
+        'module.exports = realData.portsOfEntry()'
+      )
+    })
+
+    it('builds the country options from the real origin countries and exports only the member states beside them', () => {
+      const countries = dataModule('countries')
+
+      expect(countries).toContain(
+        'const options = realData.originCountryOptions()'
+      )
+      expect(
+        countries.endsWith(
+          'module.exports = options\nmodule.exports.memberStates = memberStates\n'
+        )
+      ).toBe(true)
+    })
+
+    it('merges the real live animal commodities into the Heroku rows', () => {
+      expect(dataModule('commodities')).toContain(
+        'realData.liveAnimalCommodities({\n  rows: herokuCommodities,\n  shapeAddedRow: withCuratedFields\n})'
+      )
+    })
+
+    it('merges the real germinal commodities into the Heroku rows', () => {
+      expect(dataModule('commodities-germinal-products')).toContain(
+        'shapeAddedRow: germinalCommodity'
+      )
+    })
+
+    it('builds the address book from the real parties and the branch address templates only', () => {
+      const addressBook = dataModule('address-book')
+
+      expect(addressBook).toContain(
+        "const branchAddressTemplates = herokuTemplates.filter((template) => template.type === 'branch-address')"
+      )
+      expect(addressBook).toContain(
+        'const baseAddresses = [\n  ...consignmentAddresses,\n  ...branchAddressTemplates\n]'
+      )
+    })
+
+    it('takes the example notification parties, transporter and port from the real data', () => {
+      const snapshots = dataModule('dashboard-notification-snapshots')
+
+      expect(snapshots).toContain(
+        "const { partyWithRole, firstApprovedTransporter, firstAirportName } = require('../../real-data')\n\nfunction buildBaseSnapshot"
+      )
+      expect(snapshots).toContain(
+        "const placeOfOrigin = partyWithRole('place-of-origin')"
+      )
+      expect(snapshots).toContain('portOfEntry: firstAirportName()')
+      expect(snapshots).toContain(
+        'const transporter = firstApprovedTransporter()'
+      )
+    })
+
+    it('spells the template species as the real commodity stubs do', () => {
+      expect(dataModule('dashboard-templates')).toContain(
+        "'horse-equus-cabalus'"
+      )
+    })
+  })
+
+  it('stops, naming the file and the transform, when the data map names a transform data-transforms lacks', () => {
+    const entry = {
+      subject: 'A data module',
+      from: 'app/data/no-such-transform.js',
+      source: 'synced',
+      transform: 'no-such-transform'
+    }
+
+    expect(() =>
+      withDataMapEntry(entry, () =>
+        transformText({
+          text: '',
+          kind: 'script',
+          from: 'app/data/no-such-transform.js'
+        })
+      )
+    ).toThrow(
+      'The data map names the transform no-such-transform for app/data/no-such-transform.js, but data-transforms has none by that name'
+    )
+  })
+
+  it('stops, naming the transform and the file, when a data module lacks an anchor its transform needs', () => {
+    commitFiles(
+      herokuDir,
+      { 'app/data/address-book.js': 'const baseAddresses = []\n' },
+      'drop the templates'
+    )
+
+    expect(() => lift()).toThrow(
+      /Transform real-address-book found no const prototypeTemplates = \[ in app\/data\/address-book\.js/
+    )
+  })
+
+  it('stops when the data map names a file Heroku does not have', () => {
+    git(herokuDir, ['rm', '--quiet', 'app/data/uk-airports.js'])
+    git(herokuDir, ['commit', '--quiet', '--message', 'remove'])
+
+    expect(() => lift()).toThrow(/app\/data\/uk-airports\.js/)
   })
 
   it('records the commit, the versions and the service name and URL', () => {

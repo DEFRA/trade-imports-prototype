@@ -1,0 +1,221 @@
+[
+  {
+    "id": "astra-rosales",
+    "name": "Astra Rosales",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "43 East Hague Extension",
+      "townOrCity": "Bern",
+      "postcode": "30055",
+      "countryCode": "CH",
+      "country": "Switzerland",
+      "phone": "01632 960000",
+      "email": "astra-rosales@example.com"
+    }
+  },
+  {
+    "id": "tech-imports-ltd",
+    "name": "Tech Imports Ltd",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "18 Dockside Road",
+      "townOrCity": "London",
+      "postcode": "E14 9GE",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "tech-imports-ltd@example.com"
+    }
+  },
+  {
+    "id": "origin-farm",
+    "name": "Origin Farm",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_ORIGIN"
+    ],
+    "address": {
+      "addressLine1": "1 Farm Lane",
+      "townOrCity": "Ennis",
+      "postcode": "V95 X7P2",
+      "countryCode": "IE",
+      "country": "Ireland",
+      "phone": "01632 960000",
+      "email": "origin-farm@example.com"
+    }
+  },
+  {
+    "id": "british-livestock-ltd",
+    "name": "British Livestock Ltd",
+    "deleted": false,
+    "roles": [
+      "CONSIGNEE"
+    ],
+    "address": {
+      "addressLine1": "10 Market Street",
+      "townOrCity": "Leeds",
+      "postcode": "LS1 6HB",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "british-livestock-ltd@example.com"
+    }
+  },
+  {
+    "id": "import-co-uk",
+    "name": "Import Co UK",
+    "deleted": false,
+    "roles": [
+      "IMPORTER"
+    ],
+    "address": {
+      "addressLine1": "20 Trade Road",
+      "townOrCity": "London",
+      "postcode": "EC1A 1BB",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "import-co-uk@example.com"
+    }
+  },
+  {
+    "id": "danish-meat-export-aps",
+    "name": "Danish Meat Export ApS",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Havnegade 21",
+      "townOrCity": "Copenhagen",
+      "postcode": "1058",
+      "countryCode": "DK",
+      "country": "Denmark",
+      "phone": "01632 960000",
+      "email": "danish-meat-export-aps@example.com"
+    }
+  },
+  {
+    "id": "jutland-swine-aps",
+    "name": "Jutland Swine ApS",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Sondergade 4",
+      "townOrCity": "Aarhus",
+      "postcode": "8000",
+      "countryCode": "DK",
+      "country": "Denmark",
+      "phone": "01632 960000",
+      "email": "jutland-swine-aps@example.com"
+    }
+  },
+  {
+    "id": "laiterie-du-nord",
+    "name": "Laiterie du Nord SARL",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "12 Rue de la Gare",
+      "townOrCity": "Lille",
+      "postcode": "59000",
+      "countryCode": "FR",
+      "country": "France",
+      "phone": "01632 960000",
+      "email": "laiterie-du-nord@example.com"
+    }
+  },
+  {
+    "id": "nordvik-seafood",
+    "name": "Nordvik Seafood AS",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Havnegata 8",
+      "townOrCity": "Alesund",
+      "postcode": "6002",
+      "countryCode": "NO",
+      "country": "Norway",
+      "phone": "01632 960000",
+      "email": "nordvik-seafood@example.com"
+    }
+  },
+  {
+    "id": "alpine-dairy",
+    "name": "Alpine Dairy GmbH",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Bahnhofstrasse 17",
+      "townOrCity": "Innsbruck",
+      "postcode": "6020",
+      "countryCode": "AT",
+      "country": "Austria",
+      "phone": "01632 960000",
+      "email": "alpine-dairy@example.com"
+    }
+  },
+  {
+    "id": "irish-beef-traders-ltd",
+    "name": "Irish Beef Traders Ltd",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Castle Road 9",
+      "townOrCity": "Kilkenny",
+      "postcode": "R95 F2X8",
+      "countryCode": "IE",
+      "country": "Ireland",
+      "phone": "01632 960000",
+      "email": "irish-beef-traders-ltd@example.com"
+    }
+  },
+  {
+    "id": "iberian-swine-sa",
+    "name": "Iberian Swine SA",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Calle Mayor 44",
+      "townOrCity": "Huesca",
+      "postcode": "22001",
+      "countryCode": "ES",
+      "country": "Spain",
+      "phone": "01632 960000",
+      "email": "iberian-swine-sa@example.com"
+    }
+  },
+  {
+    "id": "unclassified-traders-ltd",
+    "name": "Unclassified Traders Ltd",
+    "deleted": false,
+    "roles": [],
+    "address": {
+      "addressLine1": "9 Quayside",
+      "townOrCity": "Hull",
+      "postcode": "HU1 1TQ",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "unclassified-traders-ltd@example.com"
+    }
+  }
+]

@@ -1,3 +1,7 @@
+const { MissingAnchor, replaceOnce, replaceEvery } = require('./anchors')
+const { entryOfFile } = require('./data-map')
+const { DATA_TRANSFORMS } = require('./data-transforms')
+
 const CDN_PATTERN =
   /https?:\/\/(?:[a-z.]*\.)?(?:cdn|unpkg|cdnjs|jsdelivr)[a-z.]*\//
 
@@ -32,27 +36,6 @@ const HEROKU_ASSET_BLOCKS = `{% block stylesheets %}
   <script type="module" src="/public/javascripts/heroku/application.js"></script>
 {% endblock %}
 `
-
-class MissingAnchor extends Error {
-  constructor(transform, file, anchor) {
-    super(`Transform ${transform} found no ${anchor} in ${file}`)
-    this.name = 'MissingAnchor'
-  }
-}
-
-const replaceOnce = ({ transform, file, text, anchor, replacement }) => {
-  if (!text.includes(anchor)) {
-    throw new MissingAnchor(transform, file, anchor)
-  }
-  return text.replace(anchor, () => replacement)
-}
-
-const replaceEvery = ({ transform, file, text, anchor, replacement }) => {
-  if (!text.includes(anchor)) {
-    throw new MissingAnchor(transform, file, anchor)
-  }
-  return text.split(anchor).join(replacement)
-}
 
 const useAdapterRouters = (text, file) =>
   replaceOnce({
@@ -199,6 +182,16 @@ const refuseCdn = (text, file) => {
   return text
 }
 
+const transformNamedBy = (dataEntry, from) => {
+  const transform = DATA_TRANSFORMS[dataEntry.transform]
+  if (!transform) {
+    throw new Error(
+      `The data map names the transform ${dataEntry.transform} for ${from}, but data-transforms has none by that name`
+    )
+  }
+  return transform
+}
+
 const textTransformsFor = ({ kind, from }) => {
   if (kind === 'routes') {
     return [
@@ -211,6 +204,10 @@ const textTransformsFor = ({ kind, from }) => {
   }
   if (kind === 'script' && from === 'app/lib/version-mount.js') {
     return [pointVersionMountAtHerokuViews, restoreRootBeforeSessionSave]
+  }
+  const dataEntry = kind === 'script' ? entryOfFile(from) : undefined
+  if (dataEntry?.transform) {
+    return [transformNamedBy(dataEntry, from)]
   }
   if (kind === 'view') {
     return [

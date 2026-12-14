@@ -6,20 +6,21 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 
 ## Commands
 
-| Command                        | What it does                                                                                   |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `npm run dev`                  | The prototype on http://localhost:3000 with each pinned real frontend behind it                |
-| `npm run overlay:new -- <set>` | Pins a real journey at its latest main commit, or its branch head while the set is not on main |
-| `npm run dev:kit-only`         | The prototype on http://localhost:3000 with no real frontends                                  |
-| `npm run test:base`            | The real frontends behind the prototype, on port 3057                                          |
-| `npm run test:image`           | Builds the image and opens a real journey in it, on port 3058                                  |
-| `npm test`                     | Vitest unit tests                                                                              |
-| `npm run test:fit:ci`          | Playwright specs in `tests/e2e`, on `PORT` (default 3054)                                      |
-| `npm run test:production`      | The published settings and the password challenge, on port 3056                                |
-| `npm run sync:upstream`        | Three-way merge of the content engine from DEFRA/content-driven-prototype                      |
-| `npm run lift:heroku`          | Copies the Heroku prototype in, and records its commit in `heroku.json`                        |
-| `npm run heroku-data:prepare`  | Fetches Heroku's postcode files at the commit `heroku.json` records                            |
-| `npm run format`               | Prettier                                                                                       |
+| Command                        | What it does                                                                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                  | The prototype on http://localhost:3000 with each pinned real frontend behind it                                                               |
+| `npm run overlay:new -- <set>` | Pins a real journey at its latest main commit, or its branch head while the set is not on main; a changed pin also syncs that set's data      |
+| `npm run data:sync`            | Reads the real frontends' stub data into `app/data/<frontend>/` and records the commits; `--check` lists drift, `--push` opens a pull request |
+| `npm run dev:kit-only`         | The prototype on http://localhost:3000 with no real frontends                                                                                 |
+| `npm run test:base`            | The real frontends behind the prototype, on port 3057                                                                                         |
+| `npm run test:image`           | Builds the image and opens a real journey in it, on port 3058                                                                                 |
+| `npm test`                     | Vitest unit tests                                                                                                                             |
+| `npm run test:fit:ci`          | Playwright specs in `tests/e2e`, on `PORT` (default 3054)                                                                                     |
+| `npm run test:production`      | The published settings and the password challenge, on port 3056                                                                               |
+| `npm run sync:upstream`        | Three-way merge of the content engine from DEFRA/content-driven-prototype                                                                     |
+| `npm run lift:heroku`          | Copies the Heroku prototype in, and records its commit in `heroku.json`                                                                       |
+| `npm run heroku-data:prepare`  | Fetches Heroku's postcode files at the commit `heroku.json` records                                                                           |
+| `npm run format`               | Prettier                                                                                                                                      |
 
 ## Rules
 
@@ -37,4 +38,5 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 - `tim prototype pin-bump` moves an overlay's pin while the prototype runs. It rewrites the taken pages' page files and base records, `requirements.json`, `pin-bump.json` and `pin-bump.md`. An overlay's `ledger.json` is runtime state and is gitignored.
 - Research mode is the `researchMode` flag in `overlays/<set>/overlay.json`: with it on, a taken check answers page hides the placeholder rows the ledger lists as answered by the prototype.
 - A live-data page (one in its set's `liveDataPages` in `app/config/real-frontends.json`, or the set's hub) is taken custom, and its template gets `liveData`.
+- `npm run data:sync` alone writes `app/data/<frontend>/`, and each folder's `record.json` names the commits it was read at. Never hand edit a file there. Lifted Heroku data modules read it through `app/lib/heroku/real-data.js`; `scripts/lift-heroku/data-map.js` lists which Heroku data stays Heroku's and why.
 - `npm run lift:heroku` alone writes the lifted Heroku files: `app/routes/heroku.js`, `app/lib/heroku/lifted/`, `app/views/heroku/`, `app/assets/javascripts/heroku/`, `app/assets/sass/heroku.scss`, `app/assets/images/` and `app/assets/data/`. A change to one is a transform in `scripts/lift-heroku/transforms.js` or a conversion, never a hand edit. Our own Heroku code is in `app/lib/heroku/`, outside `lifted/`. A converted Heroku page's template, hooks and page file are ours: its removed view is listed in `heroku.json` `converted`, and its shared behaviour stays Heroku's handler, called through the adapter by `app/lib/heroku/converted-versions.js`.

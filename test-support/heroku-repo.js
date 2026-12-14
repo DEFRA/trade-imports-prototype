@@ -56,7 +56,121 @@ createVersionMount({
   viewFolder: 'design-release-1-built'
 })
 `,
-  'app/data/countries.js': 'module.exports = []\n',
+  'app/data/countries.js': `const memberStates = ['France']
+
+const territories = [{ name: 'Martinique', parent: 'France' }]
+
+const crownDependencies = [{ name: 'Jersey', parent: 'United Kingdom' }]
+
+function formatTerritoryLabel (name, parent) {
+  return \`\${name} (\${parent})\`
+}
+
+const options = [
+  ...memberStates.map((name) => ({ label: name, value: name, parent: null }))
+].sort((left, right) => left.label.localeCompare(right.label))
+
+module.exports = options
+module.exports.memberStates = memberStates
+module.exports.territories = territories
+module.exports.crownDependencies = crownDependencies
+`,
+  'app/data/transporters.js': 'module.exports = [{ id: "heroku-haulier" }]\n',
+  'app/data/consignment-addresses.js':
+    'module.exports = [{ id: "heroku-farm" }]\n',
+  'app/data/uk-airports.js':
+    "module.exports = [{ name: 'Heathrow', code: 'LHR' }]\n",
+  'app/data/commodities.js': `const generatedCommodities = [{ id: 'cattle' }]
+
+function withCuratedFields (commodity) {
+  return { ...commodity, identifiers: [] }
+}
+
+module.exports = generatedCommodities.map(withCuratedFields).sort((a, b) =>
+  a.id.localeCompare(b.id)
+)
+`,
+  'app/data/commodities-germinal-products.js': `const generatedCommodities = [{ id: 'semen' }]
+
+function germinalCommodity (entry) {
+  return { isGerminalProduct: true, ...entry }
+}
+
+module.exports = generatedCommodities.map(germinalCommodity).sort((a, b) =>
+  a.id.localeCompare(b.id)
+)
+`,
+  'app/data/address-book.js': `const consignmentAddresses = require('./consignment-addresses')
+
+const prototypeTemplates = [
+  { name: 'Acorn Farm', type: 'importer' },
+  { name: 'Liverpool Branch', type: 'branch-address' }
+]
+
+const mixedTypeAddresses = [
+  { id: 'mixed', types: ['consignee', 'importer'] }
+]
+
+const baseAddresses = [
+  ...consignmentAddresses,
+  ...mixedTypeAddresses.map((address, index) =>
+    mapAddress(address, address.types[0], null, index, address.types)
+  ),
+  ...prototypeTemplates
+]
+
+function createFilledAddress (type, duplicateIndex) {
+  return prototypeTemplates.find((item) => item.type === type)
+}
+
+function ensureCategoryCount (categoryId, minimumCount) {
+  return createFilledAddress(categoryId, minimumCount)
+}
+
+ensureCategoryCount('origin-and-consignor', 16)
+ensureCategoryCount('branch', 3)
+
+module.exports = { addresses: baseAddresses }
+`,
+  'app/data/dashboard-notification-snapshots.js': `const consignmentAddresses = require('./consignment-addresses')
+const transporters = require('./transporters')
+
+function findConsignmentAddress (id) {
+  return consignmentAddresses.find((address) => address.id === id)
+}
+
+function buildBaseSnapshot () {
+  const placeOfOrigin = findConsignmentAddress('green-valley-livestock-farm')
+  const consignor = findConsignmentAddress('nordic-livestock-export')
+  const consignee = findConsignmentAddress('northern-livestock-imports-consignee')
+  const importer = findConsignmentAddress('northern-livestock-imports-importer')
+  const destination = findConsignmentAddress('riverside-holding-facility')
+  const transporter = transporters.find((entry) => entry.id === 'aberdeen-livestock')
+
+  return { portOfEntry: 'Liverpool - SOLV', placeOfOrigin, consignor, consignee, importer, destination, transporter }
+}
+
+function buildCattleSnapshot () {
+  const placeOfOrigin = findConsignmentAddress('green-valley-livestock-farm')
+  const consignor = findConsignmentAddress('nordic-livestock-export')
+  const consignee = findConsignmentAddress('northern-livestock-imports-consignee')
+  const importer = findConsignmentAddress('northern-livestock-imports-importer')
+  const destination = findConsignmentAddress('riverside-holding-facility')
+  const transporter = transporters.find((entry) => entry.id === 'aberdeen-livestock')
+
+  return { portOfEntry: 'London Heathrow', placeOfOrigin, consignor, consignee, importer, destination, transporter }
+}
+
+module.exports = { buildBaseSnapshot, buildCattleSnapshot }
+`,
+  'app/data/dashboard-templates.js': `module.exports = [
+  { species: ['horse-equus-caballus'] },
+  { species: ['chicken-gallus-domesticus'] }
+]
+`,
+  'app/data/address-book-lookup-addresses.js': 'module.exports = []\n',
+  'app/data/place-of-origin-addresses.js':
+    "module.exports = require('./consignment-addresses')\n",
   'app/data/session-data-defaults.js': 'module.exports = {}\n',
   [POSTCODE_FILE]: '{"AB1 1AA":[]}',
   'app/utils/lookup.js': 'module.exports = { looksUp: true }\n',

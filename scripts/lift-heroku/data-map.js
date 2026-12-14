@@ -1,0 +1,160 @@
+const SYNCED = 'synced'
+const THROUGH = 'through'
+const HEROKU = 'heroku'
+
+const DATA_MAP = [
+  {
+    subject: 'Transporters',
+    from: 'app/data/transporters.js',
+    source: SYNCED,
+    transform: 'transporters',
+    reads: 'The live animals frontend transporters'
+  },
+  {
+    subject: 'Consignment addresses (parties)',
+    from: 'app/data/consignment-addresses.js',
+    source: SYNCED,
+    transform: 'consignment-addresses',
+    reads:
+      "The live animals frontend address book, each record's roles as its types"
+  },
+  {
+    subject: 'Countries',
+    from: 'app/data/countries.js',
+    source: SYNCED,
+    transform: 'countries',
+    reads:
+      'The live animals frontend origin countries, labelled as the frontend labels them. Member states stay as Heroku has them, because the address search lists them (address-book-lookup-addresses.js)'
+  },
+  {
+    subject: 'Ports of entry (every airport, seaport and rail port)',
+    from: 'app/data/uk-airports.js',
+    source: SYNCED,
+    transform: 'ports-of-entry',
+    reads: 'The live animals frontend ports of entry, each as a name and code'
+  },
+  {
+    subject: 'Live animals commodities',
+    from: 'app/data/commodities.js',
+    source: SYNCED,
+    transform: 'live-animal-commodities',
+    reads:
+      "The live animals frontend commodity groups, merged into Heroku's rows: species are the real species, rows and curated fields stay Heroku's"
+  },
+  {
+    subject: 'Germinal products commodities',
+    from: 'app/data/commodities-germinal-products.js',
+    source: SYNCED,
+    transform: 'germinal-commodities',
+    reads:
+      "The germinal products commodity groups, merged into Heroku's rows the same way"
+  },
+  {
+    subject: 'Address book',
+    from: 'app/data/address-book.js',
+    source: SYNCED,
+    transform: 'address-book',
+    reads:
+      "The synced parties and transporters, with Heroku's contact addresses and branch templates. The padding and mixed-type records are removed"
+  },
+  {
+    subject:
+      'Dashboard example notifications: parties, transporter and port of entry',
+    from: 'app/data/dashboard-notification-snapshots.js',
+    source: SYNCED,
+    transform: 'dashboard-snapshots',
+    reads:
+      'The first synced party for each role, the first approved synced transporter and the first synced airport'
+  },
+  {
+    subject: 'Dashboard example templates: horse and chicken species',
+    from: 'app/data/dashboard-templates.js',
+    source: SYNCED,
+    transform: 'dashboard-templates',
+    reads:
+      "The species ids as the real commodity stubs spell them, so a template's species still resolve"
+  },
+  {
+    subject: 'Address search',
+    from: 'app/data/address-book-lookup-addresses.js',
+    source: THROUGH,
+    reads:
+      "The synced parties through consignment addresses, among Heroku's generated search addresses, Northern Ireland addresses and extra seed addresses"
+  },
+  {
+    subject: 'Places of origin',
+    from: 'app/data/place-of-origin-addresses.js',
+    source: THROUGH,
+    reads: 'The synced parties through consignment addresses'
+  },
+  {
+    subject: 'Postcode lookup',
+    source: HEROKU,
+    why: 'Neither real frontend has a postcode lookup'
+  },
+  {
+    subject: 'Contact addresses',
+    source: HEROKU,
+    why: 'Neither real frontend has contact addresses'
+  },
+  {
+    subject: 'Branch addresses',
+    source: HEROKU,
+    why: 'The live animals address book holds no branch role'
+  },
+  {
+    subject: 'Transporter contact details in the transporter redesign',
+    source: HEROKU,
+    why: "Keyed by Heroku's transporter ids. A synced private transporter shows the phone and email its record carries"
+  },
+  {
+    subject: 'Exit border control posts',
+    source: HEROKU,
+    why: 'The real frontends do not stub them'
+  },
+  {
+    subject:
+      'Great Britain and Northern Ireland transporters and transporter types',
+    source: HEROKU,
+    why: 'The real frontends have one list, with no split by nation'
+  },
+  {
+    subject:
+      'Package types, means of transport, import reasons, certification purposes and internal market purposes',
+    source: HEROKU,
+    why: 'The real frontends keep them in their own copy, not in a stub'
+  },
+  {
+    subject: 'The earlier research rounds',
+    source: HEROKU,
+    why: 'A research round shows what it was tested with'
+  },
+  {
+    subject: 'Dashboard example notifications and templates',
+    source: HEROKU,
+    why: "Status, reference and dates are not in the real example notifications, and the sync does not claim stored notifications. A template's port of entry may not be one the port of entry page offers, so using that template asks for the port again"
+  },
+  {
+    subject: 'Commodity identifiers and curated fields',
+    source: HEROKU,
+    why: 'The real commodity stubs hold a code and species only'
+  },
+  {
+    subject:
+      'Commodities with no real group, or a group shared by several commodities (cat, dog, ferret and other live mammals)',
+    source: HEROKU,
+    why: 'A real group cannot say which of its species belongs to which commodity, so Heroku keeps the species'
+  },
+  {
+    subject: 'Document type options inside lifted views',
+    source: HEROKU,
+    why: 'The upload documents page is not converted, so its options are inline in the view'
+  }
+]
+
+const entryOfFile = (from) => DATA_MAP.find((entry) => entry.from === from)
+
+const filesNeeded = () =>
+  DATA_MAP.filter((entry) => entry.from).map((entry) => entry.from)
+
+module.exports = { DATA_MAP, SYNCED, THROUGH, HEROKU, entryOfFile, filesNeeded }

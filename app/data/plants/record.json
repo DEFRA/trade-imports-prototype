@@ -1,0 +1,26 @@
+{
+  "sets": {
+    "high-risk-plants": {
+      "commit": "5d8335270bd87ce0c76534c535f340c3576c7b2e",
+      "source": "main",
+      "files": [
+        "categories.json",
+        "commodity-types.json",
+        "genera.json",
+        "happy-path.json",
+        "origin-constraints.json"
+      ],
+      "exampleNotification": "happy-path.json"
+    }
+  },
+  "cloneUrl": "https://github.com/DEFRA/trade-imports-plants-frontend.git",
+  "frontend": {
+    "commit": "5d8335270bd87ce0c76534c535f340c3576c7b2e",
+    "files": [
+      "address-book.json",
+      "countries.json",
+      "origin-countries.json",
+      "ports-of-entry.json"
+    ]
+  }
+}

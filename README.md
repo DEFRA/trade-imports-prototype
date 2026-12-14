@@ -83,7 +83,8 @@ npm run test:fit:ci   # Playwright: every spec in tests/e2e, on PORT (default 30
 npm run test:production   # the published image's password challenge, on port 3056
 npm run test:base         # the pinned real frontends behind the prototype, on port 3057; serves taken and new pages from a copy in .tmp/base-overlays
 npm run test:image        # builds the image and opens a real journey in it, on port 3058
-npm run overlay:new -- <set>   # pins a real journey at its latest commit; with the prototype running, it restarts the overlay's real frontend at the new pin. A prototype with taken pages moves with `tim prototype pin-bump <set>`, which runs overlay:new and merges the taken pages
+npm run data:sync              # reads the real frontends' stub data into app/data/, at main (or a set's branch); --check lists drift, --push opens a pull request. A weekly workflow does the same
+npm run overlay:new -- <set>   # pins a real journey at its latest commit, and syncs that set's data when the pin moves; with the prototype running, it restarts the overlay's real frontend at the new pin. A prototype with taken pages moves with `tim prototype pin-bump <set>`, which runs overlay:new and merges the taken pages
 npm run dev:kit-only      # the prototype alone, with no real frontends and no Heroku postcode files
 ```
 
@@ -176,7 +177,7 @@ To view them in your command line run:
 npm run
 ```
 
-`lift:heroku` copies the Heroku prototype in, and `heroku-data:prepare` fetches Heroku's postcode files.
+`lift:heroku` copies the Heroku prototype in, and `heroku-data:prepare` fetches Heroku's postcode files. `data:sync` reads the real frontends' stub data into `app/data/<frontend>/` and records the commits read.
 
 ## Updating dependencies
 

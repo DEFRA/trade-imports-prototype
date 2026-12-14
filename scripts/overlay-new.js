@@ -1,7 +1,5 @@
 const { readRegistry } = require('../app/lib/real-journeys/registry')
-const {
-  runOverlayCommand
-} = require('../app/lib/real-journeys/overlay-command')
+const { movePin } = require('./sync-real-data/pin-move')
 
 const [setId] = process.argv.slice(2)
 
@@ -10,9 +8,6 @@ if (!setId) {
   process.exit(1)
 }
 
-try {
-  runOverlayCommand({ registry: readRegistry(), setId })
-} catch (error) {
-  console.error(`Could not write the overlay for ${setId}`, error)
-  process.exit(1)
-}
+movePin({ registry: readRegistry(), setId }).then((exitCode) =>
+  process.exit(exitCode)
+)
