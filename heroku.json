@@ -71,6 +71,9 @@
     "app/views/heroku/entry/start.html",
     "app/views/heroku/entry/view-template.html"
   ],
+  "demoStartPaths": {
+    "design-release-2.1": "transporter-redesign-start"
+  },
   "notLifted": [
     {
       "path": ".claude/",

@@ -246,6 +246,11 @@ const liftHeroku = ({
     herokuDir,
     versions: versionsOf({ herokuDir, files })
   })
+  const demoStartPaths = Object.fromEntries(
+    Object.entries(previous?.demoStartPaths ?? {}).filter(([viewFolder]) =>
+      versions.some((version) => version.viewFolder === viewFolder)
+    )
+  )
   result.record = {
     repository: previous?.repository ?? source.repository,
     branch: previous?.branch ?? source.branch,
@@ -255,6 +260,7 @@ const liftHeroku = ({
     latest: latestVersion,
     versions,
     converted,
+    demoStartPaths,
     notLifted: NOT_LIFTED
   }
   if (!dryRun) {

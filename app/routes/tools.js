@@ -39,6 +39,11 @@ const {
 } = require('../lib/journey-engine')
 const { getFamilies } = require('../config/shared/journeys')
 const { getPath } = require('../lib/journey-engine/expressions')
+const {
+  VARIANT_PARAM,
+  COPY_PARAM,
+  PREVIEW_COPY_PARAM
+} = require('../lib/journey-engine/preview-params')
 
 // Where the prototype is published, for the "copy link" buttons on the wall:
 // PUBLIC_BASE_URL when set, otherwise the address the wall was opened on
@@ -391,14 +396,14 @@ router.get('/tools/journeys/:journey/compare/:page', (req, res) => {
         id: copy.id,
         label: copy.label,
         file: fileOf(copy.contentFile),
-        query: `&_copy=${copy.id}`
+        query: `&${PREVIEW_COPY_PARAM}=${copy.id}`
       }))
     ],
     errorQuery: errorStates.length ? errorStates[0].query : null,
     samples: ((page.preview && page.preview.variants) || []).map((item) => ({
       id: item.id,
       label: item.label || item.id,
-      selected: item.id === String(req.query.variant || '')
+      selected: item.id === String(req.query[VARIANT_PARAM] || '')
     })),
     wallUrl: `/tools/journeys/${journey.id}#screen-${page.id}`,
     publicBaseUrl: publicBaseUrl(req)
@@ -470,8 +475,10 @@ router.get('/tools/journeys/:journey/screens/:page.jpg', async (req, res) => {
       viewport: 'desktop',
       pageId: req.params.page,
       error: req.query.error ? String(req.query.error) : null,
-      variant: req.query.variant ? String(req.query.variant) : null,
-      copy: req.query.copy ? String(req.query.copy) : null,
+      variant: req.query[VARIANT_PARAM]
+        ? String(req.query[VARIANT_PARAM])
+        : null,
+      copy: req.query[COPY_PARAM] ? String(req.query[COPY_PARAM]) : null,
       handoff: req.query.handoff === '1',
       stamp: ticked(req.query.stamp)
     })

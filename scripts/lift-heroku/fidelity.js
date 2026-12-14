@@ -5,13 +5,15 @@ const { DATA_MAP, HEROKU } = require('./data-map')
 
 const FIDELITY_FILE = 'docs/heroku-lift.md'
 
-const markersOf = (section) => ({
-  start: `<!-- lift:${section}:start -->`,
-  end: `<!-- lift:${section}:end -->`
+const LIFT_MARKER_PREFIX = 'lift'
+
+const markersOf = (section, prefix) => ({
+  start: `<!-- ${prefix}:${section}:start -->`,
+  end: `<!-- ${prefix}:${section}:end -->`
 })
 
-const sectionBetweenMarkers = (text, section) => {
-  const { start, end } = markersOf(section)
+const sectionBetweenMarkers = (text, section, prefix) => {
+  const { start, end } = markersOf(section, prefix)
   const from = text.indexOf(start)
   const to = text.indexOf(end)
   if (from === -1 || to === -1 || to < from) {
@@ -22,13 +24,18 @@ const sectionBetweenMarkers = (text, section) => {
   return { before: text.slice(0, from + start.length), after: text.slice(to) }
 }
 
-const writeSection = (text, section, lines) => {
-  const { before, after } = sectionBetweenMarkers(text, section)
+const writeSection = (
+  text,
+  section,
+  lines,
+  { prefix = LIFT_MARKER_PREFIX } = {}
+) => {
+  const { before, after } = sectionBetweenMarkers(text, section, prefix)
   return `${before}\n${lines.join('\n')}\n${after}`
 }
 
 const rowsOfSection = (text, section) => {
-  const { start, end } = markersOf(section)
+  const { start, end } = markersOf(section, LIFT_MARKER_PREFIX)
   return text
     .slice(text.indexOf(start) + start.length, text.indexOf(end))
     .split('\n')
@@ -124,4 +131,10 @@ const writeFidelityTable = ({
   fs.writeFileSync(file, text)
 }
 
-module.exports = { writeFidelityTable, FIDELITY_FILE, rowsOfSection }
+module.exports = {
+  writeFidelityTable,
+  writeSection,
+  table,
+  FIDELITY_FILE,
+  rowsOfSection
+}

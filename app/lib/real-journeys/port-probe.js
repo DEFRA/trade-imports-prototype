@@ -10,4 +10,14 @@ const isAnswering = (port) =>
     socket.once('error', () => resolve(false))
   })
 
-module.exports = { isAnswering }
+const pickFreePort = () =>
+  new Promise((resolve, reject) => {
+    const probe = net.createServer()
+    probe.once('error', reject)
+    probe.listen(0, '127.0.0.1', () => {
+      const { port } = probe.address()
+      probe.close(() => resolve(port))
+    })
+  })
+
+module.exports = { isAnswering, pickFreePort }

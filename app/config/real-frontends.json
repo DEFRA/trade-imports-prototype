@@ -5,6 +5,7 @@
       "sets": {
         "high-risk-plants": {
           "flow": "src/server/app/sets/high-risk-plants/journeys/linear/flow/flow.js",
+          "smoke": "fit/journey-smoke.fit.spec.js",
           "liveDataPages": [
             "dashboard",
             "commodities",
@@ -28,6 +29,7 @@
       "sets": {
         "live-animals": {
           "flow": "src/server/app/sets/live-animals/journeys/linear/flow/flow.js",
+          "smoke": "fit/journey-smoke.fit.spec.js",
           "liveDataPages": [
             "dashboard",
             "commodities",
@@ -48,6 +50,7 @@
         "germinal-products": {
           "flow": "src/server/app/sets/germinal-products/journeys/linear/flow/flow.js",
           "keptSeeder": "germinal-seed-notification.mjs",
+          "keptExampleNotification": "germinal-products-happy-path.json",
           "branch": "feat/EUDPA-854-design-release-2-1-germinal-products",
           "liveDataPages": [
             "dashboard",

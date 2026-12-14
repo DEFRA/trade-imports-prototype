@@ -2,7 +2,7 @@ const { execFile } = require('child_process')
 const path = require('path')
 const { promisify } = require('util')
 const { sessionCookieNameOf } = require('./frontend-environment')
-const { readRegistry, setOf, frontendKeyOfSet } = require('./registry')
+const { readRegistry, keptFileOf, frontendKeyOfSet } = require('./registry')
 
 const execFileAsync = promisify(execFile)
 
@@ -23,14 +23,14 @@ const lighthouseFile = (overlay, name) =>
 
 const seederFileOf = (overlay) => {
   const registry = readRegistry()
-  const keptSeeder = setOf(
-    registry,
-    frontendKeyOfSet(registry, overlay.set),
-    overlay.set
-  )?.keptSeeder
-  return keptSeeder
-    ? path.join(__dirname, keptSeeder)
-    : lighthouseFile(overlay, 'seed-notification.js')
+  return (
+    keptFileOf(
+      registry,
+      frontendKeyOfSet(registry, overlay.set),
+      overlay.set,
+      'keptSeeder'
+    ) ?? lighthouseFile(overlay, 'seed-notification.js')
+  )
 }
 
 const jobOf = (overlay, cookieHeader) => ({

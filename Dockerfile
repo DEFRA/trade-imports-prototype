@@ -31,6 +31,9 @@ COPY --chown=node:node ./overlays ./overlays
 COPY --chown=node:node ./scripts ./scripts
 RUN npm run real-frontends:prepare
 RUN npm run heroku-data:prepare
+ARG WALKTHROUGHS=site
+RUN mkdir -p .walkthroughs
+RUN WALKTHROUGHS=${WALKTHROUGHS} npm run walkthroughs:prepare
 
 CMD [ "npm", "run", "dev" ]
 
@@ -56,6 +59,7 @@ COPY --from=development /home/node/content ./content/
 COPY --from=development /home/node/overlays ./overlays/
 COPY --from=development /home/node/scripts ./scripts/
 COPY --from=development --chown=node:node /home/node/.real-frontends ./.real-frontends/
+COPY --from=development --chown=node:node /home/node/.walkthroughs ./.walkthroughs/
 
 RUN npm ci --omit=dev
 

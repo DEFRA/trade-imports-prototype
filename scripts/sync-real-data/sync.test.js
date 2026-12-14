@@ -18,7 +18,13 @@ const {
   moveStandInMainOn,
   standInRegistry
 } = require('../../test-support/stand-in-data-frontend')
-const { checkSync, readRecord, syncAll, syncOneSet } = require('./sync')
+const {
+  checkSync,
+  exampleNotificationFileOf,
+  readRecord,
+  syncAll,
+  syncOneSet
+} = require('./sync')
 const {
   chooseOverlayPin
 } = require('../../app/lib/real-journeys/overlay-command')
@@ -310,5 +316,57 @@ describe('#syncOneSet', { timeout: 60000 }, () => {
         'utf8'
       )
     ).toBe(groupsBefore)
+  })
+})
+
+describe('#exampleNotificationFileOf', () => {
+  const registry = {
+    frontends: {
+      animals: {
+        sets: {
+          'with-synced': { keptExampleNotification: 'kept.json' },
+          'with-kept': { keptExampleNotification: 'kept.json' },
+          'with-neither': {}
+        }
+      }
+    }
+  }
+
+  const writeRecord = (sets) => {
+    fs.mkdirSync(path.join(outRoot, 'animals'), { recursive: true })
+    fs.writeFileSync(
+      path.join(outRoot, 'animals', 'record.json'),
+      JSON.stringify({ sets })
+    )
+  }
+
+  const fileOf = (setId) =>
+    exampleNotificationFileOf({
+      registry,
+      frontendKey: 'animals',
+      setId,
+      outRoot
+    })
+
+  beforeEach(() => {
+    writeRecord({
+      'with-synced': { exampleNotification: 'happy-path.json' },
+      'with-kept': { exampleNotification: null },
+      'with-neither': { exampleNotification: null }
+    })
+  })
+
+  it('gives the synced file under the set data folder when the record names one, even beside a kept file', () => {
+    expect(fileOf('with-synced')).toBe(
+      path.join(outRoot, 'animals', 'with-synced', 'happy-path.json')
+    )
+  })
+
+  it('gives the kept file when the record names none', () => {
+    expect(fileOf('with-kept')).toMatch(/app\/lib\/real-journeys\/kept\.json$/)
+  })
+
+  it('gives none when the record and the registry name none', () => {
+    expect(fileOf('with-neither')).toBeUndefined()
   })
 })

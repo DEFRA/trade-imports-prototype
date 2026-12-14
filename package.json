@@ -27,6 +27,8 @@
     "test:production": "playwright test --config playwright.production.config.js",
     "test:base": "playwright test --config playwright.base.config.js",
     "test:image": "playwright test --config playwright.image.config.js",
+    "walkthrough": "node scripts/walkthrough/cli.js",
+    "walkthroughs:prepare": "node scripts/walkthrough/prepare-cli.js",
     "format": "prettier --write \"**/*.{cjs,js,mjs,json,md,scss}\"",
     "format:check": "prettier --check \"**/*.{cjs,js,mjs,json,md,scss}\"",
     "format:check:content": "prettier --check \"content/**/*.md\""

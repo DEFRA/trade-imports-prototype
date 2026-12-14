@@ -2,7 +2,7 @@
 
 The Heroku prototype (`defra-design/GB-notification-service`) runs in this prototype as one hand-coded journey. `npm run lift:heroku` copies it, and `heroku.json` records the Heroku commit it copied.
 
-The tables between the `lift:` markers are written by the lift. Do not edit them by hand.
+The tables between the `lift:` markers are written by the lift, and the one between the `walkthrough:` markers by `npm run walkthrough`. Do not edit them by hand.
 
 ## Versions
 
@@ -400,6 +400,16 @@ How the two journeys split the behaviour:
 
 <!-- lift:converted-changes:end -->
 
+## Walkthroughs
+
+`npm run walkthrough` walks the latest Heroku version from its demo start route and cites the walk here. The route is the version's entry in `heroku.json` `demoStartPaths`, set by hand, and the walk's trace set is in the folder named in the table.
+
+<!-- walkthrough:heroku:start -->
+| Version | Start route | Outcome | Pages reached | Trace set |
+| --- | --- | --- | --- | --- |
+| design-release-2.1 | `transporter-redesign-start` | walked | 12 | `heroku-f6dd01f` |
+<!-- walkthrough:heroku:end -->
+
 ## Lifting again
 
 ```bash
@@ -408,6 +418,6 @@ npm run lift:heroku
 npm run lift:heroku -- --heroku <path to a Heroku clone> --latest <version>
 ```
 
-`--heroku` lifts from a clone you already have. `--latest` names the version designers work in, and a first lift needs it: a later lift keeps the one `heroku.json` records.
+`--heroku` lifts from a clone you already have. `--latest` names the version designers work in, and a first lift needs it: a later lift keeps the one `heroku.json` records. A later lift also keeps each version's `demoStartPaths` entry, and drops the entry of a version Heroku no longer has.
 
 The lift clones Heroku's `main`, copies every lifted path that is not a converted page, removes a lifted file Heroku has deleted, and records the new commit. It never writes a page listed under `converted` in `heroku.json`, and removes one it finds on disk. Whoever lifts sets the Heroku card's `lastUpdated` in `app/config/shared/journeys.yaml` to the date of the recorded commit. It adds a row above for each converted page Heroku changed since the recorded commit. A transform whose anchor is missing stops the lift and names itself and the file.

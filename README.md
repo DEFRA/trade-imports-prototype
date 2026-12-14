@@ -83,6 +83,8 @@ npm run test:fit:ci   # Playwright: every spec in tests/e2e, on PORT (default 30
 npm run test:production   # the published image's password challenge, on port 3056
 npm run test:base         # the pinned real frontends behind the prototype, on port 3057; serves taken and new pages from a copy in .tmp/base-overlays
 npm run test:image        # builds the image and opens a real journey in it, on port 3058
+npm run walkthrough       # walks every journey page by page and builds a demo page of pictures, videos and traces, served at /walkthroughs; see docs/walkthroughs.md
+npm run walkthroughs:prepare   # fetches the published demo page into .walkthroughs/site, which /walkthroughs serves
 npm run data:sync              # reads the real frontends' stub data into app/data/, at main (or a set's branch); --check lists drift, --push opens a pull request. A weekly workflow does the same
 npm run overlay:new -- <set>   # pins a real journey at its latest commit, and syncs that set's data when the pin moves; with the prototype running, it restarts the overlay's real frontend at the new pin. A prototype with taken pages moves with `tim prototype pin-bump <set>`, which runs overlay:new and merges the taken pages
 npm run dev:kit-only      # the prototype alone, with no real frontends and no Heroku postcode files
@@ -90,6 +92,8 @@ npm run dev:kit-only      # the prototype alone, with no real frontends and no H
 
 The first `npm run dev` prepares each pin (fetch, `npm ci`, build), which takes several minutes. It also fetches Heroku's postcode files (122 MB, at the commit `heroku.json` records) with `npm run heroku-data:prepare`, so it needs network access to github.com. The files are not in the repo. If the fetch fails the prototype still starts, and Heroku's postcode lookup shows an error. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
 says what each spec covers.
+
+The demo page is at `/walkthroughs`, locally and on the hosted prototype. Videos are made only when a push to `main` carries `[video]` in its message, or when the walkthroughs workflow is run by hand. Such a push publishes twice: its own Publish run, then the one the workflow starts. The published demo page and its videos and pictures are a public release asset.
 
 The Playwright specs run on one worker, because they share the session store and write under `content/`.
 

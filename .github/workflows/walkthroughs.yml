@@ -1,0 +1,64 @@
+name: Walkthroughs
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  walkthroughs:
+    name: Make the walkthroughs
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[video]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Fetch the real frontends
+        run: npm run real-frontends:prepare
+
+      - name: Fetch the Heroku postcode data
+        run: npm run heroku-data:prepare
+
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Walk every journey
+        run: npm run walkthrough -- --ci
+
+      - name: Pack the demo page
+        run: tar -czf walkthroughs-site.tgz -C .walkthroughs/site .
+
+      - name: Publish the demo page as a release asset
+        run: |
+          gh release view walkthroughs || gh release create walkthroughs --title "Walkthroughs" --notes "The latest demo page of the prototype walkthroughs."
+          gh release upload walkthroughs walkthroughs-site.tgz --clobber
+
+      - name: Keep the trace sets
+        uses: actions/upload-artifact@v7
+        with:
+          name: walkthrough-traces
+          path: .walkthroughs/traces
+          if-no-files-found: ignore
+
+      - name: Publish the prototype with the new demo page
+        run: gh workflow run publish.yml --ref main

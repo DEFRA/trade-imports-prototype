@@ -1,10 +1,9 @@
 const { spawn } = require('child_process')
-const net = require('net')
 const path = require('path')
 const { prepareOverlay, CACHE_ROOT } = require('./checkout')
 const { frontendEnvironment } = require('./frontend-environment')
 const { listOverlays, readOverlay, OVERLAYS_DIR } = require('./manifest')
-const { isAnswering } = require('./port-probe')
+const { isAnswering, pickFreePort } = require('./port-probe')
 const {
   RECORD_ENV,
   updateRuntimeOverlay,
@@ -15,16 +14,6 @@ const { setBaseOf } = require('./set-base')
 const FRONTEND_START_TIMEOUT_MS = 60000
 const POLL_INTERVAL_MS = 200
 const PIN_POLL_INTERVAL_MS = 1000
-
-const pickFreePort = () =>
-  new Promise((resolve, reject) => {
-    const probe = net.createServer()
-    probe.once('error', reject)
-    probe.listen(0, '127.0.0.1', () => {
-      const { port } = probe.address()
-      probe.close(() => resolve(port))
-    })
-  })
 
 const waitUntilAnswering = async (port) => {
   const deadline = Date.now() + FRONTEND_START_TIMEOUT_MS

@@ -10,7 +10,7 @@ const keepMacAwakeWhile = (pid) => {
   })
   holder.on('error', (error) =>
     console.warn(
-      `Could not stop the Mac sleeping while the base specs run in process ${pid}`,
+      `Could not stop the Mac sleeping while process ${pid} runs its browser specs`,
       error
     )
   )

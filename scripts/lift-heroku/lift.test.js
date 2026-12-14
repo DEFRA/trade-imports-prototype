@@ -367,6 +367,36 @@ describe('lift:heroku', () => {
     })
   })
 
+  describe('the demo start path of each version', () => {
+    const liftAfterRecording = (demoStartPaths) => {
+      lift()
+      fs.writeFileSync(
+        path.join(repoRoot, 'heroku.json'),
+        JSON.stringify({ ...recordOnDisk(), demoStartPaths })
+      )
+      lift()
+    }
+
+    it('keeps the recorded start path of a version Heroku still has', () => {
+      liftAfterRecording({ 'design-release-1-built': 'start-here' })
+
+      expect(recordOnDisk().demoStartPaths).toEqual({
+        'design-release-1-built': 'start-here'
+      })
+    })
+
+    it('drops the recorded start path of a version Heroku no longer has', () => {
+      liftAfterRecording({
+        'design-release-1-built': 'start-here',
+        'a-removed-version': 'start-there'
+      })
+
+      expect(recordOnDisk().demoStartPaths).toEqual({
+        'design-release-1-built': 'start-here'
+      })
+    })
+  })
+
   it('refuses a first lift that names no latest version', () => {
     expect(() => lift({ latest: undefined })).toThrow(
       'A first lift needs --latest naming the version designers work in'

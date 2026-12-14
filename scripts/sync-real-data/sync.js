@@ -4,7 +4,10 @@ const { headOf } = require('../../app/lib/real-journeys/git-remote')
 const {
   chooseOverlayPin
 } = require('../../app/lib/real-journeys/overlay-command')
-const { frontendOf } = require('../../app/lib/real-journeys/registry')
+const {
+  frontendOf,
+  keptExampleNotificationOf
+} = require('../../app/lib/real-journeys/registry')
 const { filesUnder, readAtCommit } = require('./read-commit')
 
 const DATA_ROOT = path.join(__dirname, '..', '..', 'app', 'data')
@@ -231,6 +234,19 @@ const checkSync = async (options) => {
   return differences
 }
 
+const exampleNotificationFileOf = ({
+  registry,
+  frontendKey,
+  setId,
+  outRoot = DATA_ROOT
+}) => {
+  const synced = readRecord(outRoot, frontendKey)?.sets?.[setId]
+    ?.exampleNotification
+  return synced
+    ? path.join(frontendDirOf(outRoot, frontendKey), setId, synced)
+    : keptExampleNotificationOf(registry, frontendKey, setId)
+}
+
 const commitsRead = (outRoot, registry) =>
   Object.keys(registry.frontends).flatMap((frontendKey) => {
     const record = readRecord(outRoot, frontendKey)
@@ -251,5 +267,6 @@ module.exports = {
   syncOneSet,
   checkSync,
   readRecord,
+  exampleNotificationFileOf,
   commitsRead
 }

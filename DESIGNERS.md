@@ -35,6 +35,10 @@ Heroku's prototype runs here as one journey, opened from its card on the homepag
 - The footer's **Turn errors off** link lets a participant click through without filling anything in. It applies to every journey.
 - `?copy=<variant>` shows a variation of a page for the session.
 
+## Watching every journey
+
+Run `npm run walkthrough` to walk every journey, the latest Heroku version and each real journey page by page. It builds a demo page of pictures and videos, also served at `/walkthroughs`, locally and on the hosted prototype. Videos are made only when a push to `main` carries `[video]` in its message, or when the workflow is run by hand. Such a push publishes twice, and the published demo page with its videos and pictures is a public release asset. [docs/walkthroughs.md](./docs/walkthroughs.md) says what it walks.
+
 ## Starting from a real journey
 
 Run `npm run overlay:new -- <set>` (`high-risk-plants`, `live-animals` or `germinal-products`) to pin the journey as it is today. `npm run dev` then runs it behind the prototype with stub data, on the Node version it asks for. Open `/tools/real-journeys/<set>` for every page of the journey as a wall of screens and a flow diagram. The Heroku pages' address book, transporters, origin countries, ports of entry and commodity species are the live animals frontend's stub data. `npm run data:sync` refreshes them, and so do a weekly workflow and a pin move of a set that is read from main. A set synced from its own branch, such as germinal products before it merges, refreshes only its own commodities. Contact addresses, branch addresses, the postcode lookup and the other rows that [the data table](docs/heroku-lift.md#data-from-the-real-services) marks as Heroku's stay Heroku's. Moving the pin restarts that overlay's real frontend, so its stub notifications are lost. Press **Add examples to your dashboard** to put example notifications on your own dashboard, and nobody else's.

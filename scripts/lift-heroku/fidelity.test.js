@@ -4,7 +4,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { makeTempDir, removeTempDir } from '../../test-support/content-folder'
 import { clashesOf, currentClashes } from './clashes'
 import { DATA_MAP, HEROKU } from './data-map'
-import { writeFidelityTable, rowsOfSection, FIDELITY_FILE } from './fidelity'
+import {
+  writeFidelityTable,
+  writeSection,
+  rowsOfSection,
+  FIDELITY_FILE
+} from './fidelity'
 
 const REPO_ROOT = path.join(__dirname, '../..')
 
@@ -148,5 +153,32 @@ describe('the fidelity table', () => {
     )
 
     expect(unlisted).toEqual([])
+  })
+})
+
+describe('a section under another marker prefix', () => {
+  it('writes between its own markers and leaves the lift sections as they were', () => {
+    const text = [
+      '<!-- lift:versions:start -->',
+      'lift rows',
+      '<!-- lift:versions:end -->',
+      '<!-- walkthrough:heroku:start -->',
+      '<!-- walkthrough:heroku:end -->'
+    ].join('\n')
+
+    const written = writeSection(text, 'heroku', ['walk rows'], {
+      prefix: 'walkthrough'
+    })
+
+    expect(written).toBe(
+      [
+        '<!-- lift:versions:start -->',
+        'lift rows',
+        '<!-- lift:versions:end -->',
+        '<!-- walkthrough:heroku:start -->',
+        'walk rows',
+        '<!-- walkthrough:heroku:end -->'
+      ].join('\n')
+    )
   })
 })

@@ -64,7 +64,8 @@ const runCheckoutSpecThroughLightTool = async ({
   page,
   overlay,
   specFile,
-  titleFilter
+  titleFilter,
+  configFile = path.join(__dirname, 'checkout.playwright.config.js')
 }) => {
   await givePassword(page)
   await page.goto(overlay.setBase)
@@ -77,7 +78,7 @@ const runCheckoutSpecThroughLightTool = async ({
     checkoutDir: overlay.checkoutDir,
     nodeBin: overlay.nodeBin,
     cacheRoot: CACHE_ROOT,
-    configFile: path.join(__dirname, 'checkout.playwright.config.js'),
+    configFile,
     specFile,
     titleFilter,
     env: {
@@ -86,6 +87,24 @@ const runCheckoutSpecThroughLightTool = async ({
     }
   })
 }
+
+const STORY_TIMEOUT_MS = 20 * 60 * 1000
+
+const startNotificationAfterSignIn = async (page, overlay) => {
+  await signInToOverlay(page, overlay)
+  return { notificationPath: await startNotification(page, overlay), overlay }
+}
+
+const overlayServices = ({ page, overlay, checkoutConfigFile }) => ({
+  runSmoke: ({ specFile }) =>
+    runCheckoutSpecThroughLightTool({
+      page,
+      overlay,
+      specFile,
+      configFile: checkoutConfigFile
+    }),
+  openNotification: () => startNotificationAfterSignIn(page, overlay)
+})
 
 const crumbIn = (html) => /name="csrf-token" content="([^"]+)"/.exec(html)?.[1]
 
@@ -314,6 +333,8 @@ module.exports = {
   servedInventoryOf,
   openLedger,
   runCheckoutSpecThroughLightTool,
+  STORY_TIMEOUT_MS,
+  overlayServices,
   overlaySetIds,
   seedableSetIds,
   runningOverlays,

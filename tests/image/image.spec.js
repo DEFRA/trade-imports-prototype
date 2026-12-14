@@ -39,6 +39,18 @@ test('opens a real plants journey page through the light tool with the password'
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
+test('says there are no walkthroughs when the image was built with none', async ({
+  page
+}) => {
+  await enterPassword(page)
+
+  await page.goto('/walkthroughs')
+
+  await expect(
+    page.getByRole('heading', { name: 'No walkthroughs yet' })
+  ).toBeVisible()
+})
+
 test('refuses a connection to each real frontend port on the container address', async () => {
   const address = inContainer('hostname', '-i').split(/\s+/)[0]
 

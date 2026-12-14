@@ -1,10 +1,14 @@
+import path from 'node:path'
 import { describe, it, expect } from 'vitest'
 
 const {
   readRegistry,
   normalGetBranchesOf,
   isLiveDataPage,
-  hubOf
+  hubOf,
+  smokeOf,
+  keptFileOf,
+  keptExampleNotificationOf
 } = require('./registry')
 
 const setsOf = (registry) =>
@@ -67,5 +71,47 @@ describe('the live-data pages of the real frontends registry', () => {
         'arrival-status'
       )
     ).toBe(false)
+  })
+})
+
+const registryWithKeptFiles = {
+  frontends: {
+    shop: {
+      sets: {
+        kept: {
+          smoke: 'fit/smoke.fit.spec.js',
+          keptExampleNotification: 'kept-example.json',
+          keptSeeder: 'kept-seeder.mjs'
+        },
+        bare: {}
+      }
+    }
+  }
+}
+
+describe('the kept files of a registry set', () => {
+  it('names the smoke file of a set that has one, and none for a set without', () => {
+    expect(smokeOf(registryWithKeptFiles, 'shop', 'kept')).toBe(
+      'fit/smoke.fit.spec.js'
+    )
+    expect(smokeOf(registryWithKeptFiles, 'shop', 'bare')).toBeUndefined()
+  })
+
+  it('joins the kept example notification to the registry directory, and names none for a set without', () => {
+    expect(
+      keptExampleNotificationOf(registryWithKeptFiles, 'shop', 'kept')
+    ).toBe(path.join(__dirname, 'kept-example.json'))
+    expect(
+      keptExampleNotificationOf(registryWithKeptFiles, 'shop', 'bare')
+    ).toBeUndefined()
+  })
+
+  it('joins any kept file named by its key to the registry directory', () => {
+    expect(
+      keptFileOf(registryWithKeptFiles, 'shop', 'kept', 'keptSeeder')
+    ).toBe(path.join(__dirname, 'kept-seeder.mjs'))
+    expect(
+      keptFileOf(registryWithKeptFiles, 'shop', 'bare', 'keptSeeder')
+    ).toBeUndefined()
   })
 })

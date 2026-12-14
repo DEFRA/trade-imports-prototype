@@ -1,4 +1,9 @@
 import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+
+const { readRegistry, keptExampleNotificationOf } = createRequire(
+  import.meta.url
+)('./registry.js')
 
 const SET_BASE = '/germinal-products'
 const HTTP_FOUND = 302
@@ -6,7 +11,7 @@ const HTTP_OK = 200
 
 const { values } = JSON.parse(
   readFileSync(
-    new URL('./germinal-products-happy-path.json', import.meta.url),
+    keptExampleNotificationOf(readRegistry(), 'animals', 'germinal-products'),
     'utf8'
   )
 )

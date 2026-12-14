@@ -30,6 +30,17 @@ const hubOf = (registry, frontendKey, setId) =>
     location: 'notification'
   }
 
+const smokeOf = (registry, frontendKey, setId) =>
+  setOf(registry, frontendKey, setId)?.smoke
+
+const keptFileOf = (registry, frontendKey, setId, key) => {
+  const kept = setOf(registry, frontendKey, setId)?.[key]
+  return kept ? path.join(__dirname, kept) : undefined
+}
+
+const keptExampleNotificationOf = (registry, frontendKey, setId) =>
+  keptFileOf(registry, frontendKey, setId, 'keptExampleNotification')
+
 const isLiveDataPage = (registry, frontendKey, setId, pageId) =>
   (setOf(registry, frontendKey, setId)?.liveDataPages ?? []).includes(pageId) ||
   pageId === hubOf(registry, frontendKey, setId).id
@@ -41,5 +52,8 @@ module.exports = {
   frontendKeyOfSet,
   normalGetBranchesOf,
   isLiveDataPage,
-  hubOf
+  hubOf,
+  smokeOf,
+  keptFileOf,
+  keptExampleNotificationOf
 }

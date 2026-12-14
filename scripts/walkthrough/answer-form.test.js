@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest'
+
+const { lookupAnswer } = require('./answer-form')
+
+const TODAY = new Date('2026-12-14T09:00:00Z')
+
+describe('the answer a control is given', () => {
+  it('is the answer under the control name', () => {
+    expect(lookupAnswer({ ballCount: 'three' }, 'ballCount')).toBe('three')
+  })
+
+  it('is the answer at a bracketed or dotted path of the name', () => {
+    const answers = { applicant: { fullName: 'Sam Smith' } }
+
+    expect(lookupAnswer(answers, 'applicant[fullName]')).toBe('Sam Smith')
+    expect(lookupAnswer(answers, 'applicant.fullName')).toBe('Sam Smith')
+  })
+
+  it('is the answer one level inside an answer that holds the control name', () => {
+    const answers = { applicantDetails: { phone: '07700 900000' } }
+
+    expect(lookupAnswer(answers, 'phone')).toBe('07700 900000')
+  })
+
+  it('is the answer under the camel case form of a hyphenated control name', () => {
+    const answers = { applicantDetails: { fullName: 'Sam Smith' } }
+
+    expect(lookupAnswer(answers, 'full-name')).toBe('Sam Smith')
+  })
+
+  it('is nothing when no answer has the name', () => {
+    expect(lookupAnswer({ a: 1 }, 'b')).toBeUndefined()
+  })
+
+  it('gives each part of a date asked for as days from today', () => {
+    const answers = { arrivalDate: { daysFromToday: 7 } }
+
+    expect(lookupAnswer(answers, 'arrivalDate-day', TODAY)).toBe('21')
+    expect(lookupAnswer(answers, 'arrivalDate-month', TODAY)).toBe('12')
+    expect(lookupAnswer(answers, 'arrivalDate-year', TODAY)).toBe('2026')
+  })
+
+  it('gives each part of a date written as day, month and year', () => {
+    expect(lookupAnswer({ born: '3/4/2020' }, 'born-month')).toBe('4')
+  })
+
+  it('writes a date for a single date box', () => {
+    const answers = { arrivalDate: { daysFromToday: 7 } }
+
+    expect(lookupAnswer(answers, 'arrivalDate', TODAY)).toBe('21/12/2026')
+  })
+})

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype walkthroughs</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0 auto; max-width: 960px; padding: 20px; color: #0b0c0c; }
+    h1 { margin-top: 0; }
+    .story { border-top: 1px solid #b1b4b6; padding: 15px 0; }
+    .outcome-failed { color: #d4351c; font-weight: bold; }
+    .outcome-capped { color: #594d00; font-weight: bold; }
+    .outcome-walked { color: #005a30; font-weight: bold; }
+    video { max-width: 100%; }
+    .pictures img { width: 160px; margin: 0 8px 8px 0; border: 1px solid #b1b4b6; }
+  </style>
+</head>
+<body>
+  <h1>Prototype walkthroughs</h1>
+  <p>Walked at commit {{ commit }} on {{ builtOn }}.</p>
+  {% for journey in journeys %}
+  <section id="{{ journey.id }}">
+    <h2>{{ journey.title }}</h2>
+    <p>{{ journey.walkedCount }} of {{ journey.storyCount }} stories walked.</p>
+    {% for story in journey.stories %}
+    <div class="story" id="{{ journey.id }}-{{ story.slug }}">
+      <h3>{{ story.name }}</h3>
+      <p class="outcome-{{ story.outcome }}">{{ story.outcomeLabel }}</p>
+      {% if story.outcomeNote %}<p>{{ story.outcomeNote }}</p>{% endif %}
+      {% if story.pins %}<p>{{ story.pins }}</p>{% endif %}
+      {% for note in story.notes %}<p>{{ note }}</p>{% endfor %}
+      {% if story.video %}<video controls preload="none" src="{{ story.video }}"></video>{% endif %}
+      <div class="pictures">
+        {% for picture in story.pictures %}<a href="{{ picture }}"><img src="{{ picture }}" alt="Page {{ loop.index }} of {{ story.name }}"></a>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</body>
+</html>

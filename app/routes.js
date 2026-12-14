@@ -17,6 +17,7 @@ const realJourneysRoutes = require('./routes/real-journeys.js')
 const handoffsRoutes = require('./routes/handoffs.js')
 const researchRoutes = require('./routes/research.js')
 const vendorRoutes = require('./routes/vendor.js')
+const walkthroughsRoutes = require('./routes/walkthroughs.js')
 
 router.use((req, res, next) => {
   res.locals.currentPath = req.path
@@ -33,6 +34,7 @@ router.use('/', indexRoutes)
 router.use('/', toolsRoutes)
 router.use('/', realJourneysRoutes)
 router.use('/', vendorRoutes)
+router.use('/', walkthroughsRoutes)
 
 router.use('/', createPassThrough(runningOverlays))
 

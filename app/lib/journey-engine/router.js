@@ -62,6 +62,14 @@ const {
   SUMMARY_TARGET
 } = require('./loader')
 
+const {
+  PREVIEW_PARAM,
+  VARIANT_PARAM,
+  SCENARIO_PARAM,
+  COPY_PARAM,
+  PREVIEW_COPY_PARAM
+} = require('./preview-params')
+
 // Copy shows a choice's label, not the short value the session stores
 const renderer = createRenderer({ labels: answerLabels })
 
@@ -69,11 +77,11 @@ const renderer = createRenderer({ labels: answerLabels })
 // autoStoreData copies every query param and body field into the session,
 // so these are removed again on every request.
 const ENGINE_KEYS = [
-  'preview',
+  PREVIEW_PARAM,
   'change',
   'nav',
   'error',
-  'variant',
+  VARIANT_PARAM,
   'isChange',
   'navFromSummary',
   PREVIEW_MARKER
@@ -196,7 +204,7 @@ function buildContext(req, res, journey, page, options = {}) {
   const query = req.query || {}
   const body = req.body || {}
   const preview =
-    !options.isPost && ['1', 'true'].includes(String(query.preview))
+    !options.isPost && ['1', 'true'].includes(String(query[PREVIEW_PARAM]))
   const isChange = query.change === 'true' || body.isChange === 'true'
   // The page to return to (`?nav=...` or the hidden input a form carries
   // forward), or false: the id of a page of this journey (usually a summary
@@ -223,7 +231,7 @@ function buildContext(req, res, journey, page, options = {}) {
   // A preview rendered inside something else (the screen wall's iframes,
   // the JPG export, screenshots): no user research footer
   const embed = preview && ['1', 'true'].includes(String(query.embed))
-  const sample = previewData(journey, page, query.variant)
+  const sample = previewData(journey, page, query[VARIANT_PARAM])
   const opensPreviewedSummary =
     preview && !embed && journey.summaryPages.includes(page.id)
   const showsSampleOnly = preview && !opensPreviewedSummary
@@ -249,7 +257,8 @@ function buildContext(req, res, journey, page, options = {}) {
     // `?error=1` shows the page's required error; `?error=<key>` any other
     // message of its `errors:` block (see previewErrorKey)
     previewError: preview ? previewErrorKey(query.error) : null,
-    variant: preview && query.variant ? String(query.variant) : null,
+    variant:
+      preview && query[VARIANT_PARAM] ? String(query[VARIANT_PARAM]) : null,
     isChange,
     navFromSummary,
     // The journey that borrowed this page, when navFromSummary is a path
@@ -679,7 +688,7 @@ async function handleGet(req, res, journey, page, hooks) {
     // sending the reader back to sign in
     if (journey.frozen) {
       const url = new URL(req.originalUrl, 'http://localhost')
-      url.searchParams.set('preview', '1')
+      url.searchParams.set(PREVIEW_PARAM, '1')
       return res.redirect(url.pathname + url.search)
     }
     return res.redirect(toPath(guardRedirect, journey))
@@ -818,12 +827,12 @@ function copyVariantFor(journey, page, req) {
   }
   const query = req.query || {}
   const session = (req.session && req.session.data) || {}
-  const preview = ['1', 'true'].includes(String(query.preview))
+  const preview = ['1', 'true'].includes(String(query[PREVIEW_PARAM]))
   const wanted =
-    query._copy !== undefined
-      ? query._copy
-      : query.copy !== undefined
-        ? query.copy
+    query[PREVIEW_COPY_PARAM] !== undefined
+      ? query[PREVIEW_COPY_PARAM]
+      : query[COPY_PARAM] !== undefined
+        ? query[COPY_PARAM]
         : preview
           ? null
           : session.copy
@@ -843,7 +852,7 @@ function copyVariantFor(journey, page, req) {
  * links these. The kit never stores a query key starting with `_`.
  */
 async function startScenario(journey, page, hooks, req, res) {
-  const id = (req.query || {})._scenario
+  const id = (req.query || {})[SCENARIO_PARAM]
   const variants = (page.preview && page.preview.variants) || []
   const variant =
     id === undefined

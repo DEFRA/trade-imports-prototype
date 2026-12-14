@@ -555,11 +555,6 @@
   {% endfor %}
   {% endset %}
 
-  {#- Every scenario baked into the journey, for picking one in a research
-      session: the page's standard state and its preview variants open with
-      their sample answers, as on the wall; a copy variant can also run for
-      the whole session (?copy=), and the standard row's "Use for the
-      session" goes back to the default copy -#}
   {% set scenariosPanel %}
   <div class="scenarios">
   {% for page in scenarios %}
@@ -576,21 +571,18 @@
           </tr>
         </thead>
         <tbody class="govuk-table__body">
-          {% set rows = [{ label: page.standard.label, description: page.standard.description, values: page.standard.values, query: "", standard: true }] %}
+          {% set rows = [{ label: page.standard.label, description: page.standard.description, values: page.standard.values, address: page.standard.address, standard: true }] %}
           {% for sample in page.samples %}
-            {% set rows = (rows.push({ label: sample.label, description: sample.description, values: sample.values, query: "&variant=" ~ sample.id, live: sample.id if sample.live }), rows) %}
+            {% set rows = (rows.push({ label: sample.label, description: sample.description, values: sample.values, address: sample.address }), rows) %}
           {% endfor %}
           {% for copy in page.copies %}
-            {% set rows = (rows.push({ label: copy.label, description: copy.description, values: copy.values, query: "&_copy=" ~ copy.id, copy: copy.id }), rows) %}
+            {% set rows = (rows.push({ label: copy.label, description: copy.description, values: copy.values, address: copy.address, shareAddress: copy.shareAddress, copy: copy.id }), rows) %}
           {% endfor %}
           {% for row in rows %}
-          {#- A live scenario opens the page for real (?_scenario=, see
-              router.js startScenario); the rest open as a preview -#}
-          {% set openUrl = page.path ~ "?_scenario=" ~ row.live if row.live else page.path ~ "?preview=1" ~ row.query %}
-          {% set shareUrl = journey.basePath ~ "/" ~ journey.start ~ "?copy=" ~ row.copy if row.copy else openUrl %}
+          {% set shareUrl = row.shareAddress or row.address %}
           <tr class="govuk-table__row">
             <td class="govuk-table__cell scenarios__name">
-              <a class="govuk-link" href="{{ openUrl }}" target="_blank" rel="noopener">{{ row.label }}<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
+              <a class="govuk-link" href="{{ row.address }}" target="_blank" rel="noopener">{{ row.label }}<span class="govuk-visually-hidden"> (opens in new tab)</span></a>
               {% if row.copy %}<span class="tools-section__count">· alternative copy</span>{% endif %}
               {% if row.description %}
               <p class="govuk-body-s scenarios__description">{{ row.description }}</p>

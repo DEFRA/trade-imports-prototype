@@ -23,3 +23,6 @@ overlays/*/ledger.json
 
 # Heroku postcode files fetched at the commit in heroku.json
 app/lib/heroku/lifted/data/generated/postcode-addresses/
+
+# Walkthrough reports, traces and the demo page
+.walkthroughs/
