@@ -10,7 +10,7 @@ const {
   commitFiles,
   initStandInFrontend
 } = require('../../../test-support/git-repo')
-const { prepareOverlay } = require('./checkout')
+const { prepareOverlay, fetchPin, extractPin } = require('./checkout')
 
 const { tempDir, removeAll } = trackTempDirs()
 
@@ -146,5 +146,27 @@ describe('#prepareOverlay', { timeout: 30000 }, () => {
     })
 
     expect(fs.existsSync(path.join(second.checkoutDir, '.ready'))).toBe(true)
+  })
+})
+
+describe('#extractPin', { timeout: 30000 }, () => {
+  it('writes only the contents of a path inside the commit into the target', () => {
+    const { repoDir } = initStandInFrontend()
+    git(repoDir, ['config', 'uploadpack.allowAnySHA1InWant', 'true'])
+    const commit = commitFiles(repoDir, {
+      'data/one.json': '1',
+      'data/deeper/two.json': '2',
+      'elsewhere.txt': 'other'
+    })
+    const bareRepo = fetchPin({
+      bareRepo: path.join(tempDir('bare'), 'origin.git'),
+      cloneUrl: repoDir,
+      commit
+    })
+    const checkoutDir = tempDir('extracted')
+
+    extractPin({ bareRepo, pin: commit, checkoutDir, pathInPin: 'data' })
+
+    expect(fs.readdirSync(checkoutDir).sort()).toEqual(['deeper', 'one.json'])
   })
 })

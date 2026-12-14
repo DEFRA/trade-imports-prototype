@@ -16,21 +16,27 @@ const checkoutDirOf = (cacheRoot, overlay) =>
 const inventoryFileOf = (checkoutDir) =>
   path.join(checkoutDir, '..', `${path.basename(checkoutDir)}.inventory.json`)
 
-const fetchPin = ({ cacheRoot, overlay, cloneUrl }) => {
-  const bareRepo = path.join(cacheRoot, 'git', `${overlay.frontend}.git`)
+const bareRepoOf = (cacheRoot, overlay) =>
+  path.join(cacheRoot, 'git', `${overlay.frontend}.git`)
+
+const subjectOfOverlay = (overlay) =>
+  `overlay ${overlay.id} (${overlay.frontend} at ${overlay.pin})`
+
+const fetchPin = ({ bareRepo, cloneUrl, commit }) => {
   fs.mkdirSync(bareRepo, { recursive: true })
   git(['init', '--quiet', '--bare'], { cwd: bareRepo })
-  git(['fetch', '--quiet', '--depth', '1', cloneUrl, overlay.pin], {
+  git(['fetch', '--quiet', '--depth', '1', cloneUrl, commit], {
     cwd: bareRepo
   })
   return bareRepo
 }
 
-const extractPin = ({ bareRepo, pin, checkoutDir }) => {
+const extractPin = ({ bareRepo, pin, checkoutDir, pathInPin }) => {
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'pin-archive-'))
   try {
     const archive = path.join(scratch, 'pin.tar')
-    git(['archive', '--format=tar', '--output', archive, pin], {
+    const tree = pathInPin ? `${pin}:${pathInPin}` : pin
+    git(['archive', '--format=tar', '--output', archive, tree], {
       cwd: bareRepo
     })
     fs.mkdirSync(checkoutDir, { recursive: true })
@@ -50,21 +56,18 @@ const runWithRuntime = ({ runtime, checkoutDir, command, args }) =>
     }
   })
 
-const failedAt = (step, overlay, error) =>
-  new Error(
-    `Preparing overlay ${overlay.id} (${overlay.frontend} at ${overlay.pin}) failed at ${step}: ${error.message}`,
-    { cause: error }
-  )
+const failedAt = (step, subject, error) =>
+  new Error(`Preparing ${subject} failed at ${step}: ${error.message}`, {
+    cause: error
+  })
 
-const atStep = (step, overlay, action) => {
+const atStep = async (step, subject, action) => {
   try {
-    return action()
+    return await action()
   } catch (error) {
-    console.warn(
-      `Overlay ${overlay.id} (${overlay.frontend} at ${overlay.pin}) failed at ${step}`,
-      error
-    )
-    throw failedAt(step, overlay, error)
+    const failure = failedAt(step, subject, error)
+    console.warn(failure.message, error)
+    throw failure
   }
 }
 
@@ -79,30 +82,36 @@ const prepareOverlay = async ({
   const checkoutDir = checkoutDirOf(cacheRoot, overlay)
   const marker = path.join(checkoutDir, READY_MARKER)
   const inventoryFile = inventoryFileOf(checkoutDir)
+  const subject = subjectOfOverlay(overlay)
 
   if (!fs.existsSync(marker)) {
     fs.rmSync(checkoutDir, { recursive: true, force: true })
-    const bareRepo = atStep('fetch', overlay, () =>
-      fetchPin({ cacheRoot, overlay, cloneUrl })
+    const bareRepo = await atStep('fetch', subject, () =>
+      fetchPin({
+        bareRepo: bareRepoOf(cacheRoot, overlay),
+        cloneUrl,
+        commit: overlay.pin
+      })
     )
-    atStep('extract', overlay, () =>
+    await atStep('extract', subject, () =>
       extractPin({ bareRepo, pin: overlay.pin, checkoutDir })
     )
   }
-  const runtime = await resolveRuntimeFor({
-    overlay,
-    checkoutDir,
-    cacheRoot,
-    distUrl
-  })
+  const runtime = await atStep('node runtime', subject, () =>
+    resolveNodeRuntime({
+      cacheDir: cacheRoot,
+      nvmrcText: fs.readFileSync(path.join(checkoutDir, '.nvmrc'), 'utf8'),
+      distUrl
+    })
+  )
   if (!fs.existsSync(marker)) {
     const run = (step, command, args) =>
-      atStep(step, overlay, () =>
+      atStep(step, subject, () =>
         runWithRuntime({ runtime, checkoutDir, command, args })
       )
-    run('npm ci', 'npm', ['ci', '--include=dev'])
-    run('build:frontend', 'npm', ['run', 'build:frontend'])
-    atStep('navigation', overlay, () =>
+    await run('npm ci', 'npm', ['ci', '--include=dev'])
+    await run('build:frontend', 'npm', ['run', 'build:frontend'])
+    await atStep('navigation', subject, () =>
       readNavigation({
         nodeBin: path.join(runtime.binDir, 'node'),
         flowFile: path.join(checkoutDir, set.flow),
@@ -114,25 +123,12 @@ const prepareOverlay = async ({
   return { checkoutDir, runtime, inventoryFile, set }
 }
 
-const resolveRuntimeFor = async ({
-  overlay,
-  checkoutDir,
-  cacheRoot,
-  distUrl
-}) => {
-  try {
-    return await resolveNodeRuntime({
-      cacheDir: cacheRoot,
-      nvmrcText: fs.readFileSync(path.join(checkoutDir, '.nvmrc'), 'utf8'),
-      distUrl
-    })
-  } catch (error) {
-    console.warn(
-      `Overlay ${overlay.id} (${overlay.frontend} at ${overlay.pin}) failed at node runtime`,
-      error
-    )
-    throw failedAt('node runtime', overlay, error)
-  }
+module.exports = {
+  prepareOverlay,
+  fetchPin,
+  extractPin,
+  atStep,
+  CACHE_ROOT,
+  READY_MARKER,
+  checkoutDirOf
 }
-
-module.exports = { prepareOverlay, CACHE_ROOT, checkoutDirOf }

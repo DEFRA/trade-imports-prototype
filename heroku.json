@@ -1,0 +1,123 @@
+{
+  "repository": "https://github.com/defra-design/GB-notification-service.git",
+  "branch": "main",
+  "commit": "066f12b4355a6178b81be295325c50579b6d9162",
+  "serviceName": "Import notification service",
+  "serviceUrl": "/index",
+  "latest": "design-release-2.1",
+  "versions": [
+    {
+      "file": "cross-journey-version.js",
+      "basePath": "/cross-journey",
+      "viewFolder": "cross-journey",
+      "indexName": "Cross-journey dashboard"
+    },
+    {
+      "file": "design-release-1-built-version.js",
+      "basePath": "/design-release-1-built",
+      "viewFolder": "design-release-1-built",
+      "indexName": "Design release 1 (as built)"
+    },
+    {
+      "file": "design-release-2.1-version.js",
+      "basePath": "/design-release-2.1",
+      "viewFolder": "design-release-2.1",
+      "indexName": "Design release 2"
+    },
+    {
+      "file": "entry-version.js",
+      "basePath": "/entry",
+      "viewFolder": "entry",
+      "indexName": "Sign-in to dashboard"
+    },
+    {
+      "file": "testing-version.js",
+      "basePath": "/testing",
+      "viewFolder": "testing",
+      "indexName": "Round 1 (Live animals)"
+    },
+    {
+      "file": "testing3-version.js",
+      "basePath": "/testing3",
+      "viewFolder": "testing3",
+      "indexName": "Round 2 (Live animals)"
+    },
+    {
+      "file": "testing4-version.js",
+      "basePath": "/testing4",
+      "viewFolder": "testing4",
+      "indexName": "Round 1 (Germinals)"
+    }
+  ],
+  "converted": [],
+  "notLifted": [
+    {
+      "path": ".claude/",
+      "reason": "Heroku's editor launch settings. The prototype has its own .claude/ with its own hooks and settings."
+    },
+    {
+      "path": ".github/",
+      "reason": "Builds Heroku's journey demo. The prototype's own workflows run its checks, and the demo is not lifted."
+    },
+    {
+      "path": ".gitattributes",
+      "reason": "Heroku's repository settings. The prototype's own stand."
+    },
+    {
+      "path": ".gitignore",
+      "reason": "Heroku's repository settings. The prototype's own stand."
+    },
+    {
+      "path": "LICENCE.txt",
+      "reason": "Heroku's licence. The README's Credits names Heroku and its licence, and LICENSES/ holds the prototype's own."
+    },
+    {
+      "path": "journey-demo/",
+      "reason": "Heroku's journey videos and demo are not part of the lift."
+    },
+    {
+      "path": "scripts/",
+      "reason": "Heroku's data builds. The postcode files come from Heroku's committed output, fetched at the recorded commit."
+    },
+    {
+      "path": "dash_design_release_2_1.png",
+      "reason": "A stray screenshot that no page uses."
+    },
+    {
+      "path": "dash_testing.png",
+      "reason": "A stray screenshot that no page uses."
+    },
+    {
+      "path": "dash_testing2.png",
+      "reason": "A stray screenshot that no page uses."
+    },
+    {
+      "path": "package.json",
+      "reason": "The prototype's own dependencies. Heroku's runtime packages (@ministryofjustice/frontend, accessible-autocomplete and moment) are added to them directly."
+    },
+    {
+      "path": "package-lock.json",
+      "reason": "The prototype's own lockfile, updated in place rather than replaced."
+    },
+    {
+      "path": "app/views/intro/routes.js",
+      "reason": "Dead code: the Kit never loads a route file from a views folder."
+    },
+    {
+      "path": "app/filters.js",
+      "reason": "The Kit's empty default."
+    },
+    {
+      "path": "app/data/session-data-defaults.js",
+      "reason": "Empty. The prototype has its own session data defaults."
+    },
+    {
+      "path": "app/config.json",
+      "reason": "Its service name and service URL are in heroku.json. The prototype's config holds the prototype's own settings."
+    },
+    {
+      "path": "app/data/generated/postcode-addresses/",
+      "reason": "122 MB of postcode files. They are fetched at the recorded commit (npm run heroku-data:prepare) and never committed."
+    }
+  ]
+}

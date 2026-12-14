@@ -11,3 +11,4 @@ playwright-report
 test-results
 .real-frontends
 overlays/*/ledger.json
+app/lib/heroku/lifted/data/generated/postcode-addresses

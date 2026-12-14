@@ -8,3 +8,10 @@ playwright-report
 test-results
 .real-frontends/
 overlays/*/ledger.json
+app/routes/heroku.js
+app/lib/heroku/lifted/
+app/views/heroku/
+app/assets/javascripts/heroku/
+app/assets/sass/heroku.scss
+app/assets/images/
+app/assets/data/

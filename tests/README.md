@@ -24,25 +24,26 @@ The first time, install the browser with `npx playwright install chromium`.
 
 ## What the specs cover
 
-| Spec                                   | What it checks                                                                                             |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `smoke.spec.js`                        | The homepage and every journey's first page load, and every journey in `content/` loads without problems   |
-| `journey-engine.spec.js`               | The loader's checks: option values, copy variants, shared pages, Back links from emails, layouts           |
-| `copy-variants.spec.js`                | `?copy=` and `?_copy=`, the screen wall's variant cards, the compare page and the JPG export               |
-| `tools-handoff.spec.js`                | `handoff:` dates on the tools page and homepage card, the handoff history, marking pages from the wall     |
-| `handoffs-frozen.spec.js`              | Frozen copies at `/handoffs/<journey>/<date>/<page>`                                                       |
-| `tools-scenarios.spec.js`              | The Scenarios tab: preview variants, columns and live scenarios                                            |
-| `research-participant.spec.js`         | The footer's Participant details box and the hooks that use it                                             |
-| `apply-juggling-licence.spec.js`       | The example journey end to end                                                                             |
-| `renew-juggling-licence.spec.js`       | The mock One Login and Government Gateway sign in, sign out, and exits to other journeys on the tools page |
-| `review-juggling-applications.spec.js` | The `staff` layout                                                                                         |
-| `test-conventions.spec.js`             | The other specs read journey copy from `content/` (see below)                                              |
-| `errors.spec.js`                       | A blank submit shows the page error on every journey, and `?errors=false` switches errors off and back on  |
-| `preview-isolation.spec.js`            | A preview link and its Change links never change the visitor's own answers                                 |
-| `flow-diagram-offline.spec.js`         | Every journey's flow diagram draws with every off-origin request blocked                                   |
-| `custom-page-links.spec.js`            | `links:` on a page with its own template draws arrows on the flow diagram                                  |
-| `screen-wall.spec.js`                  | The screen wall fetches only the screens near the viewport until it scrolls                                |
-| `export-screens.spec.js`               | The JPG export works with a very large cookie and names the file after the journey                         |
+| Spec                                   | What it checks                                                                                                                                   |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `heroku-routes.spec.js`                | Every GET route Heroku registers, in every mounted version, answers without a server error, and the Heroku index loads its stylesheet and script |
+| `smoke.spec.js`                        | The homepage and every journey's first page load, and every journey in `content/` loads without problems                                         |
+| `journey-engine.spec.js`               | The loader's checks: option values, copy variants, shared pages, Back links from emails, layouts                                                 |
+| `copy-variants.spec.js`                | `?copy=` and `?_copy=`, the screen wall's variant cards, the compare page and the JPG export                                                     |
+| `tools-handoff.spec.js`                | `handoff:` dates on the tools page and homepage card, the handoff history, marking pages from the wall                                           |
+| `handoffs-frozen.spec.js`              | Frozen copies at `/handoffs/<journey>/<date>/<page>`                                                                                             |
+| `tools-scenarios.spec.js`              | The Scenarios tab: preview variants, columns and live scenarios                                                                                  |
+| `research-participant.spec.js`         | The footer's Participant details box and the hooks that use it                                                                                   |
+| `apply-juggling-licence.spec.js`       | The example journey end to end                                                                                                                   |
+| `renew-juggling-licence.spec.js`       | The mock One Login and Government Gateway sign in, sign out, and exits to other journeys on the tools page                                       |
+| `review-juggling-applications.spec.js` | The `staff` layout                                                                                                                               |
+| `test-conventions.spec.js`             | The other specs read journey copy from `content/` (see below)                                                                                    |
+| `errors.spec.js`                       | A blank submit shows the page error on every journey, and `?errors=false` switches errors off and back on                                        |
+| `preview-isolation.spec.js`            | A preview link and its Change links never change the visitor's own answers                                                                       |
+| `flow-diagram-offline.spec.js`         | Every journey's flow diagram draws with every off-origin request blocked                                                                         |
+| `custom-page-links.spec.js`            | `links:` on a page with its own template draws arrows on the flow diagram                                                                        |
+| `screen-wall.spec.js`                  | The screen wall fetches only the screens near the viewport until it scrolls                                                                      |
+| `export-screens.spec.js`               | The JPG export works with a very large cookie and names the file after the journey                                                               |
 
 The real frontends' specs run with `npm run test:base` (`tests/base/`, port 3057) and `npm run test:image` (`tests/image/`, port 3058):
 
@@ -62,7 +63,7 @@ The real frontends' specs run with `npm run test:base` (`tests/base/`, port 3057
 | `base/pin-bump.spec.js`              | Changing an overlay's pin while the prototype runs starts the real frontend at the new commit, routes the set to it, and serves the new commit's copy                                                                                      |
 | `base/ledger.spec.js`                | Each set's normal GET branches name pages the real journey serves, and the ledger page shows its four categories and says what it cannot see                                                                                               |
 | `base/live-data.spec.js`             | A taken check answers page, dashboard, hub or picker shows the participant's own answers: through the view-model read at a pin that has it, through the answers mirror at one that has not, and with research mode hiding placeholder rows |
-| `image/image.spec.js`                | The built image asks for the password, opens the plants dashboard, and keeps every frontend off its own address                                                                                                                            |
+| `image/image.spec.js`                | The built image asks for the password, opens the plants dashboard, keeps every frontend off its own address, looks up a postcode, searches commodities and shows the lifted Heroku journey's service name                                  |
 
 The taken-page and new-page base specs write their pages into a copy under `.tmp/base-overlays`, never into `overlays/`. The copy runs plants and live animals at the commits `base/view-model-pins.json` names, which carry the frontends' view-model read; germinal products keeps its committed pin and so exercises the answers mirror. Move that file only after a frontend commit carrying the read is pushed.
 

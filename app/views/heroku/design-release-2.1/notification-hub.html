@@ -1,0 +1,119 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% set pageName = "Overview" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-notification-hub">
+    {% include "heroku/partials/design-release-2.1/notification-status.html" %}
+
+    <h1 class="app-notification-hub__title">Overview</h1>
+
+    <section class="app-notification-hub__commodities" aria-labelledby="notification-hub-commodities-heading">
+      <h2 class="app-notification-hub__commodities-heading" id="notification-hub-commodities-heading">Your commodities</h2>
+
+      <div class="app-notification-hub-cards">
+        {% if showGerminalSummary %}
+          <section class="app-notification-hub-card" aria-label="Quantity summary">
+            <div class="app-notification-hub-card__top">
+              <p class="app-notification-hub-card__value">{{ quantityDisplay }}</p>
+              <p class="app-notification-hub-card__label">Units/pieces</p>
+            </div>
+            <div class="app-notification-hub-card__bottom">
+              <p class="app-notification-hub-card__caption">Total quantity in this consignment</p>
+            </div>
+          </section>
+
+          <section class="app-notification-hub-card" aria-label="Packages summary">
+            <div class="app-notification-hub-card__top">
+              <p class="app-notification-hub-card__value">{{ packagesDisplay }}</p>
+              <p class="app-notification-hub-card__label">Packages/boxes</p>
+            </div>
+            <div class="app-notification-hub-card__bottom">
+              <p class="app-notification-hub-card__caption">Total number of packages in this consignment</p>
+            </div>
+          </section>
+
+        {% else %}
+          <section class="app-notification-hub-card" aria-label="Animals summary">
+            <div class="app-notification-hub-card__top">
+              <p class="app-notification-hub-card__value">{{ animalCountDisplay }}</p>
+              <p class="app-notification-hub-card__label">Animals</p>
+            </div>
+            <div class="app-notification-hub-card__bottom">
+              <p class="app-notification-hub-card__caption">Total number of animals in this consignment</p>
+            </div>
+          </section>
+
+          <section class="app-notification-hub-card" aria-label="Packages summary">
+            <div class="app-notification-hub-card__top">
+              <p class="app-notification-hub-card__value">{{ packagesDisplay }}</p>
+              <p class="app-notification-hub-card__label">Packages/boxes</p>
+            </div>
+            <div class="app-notification-hub-card__bottom">
+              <p class="app-notification-hub-card__caption">Total number of packages in this consignment</p>
+            </div>
+          </section>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="app-notification-hub__tasklist" aria-labelledby="notification-hub-tasklist-heading">
+      <h2 class="app-notification-hub__tasklist-heading" id="notification-hub-tasklist-heading">{{ tasklistHeading }}</h2>
+
+      <div class="app-notification-hub__tasklist-sections">
+        {% for section in sections %}
+          <section class="app-notification-hub-section" aria-labelledby="notification-hub-section-{{ loop.index }}">
+            <h3 class="app-notification-hub-section__heading" id="notification-hub-section-{{ loop.index }}">{{ section.title }}</h3>
+
+            <ul class="app-notification-hub-tasklist" role="list">
+              {% for item in section.items %}
+                <li class="app-notification-hub-tasklist__item{% if item.hint %} app-notification-hub-tasklist__item--with-hint{% endif %}">
+                  <div class="app-notification-hub-tasklist__content">
+                    <a class="govuk-link app-notification-hub-tasklist__link" href="{{ item.href }}">{{ item.text }}</a>
+                    {% if item.hint %}
+                      <p class="app-notification-hub-tasklist__hint">{{ item.hint }}</p>
+                    {% endif %}
+                  </div>
+                  {{ govukTag({
+                    text: item.status.text,
+                    classes: item.status.class + " app-notification-hub-tasklist__tag"
+                  }) }}
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endfor %}
+      </div>
+    </section>
+
+    <div class="app-notification-hub-actions">
+      {{ govukButton({
+        text: primaryAction.text,
+        href: primaryAction.href
+      }) }}
+
+      {{ govukButton({
+        text: secondaryAction.text,
+        href: secondaryAction.href,
+        classes: "govuk-button--secondary"
+      }) }}
+    </div>
+  </div>
+</div>
+
+{% endblock %}

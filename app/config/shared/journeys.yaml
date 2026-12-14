@@ -34,4 +34,12 @@ families:
     label: Other prototypes
     versioned: false
 
-journeys: []
+journeys:
+  - id: heroku
+    family: other
+    version: 1
+    status: tested
+    name: Heroku
+    title: Live animals and germinal products, lifted from Heroku
+    description: The live animals and germinal products prototype as it runs on Heroku, with every version on its index.
+    entryPath: ''

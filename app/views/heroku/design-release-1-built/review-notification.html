@@ -1,0 +1,271 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% set pageName = "Review your notification" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+{% from "heroku/partials/review-summary-card.html" import reviewCard, reviewCardWrapperStart, reviewCardWrapperEnd, reviewCardErrorMessage %}
+{% from "heroku/partials/review-summary-row.html" import reviewRow %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {% set buildDifferencesPage = "review-notification" %}
+  {% include "heroku/design-release-1-built/_build-differences.html" %}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-review-notification-page">
+
+    {% if data.errorList %}
+      {{ govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: data.errorList
+      }) }}
+    {% endif %}
+
+    {# As built: the notification reference is the page heading, followed by
+       the actions, the date created and the import reference numbers #}
+    <h1 class="app-review-notification-page__title">
+      {{ notificationReference }}
+      <strong class="govuk-tag govuk-tag--blue govuk-!-margin-left-1">{{ data.notificationStatus if data.notificationStatus else "Draft" }}</strong>
+    </h1>
+
+    {% if not readOnly %}
+    <div class="govuk-button-group">
+      <a class="govuk-button" role="button" draggable="false" data-module="govuk-button" href="#">Copy as new</a>
+      <a class="govuk-button govuk-button--warning" role="button" draggable="false" data-module="govuk-button" href="#">Delete</a>
+    </div>
+    {% endif %}
+
+    <p class="govuk-body">Date created: 7 December 2026</p>
+
+    <section class="app-dr2-import-reference-section" aria-labelledby="import-reference-numbers-heading">
+      <h2 class="app-dr2-import-reference-section__title" id="import-reference-numbers-heading">Import reference numbers</h2>
+
+      {{ govukWarningText({
+        text: "You must use the correct reference and code on the customs declaration or your consignment will be delayed.",
+        iconFallbackText: "Warning",
+        classes: "app-dr2-import-reference-section__warning"
+      }) }}
+
+      <div class="app-dr2-import-reference-section__list">
+        <div class="app-dr2-import-reference-section__row">
+          <p class="app-dr2-import-reference-section__key">Notification reference</p>
+          <p class="app-dr2-import-reference-section__value">{{ notificationReference }}</p>
+        </div>
+        <div class="app-dr2-import-reference-section__row">
+          <p class="app-dr2-import-reference-section__key">Customs document code</p>
+          <p class="app-dr2-import-reference-section__value">C640</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="app-review-notification-page__section" aria-labelledby="review-section-about">
+      <h2 class="app-review-notification-page__section-heading" id="review-section-about">1. About the consignment</h2>
+
+      {{ reviewCard(aboutConsignment.importDetailsCard) }}
+
+      {{ reviewCard(aboutConsignment.animalDetailsCard) }}
+
+      {{ reviewCard(aboutConsignment.importReasonCard) }}
+    </section>
+
+    <section class="app-review-notification-page__section" aria-labelledby="review-section-goods">
+      <h2 class="app-review-notification-page__section-heading" id="review-section-goods">2. Description of the goods</h2>
+
+      {# As built: one card for each commodity code. The designed layout below is
+         kept for when no commodity has been chosen yet, so its error still shows. #}
+      {% if descriptionOfGoods.builtCommodityCards and descriptionOfGoods.builtCommodityCards.length and not descriptionOfGoods.commodityDetailsCard.errorMessage %}
+        {% for card in descriptionOfGoods.builtCommodityCards %}
+        <section class="app-review-card" aria-labelledby="{{ card.id }}">
+          <div class="app-review-card__title app-review-card__title--with-action">
+            <h3 class="app-review-card__title-text" id="{{ card.id }}">{{ card.code }}</h3>
+            <a class="govuk-link app-review-card__title-link" href="{{ card.changeHref }}">Change</a>
+          </div>
+
+          <div class="app-review-card__groups">
+            {% for species in card.species %}
+            <div class="app-review-card__group">
+              <h4 class="app-review-card__group-heading">{{ species.label }}</h4>
+              {% if species.errorMessage %}
+                <p class="govuk-error-message">{{ species.errorMessage }}</p>
+              {% endif %}
+              <dl class="govuk-summary-list govuk-!-margin-bottom-2">
+                <div class="govuk-summary-list__row">
+                  <dt class="govuk-summary-list__key">Number of animals</dt>
+                  <dd class="govuk-summary-list__value">{{ species.numberOfAnimals }}</dd>
+                  <dd class="govuk-summary-list__actions"><a class="govuk-link" href="{{ species.numberOfAnimalsChangeHref }}">Change<span class="govuk-visually-hidden"> number of animals for {{ species.label }}</span></a></dd>
+                </div>
+                <div class="govuk-summary-list__row govuk-summary-list__row--no-border">
+                  <dt class="govuk-summary-list__key">Number of packages (when required)</dt>
+                  <dd class="govuk-summary-list__value">{{ species.numberOfPackages }}</dd>
+                  <dd class="govuk-summary-list__actions"></dd>
+                </div>
+              </dl>
+
+              <h5 class="govuk-heading-s govuk-!-margin-bottom-1">Identification details</h5>
+              <p class="govuk-body govuk-!-margin-bottom-2"><a class="govuk-link" href="{{ species.identificationChangeHref }}">Change<span class="govuk-visually-hidden"> identification details for {{ species.label }}</span></a></p>
+
+              {% if species.animalTable %}
+              <table class="govuk-table app-review-card__animal-table">
+                <thead class="govuk-table__head">
+                  <tr class="govuk-table__row">
+                    {% for header in species.animalTable.headers %}
+                      <th scope="col" class="govuk-table__header">{{ header }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody class="govuk-table__body">
+                  {% for animal in species.animalTable.rows %}
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">{{ animal.label }}</td>
+                      {% for value in animal.values %}
+                        <td class="govuk-table__cell">{{ value }}</td>
+                      {% endfor %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+        </section>
+        {% endfor %}
+      {% else %}
+      {{ reviewCardWrapperStart(descriptionOfGoods.commodityDetailsCard) }}
+      <section class="app-review-card" aria-labelledby="{{ descriptionOfGoods.commodityDetailsCard.id }}">
+        <div class="app-review-card__title app-review-card__title--with-action">
+          <h3 class="app-review-card__title-text" id="{{ descriptionOfGoods.commodityDetailsCard.id }}">{{ descriptionOfGoods.commodityDetailsCard.title }}</h3>
+          <a class="govuk-link app-review-card__title-link" href="{{ descriptionOfGoods.commodityDetailsCard.changeHref }}">Change</a>
+        </div>
+
+        {{ reviewCardErrorMessage(descriptionOfGoods.commodityDetailsCard) }}
+
+        <div class="app-review-card__groups">
+          {% for commodity in descriptionOfGoods.commodityDetailsCard.sections %}
+            <div class="app-review-card__group">
+              <h4 class="app-review-card__group-heading">{{ commodity.title }}</h4>
+              <dl class="app-review-card__rows app-review-card__rows--grouped">
+                {% for row in commodity.rows %}
+                  {{ reviewRow(row) }}
+                {% endfor %}
+              </dl>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+      {{ reviewCardWrapperEnd() }}
+
+      {% if descriptionOfGoods.speciesSections.length %}
+
+      {% for species in descriptionOfGoods.speciesSections %}
+        {{ reviewCardWrapperStart(species) }}
+        <section class="app-review-card app-review-card--species" aria-labelledby="{{ species.id }}">
+          <div class="app-review-card__title app-review-card__title--with-action">
+            <h3 class="app-review-card__title-text" id="{{ species.id }}">{{ species.title }}</h3>
+            <a class="govuk-link app-review-card__title-link" href="{{ species.changeHref }}">Change</a>
+          </div>
+
+          {{ reviewCardErrorMessage(species) }}
+
+          <dl class="app-review-card__rows">
+            {% for row in species.rows %}
+              {{ reviewRow(row) }}
+            {% endfor %}
+          </dl>
+
+          {% if species.animalTable %}
+            <div class="app-review-card__animal-details">
+              <h4 class="app-review-card__animal-details-heading">Animal details</h4>
+              <table class="govuk-table app-review-card__animal-table">
+                <thead class="govuk-table__head">
+                  <tr class="govuk-table__row">
+                    {% for header in species.animalTable.headers %}
+                      <th scope="col" class="govuk-table__header">{{ header }}</th>
+                    {% endfor %}
+                  </tr>
+                </thead>
+                <tbody class="govuk-table__body">
+                  {% for animal in species.animalTable.rows %}
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">{{ animal.label }}</td>
+                      {% for value in animal.values %}
+                        <td class="govuk-table__cell">{{ value }}</td>
+                      {% endfor %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+
+          {% if species.packagingRows %}
+          <div class="app-review-card__packaging">
+            <h4 class="app-review-card__packaging-heading">Packaging details</h4>
+            <dl class="app-review-card__rows app-review-card__rows--packaging">
+              {% for row in species.packagingRows %}
+                {{ reviewRow(row) }}
+              {% endfor %}
+            </dl>
+          </div>
+          {% endif %}
+        </section>
+        {{ reviewCardWrapperEnd() }}
+      {% endfor %}
+      {% endif %}
+      {% endif %}
+
+      {{ reviewCard(descriptionOfGoods.additionalAnimalDetailsCard) }}
+    </section>
+
+    <section class="app-review-notification-page__section" aria-labelledby="review-section-movement">
+      <h2 class="app-review-notification-page__section-heading" id="review-section-movement">3. Transport and arrival</h2>
+
+      {{ reviewCard(movement.arrivalDetailsCard) }}
+
+      {% if movement.transitCountriesCard %}
+      {{ reviewCard(movement.transitCountriesCard) }}
+      {% endif %}
+
+      {{ reviewCard(movement.transportDetailsCard) }}
+    </section>
+
+    <section class="app-review-notification-page__section" aria-labelledby="review-section-documents">
+      <h2 class="app-review-notification-page__section-heading" id="review-section-documents">4. Uploaded documents</h2>
+
+      {{ reviewCard(documents.uploadedDocumentsCard) }}
+    </section>
+
+    <section class="app-review-notification-page__section" aria-labelledby="review-section-addresses">
+      <h2 class="app-review-notification-page__section-heading" id="review-section-addresses">5. Addresses</h2>
+
+      {{ reviewCard(addresses.rolesCard) }}
+    </section>
+
+    {% if not readOnly %}
+    <form method="post" action="{{ journeyBasePath }}/review-notification" novalidate class="app-review-notification-page__form">
+      {{ govukButton({
+        text: "Continue"
+      }) }}
+    </form>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

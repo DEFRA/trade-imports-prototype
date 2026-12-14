@@ -24,11 +24,13 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js .real-frontends/node/v${FRONTEN
 
 COPY --chown=node:node package*.json ./
 RUN npm install
+COPY --chown=node:node heroku.json ./
 COPY --chown=node:node ./app ./app
 COPY --chown=node:node ./content ./content
 COPY --chown=node:node ./overlays ./overlays
 COPY --chown=node:node ./scripts ./scripts
 RUN npm run real-frontends:prepare
+RUN npm run heroku-data:prepare
 
 CMD [ "npm", "run", "dev" ]
 
@@ -48,7 +50,7 @@ USER node
 ENV USE_HTTPS=false
 ENV NODE_ENV=production
 
-COPY --from=development /home/node/package*.json ./
+COPY --from=development /home/node/package*.json /home/node/heroku.json ./
 COPY --from=development /home/node/app ./app/
 COPY --from=development /home/node/content ./content/
 COPY --from=development /home/node/overlays ./overlays/

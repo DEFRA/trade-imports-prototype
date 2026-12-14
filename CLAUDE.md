@@ -17,12 +17,14 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 | `npm run test:fit:ci`          | Playwright specs in `tests/e2e`, on `PORT` (default 3054)                                      |
 | `npm run test:production`      | The published settings and the password challenge, on port 3056                                |
 | `npm run sync:upstream`        | Three-way merge of the content engine from DEFRA/content-driven-prototype                      |
+| `npm run lift:heroku`          | Copies the Heroku prototype in, and records its commit in `heroku.json`                        |
+| `npm run heroku-data:prepare`  | Fetches Heroku's postcode files at the commit `heroku.json` records                            |
 | `npm run format`               | Prettier                                                                                       |
 
 ## Rules
 
 - Written copy is the content designer's. Do not change a `.md` file under `content/` unless the user asked for that change.
-- Work goes into the latest version of a journey (the `homepage:` block's `family` and `version`).
+- Work goes into the latest version of a journey (the `homepage:` block's `family` and `version`). A lifted Heroku version's latest is the one `heroku.json` names.
 - Tests read copy from `content/` through `tests/e2e/helpers/journey.js`; never spell a heading or error out in a spec.
 - A change to the engine (`app/`, `scripts/`, workflows) gets unit tests. A change to `content/` only needs the content check.
 - `upstream.json` lists the commit last taken from upstream and the paths `sync:upstream` does not merge.
@@ -35,3 +37,4 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 - `tim prototype pin-bump` moves an overlay's pin while the prototype runs. It rewrites the taken pages' page files and base records, `requirements.json`, `pin-bump.json` and `pin-bump.md`. An overlay's `ledger.json` is runtime state and is gitignored.
 - Research mode is the `researchMode` flag in `overlays/<set>/overlay.json`: with it on, a taken check answers page hides the placeholder rows the ledger lists as answered by the prototype.
 - A live-data page (one in its set's `liveDataPages` in `app/config/real-frontends.json`, or the set's hub) is taken custom, and its template gets `liveData`.
+- `npm run lift:heroku` alone writes the lifted Heroku files: `app/routes/heroku.js`, `app/lib/heroku/lifted/`, `app/views/heroku/`, `app/assets/javascripts/heroku/`, `app/assets/sass/heroku.scss`, `app/assets/images/` and `app/assets/data/`. A change to one is a transform in `scripts/lift-heroku/transforms.js` or a conversion, never a hand edit. Our own Heroku code is in `app/lib/heroku/`, outside `lifted/`.

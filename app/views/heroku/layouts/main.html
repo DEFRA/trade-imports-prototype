@@ -1,0 +1,214 @@
+{#
+For guidance on how to use layouts see:
+https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
+#}
+
+{% extends "govuk-prototype-kit/layouts/govuk-branded.njk" %}
+
+
+{% block stylesheets %}
+  {{ super() }}
+  <link href="/public/stylesheets/heroku.css" rel="stylesheet" type="text/css" />
+{% endblock %}
+
+{% block bodyEnd %}
+  {{ super() }}
+  <script type="module" src="/public/javascripts/heroku/application.js"></script>
+{% endblock %}
+{% from "govuk/components/header/macro.njk" import govukHeader %}
+{% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
+{% from "govuk/macros/logo.njk" import govukLogo %}
+
+{% block header %}
+  {% set navDashboardHref = serviceNavDashboardHref if serviceNavDashboardHref else "/" %}
+  {% set navServiceHref = serviceNavServiceHref if serviceNavServiceHref else "/index" %}
+  {% set navTemplatesHref = serviceNavTemplatesHref if serviceNavTemplatesHref else "#" %}
+  {% set navAddressBookHref = serviceNavAddressBookHref if serviceNavAddressBookHref else "/address-book" %}
+  {% set navManageAccountHref = serviceNavManageAccountHref if serviceNavManageAccountHref else "#" %}
+  {% set navLogOutHref = serviceNavLogOutHref if serviceNavLogOutHref else "#" %}
+
+  {% if isTestingVersion %}
+    <header class="govuk-header" data-module="govuk-header">
+      <div class="govuk-header__container govuk-width-container">
+        <div class="govuk-header__logo">
+          <span class="govuk-header__homepage-link">
+            {{ govukLogo({
+              classes: "govuk-header__logotype",
+              ariaLabelText: "GOV.UK"
+            }) }}
+          </span>
+        </div>
+      </div>
+    </header>
+
+    {% if useServiceNavigation %}
+      {{
+        govukServiceNavigation({
+          serviceName: serviceName,
+          navigation: [
+            {
+              href: navDashboardHref,
+              text: "Dashboard",
+              active: serviceNavActive == "dashboard"
+            },
+            {
+              href: navAddressBookHref,
+              text: "Address book",
+              active: serviceNavActive == "address-book"
+            },
+            {
+              href: navManageAccountHref,
+              text: "Manage account"
+            },
+            {
+              href: navLogOutHref,
+              text: "Log out"
+            }
+          ]
+        })
+      }}
+    {% endif %}
+  {% else %}
+    {{ govukHeader({
+      homepageUrl: "/index",
+      serviceName: serviceName if not useServiceNavigation,
+      serviceUrl: serviceUrl if not useServiceNavigation else navDashboardHref,
+      containerClasses: "govuk-width-container"
+    }) }}
+
+    {% if useServiceNavigation %}
+      {% if isDesignRelease2Version %}
+        {% if isEntryVersion and entryType %}
+          {# "Sign-in to dashboard" version: the service name, the links for the
+             chosen type, then Manage account and Sign out at the right-hand end.
+             The type and "Change import type" are on the dashboard #}
+          {% set entryTypeHref = journeyBasePath + "/" + entryType %}
+          {% set entryNavigation = [
+            {
+              href: entryTypeHref,
+              text: "Dashboard",
+              active: serviceNavActive == "dashboard"
+            },
+            {
+              href: navTemplatesHref,
+              text: "Templates",
+              active: serviceNavActive == "templates"
+            },
+            {
+              href: navAddressBookHref,
+              text: "Address book",
+              active: serviceNavActive == "address-book"
+            }
+          ] %}
+          {# "Service updates on the dashboard" (experimental) only: a link to
+             every service update, with the number unread, so the updates can
+             be reached whether or not the dashboard is showing a banner #}
+          {% if serviceUpdatesOn %}
+            {% set entryNavigationCount = entryNavigation.push({
+              href: journeyBasePath + "/service-updates",
+              text: "Service updates (" + unreadServiceUpdates.length + ")" if unreadServiceUpdates.length else "Service updates",
+              active: serviceNavActive == "service-updates"
+            }) %}
+          {% endif %}
+          {{
+            govukServiceNavigation({
+              serviceName: "Import notification service",
+              serviceUrl: entryTypeHref,
+              navigation: entryNavigation,
+              slots: {
+                navigationEnd: '<li class="govuk-service-navigation__item app-service-navigation__item--end"><a class="govuk-service-navigation__link" href="#">Manage account</a></li><li class="govuk-service-navigation__item app-service-navigation__item--last"><a class="govuk-service-navigation__link" href="' + journeyBasePath + '/start">Sign out</a></li>'
+              }
+            })
+          }}
+        {% elif isDesignRelease21Version %}
+          {{
+            govukServiceNavigation({
+              serviceName: serviceName,
+              serviceUrl: navDashboardHref,
+              navigation: [
+                {
+                  href: navDashboardHref,
+                  text: "Dashboard",
+                  active: serviceNavActive == "dashboard"
+                },
+                {
+                  href: navTemplatesHref,
+                  text: "Templates",
+                  active: serviceNavActive == "templates"
+                },
+                {
+                  href: navAddressBookHref,
+                  text: "Address book",
+                  active: serviceNavActive == "address-book"
+                },
+                {
+                  href: navManageAccountHref,
+                  text: "Manage account"
+                }
+              ]
+            })
+          }}
+        {% else %}
+          {{
+            govukServiceNavigation({
+              serviceName: serviceName,
+              serviceUrl: navDashboardHref,
+              navigation: [
+                {
+                  href: navDashboardHref,
+                  text: "Dashboard",
+                  active: serviceNavActive == "dashboard"
+                },
+                {
+                  href: navTemplatesHref,
+                  text: "Templates",
+                  active: serviceNavActive == "templates"
+                },
+                {
+                  href: navAddressBookHref,
+                  text: "Address book",
+                  active: serviceNavActive == "address-book"
+                },
+                {
+                  href: navManageAccountHref,
+                  text: "Manage account"
+                },
+                {
+                  href: navLogOutHref,
+                  text: "Log out"
+                }
+              ]
+            })
+          }}
+        {% endif %}
+      {% else %}
+        {{
+          govukServiceNavigation({
+            serviceName: serviceName,
+            serviceUrl: navDashboardHref,
+            navigation: [
+              {
+                href: navDashboardHref,
+                text: "Dashboard",
+                active: serviceNavActive == "dashboard"
+              },
+              {
+                href: navAddressBookHref,
+                text: "Address book",
+                active: serviceNavActive == "address-book"
+              },
+              {
+                href: navManageAccountHref,
+                text: "Manage account"
+              },
+              {
+                href: navLogOutHref,
+                text: "Log out"
+              }
+            ]
+          })
+        }}
+      {% endif %}
+    {% endif %}
+  {% endif %}
+{% endblock %}

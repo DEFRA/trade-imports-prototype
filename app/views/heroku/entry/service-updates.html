@@ -1,0 +1,103 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/tabs/macro.njk" import govukTabs %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+
+{% set pageName = "Service updates" %}
+
+{# Service updates (experimental): every current update, reached from the
+   "more service updates" link in the dashboard banner #}
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back to dashboard",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Service updates</h1>
+    <p class="govuk-body">Current problems, planned maintenance and other news about this service.</p>
+
+    {# Unread and Read tabs. "Mark as read" moves an update to the Read tab
+       and takes it off the dashboard. #}
+    {% set unreadHtml %}
+      <h2 class="govuk-heading-m">Unread</h2>
+      {% if unreadPage.pagination %}
+        <p class="govuk-body">Showing {{ unreadPage.from }} to {{ unreadPage.to }} of {{ unreadPage.total }}</p>
+      {% endif %}
+      {% for update in unreadPage.updates %}
+        <h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ update.heading }}</h3>
+        <p class="govuk-hint">{{ update.date }}</p>
+        <p class="govuk-body">{{ update.text }}</p>
+        {# A button, not a link, because it changes something #}
+        <form method="post" action="/entry/mark-service-update-read" novalidate>
+          <input type="hidden" name="id" value="{{ update.id }}">
+          <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-2" data-module="govuk-button">
+            Mark as read<span class="govuk-visually-hidden">: {{ update.heading }}</span>
+          </button>
+        </form>
+        {% if not loop.last %}
+          <hr class="govuk-section-break govuk-section-break--m govuk-section-break--visible">
+        {% endif %}
+      {% else %}
+        <p class="govuk-body govuk-!-margin-bottom-0">You have no unread service updates.</p>
+      {% endfor %}
+      {% if unreadPage.pagination %}
+        {{ govukPagination({ classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-0", landmarkLabel: "Unread service updates pages", previous: unreadPage.pagination.previous, next: unreadPage.pagination.next, items: unreadPage.pagination.items }) }}
+      {% endif %}
+    {% endset %}
+
+    {% set readHtml %}
+      <h2 class="govuk-heading-m">Read</h2>
+      {% if readPage.pagination %}
+        <p class="govuk-body">Showing {{ readPage.from }} to {{ readPage.to }} of {{ readPage.total }}</p>
+      {% endif %}
+      {% for update in readPage.updates %}
+        <h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ update.heading }}</h3>
+        <p class="govuk-hint">{{ update.date }}</p>
+        <p class="govuk-body">{{ update.text }}</p>
+        <form method="post" action="/entry/mark-service-update-unread" novalidate>
+          <input type="hidden" name="id" value="{{ update.id }}">
+          <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-2" data-module="govuk-button">
+            Mark as unread<span class="govuk-visually-hidden">: {{ update.heading }}</span>
+          </button>
+        </form>
+        {% if not loop.last %}
+          <hr class="govuk-section-break govuk-section-break--m govuk-section-break--visible">
+        {% endif %}
+      {% else %}
+        <p class="govuk-body govuk-!-margin-bottom-0">You have not marked any service updates as read.</p>
+      {% endfor %}
+      {% if readPage.pagination %}
+        {{ govukPagination({ classes: "govuk-!-margin-top-6 govuk-!-margin-bottom-0", landmarkLabel: "Read service updates pages", previous: readPage.pagination.previous, next: readPage.pagination.next, items: readPage.pagination.items }) }}
+      {% endif %}
+    {% endset %}
+
+    {{ govukTabs({
+      items: [
+        {
+          label: "Unread (" + unreadServiceUpdates.length + ")",
+          id: "unread",
+          panel: { html: unreadHtml }
+        },
+        {
+          label: "Read (" + readServiceUpdates.length + ")",
+          id: "read",
+          panel: { html: readHtml }
+        }
+      ]
+    }) }}
+  </div>
+</div>
+{% endblock %}

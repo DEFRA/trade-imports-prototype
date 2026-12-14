@@ -20,3 +20,6 @@ test-results/
 
 # A running prototype records what the real service refused
 overlays/*/ledger.json
+
+# Heroku postcode files fetched at the commit in heroku.json
+app/lib/heroku/lifted/data/generated/postcode-addresses/

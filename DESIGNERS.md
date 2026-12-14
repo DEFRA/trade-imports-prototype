@@ -25,6 +25,10 @@ When a page is ready for developers, mark it from its card on the screen wall (M
 
 A journey has one live version: the one in `content/`. To keep an old design, do not copy the folder. The handoff tag and the frozen copy hold it. If you must work on a new version beside the old, give it its own id and set `homepage.family` and `homepage.version`.
 
+## Heroku's versions
+
+Heroku's prototype runs here as one journey, opened from its card on the homepage at `/heroku`. Each of its versions is at the path it has on Heroku. A lifted page is Heroku's code and words until it is converted, so change it in Heroku or convert it. The latest version is the one `heroku.json` names. [docs/heroku-lift.md](./docs/heroku-lift.md) lists what differs from Heroku.
+
 ## Trying things out
 
 - `?preview=1` shows any page with sample answers, without walking the journey. A preview never changes the answers of the person looking.

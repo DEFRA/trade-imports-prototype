@@ -17,6 +17,8 @@
     "handoff:tags": "node scripts/handoff-tags.js",
     "handoff:snapshots": "node scripts/handoff-snapshots.js",
     "sync:upstream": "node scripts/sync-upstream/sync.js",
+    "lift:heroku": "node scripts/lift-heroku/lift.js",
+    "heroku-data:prepare": "node scripts/prepare-heroku-data.js",
     "ci:classify": "node scripts/ci-check.js",
     "test": "vitest run",
     "test:fit": "playwright test",
@@ -30,6 +32,8 @@
   },
   "dependencies": {
     "@govuk-prototype-kit/common-templates": "3.0.1",
+    "@ministryofjustice/frontend": "9.0.0",
+    "accessible-autocomplete": "2.0.4",
     "archiver": "7.0.1",
     "cheerio": "1.2.0",
     "elkjs": "0.9.3",
@@ -39,6 +43,7 @@
     "js-yaml": "4.3.2",
     "markdown-it": "14.3.3",
     "markdown-it-container": "4.0.0",
+    "moment": "2.30.1",
     "multer": "2.4.0",
     "nunjucks": "3.2.4"
   },

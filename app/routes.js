@@ -34,6 +34,8 @@ router.use('/', toolsRoutes)
 router.use('/', realJourneysRoutes)
 router.use('/', vendorRoutes)
 
+router.use('/', createPassThrough(runningOverlays))
+
 const mounted = []
 
 JOURNEYS.filter(
@@ -75,8 +77,6 @@ JOURNEYS.filter(
 })
 
 router.use('/', handoffsRoutes)
-
-router.use('/', createPassThrough(runningOverlays))
 
 setMountedIds(mounted)
 

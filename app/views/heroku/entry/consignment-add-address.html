@@ -1,0 +1,163 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{# The heading names the type of address being added, for example "Add an address for an importer" #}
+{% set addAddressHeading = ("Add an address for " + (defaultAddressUseArticle or "a") + " " + (defaultAddressUseLabel | lower)) if (defaultAddressUseLabel and not isAddressBookAdd) else "Add an address" %}
+{% set pageName = "Select an address" if (showAddressLookup and lookupStep == "results") else addAddressHeading %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-consignment-add-address-page{% if showAddressLookup %} app-consignment-add-address-page--lookup{% endif %}{% if showManualAddress %} app-consignment-add-address-page--show-manual{% endif %}{% if isAddressBookAdd %} app-consignment-add-address-page--address-book{% endif %}">
+
+    {% if not isAddressBookAdd %}
+      {% include "heroku/partials/notification-status.html" %}
+    {% endif %}
+
+    {% if data.errorList %}
+      {{ govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: data.errorList
+      }) }}
+    {% endif %}
+
+    <div class="app-consignment-add-address-page__title">
+      <h1 class="govuk-heading-l">{{ pageName }}</h1>
+    </div>
+
+    <form
+      method="post"
+      action="{{ formAction }}"
+      novalidate
+      class="app-consignment-add-address-form"
+    >
+
+      {% if showAddressLookup %}
+        {% if lookupStep == "details" %}
+          <div class="app-consignment-add-address-page__lookup-fields">
+            {% include "heroku/partials/entry/consignment-uk-add-address-fields.html" %}
+          </div>
+        {% else %}
+          {# Postcode and results steps use standard GOV.UK spacing #}
+          <div class="govuk-!-width-full">
+            {% include "heroku/partials/entry/consignment-uk-add-address-fields.html" %}
+          </div>
+        {% endif %}
+      {% else %}
+        {% include "heroku/partials/entry/consignment-manual-address-fields.html" %}
+
+        <hr class="app-consignment-add-address-page__section-break">
+      {% endif %}
+
+      {% set showSaveStep = (not showAddressLookup) or lookupStep == "details" %}
+
+      {% if showSaveStep %}
+      <div class="app-consignment-add-address-page__usage{% if data.errors and data.errors.addressUses %} govuk-form-group--error{% endif %}">
+        <fieldset class="govuk-fieldset"{% if not isAddressBookAdd and defaultAddressUseLabel %} aria-describedby="address-uses-hint"{% endif %}>
+          <legend class="govuk-fieldset__legend govuk-fieldset__legend--m app-consignment-add-address-page__usage-heading">
+            {% if isAddressBookAdd %}
+              {% if showAddressLookup %}Address type{% else %}Add to your address book{% endif %}
+            {% else %}
+              Add to your address book            
+              {% endif %}
+          </legend>
+          <p id="address-uses-hint" class="govuk-hint app-consignment-add-address-page__usage-hint">
+            {% if isAddressBookAdd %}
+              Select what types of address this can be used for in your address book.
+            {% else %}
+              This address will be added to your address book as {{ defaultAddressUseArticle or "a" }} {{ defaultAddressUseLabel }}. Select any other types of address this can also be used for.
+            {% endif %}
+          </p>
+
+          {% if data.errors and data.errors.addressUses %}
+            <p id="address-uses-error" class="govuk-error-message">
+              <span class="govuk-visually-hidden">Error:</span>
+              {{ data.errors.addressUses.text }}
+            </p>
+          {% endif %}
+
+          <div class="app-consignment-add-address-page__usage-groups">
+            {% for group in addressUseGroups %}
+              <div class="app-consignment-add-address-page__usage-group">
+                <div class="govuk-checkboxes app-consignment-add-address-page__checkboxes" data-module="govuk-checkboxes">
+                  {% for item in group.options %}
+                    <div class="govuk-checkboxes__item">
+                      <input
+                        class="govuk-checkboxes__input"
+                        id="address-use-{{ item.value }}"
+                        name="addressUses"
+                        type="checkbox"
+                        value="{{ item.value }}"
+                        {% if selectedAddressUses and (item.value in selectedAddressUses) %}checked{% endif %}
+                        {% if data.errors and data.errors.addressUses %}
+                          aria-describedby="address-uses-error"
+                        {% endif %}
+                      >
+                      <label class="govuk-label govuk-checkboxes__label" for="address-use-{{ item.value }}">
+                        {{ item.text }}
+                      </label>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </fieldset>
+      </div>
+      {% endif %}
+
+      <div class="app-origin-form-actions app-consignment-add-address-page__form-actions">
+        {% if showSaveStep %}
+        <div class="app-origin-actions">
+          {% if isAddressBookAdd %}
+            {{ govukButton({
+              text: "Save and continue",
+              name: "action",
+              value: "continue"
+            }) }}
+          {% else %}
+            {{ govukButton({
+              text: "Save and select",
+              name: "action",
+              value: "select"
+            }) }}
+
+            {{ govukButton({
+              text: "Save and return to address page",
+              name: "action",
+              value: "return",
+              classes: "govuk-button--secondary"
+            }) }}
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <p class="app-origin-form-actions__cancel">
+          <a class="govuk-link" href="{{ cancelHref }}">
+            {% if isAddressBookAdd %}Cancel and return to address book{% else %}Cancel and return to hub{% endif %}
+          </a>
+        </p>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+{% endblock %}

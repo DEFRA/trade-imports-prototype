@@ -1,0 +1,64 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{% set pageName = "Select an address" if lookupStep == "results" else "Add a private transporter" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <div class="app-transporter-add-shell">
+      <div class="app-transporter-add-page">
+        <div class="app-transporter-add-page__header">
+          <p class="app-transporter-add-page__caption">Add a new transporter</p>
+          <h1 class="app-transporter-add-page__heading">{{ pageName }}</h1>
+        </div>
+
+        {% if data.errorList %}
+          {{ govukErrorSummary({
+            titleText: "There is a problem",
+            errorList: data.errorList
+          }) }}
+        {% endif %}
+
+        <form method="post" action="/testing4/transporter/add/private" novalidate class="app-transporter-add-private-form">
+          {% include "heroku/partials/transporter-add-private-fields.html" %}
+
+          <div class="app-transporter-add-private-form__actions">
+            {% if lookupStep == "details" %}
+              {{ govukButton({
+                text: "Save and continue",
+                classes: "app-transporter-add-private-form__continue-button"
+              }) }}
+            {% endif %}
+
+            {{ govukButton({
+              text: cancelButtonText if cancelButtonText else "Cancel and return to dashboard",
+              name: "action",
+              value: "cancel",
+              classes: "govuk-button--secondary app-transporter-add-private-form__cancel-button"
+            }) }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
