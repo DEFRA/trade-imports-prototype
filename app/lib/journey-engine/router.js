@@ -937,6 +937,7 @@ function createJourneyRouter(router, journeyOrId, hooks = {}) {
 module.exports = {
   createJourneyRouter,
   dispatch,
+  pageForRequest,
   copyVariantFor,
   buildContext,
   buildModel,

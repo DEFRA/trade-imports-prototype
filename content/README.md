@@ -6,6 +6,7 @@ This folder holds the words and the logic for the prototype's journeys. The prot
 content/
   shared/
     one-login/          the mock GOV.UK One Login (sign in, create an account)
+    defra-id/           the mock Defra ID registration (register a Defra account)
     government-gateway/ the mock Government Gateway (sign in, create sign in details)
     pages/              screens shared by more than one journey (create it when you need it)
   apply-juggling-licence/
@@ -182,6 +183,8 @@ Every page can also set `layout` to change its chrome:
 - `default`: the prototype header and banner
 - `one-login`: the GOV.UK One Login look used by the shared sign-in pages
 - `government-gateway`: the Government Gateway look: a "Government Gateway" bar, the language toggle, no banner
+- `defra-id`: the Defra ID look used by the shared registration pages: a Defra header and the shared footer, no banner
+- `defra-account`: the signed-in Defra account look, with the account navigation
 - `document`: bare crown header, full width, no banner or back link; `type: document` pages get this automatically
 - `email`: the same bare header at the usual reading width, for the emails the service sends, so they do not look like a page of the service
 - `staff`: an internal service for the people who run it: a blue GOV.UK header with the service name and the signed-in user's account, a dropdown holding the menu and account links, the Prototype banner, and a page up to 1440px wide so tables have room
@@ -294,7 +297,7 @@ Kinds: `submit`, `secondary` (grey button, submits the same form), `warning` (re
 
 ## Signing in
 
-The mock GOV.UK One Login and Government Gateway pages live once, in `content/shared/one-login/` and `content/shared/government-gateway/`, and any journey can use them. Any email, user ID and password are accepted. `renew-juggling-licence` is the worked example:
+The mock GOV.UK One Login, Government Gateway and Defra ID registration pages live once, in `content/shared/one-login/`, `content/shared/government-gateway/` and `content/shared/defra-id/`, and any journey can use them. A journey whose `mockSignIn({ registersDefraAccount: true })` hooks are in place sends an email with "new" in it to the Defra ID pages (`sign-in-to-dashboard` is the example). A journey that converts a Heroku version spreads the `mockSignIn` hooks into the hooks object it passes to `convertVersion(...).withHooks`, as `app/lib/sign-in-to-dashboard/hooks.js` does. Hooks for a sign-in page the journey does not list are ignored. Any email, user ID and password are accepted. `renew-juggling-licence` is the worked example:
 
 1. List the pages in `journey.yaml` with `shared: one-login` or `shared: government-gateway` (copy the block from the example: the flow between them, and where signing in leads, is each journey's own).
 2. Add `signedIn: { key: account, isSet: true }` to `journey.yaml`, so the header shows Sign out once the user has signed in.
@@ -483,13 +486,13 @@ Developers looking for what to build can search the content for `handoff:`.
 ## Adding a new journey
 
 1. Copy `content/apply-juggling-licence/` to `content/<id>/` (the id becomes the URL, `/<id>/...`) and change `id`, `name` and `serviceName` at the top of `journey.yaml`. Delete the pages you do not need from `pages/` and from `journey.yaml`, and take out the `handoff:` dates. The example's hooks (the reference number made on check your answers) live in `app/lib/apply-juggling-licence/hooks.js`: copy that to `app/lib/<id>/hooks.js` too if you keep the page.
-2. Give it a `homepage:` block so it lands in the right tab on the homepage:
+2. Give it a `homepage:` block so it lands in the right section on the homepage:
 
    ```yaml
    homepage:
-     family: example # a tab: families in app/config/shared/journeys.yaml
+     family: example # groups versions of one journey: families in app/config/shared/journeys.yaml
      version: 2 # in a versioned family, the highest version is the main card
-     status: in-progress # tested | in-progress | spike
+     status: in-progress # error | in-design | in-progress | in-production | testing | tested | experimental | spike; the status picks the homepage section (Latest design, Build, Testing, Experimental versions)
      title: Apply for a juggling licence (V2)
      description: One paragraph shown on the card.
      changes: # optional "Design changes" bullets; { heading, items } groups are allowed
@@ -498,7 +501,9 @@ Developers looking for what to build can search the content for `handoff:`.
 
 3. Restart `npm run dev`. The journey mounts at `/<id>` (or `basePath` if set), appears on the homepage and at `/tools/journeys/<id>`. Until the restart the homepage shows the card with a "Restart to mount" tag.
 
-Nothing else needs registering: no route file and no entry in `app/config/shared/journeys.yaml` (that file holds the homepage tabs, and hand-coded journeys if you have any). Bespoke page behaviour goes in `app/lib/<id>/hooks.js`, which is picked up automatically on the next restart.
+The card shows "Last updated": the date of the newest commit in the journey's `content/<id>/`, `app/views/<id>/` and `app/lib/<id>/` folders, kept in the content history manifest for the deployed prototype. A hand-coded journey sets `lastUpdated` in `journeys.yaml`.
+
+Nothing else needs registering: no route file and no entry in `app/config/shared/journeys.yaml` (that file holds the families, and hand-coded journeys if you have any). Bespoke page behaviour goes in `app/lib/<id>/hooks.js`, which is picked up automatically on the next restart.
 
 To try a new version of a journey alongside the old one, copy its folder to a new id (`apply-juggling-licence-2`) and give it the next `version` in the same family.
 

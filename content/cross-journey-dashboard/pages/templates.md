@@ -1,0 +1,5 @@
+---
+type: custom
+---
+
+# Manage templates

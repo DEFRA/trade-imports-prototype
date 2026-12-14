@@ -3,7 +3,7 @@ const fs = require('fs')
 const path = require('path')
 const { makeTempDir } = require('./content-folder')
 
-function git(repoDir, args) {
+function git(repoDir, args, env = {}) {
   return execFileSync('git', args, {
     cwd: repoDir,
     encoding: 'utf8',
@@ -12,7 +12,8 @@ function git(repoDir, args) {
       GIT_AUTHOR_NAME: 'Test',
       GIT_AUTHOR_EMAIL: 'test@example.com',
       GIT_COMMITTER_NAME: 'Test',
-      GIT_COMMITTER_EMAIL: 'test@example.com'
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+      ...env
     }
   }).trim()
 }
@@ -22,20 +23,27 @@ function initRepo() {
   git(repoDir, ['init', '--quiet', '--initial-branch=main'])
   git(repoDir, ['config', 'commit.gpgsign', 'false'])
   git(repoDir, ['config', 'tag.gpgsign', 'false'])
+  git(repoDir, ['config', 'gc.auto', '0'])
+  git(repoDir, ['config', 'maintenance.auto', 'false'])
   return repoDir
 }
 
 /**
- * Write `files` ({ path: text }) and commit them. Returns the commit sha.
+ * Write `files` ({ path: text }) and commit them, dated `committedAt` (an
+ * ISO date-time) when given. Returns the commit sha.
  */
-function commitFiles(repoDir, files, message = 'commit') {
+function commitFiles(repoDir, files, message = 'commit', { committedAt } = {}) {
   for (const [file, text] of Object.entries(files)) {
     const target = path.join(repoDir, file)
     fs.mkdirSync(path.dirname(target), { recursive: true })
     fs.writeFileSync(target, text)
   }
   git(repoDir, ['add', '--all'])
-  git(repoDir, ['commit', '--quiet', '--message', message])
+  git(
+    repoDir,
+    ['commit', '--quiet', '--message', message],
+    committedAt ? { GIT_COMMITTER_DATE: committedAt } : {}
+  )
   return git(repoDir, ['rev-parse', 'HEAD'])
 }
 

@@ -13,6 +13,10 @@
  * Both sources are re-read on demand (cheap, mtime-cached), so edits to
  * either YAML show on the homepage without a restart. `JOURNEYS` is the
  * snapshot taken at boot, which is what routing needs.
+ *
+ * It also owns the homepage's sections: each status has a tag (its text and
+ * colour) and a section, and `groupJourneysIntoSections` puts the cards in
+ * their sections, with a family's older versions folded under its latest.
  */
 
 const fs = require('fs')
@@ -25,12 +29,59 @@ const {
   getJourneyIds,
   CONTENT_DIR
 } = require('../../lib/journey-engine/loader')
-const { journeyHandoffs } = require('../../lib/journey-engine/history')
+const {
+  journeyHandoffs,
+  journeyUpdatedOn
+} = require('../../lib/journey-engine/history')
+const { longDate } = require('../../lib/journey-engine/snapshots')
 const { journeyScenarios } = require('../../lib/journey-engine/flow')
 const { overlayJourneys } = require('../../lib/real-journeys/overlay-cards')
 
 const REGISTRY_FILE = path.join(__dirname, 'journeys.yaml')
-const STATUSES = ['tested', 'in-progress', 'spike']
+
+const SECTIONS = [
+  { id: 'latest-design', heading: 'Latest design' },
+  {
+    id: 'build',
+    heading: 'Build',
+    line: 'The design the developers are building.'
+  },
+  { id: 'testing', heading: 'Testing' },
+  {
+    id: 'experimental',
+    heading: 'Experimental versions',
+    line: 'Ideas being explored. They may change or be dropped.'
+  }
+]
+
+const STATUSES = {
+  error: { text: 'Error', colour: 'red', section: 'latest-design' },
+  'in-design': {
+    text: 'In design',
+    colour: 'purple',
+    section: 'latest-design'
+  },
+  'in-progress': {
+    text: 'In progress',
+    colour: 'blue',
+    section: 'latest-design'
+  },
+  'in-production': {
+    text: 'In production',
+    colour: 'turquoise',
+    section: 'build'
+  },
+  testing: { text: 'Testing', colour: 'yellow', section: 'testing' },
+  tested: { text: 'Tested', colour: 'green', section: 'testing' },
+  experimental: {
+    text: 'Experimental',
+    colour: 'blue',
+    section: 'experimental'
+  },
+  spike: { text: 'Spike', colour: 'purple', section: 'experimental' }
+}
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 let registryCache = { mtimeMs: null, registry: null }
 const mountedIds = new Set()
@@ -102,6 +153,12 @@ function normaliseEntryPath(entryPath) {
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
 }
 
+function updatedOnOf(value) {
+  const text = value instanceof Date ? value.toISOString() : String(value || '')
+  const date = text.slice(0, 10)
+  return DATE_PATTERN.test(date) ? date : null
+}
+
 /**
  * Common card shape for both sources.
  */
@@ -117,7 +174,10 @@ function normaliseEntry(raw, source, extra = {}) {
     )
   }
   const version = Number.isFinite(Number(raw.version)) ? Number(raw.version) : 0
-  const status = STATUSES.includes(raw.status) ? raw.status : 'in-progress'
+  const status = Object.hasOwn(STATUSES, raw.status)
+    ? raw.status
+    : 'in-progress'
+  const updatedOn = updatedOnOf(extra.updatedOn || raw.lastUpdated)
   const basePath = extra.basePath || `/${id}`
   const entryPath = normaliseEntryPath(
     extra.entryPath !== undefined ? extra.entryPath : raw.entryPath
@@ -131,6 +191,7 @@ function normaliseEntry(raw, source, extra = {}) {
     versionLabel: raw.versionLabel || (version ? `V${version}` : ''),
     variant: raw.variant,
     status,
+    lastUpdated: updatedOn ? longDate(updatedOn) : null,
     name: raw.name || id,
     title: raw.title || raw.name || id,
     description: raw.description || '',
@@ -173,6 +234,7 @@ function contentJourney(id) {
         basePath: journey.basePath,
         entryPath: `/${journey.start}`,
         toolsUrl: `/tools/journeys/${id}`,
+        updatedOn: journeyUpdatedOn(id),
         scenarioCount: journeyScenarios(journey).reduce(
           (count, page) => count + page.samples.length + page.copies.length,
           0
@@ -237,27 +299,65 @@ function getJourneys() {
   return journeys
 }
 
+function withTag(card) {
+  const { text, colour } = STATUSES[card.status]
+  return { ...card, tag: { text, colour } }
+}
+
 /**
- * Journeys grouped for the homepage tabs.
- * Versioned families: `latest` is the highest version, `previous` the rest,
- * newest first. Unversioned families: everything in `all`, registry order.
+ * The cards a family shows: one for each journey of an unversioned family,
+ * and for a versioned family its highest version, with the older versions in
+ * `previous`, newest first.
  */
-function groupJourneysByFamily() {
-  const journeys = getJourneys()
-  return getFamilies().map((family) => {
-    const all = journeys.filter((journey) => journey.family === family.id)
-    if (family.versioned) {
-      all.sort((a, b) => b.version - a.version)
-    }
+function cardsOfFamily(family, journeys) {
+  const members = journeys.filter((journey) => journey.family === family.id)
+  if (!family.versioned) {
+    return members.map((journey) => ({ ...journey, previous: [] }))
+  }
+  const [latest, ...previous] = [...members].sort(
+    (a, b) => b.version - a.version
+  )
+  return latest ? [{ ...latest, previous }] : []
+}
+
+/**
+ * Journey cards grouped into the homepage's sections, in the sections'
+ * order. A card sits in its status's section, with an error card first. A
+ * section with no card is left out.
+ */
+function groupJourneysIntoSections(journeys, families = getFamilies()) {
+  const cards = families
+    .flatMap((family) => cardsOfFamily(family, journeys))
+    .map((card) => ({
+      ...withTag(card),
+      previous: card.previous.map(withTag)
+    }))
+  return SECTIONS.map((section) => {
+    const inSection = cards.filter(
+      (card) => STATUSES[card.status].section === section.id
+    )
     return {
-      id: family.id,
-      label: family.label,
-      versioned: family.versioned,
-      latest: family.versioned ? all[0] : undefined,
-      previous: family.versioned ? all.slice(1) : [],
-      all
+      ...section,
+      cards: [
+        ...inSection.filter((card) => card.status === 'error'),
+        ...inSection.filter((card) => card.status !== 'error')
+      ]
     }
-  })
+  }).filter((section) => section.cards.length > 0)
+}
+
+/**
+ * The homepage's sections, with each card flagged as mounted or not
+ */
+function homepageSections() {
+  const flagMounted = (card) => ({ ...card, mounted: isMounted(card.id) })
+  return groupJourneysIntoSections(getJourneys()).map((section) => ({
+    ...section,
+    cards: section.cards.map((card) => ({
+      ...flagMounted(card),
+      previous: card.previous.map(flagMounted)
+    }))
+  }))
 }
 
 /**
@@ -308,7 +408,11 @@ module.exports = {
   JOURNEYS,
   getJourneys,
   getFamilies,
-  groupJourneysByFamily,
+  SECTIONS,
+  STATUSES,
+  groupJourneysIntoSections,
+  normaliseEntry,
+  homepageSections,
   setMountedIds,
   isMounted,
   getJourneysWithStartPage,

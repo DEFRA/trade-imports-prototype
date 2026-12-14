@@ -107,7 +107,9 @@ const filesUnder = (folder) => {
 }
 
 const staleFilesOf = ({ repoRoot, lifted, converted }) => {
-  const kept = new Set([...lifted.map((file) => file.to), ...converted])
+  const kept = new Set(
+    lifted.map((file) => file.to).filter((file) => !converted.includes(file))
+  )
   const present = destinationsOf().flatMap((destination) =>
     fs.existsSync(path.join(repoRoot, destination)) &&
     fs.statSync(path.join(repoRoot, destination)).isFile()

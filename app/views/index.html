@@ -2,18 +2,12 @@
 
 {#
   Homepage. Everything below the intro is generated from the journey registry
-  (app/config/shared/journeys.yaml plus every content/<id>/journey.yaml).
+  (app/config/shared/journeys.yaml plus every content/<id>/journey.yaml),
+  grouped into the status sections app/config/shared/journeys.js defines.
   To add or change a card, edit the YAML, not this template.
 #}
 
 {% set pageName = "Prototypes" %}
-
-{% set statusTags = {
-  "tested": { text: "Tested", colour: "green" },
-  "in-progress": { text: "In progress", colour: "blue" },
-  "spike": { text: "Spike", colour: "purple" },
-  "error": { text: "Error", colour: "red" }
-} %}
 
 {% block content %}
 <div class="govuk-grid-row">
@@ -27,18 +21,22 @@
   </div>
 </div>
 
-{% set tabItems = [] %}
-{% for family in families %}
-  {% set panel %}
-    {% if family.versioned %}
-      {% if family.latest %}
-        {% set card = family.latest %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    {% for section in sections %}
+    <section class="app-homepage-section" id="{{ section.id }}" aria-labelledby="{{ section.id }}-heading">
+      <h2 class="govuk-heading-l" id="{{ section.id }}-heading">{{ section.heading }}</h2>
+      {% if section.line %}
+      <p class="govuk-body">{{ section.line }}</p>
+      {% endif %}
+
+      {% for card in section.cards %}
         {% set compact = false %}
         {% include "includes/journey-card.html" %}
 
-        {% if family.previous | length %}
+        {% if card.previous | length %}
           {% set previousHtml %}
-            {% for card in family.previous %}
+            {% for card in card.previous %}
               {% set compact = true %}
               {% include "includes/journey-card.html" %}
               {% if not loop.last %}
@@ -47,35 +45,17 @@
             {% endfor %}
           {% endset %}
           {{ govukDetails({
-            summaryText: "Previous versions (" + (family.previous | length) + ")",
+            summaryText: "Previous versions (" + (card.previous | length) + ")",
             html: previousHtml
           }) }}
         {% endif %}
-      {% else %}
-        <p class="govuk-body">No {{ family.label | lower }} journeys yet.</p>
-      {% endif %}
-    {% else %}
-      {% for card in family.all %}
-        {% set compact = false %}
-        {% include "includes/journey-card.html" %}
+
         {% if not loop.last %}
         <hr class="govuk-section-break govuk-section-break--m govuk-section-break--visible">
         {% endif %}
-      {% else %}
-        <p class="govuk-body">No {{ family.label | lower }} yet.</p>
       {% endfor %}
-    {% endif %}
-  {% endset %}
-  {% set _ = tabItems.push({
-    label: family.label,
-    id: family.id,
-    panel: { html: panel }
-  }) %}
-{% endfor %}
-
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-full">
-    {{ govukTabs({ items: tabItems }) }}
+    </section>
+    {% endfor %}
   </div>
 </div>
 {% endblock %}

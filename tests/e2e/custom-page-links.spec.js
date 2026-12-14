@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test')
+const { loadJourney } = require('../../app/lib/journey-engine')
 
 const journeyId = 'trade-imports-example'
 
@@ -23,3 +24,37 @@ test.describe('links a custom page lists', () => {
     await expect(page).toHaveURL(`/${journeyId}/done`)
   })
 })
+
+const CONVERTED_JOURNEYS = ['sign-in-to-dashboard', 'cross-journey-dashboard']
+
+for (const convertedId of CONVERTED_JOURNEYS) {
+  test.describe(`links the ${convertedId} custom pages make`, () => {
+    const journey = loadJourney(convertedId)
+    const pages = journey.pages.filter((item) => item.type === 'custom')
+
+    for (const item of pages) {
+      test(`${item.id} lists each page of the journey its template links to`, async ({
+        page
+      }) => {
+        await page.goto(item.path)
+
+        const hrefs = await page
+          .locator('main a[href]')
+          .evaluateAll((anchors) =>
+            anchors.map((anchor) => anchor.getAttribute('href'))
+          )
+        const linkedPages = hrefs
+          .filter((href) => href.startsWith(`${journey.basePath}/`))
+          .map(
+            (href) => href.slice(journey.basePath.length + 1).split(/[?#/]/)[0]
+          )
+          .filter((id) => id !== item.id && journey.byId.has(id))
+        const listed = item.links.map((link) => link.goto)
+
+        expect(
+          [...new Set(linkedPages)].filter((id) => !listed.includes(id))
+        ).toEqual([])
+      })
+    }
+  })
+}

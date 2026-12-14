@@ -16924,4 +16924,16 @@ mountEntryVersion(govukPrototypeKit, router)
 mountCrossJourneyVersion(govukPrototypeKit, router)
 mountDesignRelease1BuiltVersion(govukPrototypeKit, router)
 
-module.exports = govukPrototypeKit.mount
+module.exports = Object.assign(govukPrototypeKit.mount, {
+  ENTRY_TYPES,
+  ENTRY_TYPE_COOKIE,
+  ENTRY_HIDE_NOTICE_COOKIE,
+  ENTRY_SERVICE_UPDATES_COOKIE,
+  ENTRY_HIDDEN_SERVICE_UPDATES_COOKIE,
+  ENTRY_SERVICE_UPDATES,
+  readCookie,
+  applyEntryType,
+  getEntryChooseNoticeLocals,
+  getHiddenEntryServiceUpdateIds,
+  paginateEntryServiceUpdates
+})

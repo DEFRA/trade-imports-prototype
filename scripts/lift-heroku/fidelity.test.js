@@ -11,10 +11,19 @@ describe('#clashesOf', () => {
   it('names the winner for a prototype route, a set base and a content journey', () => {
     expect(
       clashesOf({
-        herokuPaths: ['/', '/live-animals', '/apply/start', '/own'],
+        herokuPaths: [
+          '/',
+          '/live-animals',
+          '/apply/start',
+          '/apply/other',
+          '/own'
+        ],
         prototypePaths: ['/'],
         setBases: ['/live-animals'],
-        contentBases: ['/apply']
+        contentPaths: [
+          { path: '/apply/start', base: '/apply', answered: true },
+          { path: '/apply/other', base: '/apply', answered: false }
+        ]
       })
     ).toEqual([
       { path: '/', answeredBy: 'a prototype page', winner: 'the prototype' },
@@ -25,6 +34,11 @@ describe('#clashesOf', () => {
       },
       {
         path: '/apply/start',
+        answeredBy: 'the content journey at /apply',
+        winner: 'the content journey'
+      },
+      {
+        path: '/apply/other',
         answeredBy: 'the content journey at /apply',
         winner: 'Heroku'
       }

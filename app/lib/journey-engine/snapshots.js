@@ -269,5 +269,6 @@ module.exports = {
   extractSnapshot,
   ensureSnapshot,
   resolveHandoffCommit,
-  loadFrozenJourney
+  loadFrozenJourney,
+  longDate
 }

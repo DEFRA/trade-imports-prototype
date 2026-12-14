@@ -1,0 +1,421 @@
+id: sign-in-to-dashboard
+name: Sign-in to dashboard
+serviceName: Import notification service
+basePath: /entry
+start: start
+signedIn: { key: account, isSet: true }
+
+homepage:
+  family: other
+  status: experimental
+  title: Sign-in to dashboard
+  description: >-
+    A start page and a sign-in step lead to a dashboard for each notification
+    type, with a page for choosing the type in several layouts to compare.
+  changesTitle: Design changes
+  changes:
+    - A start page and a sign-in step
+    - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
+    - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
+    - Placeholder dashboards for wild marine fish and high-risk plants
+    - Nothing shared with the other versions
+
+session:
+  - account
+
+preview:
+  data:
+    signInMethod: one-login
+    signInEmail: sam.smith@example.com
+    securityCodeMethod: sms
+    mobileNumber: '07700 900000'
+    governmentGatewayName: Sam Smith
+    governmentGatewayUserId: 43 93 78 15 57 40
+    defraPostcode: SW1A 1AA
+    defraHasCrn: 'Yes'
+    defraCrn: '01234567'
+    account:
+      accountType: individual
+      fullName: Sam Smith
+      email: sam.smith@example.com
+  signedInFrom:
+    - choose
+
+pages:
+  - id: start
+    template: sign-in-to-dashboard/welcome
+    handler: custom
+    links:
+      - { goto: sign-in-method, text: Start now }
+    next: sign-in-method
+
+  - id: sign-in-method
+    field: sign-in-method
+    sessionKey: signInMethod
+    back: start
+    next:
+      - when: { key: signInMethod, equals: government-gateway }
+        goto: government-gateway-sign-in
+      - goto: one-login-start
+
+  # Mock GOV.UK One Login
+  - id: one-login-start
+    shared: one-login
+    next: one-login-email
+
+  - id: one-login-email
+    shared: one-login
+    next: one-login-password
+
+  - id: one-login-password
+    shared: one-login
+    handler: custom
+    next: &signed-in
+      - when: { key: account.needsDefraAccount, truthy: true }
+        goto: defra-register
+      - goto: choose
+
+  - id: one-login-create-email
+    shared: one-login
+    next: one-login-check-email
+
+  - id: one-login-check-email
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    next: one-login-create-password
+
+  - id: one-login-create-password
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    next: one-login-security-codes
+
+  - id: one-login-security-codes
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    next:
+      - when: { key: securityCodeMethod, equals: sms }
+        goto: one-login-phone-number
+      - goto: one-login-authenticator
+
+  - id: one-login-phone-number
+    shared: one-login
+    guard: { key: securityCodeMethod, equals: sms, redirect: one-login-security-codes }
+    next: one-login-check-phone
+
+  - id: one-login-check-phone
+    shared: one-login
+    guard: { key: mobileNumber, isSet: true, redirect: one-login-phone-number }
+    next: one-login-created
+
+  - id: one-login-authenticator
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    next: one-login-created
+
+  - id: one-login-created
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    handler: custom
+    next: *signed-in
+
+  # Mock Government Gateway
+  - id: government-gateway-sign-in
+    shared: government-gateway
+    handler: custom
+    next: *signed-in
+
+  - id: government-gateway-email
+    shared: government-gateway
+    next: government-gateway-confirm-email
+
+  - id: government-gateway-confirm-email
+    shared: government-gateway
+    guard: { key: signInEmail, isSet: true, redirect: government-gateway-email }
+    next: government-gateway-email-confirmed
+
+  - id: government-gateway-email-confirmed
+    shared: government-gateway
+    guard: { key: signInEmail, isSet: true, redirect: government-gateway-email }
+    next: government-gateway-name
+
+  - id: government-gateway-name
+    shared: government-gateway
+    guard: { key: signInEmail, isSet: true, redirect: government-gateway-email }
+    next: government-gateway-create-password
+
+  - id: government-gateway-create-password
+    shared: government-gateway
+    guard: { key: governmentGatewayName, isSet: true, redirect: government-gateway-name }
+    next: government-gateway-user-id
+
+  - id: government-gateway-user-id
+    shared: government-gateway
+    guard: { key: governmentGatewayName, isSet: true, redirect: government-gateway-name }
+    handler: custom
+    next: *signed-in
+
+  # Mock Defra ID registration
+  - id: defra-register
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-terms
+
+  - id: defra-terms
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-what-we-need
+
+  - id: defra-what-we-need
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next:
+      - when: { key: account.invitedEmployee, truthy: true }
+        goto: defra-name
+      - goto: defra-registration-type
+
+  - id: defra-registration-type
+    shared: defra-id
+    field: registration-type
+    sessionKey: defraAccountType
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-name
+
+  - id: defra-name
+    shared: defra-id
+    sessionKey: defraName
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    back:
+      - when: { key: account.invitedEmployee, truthy: true }
+        goto: defra-what-we-need
+      - goto: defra-registration-type
+    next: defra-telephone
+
+  - id: defra-telephone
+    shared: defra-id
+    sessionKey: defraTelephone
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next:
+      - when: { key: defraAccountType, equals: business }
+        goto: defra-trading-uk
+      - goto: defra-postcode
+
+  - id: defra-postcode
+    shared: defra-id
+    sessionKey: defraPostcode
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-select-address
+
+  - id: defra-select-address
+    shared: defra-id
+    field: address
+    sessionKey: defraAddress
+    handler: custom
+    guard: { key: defraPostcode, isSet: true, redirect: defra-postcode }
+    next: defra-memorable-word
+
+  - id: defra-address-manual
+    shared: defra-id
+    sessionKey: defraAddressManual
+    handler: custom
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    back: defra-postcode
+    next: defra-memorable-word
+
+  - id: defra-memorable-word
+    shared: defra-id
+    sessionKey: defraMemorableWord
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-check-answers
+
+  - id: defra-check-answers
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    handler: custom
+    next:
+      - when: { key: account.invitedEmployee, truthy: true }
+        goto: defra-registered-employee
+      - goto: defra-registered-individual
+
+  - id: defra-trading-uk
+    shared: defra-id
+    field: trading-uk
+    sessionKey: defraTradingUk
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-has-crn
+
+  - id: defra-has-crn
+    shared: defra-id
+    field: has-crn
+    sessionKey: defraHasCrn
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next:
+      - when: { key: defraHasCrn, equals: 'No' }
+        goto: defra-business-contact
+      - goto: defra-crn
+
+  - id: defra-crn
+    shared: defra-id
+    sessionKey: defraCrn
+    guard: { key: defraHasCrn, equals: 'Yes', redirect: defra-has-crn }
+    next: defra-confirm-business
+
+  - id: defra-confirm-business
+    shared: defra-id
+    guard: { key: defraCrn, isSet: true, redirect: defra-crn }
+    next: defra-business-contact
+
+  - id: defra-business-contact
+    shared: defra-id
+    sessionKey: defraBusinessContact
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-business-check-answers
+
+  - id: defra-business-check-answers
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    handler: custom
+    preview:
+      account:
+        accountType: agent
+        fullName: Sam Smith
+        email: new@example.com
+    next: defra-registered-business
+
+  - id: defra-registered-individual
+    shared: defra-id
+    guard: { key: defraAccountCreated, equals: 'Yes', redirect: defra-register }
+    preview:
+      account:
+        accountType: individual
+        fullName: Sam Smith
+        email: new-individual@example.com
+    next: choose
+
+  - id: defra-registered-business
+    shared: defra-id
+    guard: { key: defraAccountCreated, equals: 'Yes', redirect: defra-register }
+    preview:
+      account:
+        accountType: company
+        fullName: Sam Smith
+        businessName: Fenland Homes
+        email: new-company@example.com
+    next: choose
+
+  - id: defra-registered-employee
+    shared: defra-id
+    guard: { key: defraAccountCreated, equals: 'Yes', redirect: defra-register }
+    preview:
+      account:
+        accountType: company
+        fullName: Sam Smith
+        businessName: Fenland Homes
+        administratorName: Sam Smith
+        invitedEmployee: true
+        email: new-employee@example.com
+    next: choose
+
+  # Choosing the import type, in six layouts to compare
+  - id: choose
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: &dashboards
+      - { goto: live-animals, text: Live animals }
+      - { goto: germinal-products, text: Germinal products }
+      - { goto: high-risk-plants, text: High-risk plant products }
+      - { goto: marine-fish, text: Wild marine fish }
+
+  - id: choose-2
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  - id: choose-3
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  - id: choose-4
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  - id: choose-5
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  - id: choose-6
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  # Types with no journey in the prototype yet get a placeholder dashboard
+  - id: marine-fish
+    template: sign-in-to-dashboard/placeholder-dashboard
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+
+  - id: high-risk-plants
+    template: sign-in-to-dashboard/placeholder-dashboard
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+
+  # Dashboards, templates and the address book
+  - id: live-animals
+    template: sign-in-to-dashboard/dashboard
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+      - { goto: templates, text: Use template }
+      - { goto: service-updates, text: Service updates }
+
+  - id: germinal-products
+    template: sign-in-to-dashboard/dashboard
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+      - { goto: templates, text: Use template }
+
+  - id: templates
+    template: sign-in-to-dashboard/dashboard-templates
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+
+  - id: create-template
+    template: sign-in-to-dashboard/create-template
+    handler: custom
+    links:
+      - { goto: templates, text: Cancel and return to manage templates }
+
+  - id: view-template
+    template: sign-in-to-dashboard/view-template
+    handler: custom
+    links:
+      - { goto: templates, text: Back }
+      - { goto: delete-template, text: Delete }
+
+  - id: delete-template
+    template: sign-in-to-dashboard/delete-template
+    handler: custom
+    links:
+      - { goto: view-template, text: Back }
+
+  - id: discard-template
+    template: sign-in-to-dashboard/delete-template
+    handler: custom
+
+  - id: address-book
+    template: sign-in-to-dashboard/address-book
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+
+  - id: service-updates
+    template: sign-in-to-dashboard/service-updates
+    handler: custom
+    links:
+      - { goto: live-animals, text: Back to dashboard }

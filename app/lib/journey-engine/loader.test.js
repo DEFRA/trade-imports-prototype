@@ -144,6 +144,37 @@ describe('journey loader', () => {
     })
   })
 
+  describe('the layout a page wears', () => {
+    const withLayout = (layout) => {
+      const journey = loadableJourney('layouts')
+      journey.yaml = journey.yaml.replace(
+        '  - id: choice\n',
+        `  - id: choice\n    layout: ${layout}\n`
+      )
+      return contentFolder({ layouts: journey })
+    }
+
+    it.each(['defra-id', 'defra-account'])(
+      'loads a page with the %s layout',
+      (layout) => {
+        const dir = withLayout(layout)
+
+        expect(
+          loadJourney('layouts', { contentDir: dir }).byId.get('choice').layout
+        ).toBe(layout)
+      }
+    )
+
+    it('still refuses an unknown layout', () => {
+      const dir = withLayout('no-such-layout')
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+      expect(() => loadJourney('layouts', { contentDir: dir })).toThrow(
+        /unknown layout 'no-such-layout'/
+      )
+    })
+  })
+
   describe('the links a custom page lists', () => {
     it('refuses a link to a page the journey does not have', () => {
       const journey = loadableJourney('linked')

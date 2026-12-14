@@ -2,7 +2,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { commitFiles } from '../../test-support/git-repo'
-import { initHerokuRepo } from '../../test-support/heroku-repo'
+import { initHerokuRepo, HEROKU_FILES } from '../../test-support/heroku-repo'
 import { makeTempDir, removeTempDir } from '../../test-support/content-folder'
 import { liftHeroku, parseArguments } from './lift'
 import { SOURCE_MAP, destinationsOf } from './source-map'
@@ -121,9 +121,26 @@ describe('lift:heroku', () => {
     expect(routes).toContain("router.get('/{*splat}'")
     expect(routes).toContain("router.post('/{*splat}'")
     expect(routes).not.toContain("'*'")
-    expect(
-      routes.trimEnd().endsWith('module.exports = govukPrototypeKit.mount')
-    ).toBe(true)
+    expect(routes).toContain(
+      'module.exports = Object.assign(govukPrototypeKit.mount, {'
+    )
+    expect(routes).toContain('  ENTRY_TYPES,')
+    expect(routes).toContain('  paginateEntryServiceUpdates\n})')
+  })
+
+  it('stops, naming the transform, when a value the journeys read is missing from the routes file', () => {
+    commitFiles(
+      herokuDir,
+      {
+        'app/routes.js': HEROKU_FILES['app/routes.js'].replace(
+          'ENTRY_TYPES',
+          'OTHER'
+        )
+      },
+      'drop a value'
+    )
+
+    expect(() => lift()).toThrow(/export-mount.*ENTRY_TYPES/s)
   })
 
   it('points the version mount at the Heroku views folder', () => {
@@ -131,6 +148,16 @@ describe('lift:heroku', () => {
 
     expect(read('app/lib/heroku/lifted/version-mount.js')).toContain(
       "path.join(__dirname, '..', '..', '..', 'views', 'heroku')"
+    )
+  })
+
+  it('puts the version root back before the session is saved', () => {
+    lift()
+
+    const mount = read('app/lib/heroku/lifted/version-mount.js')
+    expect(mount).toContain('saveWithVersionSessionRoot')
+    expect(mount.indexOf('restoreVersionSessionRoot(req)')).toBeLessThan(
+      mount.indexOf('const originalEnd = res.end')
     )
   })
 
@@ -310,11 +337,18 @@ describe('lift:heroku', () => {
     it('never writes a converted page again, and lists the change Heroku made to it', () => {
       const result = lift()
 
-      expect(read('app/views/heroku/page.html')).toBe('converted by hand\n')
+      expect(exists('app/views/heroku/page.html')).toBe(false)
       expect(result.skippedConverted).toEqual(['app/views/heroku/page.html'])
       expect(result.convertedChanges).toEqual([
         { page: 'app/views/heroku/page.html', status: 'changed' }
       ])
+    })
+
+    it('removes a converted file left on disk and lists it as removed', () => {
+      const result = lift()
+
+      expect(result.removed).toContain('app/views/heroku/page.html')
+      expect(exists('app/views/heroku/page.html')).toBe(false)
     })
 
     it('leaves our own file beside the lifted folder as it is', () => {

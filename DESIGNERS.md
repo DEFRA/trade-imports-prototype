@@ -27,7 +27,7 @@ A journey has one live version: the one in `content/`. To keep an old design, do
 
 ## Heroku's versions
 
-Heroku's prototype runs here as one journey, opened from its card on the homepage at `/heroku`. Each of its versions is at the path it has on Heroku. A lifted page is Heroku's code and words until it is converted, so change it in Heroku or convert it. The latest version is the one `heroku.json` names. [docs/heroku-lift.md](./docs/heroku-lift.md) lists what differs from Heroku.
+Heroku's prototype runs here as one journey, opened from its card on the homepage at `/heroku`. Each of its versions is at the path it has on Heroku. A lifted page is Heroku's code and words until it is converted, so change it in Heroku or convert it. Sign-in to dashboard (`/entry`) and Cross-journey dashboard (`/cross-journey`) are converted: the pages around the notification journey are content journeys whose words are in `content/sign-in-to-dashboard/` and `content/cross-journey-dashboard/`, and the rest of Heroku is lifted. The latest version is the one `heroku.json` names. [docs/heroku-lift.md](./docs/heroku-lift.md) lists what differs from Heroku.
 
 ## Trying things out
 

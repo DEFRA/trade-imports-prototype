@@ -42,13 +42,20 @@ const joinPaths = (basePath, routePath) =>
     : `${basePath}${routePath === '/' ? '' : routePath}`
 
 const herokuRouters = () =>
-  heroku.recordOfRouters().map(({ basePath, getPaths }) => ({
+  heroku.recordOfRouters().map(({ basePath, getPaths, postPaths }) => ({
     basePath,
     urls: getPaths
+      .filter((routePath) => !isMiddlewarePath(routePath))
+      .map((routePath) =>
+        joinPaths(basePath, fillParameters(routePath, basePath))
+      ),
+    postUrls: postPaths
       .filter((routePath) => !isMiddlewarePath(routePath))
       .map((routePath) =>
         joinPaths(basePath, fillParameters(routePath, basePath))
       )
   }))
 
-module.exports = { herokuRouters }
+const exampleParameter = (name) => PARAMETER_VALUES[name]()
+
+module.exports = { herokuRouters, exampleParameter }

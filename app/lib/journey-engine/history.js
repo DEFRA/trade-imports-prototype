@@ -13,6 +13,9 @@
  * .git folder, so scripts/content-history.js asks the same questions at
  * build time and writes app/data/content-history.json, which is read here
  * in preference to git when it exists.
+ *
+ * It also answers when each journey last changed (its content, views or
+ * hooks), for the homepage card's "Last updated".
  */
 
 const fs = require('fs')
@@ -211,19 +214,39 @@ let refreshAgain = false
 const gitPath = (file) => file.split(path.sep).join('/')
 const isZeroCommit = (commit) => !commit || /^0+$/.test(commit)
 
+const JOURNEY_FOLDERS = ['content', 'app/views', 'app/lib']
+const JOURNEY_FOLDER = new RegExp(`^(?:${JOURNEY_FOLDERS.join('|')})/([^/]+)/`)
+
+function journeyFolderOwner(file) {
+  const match = file.match(JOURNEY_FOLDER)
+  return match ? match[1] : null
+}
+
 /**
  * The questions a snapshot needs, as a generator that yields git argument
  * lists (or { args, input }) and is sent back each answer, null on
  * failure, so the same steps run synchronously or in the background
  */
 function* readSnapshot() {
+  let ids = []
+  try {
+    ids = fs.readdirSync(CONTENT_DIR).sort()
+  } catch (err) {
+    console.warn('Could not read content folder %s', CONTENT_DIR, err)
+  }
+  const [contentFolder, ...codeFolders] = JOURNEY_FOLDERS
+  const journeyFolders = [
+    contentFolder,
+    ...ids.flatMap((id) => codeFolders.map((folder) => `${folder}/${id}`))
+  ]
+
   const status = yield [
     'status',
     '--porcelain',
     '-z',
     '--untracked-files=all',
     '--',
-    'content'
+    ...journeyFolders
   ]
   const uncommitted = new Set()
   const entries = (status || '').split('\0')
@@ -237,27 +260,33 @@ function* readSnapshot() {
     }
   }
 
-  // When each file under content/ was last committed, newest first
-  const log = yield ['log', '--format=%x01%cI', '--name-only', '--', 'content']
+  // When each file of a journey's content, views and hooks was last
+  // committed, newest first
+  const log = yield [
+    'log',
+    '--format=%x01%cI',
+    '--name-only',
+    '--',
+    ...journeyFolders
+  ]
   const lastChanged = new Map()
+  const journeyUpdated = new Map()
   let date = null
   for (const line of (log || '').split('\n')) {
     if (line.startsWith('\x01')) {
       date = line.slice(1)
     } else if (line && !lastChanged.has(line)) {
       lastChanged.set(line, date)
+      const owner = journeyFolderOwner(line)
+      if (owner && !journeyUpdated.has(owner)) {
+        journeyUpdated.set(owner, date)
+      }
     }
   }
 
   // Who wrote each line of every journey.yaml that hands pages over
   const blamed = new Map()
   const stampCommits = new Set()
-  let ids = []
-  try {
-    ids = fs.readdirSync(CONTENT_DIR).sort()
-  } catch (err) {
-    console.warn('Could not read content folder %s', CONTENT_DIR, err)
-  }
   for (const id of ids) {
     let text
     try {
@@ -303,7 +332,9 @@ function* readSnapshot() {
   }
 
   // Which version of every file each handoff commit and HEAD hold
-  const files = [...lastChanged.keys()].sort()
+  const files = [...lastChanged.keys()]
+    .filter((file) => file.startsWith('content/'))
+    .sort()
   const asked = []
   for (const commit of ['HEAD', ...[...stampCommits].sort()]) {
     for (const file of files) {
@@ -326,6 +357,7 @@ function* readSnapshot() {
     at: Date.now(),
     uncommitted,
     lastChanged,
+    journeyUpdated,
     blamed,
     blobs
   }
@@ -566,14 +598,107 @@ function journeyHandoffs(journey, options = {}) {
     .sort((a, b) => (a.on < b.on ? 1 : a.on > b.on ? -1 : 0))
 }
 
+function localDate(date) {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function journeyFolderFiles(journeyId) {
+  return JOURNEY_FOLDERS.flatMap((folder) => {
+    const dir = path.join(REPO_ROOT, folder, journeyId)
+    try {
+      return fs
+        .readdirSync(dir, { recursive: true })
+        .map((file) => gitPath(path.join(folder, journeyId, String(file))))
+    } catch (err) {
+      if (err.code !== 'ENOENT') {
+        console.warn('Could not list journey folder %s', dir, err)
+      }
+      return []
+    }
+  })
+}
+
+function newestModifiedOn(files) {
+  let newest = null
+  for (const file of files) {
+    let stats
+    try {
+      stats = fs.statSync(path.join(REPO_ROOT, file))
+    } catch (err) {
+      if (err.code !== 'ENOENT') {
+        console.warn('Could not read when %s was modified', file, err)
+      }
+      continue
+    }
+    if (stats.isFile() && (!newest || stats.mtimeMs > newest)) {
+      newest = stats.mtimeMs
+    }
+  }
+  return newest ? localDate(new Date(newest)) : null
+}
+
+function uncommittedJourneyDate(journeyId, snap) {
+  const uncommitted = [...snap.uncommitted].filter(
+    (file) => journeyFolderOwner(file) === journeyId
+  )
+  if (uncommitted.length) {
+    return newestModifiedOn(uncommitted)
+  }
+  if (!snap.journeyUpdated.has(journeyId)) {
+    return newestModifiedOn(journeyFolderFiles(journeyId))
+  }
+  return null
+}
+
+function committedJourneyDate(journeyId, snap) {
+  const date = snap.journeyUpdated.get(journeyId)
+  return date ? date.slice(0, 10) : null
+}
+
+/**
+ * The date (YYYY-MM-DD) a content journey's own content, views or hooks last
+ * changed, or null when none is known. With git, a journey with no commit
+ * or with uncommitted changes is dated from its newest file on disk, and
+ * any other from its last commit. `options.exec` and `options.manifest`
+ * are for tests; leave them out in the app.
+ */
+function journeyUpdatedOn(journeyId, options = {}) {
+  let snap = null
+  if (options.exec) {
+    snap = runSync(readSnapshot(), options.exec)
+  } else if (hasGit()) {
+    snap = currentSnapshot()
+  }
+  const uncommittedDate = snap && uncommittedJourneyDate(journeyId, snap)
+  if (uncommittedDate) {
+    return uncommittedDate
+  }
+  const manifest = readManifest(options)
+  const recorded = manifest && manifest.journeys && manifest.journeys[journeyId]
+  if (recorded) {
+    return recorded.updatedOn
+  }
+  return snap && committedJourneyDate(journeyId, snap)
+}
+
 /**
  * The manifest scripts/content-history.js writes: every handoff of every
- * journey, answered from git now so the deployed prototype can answer
- * without it.
+ * journey and the date each journey last changed, answered from git now so
+ * the deployed prototype can answer without it.
  */
 function collectHistory(journeys) {
   const snap = runSync(readSnapshot())
   const pages = {}
+  const journeyDates = {}
+  for (const journey of journeys) {
+    const date =
+      uncommittedJourneyDate(journey.id, snap) ||
+      committedJourneyDate(journey.id, snap)
+    if (date) {
+      journeyDates[journey.id] = { updatedOn: date }
+    }
+  }
   for (const journey of journeys) {
     for (const page of journey.pages) {
       if (!isHandoffDate(page.handoff)) {
@@ -595,6 +720,7 @@ function collectHistory(journeys) {
     generatedAt: new Date().toISOString(),
     repoUrl: repoUrl(),
     pages,
+    journeys: journeyDates,
     tags: collectTags()
   }
 }
@@ -616,6 +742,7 @@ module.exports = {
   tagCommit,
   pageHandoff,
   journeyHandoffs,
+  journeyUpdatedOn,
   collectHistory,
   refreshHistory
 }

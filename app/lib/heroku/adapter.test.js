@@ -29,9 +29,13 @@ const viewsFolder = () => {
   return viewsDir
 }
 
-const startApp = async ({ setUpHeroku, afterHeroku }) => {
+const startApp = async ({
+  setUpHeroku,
+  afterHeroku = () => {},
+  record: appRecord = record
+}) => {
   const viewsDir = viewsFolder()
-  const adapter = createHerokuAdapter({ record, viewsDir })
+  const adapter = createHerokuAdapter({ record: appRecord, viewsDir })
   setUpHeroku(adapter.requests)
   const app = express()
   app.engine('html', (file, options, done) =>
@@ -202,20 +206,63 @@ describe('createHerokuAdapter', () => {
     expect((await get('/page')).text).toContain('[Heroku service]')
   })
 
-  it("records each router's base path and GET route paths in creation order", async () => {
+  it("records each router's base path, GET route paths and POST route paths in creation order", async () => {
     const { adapter } = await startApp({
       setUpHeroku: ({ setupRouter }) => {
         const root = setupRouter()
         root.get('/a', () => {})
         root.post('/b', () => {})
-        setupRouter('/v1').get('/c/:id', () => {})
+        const version = setupRouter('/v1')
+        version.get('/c/:id', () => {})
+        version.post('/c/:id', () => {})
       },
       afterHeroku: () => {}
     })
 
     expect(adapter.recordOfRouters()).toEqual([
-      { basePath: '/', getPaths: ['/a'] },
-      { basePath: '/v1', getPaths: ['/c/:id'] }
+      { basePath: '/', getPaths: ['/a'], postPaths: ['/b'] },
+      { basePath: '/v1', getPaths: ['/c/:id'], postPaths: ['/c/:id'] }
     ])
+  })
+
+  it("gives the lift record's service name and URL as Heroku's locals", async () => {
+    const { adapter } = await startApp({
+      setUpHeroku: ({ setupRouter }) => setupRouter(),
+      afterHeroku: () => {}
+    })
+
+    expect(adapter.herokuLocals()).toEqual({
+      serviceName: 'Heroku service',
+      serviceUrl: '/index'
+    })
+  })
+
+  it('refuses a view whose version-owned copy was converted, and renders the same view under another version', async () => {
+    const { get } = await startApp({
+      record: {
+        ...record,
+        versions: [
+          { basePath: '/v1', viewFolder: 'v1' },
+          { basePath: '/v2', viewFolder: 'v2' }
+        ],
+        converted: ['app/views/heroku/v1/dashboard.html']
+      },
+      setUpHeroku: ({ setupRouter }) => {
+        for (const base of ['/v1', '/v2']) {
+          setupRouter(base).get('/page', (req, res) => res.render('dashboard'))
+        }
+      },
+      afterHeroku: (app) =>
+        app.use((error, req, res, next) => res.status(500).send(error.message))
+    })
+
+    expect(await get('/v1/page')).toEqual({
+      status: 500,
+      text: "Heroku's route for /v1/page rendered dashboard, a page converted under /v1"
+    })
+    expect(await get('/v2/page')).toEqual({
+      status: 200,
+      text: 'heroku dashboard [Heroku service]'
+    })
   })
 })

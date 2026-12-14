@@ -38,22 +38,6 @@ router.use('/', createPassThrough(runningOverlays))
 
 const mounted = []
 
-JOURNEYS.filter(
-  (journey) => journey.source === 'legacy' && journey.mount
-).forEach((journey) => {
-  try {
-    const routeModule = require(`./routes/${journey.id}.js`)
-    router.use('/', routeModule)
-    mounted.push(journey.id)
-    console.log(`✓ Loaded journey: ${journey.name} (${journey.basePath})`)
-  } catch (error) {
-    console.warn(
-      `⚠ Warning: Could not load route file for journey ${journey.name} (${journey.basePath})`,
-      error
-    )
-  }
-})
-
 function hooksFor(id) {
   const file = path.join(__dirname, 'lib', id, 'hooks.js')
   return fs.existsSync(file) ? require(file) : {}
@@ -71,6 +55,22 @@ JOURNEYS.filter(
   } catch (error) {
     console.warn(
       `⚠ Warning: Could not mount content journey ${journey.id} (${journey.basePath})`,
+      error
+    )
+  }
+})
+
+JOURNEYS.filter(
+  (journey) => journey.source === 'legacy' && journey.mount
+).forEach((journey) => {
+  try {
+    const routeModule = require(`./routes/${journey.id}.js`)
+    router.use('/', routeModule)
+    mounted.push(journey.id)
+    console.log(`✓ Loaded journey: ${journey.name} (${journey.basePath})`)
+  } catch (error) {
+    console.warn(
+      `⚠ Warning: Could not load route file for journey ${journey.name} (${journey.basePath})`,
       error
     )
   }

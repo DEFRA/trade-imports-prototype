@@ -68,16 +68,218 @@ Only these destinations hold lifted files, and the lift writes them. Our own Her
 
 ## Clashes between Heroku and the prototype
 
-Heroku's routes win a clash with a content journey. The prototype's homepage, tools, research and vendor routes win a clash with Heroku's. A real journey's set base wins while its overlay runs, because the pass-through sits ahead of Heroku in `app/routes.js`.
+A content journey that converts a Heroku version wins a clash on the paths it answers under that version's base: its pages, the Heroku paths in its table and the routes its hooks register. Heroku answers every other path under the same base. The prototype's homepage, tools, research and vendor routes win a clash with Heroku's. A real journey's set base wins while its overlay runs, because the pass-through sits ahead of Heroku in `app/routes.js`.
 
 <!-- lift:clashes:start -->
 
-| Path                 | Also answered by                       | Who wins                                         |
-| -------------------- | -------------------------------------- | ------------------------------------------------ |
-| `/`                  | a prototype page                       | the prototype                                    |
-| `/high-risk-plants`  | the real journey at /high-risk-plants  | the real journey while it runs, otherwise Heroku |
-| `/live-animals`      | the real journey at /live-animals      | the real journey while it runs, otherwise Heroku |
-| `/germinal-products` | the real journey at /germinal-products | the real journey while it runs, otherwise Heroku |
+| Path                                                      | Also answered by                       | Who wins                                         |
+| --------------------------------------------------------- | -------------------------------------- | ------------------------------------------------ |
+| `/`                                                       | a prototype page                       | the prototype                                    |
+| `/high-risk-plants`                                       | the real journey at /high-risk-plants  | the real journey while it runs, otherwise Heroku |
+| `/live-animals`                                           | the real journey at /live-animals      | the real journey while it runs, otherwise Heroku |
+| `/germinal-products`                                      | the real journey at /germinal-products | the real journey while it runs, otherwise Heroku |
+| `/entry/{*splat}`                                         | the content journey at /entry          | Heroku                                           |
+| `/entry/create-notification`                              | the content journey at /entry          | Heroku                                           |
+| `/entry/notification-type`                                | the content journey at /entry          | Heroku                                           |
+| `/entry/origin-of-the-import`                             | the content journey at /entry          | Heroku                                           |
+| `/entry/what-are-you-importing`                           | the content journey at /entry          | Heroku                                           |
+| `/entry/consignment-details`                              | the content journey at /entry          | Heroku                                           |
+| `/entry/consignment-gross-weight`                         | the content journey at /entry          | Heroku                                           |
+| `/entry/additional-animal-details`                        | the content journey at /entry          | Heroku                                           |
+| `/entry/prototype/reason-for-import`                      | the content journey at /entry          | Heroku                                           |
+| `/entry/reason-for-import`                                | the content journey at /entry          | Heroku                                           |
+| `/entry`                                                  | the content journey at /entry          | Heroku                                           |
+| `/entry/hide-next-sign-in-notice`                         | the content journey at /entry          | the content journey                              |
+| `/entry/service-updates-demo`                             | the content journey at /entry          | the content journey                              |
+| `/entry/hide-service-update`                              | the content journey at /entry          | the content journey                              |
+| `/entry/service-updates`                                  | the content journey at /entry          | the content journey                              |
+| `/entry/start`                                            | the content journey at /entry          | the content journey                              |
+| `/entry/sign-in`                                          | the content journey at /entry          | the content journey                              |
+| `/entry/choose-2`                                         | the content journey at /entry          | the content journey                              |
+| `/entry/choose-3`                                         | the content journey at /entry          | the content journey                              |
+| `/entry/choose-4`                                         | the content journey at /entry          | the content journey                              |
+| `/entry/choose-5`                                         | the content journey at /entry          | the content journey                              |
+| `/entry/choose-6`                                         | the content journey at /entry          | the content journey                              |
+| `/entry/choose`                                           | the content journey at /entry          | the content journey                              |
+| `/entry/go/:type`                                         | the content journey at /entry          | the content journey                              |
+| `/entry/marine-fish`                                      | the content journey at /entry          | the content journey                              |
+| `/entry/high-risk-plants`                                 | the content journey at /entry          | the content journey                              |
+| `/entry/live-animals`                                     | the content journey at /entry          | the content journey                              |
+| `/entry/germinal-products`                                | the content journey at /entry          | the content journey                              |
+| `/entry/templates`                                        | the content journey at /entry          | the content journey                              |
+| `/entry/templates/create`                                 | the content journey at /entry          | the content journey                              |
+| `/entry/templates/save`                                   | the content journey at /entry          | the content journey                              |
+| `/entry/templates/discard`                                | the content journey at /entry          | the content journey                              |
+| `/entry/templates/:templateId`                            | the content journey at /entry          | the content journey                              |
+| `/entry/templates/:templateId/change/:section`            | the content journey at /entry          | Heroku                                           |
+| `/entry/templates/:templateId/use`                        | the content journey at /entry          | Heroku                                           |
+| `/entry/templates/:templateId/edit`                       | the content journey at /entry          | Heroku                                           |
+| `/entry/templates/:templateId/delete`                     | the content journey at /entry          | the content journey                              |
+| `/entry/notifications/make-template`                      | the content journey at /entry          | Heroku                                           |
+| `/entry/notifications/make-template/cancel`               | the content journey at /entry          | Heroku                                           |
+| `/entry/notifications/copy-as-new`                        | the content journey at /entry          | Heroku                                           |
+| `/entry/notifications/amend`                              | the content journey at /entry          | Heroku                                           |
+| `/entry/notifications/cancel-amend`                       | the content journey at /entry          | Heroku                                           |
+| `/entry/actions`                                          | the content journey at /entry          | Heroku                                           |
+| `/entry/changes`                                          | the content journey at /entry          | Heroku                                           |
+| `/entry/inspection`                                       | the content journey at /entry          | Heroku                                           |
+| `/entry/index`                                            | the content journey at /entry          | Heroku                                           |
+| `/entry/dashboard`                                        | the content journey at /entry          | Heroku                                           |
+| `/entry/transporter-redesign-start`                       | the content journey at /entry          | Heroku                                           |
+| `/entry/notification-hub`                                 | the content journey at /entry          | Heroku                                           |
+| `/entry/address-book`                                     | the content journey at /entry          | the content journey                              |
+| `/entry/address-book/add`                                 | the content journey at /entry          | Heroku                                           |
+| `/entry/address-book/add/lookup`                          | the content journey at /entry          | Heroku                                           |
+| `/entry/address-book/add/usage`                           | the content journey at /entry          | Heroku                                           |
+| `/entry/address-book/:addressId/edit`                     | the content journey at /entry          | Heroku                                           |
+| `/entry/address-book/:addressId/delete`                   | the content journey at /entry          | Heroku                                           |
+| `/entry/address-book/:addressId`                          | the content journey at /entry          | Heroku                                           |
+| `/entry/review-notification`                              | the content journey at /entry          | Heroku                                           |
+| `/entry/notifications/delete`                             | the content journey at /entry          | Heroku                                           |
+| `/entry/declaration`                                      | the content journey at /entry          | Heroku                                           |
+| `/entry/notification-submitted`                           | the content journey at /entry          | Heroku                                           |
+| `/entry/upload-documents/:documentId/delete`              | the content journey at /entry          | Heroku                                           |
+| `/entry/upload-documents`                                 | the content journey at /entry          | Heroku                                           |
+| `/entry/animal-identification-details`                    | the content journey at /entry          | Heroku                                           |
+| `/entry/arrival-details`                                  | the content journey at /entry          | Heroku                                           |
+| `/entry/transit-countries`                                | the content journey at /entry          | Heroku                                           |
+| `/entry/contact-address-for-consignment`                  | the content journey at /entry          | Heroku                                           |
+| `/entry/roles-and-addresses`                              | the content journey at /entry          | Heroku                                           |
+| `/entry/transport-details`                                | the content journey at /entry          | Heroku                                           |
+| `/entry/transporter`                                      | the content journey at /entry          | Heroku                                           |
+| `/entry/transporter/add`                                  | the content journey at /entry          | Heroku                                           |
+| `/entry/transporter/add/private`                          | the content journey at /entry          | Heroku                                           |
+| `/entry/transporter/add/commercial`                       | the content journey at /entry          | Heroku                                           |
+| `/entry/transporter/:transporterId/edit`                  | the content journey at /entry          | Heroku                                           |
+| `/entry/transporter/:transporterId/delete`                | the content journey at /entry          | Heroku                                           |
+| `/entry/cph-number`                                       | the content journey at /entry          | Heroku                                           |
+| `/entry/permanent-address`                                | the content journey at /entry          | Heroku                                           |
+| `/entry/permanent-address/select`                         | the content journey at /entry          | Heroku                                           |
+| `/entry/permanent-address/enter-address`                  | the content journey at /entry          | Heroku                                           |
+| `/entry/place-of-origin/add-address`                      | the content journey at /entry          | Heroku                                           |
+| `/entry/consignor-or-exporter/add-address`                | the content journey at /entry          | Heroku                                           |
+| `/entry/consignee/add-address`                            | the content journey at /entry          | Heroku                                           |
+| `/entry/importer/add-address`                             | the content journey at /entry          | Heroku                                           |
+| `/entry/place-of-destination/add-address`                 | the content journey at /entry          | Heroku                                           |
+| `/entry/place-of-origin`                                  | the content journey at /entry          | Heroku                                           |
+| `/entry/consignor-or-exporter`                            | the content journey at /entry          | Heroku                                           |
+| `/entry/consignee`                                        | the content journey at /entry          | Heroku                                           |
+| `/entry/importer`                                         | the content journey at /entry          | Heroku                                           |
+| `/entry/place-of-destination`                             | the content journey at /entry          | Heroku                                           |
+| `/entry/postcode-lookup`                                  | the content journey at /entry          | Heroku                                           |
+| `/entry/address-book/add/find-address`                    | the content journey at /entry          | Heroku                                           |
+| `/entry/address-book/add/find-address/select`             | the content journey at /entry          | Heroku                                           |
+| `/entry/consignee/find-address`                           | the content journey at /entry          | Heroku                                           |
+| `/entry/consignee/find-address/select`                    | the content journey at /entry          | Heroku                                           |
+| `/entry/importer/find-address`                            | the content journey at /entry          | Heroku                                           |
+| `/entry/importer/find-address/select`                     | the content journey at /entry          | Heroku                                           |
+| `/entry/place-of-destination/find-address`                | the content journey at /entry          | Heroku                                           |
+| `/entry/place-of-destination/find-address/select`         | the content journey at /entry          | Heroku                                           |
+| `/entry/mark-service-update-read`                         | the content journey at /entry          | the content journey                              |
+| `/entry/mark-service-update-unread`                       | the content journey at /entry          | the content journey                              |
+| `/entry/upload-documents/virus-check/:documentId`         | the content journey at /entry          | Heroku                                           |
+| `/entry/intro/sign-in`                                    | the content journey at /entry          | Heroku                                           |
+| `/cross-journey/{*splat}`                                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/create-notification`                      | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/notification-type`                        | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/origin-of-the-import`                     | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/what-are-you-importing`                   | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/consignment-details`                      | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/consignment-gross-weight`                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/additional-animal-details`                | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/prototype/reason-for-import`              | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/reason-for-import`                        | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey`                                          | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/hide-next-sign-in-notice`                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/service-updates-demo`                     | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/hide-service-update`                      | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/service-updates`                          | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/start`                                    | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/sign-in`                                  | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/choose-2`                                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/choose-3`                                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/choose-4`                                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/choose-5`                                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/choose-6`                                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/choose`                                   | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/go/:type`                                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/marine-fish`                              | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/high-risk-plants`                         | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/live-animals`                             | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/germinal-products`                        | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/templates`                                | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/templates/create`                         | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/templates/save`                           | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/templates/discard`                        | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/templates/:templateId`                    | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/templates/:templateId/change/:section`    | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/templates/:templateId/use`                | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/templates/:templateId/edit`               | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/templates/:templateId/delete`             | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/notifications/make-template`              | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/notifications/make-template/cancel`       | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/notifications/copy-as-new`                | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/notifications/amend`                      | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/notifications/cancel-amend`               | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/actions`                                  | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/changes`                                  | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/inspection`                               | the content journey at /cross-journey  | the content journey                              |
+| `/cross-journey/index`                                    | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/dashboard`                                | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transporter-redesign-start`               | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/notification-hub`                         | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book`                             | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book/add`                         | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book/add/lookup`                  | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book/add/usage`                   | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book/:addressId/edit`             | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book/:addressId/delete`           | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book/:addressId`                  | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/review-notification`                      | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/notifications/delete`                     | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/declaration`                              | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/notification-submitted`                   | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/upload-documents/:documentId/delete`      | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/upload-documents`                         | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/animal-identification-details`            | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/arrival-details`                          | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transit-countries`                        | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/contact-address-for-consignment`          | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/roles-and-addresses`                      | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transport-details`                        | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transporter`                              | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transporter/add`                          | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transporter/add/private`                  | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transporter/add/commercial`               | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transporter/:transporterId/edit`          | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/transporter/:transporterId/delete`        | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/cph-number`                               | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/permanent-address`                        | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/permanent-address/select`                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/permanent-address/enter-address`          | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/place-of-origin/add-address`              | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/consignor-or-exporter/add-address`        | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/consignee/add-address`                    | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/importer/add-address`                     | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/place-of-destination/add-address`         | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/place-of-origin`                          | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/consignor-or-exporter`                    | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/consignee`                                | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/importer`                                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/place-of-destination`                     | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/postcode-lookup`                          | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book/add/find-address`            | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/address-book/add/find-address/select`     | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/consignee/find-address`                   | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/consignee/find-address/select`            | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/importer/find-address`                    | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/importer/find-address/select`             | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/place-of-destination/find-address`        | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/place-of-destination/find-address/select` | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/mark-service-update-read`                 | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/mark-service-update-unread`               | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/upload-documents/virus-check/:documentId` | the content journey at /cross-journey  | Heroku                                           |
+| `/cross-journey/intro/sign-in`                            | the content journey at /cross-journey  | Heroku                                           |
 
 <!-- lift:clashes:end -->
 
@@ -85,18 +287,22 @@ Heroku's routes win a clash with a content journey. The prototype's homepage, to
 
 Each difference is a named transform in `scripts/lift-heroku/transforms.js`, or is written in here with why.
 
-| Difference                                                                                                                                                      | Found by                                        | Outcome                                                                                                                                     |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Heroku's `/` is its Design release 1 dashboard when you arrive from inside the prototype. Here `/` is the prototype homepage, and `/dashboard` redirects to it. | clash computation                               | Written in. The prototype's homepage owns `/`.                                                                                              |
-| Heroku's `/live-animals`, `/germinal-products` and `/high-risk-plants` answer here only when no real journey runs on that set base.                             | clash computation                               | Written in. A running real journey keeps its dashboard.                                                                                     |
-| A page Heroku reached through the Kit's auto-routing keeps its Heroku path (`/intro/...`).                                                                      | route smoke                                     | Fixed: the adapter renders a view the path names after every Heroku route.                                                                  |
-| Heroku's postcode lookup shows Heroku's own error when the postcode files are missing. They are missing under `npm run dev:kit-only` and in the FIT run.        | route smoke                                     | Written in. `npm run heroku-data:prepare` fetches them.                                                                                     |
-| The four intro dashboards loaded accessible-autocomplete from a CDN.                                                                                            | CDN check                                       | Fixed: the transform `vendor-autocomplete` points them at `/vendor/accessible-autocomplete.min.*`, served from the package.                 |
-| Heroku's stylesheet and client script load only on Heroku's pages.                                                                                              | clash with the prototype's own `.app-*` names   | Fixed: `heroku.css` and `/public/javascripts/heroku/application.js` are added to Heroku's two layouts that extend the Kit's branded layout. |
-| `govuk-shade(var(...), 20%)` in `.step-nav__show-all:hover` compiles to a plain CSS call that browsers ignore.                                                  | Sass compile                                    | Written in. The hover colour on that control is not applied.                                                                                |
-| Heroku's Design release 1 (as designed) dashboard has no path of its own.                                                                                       | clash computation                               | Written in. Heroku's index opens it at `/create-notification`, and `/dashboard` serves the later versions.                                  |
-| Heroku renders partials through `res.app.render`, which skips the Heroku views folder.                                                                          | route smoke (`/reason-for-import` answered 500) | Fixed: the transform `app-render-partials` names the Heroku folder in those calls.                                                          |
-| Heroku's intro dashboards extend `layouts/v1-baseline.html` and include `includes/page-header.njk`, and Heroku has neither file.                                | template reference check                        | Written in. Those intro pages fail on Heroku as they do here.                                                                               |
+| Difference                                                                                                                                                                                                 | Found by                                        | Outcome                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Heroku's `/` is its Design release 1 dashboard when you arrive from inside the prototype. Here `/` is the prototype homepage, and `/dashboard` redirects to it.                                            | clash computation                               | Written in. The prototype's homepage owns `/`.                                                                                                |
+| Heroku's `/live-animals`, `/germinal-products` and `/high-risk-plants` answer here only when no real journey runs on that set base.                                                                        | clash computation                               | Written in. A running real journey keeps its dashboard.                                                                                       |
+| A page Heroku reached through the Kit's auto-routing keeps its Heroku path (`/intro/...`).                                                                                                                 | route smoke                                     | Fixed: the adapter renders a view the path names after every Heroku route.                                                                    |
+| Heroku's postcode lookup shows Heroku's own error when the postcode files are missing. They are missing under `npm run dev:kit-only` and in the FIT run.                                                   | route smoke                                     | Written in. `npm run heroku-data:prepare` fetches them.                                                                                       |
+| The four intro dashboards loaded accessible-autocomplete from a CDN.                                                                                                                                       | CDN check                                       | Fixed: the transform `vendor-autocomplete` points them at `/vendor/accessible-autocomplete.min.*`, served from the package.                   |
+| Heroku's stylesheet and client script load only on Heroku's pages.                                                                                                                                         | clash with the prototype's own `.app-*` names   | Fixed: `heroku.css` and `/public/javascripts/heroku/application.js` are added to Heroku's two layouts that extend the Kit's branded layout.   |
+| `govuk-shade(var(...), 20%)` in `.step-nav__show-all:hover` compiles to a plain CSS call that browsers ignore.                                                                                             | Sass compile                                    | Written in. The hover colour on that control is not applied.                                                                                  |
+| Heroku's Design release 1 (as designed) dashboard has no path of its own.                                                                                                                                  | clash computation                               | Written in. Heroku's index opens it at `/create-notification`, and `/dashboard` serves the later versions.                                    |
+| Heroku renders partials through `res.app.render`, which skips the Heroku views folder.                                                                                                                     | route smoke (`/reason-for-import` answered 500) | Fixed: the transform `app-render-partials` names the Heroku folder in those calls.                                                            |
+| Heroku's intro dashboards extend `layouts/v1-baseline.html` and include `includes/page-header.njk`, and Heroku has neither file.                                                                           | template reference check                        | Written in. Those intro pages fail on Heroku as they do here.                                                                                 |
+| A converted page whose Heroku view is a shared root view (the address book) renders a copy of that view; the root view stays lifted for the versions that still render it.                                 | conversion                                      | Written in. `/entry/address-book` is the content page, `/design-release-2.1/address-book` is Heroku's.                                        |
+| Heroku rendering, under a converted base, a view whose version-owned copy was removed would fall back to another version's view.                                                                           | adapter                                         | Fixed: the adapter refuses the render, logs the view and the path, and answers 500, so the Heroku routes check names the missing table entry. |
+| The words of the converted pages are in `content/<journey>/pages/*.md`.                                                                                                                                    | conversion                                      | Written in.                                                                                                                                   |
+| Heroku's stand-in sign-in page ("This step is not part of the prototype") is replaced by a sign-in method question, the shared One Login and Government Gateway pages and the Defra ID registration pages. | conversion                                      | Written in. `/entry/sign-in` opens the sign-in method page.                                                                                   |
 
 ## govuk-frontend 6.3.0 to 6.6.0
 
@@ -133,6 +339,24 @@ Heroku pins 6.3.0. The prototype runs 6.6.0. Each item of `alphagov/govuk-fronte
 
 Every lifted view holds its words inline in its Nunjucks template until it is converted to a content page or a custom page.
 
+The Sign-in to dashboard (`/entry`) and Cross-journey dashboard (`/cross-journey`) journeys convert the pages around the notification journey. Their headings, page titles and the words their hooks pass in are in `content/sign-in-to-dashboard/pages/` and `content/cross-journey-dashboard/pages/`. What stays in Heroku's code, because unconverted pages show it too:
+
+| Converted page                                                                     | Words that stay in Heroku's code                                                                                                                  |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The import type pages, the placeholder dashboards and the dashboards for each type | The import type names, which Heroku's routes write on every `/entry` page                                                                         |
+| The live animals and germinal products dashboards, in both journeys                | Status labels, result counts, sort labels, example notifications, and the search and filter words in the template, still inline in the moved view |
+| Templates, address book, actions, changes, inspection and the cross-type home      | The template and address book messages and the example data, and the words still inline in the moved view                                         |
+
+The moved views keep their other inline words until a later pass moves them into the page files.
+
+How the two journeys split the behaviour:
+
+- Sign-in to dashboard: the start page, the import type pages, the placeholder dashboards and the service updates are this version's alone and live in its hooks. Its dashboards, templates, address book and transporters run Heroku's own handlers, called through the adapter.
+- Cross-journey dashboard: the Heroku version keeps the rules, so every page runs Heroku's own handler for its request.
+- Both journeys sign in through the shared mock sign-in, which a converting journey spreads into the hooks it gives the converted version.
+- A page whose behaviour is a Heroku handler's is marked `handler: custom` in the journey's `journey.yaml`.
+- The Heroku paths a page answers that are not its own page path are in the table the journey's hooks give the converted version.
+
 ## Heroku changes to converted pages since the lift
 
 <!-- lift:converted-changes:start -->
@@ -152,4 +376,4 @@ npm run lift:heroku -- --heroku <path to a Heroku clone> --latest <version>
 
 `--heroku` lifts from a clone you already have. `--latest` names the version designers work in, and a first lift needs it: a later lift keeps the one `heroku.json` records.
 
-The lift clones Heroku's `main`, copies every lifted path that is not a converted page, removes a lifted file Heroku has deleted, and records the new commit. It never writes a page listed under `converted` in `heroku.json`. It adds a row above for each converted page Heroku changed since the recorded commit. A transform whose anchor is missing stops the lift and names itself and the file.
+The lift clones Heroku's `main`, copies every lifted path that is not a converted page, removes a lifted file Heroku has deleted, and records the new commit. It never writes a page listed under `converted` in `heroku.json`, and removes one it finds on disk. Whoever lifts sets the Heroku card's `lastUpdated` in `app/config/shared/journeys.yaml` to the date of the recorded commit. It adds a row above for each converted page Heroku changed since the recorded commit. A transform whose anchor is missing stops the lift and names itself and the file.

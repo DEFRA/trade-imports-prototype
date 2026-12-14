@@ -23,6 +23,17 @@ const router = govukPrototypeKit.requests.setupRouter()
 const countries = require('./data/countries')
 const { looksUp } = require('./utils/lookup')
 const { mountDesignRelease1BuiltVersion } = require('./lib/design-release-1-built-version')
+const ENTRY_TYPES = {}
+const ENTRY_TYPE_COOKIE = 'entry-type'
+const ENTRY_HIDE_NOTICE_COOKIE = 'hide-notice'
+const ENTRY_SERVICE_UPDATES_COOKIE = 'updates'
+const ENTRY_HIDDEN_SERVICE_UPDATES_COOKIE = 'hidden-updates'
+const ENTRY_SERVICE_UPDATES = []
+function readCookie () {}
+function applyEntryType () {}
+function getEntryChooseNoticeLocals () {}
+function getHiddenEntryServiceUpdateIds () {}
+function paginateEntryServiceUpdates () {}
 
 router.get('*', (req, res, next) => next())
 router.post('*', (req, res, next) => next())
@@ -33,6 +44,10 @@ mountDesignRelease1BuiltVersion(govukPrototypeKit, router)
 `,
   'app/lib/version-mount.js': `const path = require('path')
 const viewsRoot = path.join(__dirname, '..', 'views')
+function mountVersion (req, res) {
+    const originalEnd = res.end
+    return originalEnd
+}
 module.exports = { viewsRoot }
 `,
   'app/lib/design-release-1-built-version.js': `const DESIGN_RELEASE_1_BUILT_BASE = '/design-release-1-built'

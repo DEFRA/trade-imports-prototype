@@ -100,14 +100,37 @@ const renderPartialsFromHerokuViews = (text, file) =>
     replacement: "app.render('heroku/partials/"
   })
 
+const EXPORTED_ROUTE_VALUES = [
+  'ENTRY_TYPES',
+  'ENTRY_TYPE_COOKIE',
+  'ENTRY_HIDE_NOTICE_COOKIE',
+  'ENTRY_SERVICE_UPDATES_COOKIE',
+  'ENTRY_HIDDEN_SERVICE_UPDATES_COOKIE',
+  'ENTRY_SERVICE_UPDATES',
+  'readCookie',
+  'applyEntryType',
+  'getEntryChooseNoticeLocals',
+  'getHiddenEntryServiceUpdateIds',
+  'paginateEntryServiceUpdates'
+]
+
+const refuseMissingValue = ({ text, file, name }) => {
+  if (!new RegExp(`(?:const|function)\\s+${name}\\b`).test(text)) {
+    throw new MissingAnchor('export-mount', file, name)
+  }
+}
+
 const exportMount = (text, file) => {
+  EXPORTED_ROUTE_VALUES.forEach((name) =>
+    refuseMissingValue({ text, file, name })
+  )
   const anchor = 'mountDesignRelease1BuiltVersion(govukPrototypeKit, router)'
   return replaceOnce({
     transform: 'export-mount',
     file,
     text,
     anchor,
-    replacement: `${anchor}\n\nmodule.exports = govukPrototypeKit.mount`
+    replacement: `${anchor}\n\nmodule.exports = Object.assign(govukPrototypeKit.mount, {\n  ${EXPORTED_ROUTE_VALUES.join(',\n  ')}\n})`
   })
 }
 
@@ -119,6 +142,26 @@ const pointVersionMountAtHerokuViews = (text, file) =>
     anchor: "path.join(__dirname, '..', 'views')",
     replacement: "path.join(__dirname, '..', '..', '..', 'views', 'heroku')"
   })
+
+const restoreRootBeforeSessionSave = (text, file) => {
+  const anchor = '    const originalEnd = res.end\n'
+  return replaceOnce({
+    transform: 'version-mount-save-restore',
+    file,
+    text,
+    anchor,
+    replacement: `    if (typeof req.session.save === 'function') {
+      const originalSave = req.session.save.bind(req.session)
+
+      req.session.save = function saveWithVersionSessionRoot (...args) {
+        restoreVersionSessionRoot(req)
+        return originalSave(...args)
+      }
+    }
+
+${anchor}`
+  })
+}
 
 const isKitTemplate = (target) =>
   KIT_TEMPLATE_PREFIXES.some((prefix) => target.startsWith(prefix))
@@ -167,7 +210,7 @@ const textTransformsFor = ({ kind, from }) => {
     ]
   }
   if (kind === 'script' && from === 'app/lib/version-mount.js') {
-    return [pointVersionMountAtHerokuViews]
+    return [pointVersionMountAtHerokuViews, restoreRootBeforeSessionSave]
   }
   if (kind === 'view') {
     return [

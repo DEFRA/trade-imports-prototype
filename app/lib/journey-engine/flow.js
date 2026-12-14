@@ -76,7 +76,8 @@ const EXTERNAL_HEADING = 'Continues in another journey'
 // Default titles for the groups made from the shared provider folders
 const GROUP_TITLES = {
   'one-login': 'GOV.UK One Login',
-  'government-gateway': 'Government Gateway'
+  'government-gateway': 'Government Gateway',
+  'defra-id': 'Defra ID'
 }
 
 function groupId(name) {

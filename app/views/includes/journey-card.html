@@ -1,11 +1,11 @@
 {# From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/) #}
 {#
   One journey card on the homepage.
-  Expects: card (see app/config/shared/journeys.js), compact (boolean),
-  statusTags (set in index.html). Included, not imported, so the kit's global
-  macros and these variables are all in scope.
+  Expects: card (see app/config/shared/journeys.js, which gives it its tag and
+  its last updated date) and compact (boolean). Included, not imported, so
+  the kit's global macros and these variables are all in scope.
 #}
-{% set tag = statusTags[card.status] or statusTags["in-progress"] %}
+{% set tag = card.tag %}
 {% set headingClass = "govuk-heading-s" if compact else "govuk-heading-m" %}
 {% set captionClass = "govuk-caption-s" if compact else "govuk-caption-m" %}
 
@@ -46,6 +46,9 @@
   {% else %}
     {% if card.description %}
     <p class="govuk-body">{{ card.description }}</p>
+    {% endif %}
+    {% if card.lastUpdated %}
+    <p class="govuk-body-s govuk-!-margin-bottom-2">Last updated: {{ card.lastUpdated }}</p>
     {% endif %}
 
     {% if card.changes | length %}

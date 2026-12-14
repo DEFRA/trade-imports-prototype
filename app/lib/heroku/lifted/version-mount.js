@@ -330,6 +330,15 @@ function createVersionMount ({
       return originalRender(viewName, renderOptions, renderCallback)
     }
 
+    if (typeof req.session.save === 'function') {
+      const originalSave = req.session.save.bind(req.session)
+
+      req.session.save = function saveWithVersionSessionRoot (...args) {
+        restoreVersionSessionRoot(req)
+        return originalSave(...args)
+      }
+    }
+
     const originalEnd = res.end
 
     res.end = function versionSessionEnd (...args) {

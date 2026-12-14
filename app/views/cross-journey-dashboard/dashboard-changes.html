@@ -1,0 +1,55 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "heroku/partials/cross-journey/dashboard-notification-card.html" import dr2DashboardNotificationCard %}
+
+{% set pageName = content.heading %}
+
+{% block beforeContent %}
+  <div role="region" aria-label="Phase banner">
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+  </div>
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-dashboard-page app-dashboard-page--dr2">
+
+    <section class="app-dr2-dashboard-intro app-dr2-dashboard-intro--changes" aria-labelledby="dashboard-changes-heading">
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+          <div class="app-dr2-dashboard-intro__header">
+            <p class="app-dr2-dashboard-intro__caption">Status updated</p>
+            <h1 class="app-dr2-dashboard-intro__heading" id="dashboard-changes-heading">{{ content.heading }}</h1>
+            <p class="app-dr2-dashboard-intro__description">Notifications that have progressed, or been validated, rejected, cancelled, or replaced in the past 24 hours.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {% for section in sections %}
+      <section class="app-dr2-dashboard-changes-section" aria-labelledby="dashboard-changes-{{ section.id }}-heading">
+        <h2 class="app-dr2-dashboard-changes-section__heading" id="dashboard-changes-{{ section.id }}-heading">{{ section.heading }}</h2>
+
+        <div class="app-dr2-dashboard-notification-list">
+          {% for notification in section.notifications %}
+            {{ dr2DashboardNotificationCard(notification) }}
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+
+  </div>
+</div>
+{% endblock %}

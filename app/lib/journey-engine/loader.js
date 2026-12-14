@@ -78,18 +78,22 @@ const TEMPLATE_BY_TYPE = {
 
 // How a page is dressed: the prototype header and phase banner (default), the
 // GOV.UK One Login look for the mock sign-in pages, the Government Gateway
-// look (a "Government Gateway" bar, no banner), a full-width document with a
-// bare crown header and no banner or back link (certificates, letters), or an
-// email: the same bare chrome at reading width, so it reads as something sent
-// rather than a page of the service; or staff: an internal case-work
-// service, with the service name, account and Menu in the header and a wider
-// page for tables. A journey can set its own default with `layout:` in
-// journey.yaml.
+// look (a "Government Gateway" bar, no banner), the Defra ID look for the
+// mock "register a Defra account" pages (defra-id: a bare Sign out bar;
+// defra-account: the "Your Defra account" bar with the user's name), a
+// full-width document with a bare crown header and no banner or back link
+// (certificates, letters), or an email: the same bare chrome at reading
+// width, so it reads as something sent rather than a page of the service;
+// or staff: an internal case-work service, with the service name, account
+// and Menu in the header and a wider page for tables. A journey can set its
+// own default with `layout:` in journey.yaml.
 const LAYOUTS = [
   'default',
   'staff',
   'one-login',
   'government-gateway',
+  'defra-id',
+  'defra-account',
   'document',
   'email'
 ]

@@ -17,6 +17,14 @@ describe('handoff history', () => {
     commitFiles(repoDir, { [PAGE_FILE]: text }, message)
   }
 
+  function commitDatedJourney(
+    files = { 'content/dated/journey.yaml': 'id: dated\npages: []\n' }
+  ) {
+    commitFiles(repoDir, files, 'dated journey', {
+      committedAt: '2020-03-04T10:00:00Z'
+    })
+  }
+
   function startPageHandoff() {
     return history.pageHandoff(
       { id: 'renew' },
@@ -63,6 +71,111 @@ describe('handoff history', () => {
     commitPage('Handed over copy\n', 'revert')
 
     expect(startPageHandoff().changed).toBe(false)
+  })
+
+  describe.each([
+    ['views', 'app/views/dated/page.html'],
+    ['hooks', 'app/lib/dated/hooks.js']
+  ])('a journey whose %s folder holds the newest commit', (folder, file) => {
+    it('is dated from that commit, not from its older content', () => {
+      commitDatedJourney()
+      commitFiles(repoDir, { [file]: folder }, folder)
+
+      expect(
+        history.journeyUpdatedOn('dated', {
+          exec: execFileSync,
+          manifest: null
+        })
+      ).toBe(new Date().toISOString().slice(0, 10))
+    })
+  })
+
+  it('dates a journey from its content when that holds the newest commit', () => {
+    commitDatedJourney({
+      'app/views/dated/page.html': 'view',
+      'content/dated/journey.yaml': 'id: dated\npages: []\n'
+    })
+
+    expect(
+      history.journeyUpdatedOn('dated', { exec: execFileSync, manifest: null })
+    ).toBe('2020-03-04')
+  })
+
+  it('gives no date to a journey no commit touches', () => {
+    expect(
+      history.journeyUpdatedOn('untouched', {
+        exec: execFileSync,
+        manifest: null
+      })
+    ).toBeNull()
+  })
+
+  describe('a journey with work not yet committed', () => {
+    const OLDER = new Date('2021-05-06T12:00:00Z')
+    const NEWER = new Date('2022-07-08T12:00:00Z')
+
+    function writeFile(file, text, modifiedAt) {
+      const target = path.join(repoDir, file)
+      fs.mkdirSync(path.dirname(target), { recursive: true })
+      fs.writeFileSync(target, text)
+      fs.utimesSync(target, modifiedAt, modifiedAt)
+    }
+
+    function datedUpdatedOn() {
+      return history.journeyUpdatedOn('dated', {
+        exec: execFileSync,
+        manifest: null
+      })
+    }
+
+    it('is dated from its newest file on disk when no commit touches it', () => {
+      writeFile('content/dated/journey.yaml', 'id: dated\npages: []\n', OLDER)
+      writeFile('app/views/dated/page.html', 'view', NEWER)
+
+      expect(datedUpdatedOn()).toBe('2022-07-08')
+    })
+
+    it('is dated from its uncommitted edit when that is newer than its commit', () => {
+      commitDatedJourney()
+      writeFile('app/lib/dated/hooks.js', 'hooks', NEWER)
+
+      expect(datedUpdatedOn()).toBe('2022-07-08')
+    })
+
+    it('keeps its commit date once everything is committed', () => {
+      commitDatedJourney()
+      fs.utimesSync(
+        path.join(repoDir, 'content/dated/journey.yaml'),
+        NEWER,
+        NEWER
+      )
+
+      expect(datedUpdatedOn()).toBe('2020-03-04')
+    })
+
+    it('is dated from its uncommitted edit ahead of the manifest', () => {
+      commitFiles(
+        repoDir,
+        { 'content/dated/journey.yaml': 'id: dated\npages: []\n' },
+        'content'
+      )
+      writeFile('content/dated/journey.yaml', 'id: dated\n', NEWER)
+
+      expect(
+        history.journeyUpdatedOn('dated', {
+          exec: execFileSync,
+          manifest: { journeys: { dated: { updatedOn: '2026-12-01' } } }
+        })
+      ).toBe('2022-07-08')
+    })
+  })
+
+  it('answers a journey date from the manifest when there is no git', () => {
+    expect(
+      history.journeyUpdatedOn('renew', {
+        manifest: { journeys: { renew: { updatedOn: '2026-12-01' } } }
+      })
+    ).toBe('2026-12-01')
   })
 
   it('reads a page as changed while its copy has uncommitted edits', () => {

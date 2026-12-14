@@ -1,49 +1,143 @@
-// From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/)
+// From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
 /**
- * Mock sign in for the shared GOV.UK One Login and Government Gateway pages
- * (content/shared/one-login/, content/shared/government-gateway/). Any
- * email, user ID and password are accepted: signing in, or finishing
- * creating sign in details, puts a mock `account` in the session, and the
- * sign-out route takes it away again.
- *
- * Spread the hooks into a journey's own (app/lib/<journey>/hooks.js):
- *
- *   const { mockSignIn } = require('../mock-sign-in')
- *   module.exports = { ...mockSignIn(), 'check-your-answers': … }
- *
- * and in its journey.yaml set `signedIn: { key: account, isSet: true }`, so
- * the header shows Sign out once the account is there. Hooks for a sign-in
- * page the journey does not list are ignored.
+ * Mock sign in hooks. Any email, user ID and password are accepted: signing
+ * in, or finishing creating sign in details or registering a Defra account,
+ * puts a mock `account` in the session, and the sign-out route takes it away
+ * again.
  *
  * The account: { email, fullName, organisation }. The name is the one typed
- * on the Government Gateway name page, else the research participant's
- * (see app/lib/research.js), else a stand-in. Options:
+ * on the Government Gateway name page, else the research participant's, else
+ * a stand-in. Options:
  *   account(account, data)  → the account to keep, to add what the journey
  *                             needs (an account type picked from the email,
- *                             say). `actingFor` and `changeActingFor` (a
- *                             page id) show who an agent acts for under the
- *                             banner (journey-engine/_signed-in-bar.html)
+ *                             say)
  *   clears                  more session keys to forget on sign out
  *   signOutTo               page id to land on after signing out (start)
+ *   registersDefraAccount   an email with "new" in it signs in to an account
+ *                           with `needsDefraAccount` set
  */
 
 const { participantOf } = require('./research')
+const { interpolate } = require('./journey-engine/markdown')
 
 const STAND_IN_NAME = 'Sam Smith'
+const FIXTURE_BUSINESS = 'Fenland Homes'
 
-// Everything the sign-in pages remember, forgotten on sign out
 const SIGN_IN_KEYS = [
   'account',
   'signInEmail',
   'mobileNumber',
   'securityCodeMethod',
   'governmentGatewayName',
-  'governmentGatewayUserId'
+  'governmentGatewayUserId',
+  'defraAccountType',
+  'defraName',
+  'defraTelephone',
+  'defraPostcode',
+  'defraAddress',
+  'defraAddressManual',
+  'defraMemorableWord',
+  'defraTradingUk',
+  'defraHasCrn',
+  'defraCrn',
+  'defraBusinessContact',
+  'defraAccountCreated',
+  'defraContactSupportId'
 ]
 
-/**
- * A Government Gateway user ID: 12 digits shown in pairs ("43 93 78 15 57 40")
- */
+const emailLocalPart = (email) =>
+  String(email || '')
+    .trim()
+    .toLowerCase()
+    .split('@')[0]
+
+function mintContactSupportId(now = new Date()) {
+  const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
+  const pick = (chars) => chars[Math.floor(Math.random() * chars.length)]
+  const digits = (n) =>
+    Array.from({ length: n }, () => pick('0123456789')).join('')
+  const block = () => `${pick(letters)}${digits(1)}`
+  const month = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}`
+  return `BA${month}-${block()}-${digits(4)}-${block()}-${digits(4)}`
+}
+
+function registeredAccount(data) {
+  const name = data.defraName || {}
+  const fullName = [name.firstName, name.lastName].filter(Boolean).join(' ')
+  const participant = participantOf(data)
+  const account = {
+    ...data.account,
+    needsDefraAccount: false,
+    fullName: fullName || participant.fullName || data.account?.fullName
+  }
+  if (data.defraAccountType === 'business') {
+    account.businessName = participant.organisation || FIXTURE_BUSINESS
+  }
+  return account
+}
+
+const defraName = {
+  get(ctx, model) {
+    const { data } = ctx
+    const participant = participantOf(data)
+    if (!ctx.preview && !data.defraName && participant.fullName) {
+      model.data = {
+        ...data,
+        defraName: {
+          firstName: participant.firstName,
+          lastName: participant.lastName
+        }
+      }
+    }
+  }
+}
+
+const forgetManualAddress = {
+  process(ctx) {
+    delete ctx.data.defraAddressManual
+  }
+}
+
+const defraAddressManual = {
+  process(ctx) {
+    const { data } = ctx
+    const address = data.defraAddressManual || {}
+    data.defraAddress = [
+      address.addressLine1,
+      address.addressLine2,
+      address.town,
+      address.county,
+      address.postcode
+    ]
+      .filter(Boolean)
+      .join(', ')
+  }
+}
+
+const defraChooseOrganisation = {
+  process(ctx, value) {
+    const { data, page } = ctx
+    const options = (page.content && page.content.options) || []
+    const chosen = options.find(
+      (option) => String(option.value) === String(value)
+    )
+    if (chosen && data.account) {
+      data.account.organisationName = interpolate(chosen.label, data, {
+        escape: false
+      }).trim()
+    }
+  }
+}
+
+const defraCompleteRegistration = {
+  process(ctx) {
+    const { data } = ctx
+    data.account = registeredAccount(data)
+    data.defraAccountCreated = 'Yes'
+    data.defraContactSupportId = mintContactSupportId()
+  }
+}
+
 function mintGatewayUserId() {
   const digits = []
   for (let i = 0; i < 12; i += 1) {
@@ -64,6 +158,9 @@ function mockSignIn(options = {}) {
       fullName:
         String(name || '').trim() || participant.fullName || STAND_IN_NAME,
       organisation: participant.organisation || undefined
+    }
+    if (options.registersDefraAccount) {
+      account.needsDefraAccount = emailLocalPart(email).includes('new')
     }
     data.account = customise(account, data) || account
   }
@@ -133,8 +230,19 @@ function mockSignIn(options = {}) {
         const { data } = ctx
         signIn(data, data.signInEmail, data.governmentGatewayName)
       }
-    }
+    },
+
+    'defra-name': defraName,
+    'defra-select-address': forgetManualAddress,
+    'defra-address-manual': defraAddressManual,
+    'defra-choose-organisation': defraChooseOrganisation,
+    'defra-check-answers': defraCompleteRegistration,
+    'defra-business-check-answers': defraCompleteRegistration
   }
 }
 
-module.exports = { mockSignIn, SIGN_IN_KEYS, STAND_IN_NAME }
+module.exports = {
+  mockSignIn,
+  SIGN_IN_KEYS,
+  STAND_IN_NAME
+}

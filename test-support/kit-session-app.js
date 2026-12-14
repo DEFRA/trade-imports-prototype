@@ -4,10 +4,11 @@ const { createPassThrough } = require('../app/lib/real-journeys/pass-through')
 /**
  * An Express app wired as the Kit wires its session: parsers, a memory
  * session store and the Kit's `autoStoreData`, with the pass-through
- * mounted for `overlays`. `/kit/data` answers what the session holds.
- * Returns its origin and a function that closes it.
+ * mounted for `overlays`, or `mount(app)` called in its place. `/kit/data`
+ * answers what the session holds. Returns its origin and a function that
+ * closes it.
  */
-const startKitLikeApp = async (overlays) => {
+const startKitLikeApp = async (overlays, { mount } = {}) => {
   const app = express()
   app.use(
     expressSession({ secret: 'test', resave: false, saveUninitialized: true })
@@ -22,7 +23,11 @@ const startKitLikeApp = async (overlays) => {
       overlayAnswers: req.session.overlayAnswers
     })
   )
-  app.use(createPassThrough(() => overlays))
+  if (mount) {
+    mount(app)
+  } else {
+    app.use(createPassThrough(() => overlays))
+  }
   const server = await new Promise((resolve) => {
     const listening = app.listen(0, '127.0.0.1', () => resolve(listening))
   })
