@@ -156,8 +156,8 @@ pages:
 const loadedJourneyFolders = trackTempDirs()
 
 /**
- * Writes a journey around the page under test, loads it from a temp content
- * folder and records the folder for removeLoadedJourneys.
+ * Writes a journey around the page under test and loads it from a temp content
+ * folder.
  */
 function loadJourneyAroundPage(id, options) {
   const contentDir = writeContentFolder({
