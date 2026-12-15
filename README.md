@@ -130,7 +130,8 @@ npm run lift:heroku                # copy Heroku's main, and record its commit i
 
 The content engine, its tools page and its tests come from DEFRA/content-driven-prototype; the handoff history,
 `includes`, `:::each` and the other additions come from DEFRA's NRF prototypes. The example journeys are from the
-content-driven prototype. The Heroku journey is lifted from
+content-driven prototype. The date, reveal, task list and add-another page types, and the `page-type-examples`
+journey, are this repository's own. The Heroku journey is lifted from
 [defra-design/GB-notification-service](https://github.com/defra-design/GB-notification-service) and keeps its licence
 (`LICENCE.txt` there).
 

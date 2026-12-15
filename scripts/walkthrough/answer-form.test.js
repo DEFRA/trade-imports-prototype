@@ -49,4 +49,18 @@ describe('the answer a control is given', () => {
 
     expect(lookupAnswer(answers, 'arrivalDate', TODAY)).toBe('21/12/2026')
   })
+
+  it('gives each part of a date written as year, month and day', () => {
+    const answers = { arrivalDate: '2027-01-05' }
+
+    expect(lookupAnswer(answers, 'arrivalDate-day')).toBe('5')
+    expect(lookupAnswer(answers, 'arrivalDate-month')).toBe('1')
+    expect(lookupAnswer(answers, 'arrivalDate-year')).toBe('2027')
+  })
+
+  it('writes a date written as year, month and day for a single date box', () => {
+    expect(lookupAnswer({ arrivalDate: '2027-01-05' }, 'arrivalDate')).toBe(
+      '5/1/2027'
+    )
+  })
 })

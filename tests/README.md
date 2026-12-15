@@ -41,6 +41,7 @@ The first time, install the browser with `npx playwright install chromium`.
 | `apply-juggling-licence.spec.js`       | The example journey end to end                                                                                                                                                                                                                       |
 | `renew-juggling-licence.spec.js`       | The mock One Login and Government Gateway sign in, sign out, and exits to other journeys on the tools page                                                                                                                                           |
 | `review-juggling-applications.spec.js` | The `staff` layout                                                                                                                                                                                                                                   |
+| `page-types.spec.js`                   | Date pages (both components, bounds, errors), options that reveal fields, the task list's statuses and links, and the add-another list's add, change, remove, limits and change detour                                                               |
 | `test-conventions.spec.js`             | The other specs read journey copy from `content/` (see below)                                                                                                                                                                                        |
 | `errors.spec.js`                       | A blank submit shows the page error on every journey, and `?errors=false` switches errors off and back on                                                                                                                                            |
 | `preview-isolation.spec.js`            | A preview link and its Change links never change the visitor's own answers                                                                                                                                                                           |
@@ -78,7 +79,7 @@ The taken-page and new-page base specs write their pages into a copy under `.tmp
 
 Every page `smoke.spec.js` opens is also checked with axe. `npm run test:production` runs `tests/production/` against the published image's settings, on port 3056.
 
-The engine specs exercise the engine through the three example journeys. A spec whose journey has gone skips rather than fails, so you can delete the examples when you start your own journeys; delete their specs at the same time to tidy up.
+The engine specs exercise the engine through the example journeys `apply-juggling-licence`, `renew-juggling-licence`, `review-juggling-applications`, `trade-imports-example`, `cross-journey-dashboard` and `sign-in-to-dashboard`, and `page-types.spec.js` runs against `content/page-type-examples`. `page-types.spec.js` needs `content/page-type-examples` and fails without it. The other engine specs skip when their journey has gone, so you can delete those examples when you start your own journeys; delete their specs at the same time to tidy up.
 
 `smoke.spec.js` needs no changes for a new journey: it reads the journeys from `app/config/shared/journeys.js`.
 

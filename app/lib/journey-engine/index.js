@@ -1,13 +1,4 @@
 // From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/)
-/**
- * Journey engine
- *
- * Builds GOV.UK Prototype Kit journeys from plain content files:
- *   content/<journey>/journey.yaml   flow, branching, session keys (logic)
- *   content/<journey>/pages/*.md     copy, options, hints, errors (content)
- *
- * See content/README.md for the authoring guide.
- */
 
 const {
   loadJourney,

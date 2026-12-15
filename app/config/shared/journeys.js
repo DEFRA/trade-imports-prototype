@@ -33,7 +33,7 @@ const {
   journeyHandoffs,
   journeyUpdatedOn
 } = require('../../lib/journey-engine/history')
-const { longDate } = require('../../lib/journey-engine/snapshots')
+const { longDate } = require('../../lib/journey-engine/dates')
 const { journeyScenarios } = require('../../lib/journey-engine/flow')
 const { overlayJourneys } = require('../../lib/real-journeys/overlay-cards')
 
@@ -160,7 +160,9 @@ function updatedOnOf(value) {
 }
 
 /**
- * Common card shape for both sources.
+ * The homepage card for a raw journey entry from `source`, with its family,
+ * version, status and last-updated date normalised. Throws when the entry has
+ * no `id`.
  */
 function normaliseEntry(raw, source, extra = {}) {
   const id = raw.id
@@ -202,11 +204,7 @@ function normaliseEntry(raw, source, extra = {}) {
     entryUrl: `${basePath}${entryPath}` || '/',
     hasStartPage: entryPath === '/start',
     toolsUrl: extra.toolsUrl,
-    // Pages marked `handoff:` in journey.yaml (content journeys only):
-    // how many, and how many have changed since. See journey-engine/history.js
     handoff: extra.handoff || null,
-    // Preview and copy variants (content journeys only), listed on the
-    // tools page's Scenarios tab. See journey-engine/flow.js
     scenarioCount: extra.scenarioCount || 0,
     mount: raw.mount !== false,
     error: extra.error

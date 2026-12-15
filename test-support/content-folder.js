@@ -102,6 +102,43 @@ rows:
   }
 }
 
+/**
+ * A small journey that loads around one page under test: a start page, the
+ * page `under-test`, any `extraEntries` (journey.yaml entry lines) with their
+ * `extraPages` files, and a summary page. `entry` is the page under test's
+ * journey.yaml lines; `session` the journey's session keys.
+ */
+function journeyAroundPage(
+  id,
+  { entry = [], markdown, extraEntries = [], extraPages = {}, session = [] }
+) {
+  const indent = (lines) => lines.map((line) => `    ${line}`).join('\n')
+  const extra = extraEntries.length ? `\n${extraEntries.join('\n')}` : ''
+  const sessionYaml = session.length
+    ? `session:\n${session.map((key) => `  - ${key}`).join('\n')}\n`
+    : ''
+  return {
+    yaml: `id: ${id}
+name: ${id}
+start: start
+summaryPage: summary
+${sessionYaml}pages:
+  - id: start
+    next: under-test
+  - id: under-test
+${indent(entry)}
+    next: summary${extra}
+  - id: summary
+`,
+    pages: {
+      start: '---\ntype: start\n---\n\n# Start\n',
+      'under-test': markdown,
+      summary: '---\ntype: check-answers\n---\n\n# Check your answers\n',
+      ...extraPages
+    }
+  }
+}
+
 function brokenJourney(id) {
   return {
     yaml: `id: ${id}
@@ -122,5 +159,6 @@ module.exports = {
   writeContentFolder,
   writeJourney,
   loadableJourney,
+  journeyAroundPage,
   brokenJourney
 }

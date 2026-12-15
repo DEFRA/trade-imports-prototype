@@ -1,6 +1,7 @@
 const DAY_MS = 24 * 60 * 60 * 1000
 const DATE_PART = /^(.+?)[-_.]?(day|month|year)$/i
 const SLASHED_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 const NOT_ANSWERED = ['hidden', 'submit', 'button', 'image', 'reset']
 const MIME_TYPES = {
   pdf: 'application/pdf',
@@ -31,8 +32,16 @@ const datePartsOf = (value, today) => {
     }
   }
   const slashed = typeof value === 'string' && SLASHED_DATE.exec(value)
-  return slashed
-    ? { day: slashed[1], month: slashed[2], year: slashed[3] }
+  if (slashed) {
+    return { day: slashed[1], month: slashed[2], year: slashed[3] }
+  }
+  const iso = typeof value === 'string' && ISO_DATE.exec(value)
+  return iso
+    ? {
+        day: String(Number(iso[3])),
+        month: String(Number(iso[2])),
+        year: iso[1]
+      }
     : undefined
 }
 
@@ -76,7 +85,8 @@ const lookupAnswer = (answers, name, today = new Date()) => {
   }
   const answer = answerNamed(answers, name)
   const parts = datePartsOf(answer, today)
-  return isObject(answer) && parts
+  const alreadySlashed = typeof answer === 'string' && SLASHED_DATE.test(answer)
+  return parts && !alreadySlashed
     ? `${parts.day}/${parts.month}/${parts.year}`
     : answer
 }

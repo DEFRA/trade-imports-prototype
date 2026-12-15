@@ -13,6 +13,10 @@ One page for everyone who designs in this prototype. The full reference for the 
 
 `content/<journey>/journey.yaml` holds the flow, and `content/<journey>/pages/<page>.md` holds each page's words. The example in `content/trade-imports-example/` is the smallest one to copy. Run `npm run dev` and open `http://localhost:3000/tools/journeys/<journey>` to see the flow diagram and the screen wall.
 
+## Dates, reveals, task lists and lists
+
+The content files also cover a date page, options that reveal fields, a task list and an add-another list. `content/page-type-examples/` shows each one, and [content/README.md](./content/README.md) has the settings for each.
+
 ## Handing a page over
 
 When a page is ready for development, mark it from its card on the screen wall (Mark ready for development), or add `handoff: <date>` to its entry in `journey.yaml`. The date is the day the design was handed over.

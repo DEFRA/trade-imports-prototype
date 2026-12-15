@@ -3,7 +3,7 @@ const path = require('path')
 const yaml = require('js-yaml')
 const { test, expect } = require('@playwright/test')
 const { SECTIONS } = require('../../app/config/shared/journeys')
-const { longDate } = require('../../app/lib/journey-engine/snapshots')
+const { longDate } = require('../../app/lib/journey-engine/dates')
 
 const SECTION_IDS_WITH_CARDS = ['latest-design', 'testing', 'experimental']
 

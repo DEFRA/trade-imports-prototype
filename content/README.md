@@ -20,11 +20,14 @@ content/
 
 See the flow and every screen side by side at `/tools/journeys/apply-juggling-licence` while `npm run dev` is running. Save a page file or `journey.yaml` and the open browser tab reloads itself with the change; no refresh and no restart needed. The flow diagram keeps the default path (following each page's default `goto` from `start`) on a single row, with branches and exits hanging below it; nothing needs marking as "main" by hand.
 
-The three example journeys show everything below in use:
+The example journeys show everything below in use:
 
-- `apply-juggling-licence`: every question type, a branch out, check your answers, a confirmation and its email, a copy variant, scenarios and handoff dates
+- `apply-juggling-licence`: radios, input, number, email, form, file upload and check answers pages, a branch out, a confirmation and its email, a copy variant, scenarios and handoff dates
 - `renew-juggling-licence`: signing in with the mock One Login or Government Gateway, and an exit to another journey
 - `review-juggling-applications`: an internal service on the `staff` layout
+- `page-type-examples`: a date page (with the GOV.UK date input and with the MoJ date picker), a radios page and a checkboxes page that reveal fields, a task list and an add-another list with its item page
+- `trade-imports-example`: the smallest journey, with a hub that has its own template and a plain Kit page
+- `cross-journey-dashboard` and `sign-in-to-dashboard`: converted Heroku pages
 
 ## Editing a page
 
@@ -172,6 +175,9 @@ A link to `./$feedback` goes to the page's `feedbackUrl` (or the journey's), the
 | `password`      | `hint`, `errors`, `button`; has a Show/Hide toggle, never stored                                                 |
 | `form`          | `hint`, `fields`, `button`, `actions` (see "Several fields")                                                     |
 | `select`        | `label`, `placeholder`, `options`, `errors`, `button`, `actions`; a dropdown under the heading and body copy     |
+| `date`          | `hint`, `errors`, `button`, `component`, `earliest`, `latest` (see "Dates")                                      |
+| `task-list`     | `tasks` (copy of each row), `statuses`; the rows come from `journey.yaml` (see "Task lists")                     |
+| `add-another`   | `question`, `summary`, `options`, `text`, `errors`, `button` (see "Add-another lists")                           |
 | `file-upload`   | `hint`, `errors`, `button`                                                                                       |
 | `check-answers` | `rows`, `actions`                                                                                                |
 | `confirmation`  | `title`, `panel` (with `title` and `body`)                                                                       |
@@ -236,6 +242,115 @@ The error summary lists one link per field that is missing. A `link` or `destruc
 
 `title` is only needed when the browser tab title should differ from the heading.
 
+### Dates
+
+`type: date` asks for one date. The page file chooses the component with `component: govukDateInput` (the default: day, month and year boxes) or `component: mojDatePicker` (one box holding `d/m/yyyy`, with a calendar). `earliest` and `latest` are optional, each a date written `YYYY-MM-DD` (in quotes) or the word `today`. The loader refuses any other component, a bound that is neither, and an earliest date after a latest one.
+
+```markdown
+---
+type: date
+earliest: today
+latest: '2027-12-31'
+errors:
+  required: Enter the arrival date
+  invalid: The arrival date must be a real date
+  before: The arrival date must be today or later
+  after: The arrival date must be in 2027 or earlier
+---
+
+# When will the consignment arrive?
+```
+
+The date is stored as `YYYY-MM-DD`. Show it back with `{{ arrivalDate | date }}`, which writes "20 January 2027". In `preview.data` write it the same way, as `'2027-01-20'`.
+
+### Reveals
+
+An option on a `radios` or `checkboxes` page can show fields beneath it when it is chosen. List them under `reveal:` on the option, each written like a field of a `form` page (`name`, `label`, `hint`, `optional`, `width`, `autocomplete`, `type`, `errors`), and give each a `sessionKey`, the key its answer is stored under. The loader refuses a revealed field with no `sessionKey`.
+
+```markdown
+options:
+
+- label: Another reason
+  value: other
+  reveal:
+  - name: other-reason
+    sessionKey: otherReason
+    label: Say what the reason is
+    errors:
+    required: Enter the reason for importing
+```
+
+A revealed field is checked only while its option is chosen. Choosing a different option clears the answers of the fields revealed by the others. A copy variant keeps each option's revealed field names and session keys.
+
+### Task lists
+
+`type: task-list` shows a row for each task, with a status worked out from the answers stored: not started when none of the row's `keys` has an answer, in progress when some have, completed when all have. The rows are in the page's entry in `journey.yaml`; the words are in the page file.
+
+```yaml
+- id: tasks
+  tasks:
+    - id: arrival-date # keys the row's copy in the page file
+      page: arrival-date # the page the row opens
+      keys: [arrivalDate] # the session keys whose answers make up the status
+      when: { key: importReason, isSet: true } # optional: show the row only then
+```
+
+```markdown
+---
+type: task-list
+tasks:
+  arrival-date:
+    title: Enter the arrival date
+    hint: When the consignment reaches the border control post
+statuses:
+  notStarted: Not yet started
+  inProgress: In progress
+  complete: Completed
+---
+
+# Register your consignment
+```
+
+The loader refuses a row whose page does not exist, a row with no title, a missing status word and a key no page of the journey stores. Each row also draws an arrow on the flow diagram and the screen wall.
+
+### Add-another lists
+
+A list of items the user adds, changes and removes is two pages: a `type: add-another` page that lists them and asks "Do you need to add another?", and a `type: form` page for one item. The list's entry in `journey.yaml` names the item page and the smallest and largest number of items:
+
+```yaml
+- id: transporters
+  item: transporter # the page for one item
+  field: add-another-transporter
+  min: 1
+  max: 3
+  next: tasks
+- id: transporter
+  sessionKey: transporters # the list is stored under this key, one object for each item
+```
+
+```markdown
+---
+type: add-another
+question: Do you need to add another transporter?
+summary: '{{ item.name }}, registration {{ item.registration }}'
+options:
+  - label: Yes
+    value: 'yes'
+  - label: No
+    value: 'no'
+text:
+  change: Change
+  remove: Remove
+errors:
+  required: Select yes if you need to add another transporter
+  tooFew: Add at least one transporter
+---
+
+# Your transporters
+```
+
+`summary` is the line shown for each item; `{{ item.name }}` is the item page's field `name` (a field named `vehicle-registration` is `{{ item.vehicleRegistration }}`). "Yes" opens the item page, and saving an item returns to the list. At the largest number the question is not asked and Continue moves on. "No" below the smallest number shows the `tooFew` message. The answer to the question is never stored. In `preview.data`, write the list as an array of objects under the item page's `sessionKey`, and the question's own key (`addAnotherTransporter`) as `'no'`. The loader refuses a list page whose item page is missing, unknown, not a `form` page or without a `sessionKey`, and a `min` or `max` that is missing, not a whole number, or where `min` is above `max`.
+
 ### Error messages
 
 `errors:` is a small list of situations and the message to show. The message is used in both the error summary and next to the field.
@@ -251,8 +366,11 @@ The error summary lists one link per field that is missing. A `link` or `destruc
 | `tooLarge`    | file over the size limit               |
 | `wrongType`   | file extension not allowed             |
 | `empty`       | uploaded file has nothing in it        |
+| `before`      | a date earlier than `earliest`         |
+| `after`       | a date later than `latest`             |
+| `tooFew`      | "no" to another item below `min`       |
 
-Any key you leave out falls back to `required`.
+On a date page `invalid` means a date that does not exist. Any key you leave out falls back to `required`.
 
 ### Check your answers rows
 
@@ -574,7 +692,24 @@ Other page keys:
 
 A `next` rule or an action whose `goto` leaves for another journey can add `return: <page id>` so that journey's page comes back here (see "Borrowing a page from another journey"). `$summary` is allowed wherever a `goto` is: `next`, `back` and `actions`.
 
-Hooks (`app/lib/<journey>/hooks.js`) are per journey, so a shared page such as `one-login-password` only does something in the journeys that give it a hook. Every key is a page id, with `load(ctx)` (before the page is built; may put data in the session), `get(ctx, model)` (after; can add to the render model), `validate(ctx)`, `process(ctx, value)` (after validation, on submit) and `routes(router, journey)` (extra endpoints). Journey-wide keys: `context(ctx)` on every page, `scenario(ctx)` after a live scenario starts, `preview(ctx)` on a `?preview=1` page, and `routes(router, journey)`. The full list is at the top of `app/lib/journey-engine/router.js`.
+- `component`, `earliest`, `latest`: a `date` page's component and bounds (see "Dates")
+- `tasks`: a `task-list` page's rows (see "Task lists")
+- `item`: an `add-another` page's item page; its `min` and `max` are the smallest and largest number of items, and the list is stored under the item page's `sessionKey` (see "Add-another lists")
+
+Hooks (`app/lib/<journey>/hooks.js`) are per journey, so a shared page such as `one-login-password` only does something in the journeys that give it a hook. Every key is a page id, with:
+
+- `routes(router, journey)`: extra endpoints, run once
+- `load(ctx)`: before the page is built; may put data in the session and return `{ redirect }`
+- `get(ctx, model)`: after; can add to the render model and return `{ redirect }`
+- `getOnError: true`: runs `get` on a failed post's page too
+- `validate(ctx)`: returns `{ ok, value }` or `{ ok: false, error }`
+- `process(ctx, value)`: after validation, on submit; returns `{ redirect }` or `{ error }`
+
+Journey-wide keys are `context(ctx)` on every page before anything else, `routes(router, journey)` for endpoints that belong to no page (the sign-out route), `scenario(ctx)` after a live scenario has put its answers in the session, and `preview(ctx)` when a page opens with `?preview=1`, with the preview's answers as `data` and the sample answers as `sample`.
+
+The engine mounts one dispatcher under the journey's `basePath`. Every request loads the definition again (cached by file modification time) and finds the page by path, so edits to `content/` show up without a restart; only the `basePath` and hook routes are fixed at boot.
+
+The page types `date`, `task-list` and `add-another`, and reveals on radios and checkboxes, live in `app/lib/journey-engine/page-types/`, one file for each, behind one `index.js` the loader, validation and router ask. The `longDate` function there is the one owner of showing a stored date as "1 January 2027".
 
 `?preview=1` on a summary page (one listed in `summaryPage` or `summaryPages`) seeds a preview store with the sample answers, kept apart from the visitor's own. Its Change links, and the pages they lead through, carry the preview marker, so someone opening a shared link to check your answers can follow a Change link, find the page already answered and come back with the row updated, and the visitor's own answers are never touched. Any other page leaves the session alone, as does an embedded preview.
 

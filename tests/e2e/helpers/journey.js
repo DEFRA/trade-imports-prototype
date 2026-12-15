@@ -93,6 +93,50 @@ function copyOf(journeyId) {
     return message
   }
 
+  function revealedField(id, optionValue, name) {
+    const found = optionOf(id, optionValue).revealedFields.find(
+      (f) => f.name === name
+    )
+    if (!found) {
+      throw new Error(
+        `${pageOf(id).contentFile} option '${optionValue}' reveals no field '${name}'`
+      )
+    }
+    return found
+  }
+
+  function revealedFieldError(id, optionValue, name, key = 'required') {
+    const message = revealedField(id, optionValue, name).errors[key]
+    if (!message) {
+      throw new Error(
+        `${pageOf(id).contentFile} revealed field '${name}' has no '${key}' error message`
+      )
+    }
+    return message
+  }
+
+  function revealedFieldBox(page, id, optionValue, name) {
+    return page.getByLabel(revealedField(id, optionValue, name).label, {
+      exact: true
+    })
+  }
+
+  function taskTitle(id, taskId) {
+    const found = pageOf(id).content.taskCopy[taskId]
+    if (!found) {
+      throw new Error(`${pageOf(id).contentFile} has no task '${taskId}'`)
+    }
+    return found.title
+  }
+
+  function statusWord(id, status) {
+    return pageOf(id).content.statuses[status]
+  }
+
+  function itemSummary(id, item) {
+    return interpolate(pageOf(id).content.summary, { item }, { escape: false })
+  }
+
   // The label as govukInput renders it: optional fields say so
   function fieldLabel(id, name) {
     const found = field(id, name)
@@ -346,6 +390,21 @@ function copyOf(journeyId) {
     await page.getByLabel(fieldLabel(id, name), { exact: true }).fill(value)
   }
 
+  // A date page's answer, typed the way its component takes it: three boxes,
+  // or one box holding d/m/yyyy
+  async function fillDate(page, id, { day, month, year }) {
+    const def = pageOf(id)
+    if (def.component === 'mojDatePicker') {
+      await page
+        .locator(`[name="${def.field}"]`)
+        .fill(`${day}/${month}/${year}`)
+      return
+    }
+    for (const [part, value] of Object.entries({ day, month, year })) {
+      await page.locator(`[name="${def.field}-${part}"]`).fill(value)
+    }
+  }
+
   async function submit(page, id) {
     await page.getByRole('button', { name: button(id), exact: true }).click()
   }
@@ -437,6 +496,12 @@ function copyOf(journeyId) {
     field,
     fieldError,
     fieldLabel,
+    revealedField,
+    revealedFieldError,
+    revealedFieldBox,
+    taskTitle,
+    statusWord,
+    itemSummary,
     option,
     answerLabel,
     button,
@@ -460,6 +525,7 @@ function copyOf(journeyId) {
     answerBox,
     fieldBox,
     fillField,
+    fillDate,
     submit,
     actionLocator,
     act,

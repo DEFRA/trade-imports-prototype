@@ -1,62 +1,18 @@
 // From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
-/**
- * Journey engine: markdown → GOV.UK HTML
- *
- * Content designers write plain markdown. This module maps it to GOV.UK
- * Design System classes and adds a small set of fenced directives:
- *
- *   :::inset                 → govuk-inset-text
- *   :::details Summary text  → govuk-details
- *   :::warning               → govuk-warning-text
- *   :::panel Title           → govuk-panel--confirmation
- *   :::button Start now      → start button posting to the current page
- *   :::notification Title    → govuk-notification-banner
- *   :::map [key]             → the saved red line boundary drawn on a small
- *                              map like a planning location plan (key
- *                              defaults to redlineBoundaryPolygon; a
- *                              trailing `os` is accepted and ignored)
- *   :::after-button         → everything inside renders below the page's
- *                              button (a "Get help" link, a details block)
- *   :::if key                → conditional block (see expressions.js)
- *   :::each person in key    → the block once for every item of a list
- *                              answer, `{{ person.email }}` naming the
- *                              item (see expandEach)
- *   :::if key equals value
- *   :::if not key
- *
- * A link whose target starts with `./` names a page of the current journey
- * (`[Create sign in details](./government-gateway-email)`), so a shared page
- * can point at a sibling without knowing which journey it is mounted in.
- * `./$next` follows the page's own `next` rules for the current session, so
- * an email whose link continues the journey (a "Sign in to your account"
- * link in an email) needs no page names in its copy.
- *
- * `{{ key }}` placeholders are substituted after rendering and HTML-escaped.
- * Supported forms: `{{ a.b }}`, `{{ key | lower }}`, `{{ key or "fallback" }}`,
- * `{{ key | plural "unit" }}` (the number and the word, "1 unit" or
- * "120 units"; `plural "person" "people"` for a word that does not add an s),
- * `{{ key | list }}` (a checkboxes answer as "Access, Layout and Scale").
- */
 
 const MarkdownIt = require('markdown-it')
 const container = require('markdown-it-container')
 const { evaluate, firstMatch, getPath, isSet } = require('./expressions')
 const { toPath } = require('./back-link')
+const { longDate } = require('./dates')
 
-// A link target that follows the page's `next` rules
 const NEXT_TARGET = './$next'
-// A link target that opens the page's survey: its own `feedbackUrl`, else
-// the journey's (the one the phase banner links to)
 const FEEDBACK_TARGET = './$feedback'
 
-// Conditional blocks are marked in the rendered HTML with NUL-delimited
-// tokens that applyConditionals() strips out again. NUL never appears in
-// real content, so the markers cannot collide with copy.
 const MARK = '\u0000'
 const IF_OPEN = `${MARK}IF:`
 const IF_CLOSE = `${MARK}ENDIF${MARK}`
 const ifOpen = (keep) => `${IF_OPEN}${keep ? '1' : '0'}${MARK}`
-// Where `:::after-button` starts: renderParts() splits the html here
 const AFTER_MARK = `${MARK}AFTER${MARK}`
 
 function escapeHtml(value) {
@@ -82,19 +38,12 @@ const FILTERS = {
     return items.length > 1
       ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`
       : items.join('')
-  }
+  },
+  date: (v) => longDate(String(v))
 }
 
-// A filter's quoted arguments: `plural "person" "people"`. Placeholders are
-// substituted after rendering, so a double quote arrives as &quot;
 const FILTER_ARG = /(?:"|&quot;|')(.*?)(?:"|&quot;|')/g
 
-/**
- * An answer to a radios or checkboxes question is stored as the option's
- * `value` (a short name such as `full`); shown back to the user it becomes
- * the option's label. `labels` maps each such session key to its values'
- * labels: { planningType: { full: 'Full planning permission', … } }.
- */
 function toLabel(value, labelsForKey) {
   if (!labelsForKey) {
     return value
@@ -106,11 +55,6 @@ function toLabel(value, labelsForKey) {
   return Array.isArray(value) ? value.map(one) : one(value)
 }
 
-/**
- * Resolve a single placeholder expression against the data.
- * Grammar: term ( 'or' term )* ( '|' filter )*
- * where term is a dotted key or a quoted string.
- */
 function resolveExpression(expression, data, labels) {
   const [termsPart, ...filterParts] = expression.split('|').map((s) => s.trim())
   const terms = termsPart.split(/\s+or\s+/).map((s) => s.trim())
@@ -128,7 +72,6 @@ function resolveExpression(expression, data, labels) {
   if (!isSet(value)) {
     return ''
   }
-  // A checkboxes answer is a list: "Balls, Rings"
   const formatsList = filterParts.some((filter) => filter.startsWith('list'))
   if (Array.isArray(value) && !formatsList) {
     value = value.join(', ')
@@ -144,8 +87,11 @@ function resolveExpression(expression, data, labels) {
 }
 
 /**
- * Substitute `{{ ... }}` placeholders in a string. `options.labels` (see
- * toLabel) shows a choice's label rather than its stored value.
+ * Substitute `{{ ... }}` placeholders in a string, HTML-escaped unless
+ * `options.escape` is false. A placeholder is a dotted key, `key or "fallback"`
+ * and any filters: `lower`, `upper`, `capitalize`, `plural "one" "many"`,
+ * `list` and `date`. `options.labels` shows a choice's label rather than its
+ * stored value.
  */
 function interpolate(text, data, options = {}) {
   if (text === undefined || text === null) {
@@ -161,10 +107,6 @@ function interpolate(text, data, options = {}) {
   )
 }
 
-/**
- * Where the page's `next` rules lead for this session (the target of a
- * `./$next` link). A rule's `set` is not applied: a link is a GET.
- */
 function nextPath(ctx) {
   const page = ctx.page || {}
   const rule = firstMatch(page.next || [], ctx)
@@ -236,8 +178,6 @@ function expandEach(markdown, data) {
       i += 1
     }
     i += 1
-    // Blank lines around the copy (left there for the formatter) would
-    // loosen a list of copies into paragraphs
     while (inner.length && !inner[inner.length - 1].trim()) {
       inner.pop()
     }
@@ -302,13 +242,6 @@ function applyConditionals(html) {
 
 /**
  * Stitch back together lists that a directive split in two.
- *
- * `:::if` (and `:::map`) are block-level containers, so a conditional bullet
- * inside a list closes the list and opens a new one. Once the conditional
- * markers are gone the two lists are adjacent and identical, and a reader
- * sees two bulleted lists where the content designer wrote one. Merge any
- * run of adjacent lists sharing the same open tag; markdown on its own never
- * produces those, so nothing else is affected.
  */
 function mergeAdjacentLists(html) {
   const pattern = /<(ul|ol)([^>]*)>((?:(?!<\/?\1[\s>])[\s\S])*)<\/\1>\s*<\1\2>/g
@@ -326,12 +259,6 @@ const MAP_HEIGHT = 400
 const MAP_PADDING = 0.15
 const BOUNDARY_COLOUR = '#d4351c'
 
-/**
- * Inline SVG of a boundary ring ([lng, lat] pairs) fitted into a fixed
- * frame. Longitude is scaled by cos(latitude) so the shape is not squashed.
- * Serves as the no-JavaScript and print fallback for the `:::map` block; the
- * client script swaps a real basemap in when the map plugin is available.
- */
 function boundarySvg(ring) {
   const lngs = ring.map((p) => p[0])
   const lats = ring.map((p) => p[1])
@@ -368,12 +295,6 @@ function boundarySvg(ring) {
   )
 }
 
-/**
- * `:::map key` → a figure holding the SVG fallback and an empty canvas the
- * client script (app/assets/javascripts/boundary-map.js) fills with the
- * Ordnance Survey Black and white basemap (a keyless street map when the
- * server has no OS key).
- */
 function renderBoundaryMap(value) {
   const ring =
     value && Array.isArray(value.coordinates) ? value.coordinates : []
@@ -423,9 +344,6 @@ function createMarkdown() {
     return defaultRender(tokens, idx, options, env, self)
   }
   md.renderer.rules.paragraph_open = (tokens, idx, options, env, self) => {
-    // Warning text is phrasing content inside a <strong>, as in the design
-    // system: no <p> (its default margins push the text off the icon), and
-    // a line break between paragraphs
     if (env.inWarning) {
       return env.warningParagraphs++ ? '<br><br>\n' : ''
     }
@@ -448,8 +366,6 @@ function createMarkdown() {
     '<hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">\n'
   md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
     addClass(tokens, idx, 'govuk-link')
-    // `{{answer}}` in the address is filled in, URL-encoded (markdown-it has
-    // already encoded the braces, so the page's own filling in misses it)
     const data = (env.ctx && env.ctx.data) || {}
     const filled = (tokens[idx].attrGet('href') || '').replace(
       /%7B%7B(.+?)%7D%7D/gi,
@@ -459,7 +375,6 @@ function createMarkdown() {
         )
     )
     tokens[idx].attrSet('href', filled)
-    // `./page-id` is a page of the journey this page is rendered in
     const href = filled
     const journey = env.ctx && env.ctx.journey
     if (href === NEXT_TARGET && journey) {
@@ -503,9 +418,6 @@ function createMarkdown() {
     addClass(tokens, idx, 'govuk-table__row')
     return defaultRender(tokens, idx, options, env, self)
   }
-  // A column aligned right in the markdown (`---:` under its heading) is a
-  // numeric column: the design system's modifier class instead of the
-  // inline style markdown-it would write
   function numericColumn(tokens, idx, base) {
     const style = tokens[idx].attrGet('style') || ''
     if (style.includes('right')) {
@@ -519,11 +431,6 @@ function createMarkdown() {
     numericColumn(tokens, idx, 'govuk-table__header')
     return defaultRender(tokens, idx, options, env, self)
   }
-  // The first cell of a body row written entirely in bold (`| **Name** |`)
-  // is that row's header: a `th scope="row"`, as the design system's tables
-  // have, rather than a bold `td`
-  // The cell's inline children without the blank text either side (the
-  // padding spaces markdown-it keeps as empty text tokens)
   function cellChildren(tokens, idx) {
     const inline = tokens[idx + 1]
     const children = (inline && inline.children) || []
@@ -555,7 +462,6 @@ function createMarkdown() {
       tokens[idx].attrSet('scope', 'row')
       addClass(tokens, idx, 'govuk-table__header')
       numericColumn(tokens, idx, 'govuk-table__header')
-      // The bold marks the cell; the header's own weight does the rest
       tokens[idx + 1].children = cellChildren(tokens, idx).slice(1, -1)
       tokens[idx + 2].tag = 'th'
     } else {
@@ -659,8 +565,6 @@ function createMarkdown() {
     }
   })
 
-  // The block itself is a marker; renderParts() moves what follows it below
-  // the button
   md.use(container, 'after-button', {
     render: (tokens, idx) => (tokens[idx].nesting === 1 ? AFTER_MARK : '')
   })
@@ -668,15 +572,12 @@ function createMarkdown() {
   md.use(container, 'map', {
     render: (tokens, idx, options, env) => {
       if (tokens[idx].nesting === 1) {
-        // A word after the key (the `os` older pages give) is ignored: every
-        // map uses the same basemap
         const [key = 'redlineBoundaryPolygon'] = (
           params(tokens[idx], 'map') || ''
         )
           .split(/\s+/)
           .filter(Boolean)
         const data = (env.ctx && env.ctx.data) || {}
-        // Anything written between the fences is dropped: the block is the map
         return `${renderBoundaryMap(getPath(data, key))}${ifOpen(false)}`
       }
       return IF_CLOSE

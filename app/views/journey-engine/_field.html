@@ -1,0 +1,40 @@
+{# From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/) #}
+{% set fieldError = false %}
+{% for item in errors %}
+  {% if item.field == field.name %}{% set fieldError = item.message %}{% endif %}
+{% endfor %}
+{% set fieldLabel = field.label + (" (optional)" if field.optional and not (" (optional)" in field.label) else "") %}
+{% if field.type == 'password' %}
+  {{ govukPasswordInput({
+    id: field.name,
+    name: field.name,
+    classes: field.classes,
+    autocomplete: field.autocomplete,
+    label: { text: fieldLabel },
+    hint: { text: field.hint } if field.hint,
+    errorMessage: { text: fieldError } if fieldError
+  }) }}
+{% elif field.type == 'textarea' %}
+  {{ govukCharacterCount({
+    id: field.name,
+    name: field.name,
+    rows: field.rows or 3,
+    maxlength: field.maxLength,
+    label: { text: fieldLabel },
+    hint: { text: field.hint } if field.hint,
+    value: fieldValue,
+    errorMessage: { text: fieldError } if fieldError
+  }) }}
+{% else %}
+  {{ govukInput({
+    id: field.name,
+    name: field.name,
+    type: field.type or "text",
+    classes: field.classes,
+    autocomplete: field.autocomplete,
+    label: { text: fieldLabel },
+    hint: { text: field.hint } if field.hint,
+    value: fieldValue,
+    errorMessage: { text: fieldError } if fieldError
+  }) }}
+{% endif %}

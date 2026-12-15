@@ -24,6 +24,7 @@ const fs = require('fs')
 const path = require('path')
 const { execFileSync } = require('child_process')
 const { loadJourney } = require('./loader')
+const { longDate } = require('./dates')
 const {
   REPO_ROOT,
   repoUrl,
@@ -159,25 +160,10 @@ function resolveHandoffCommit(journeyId, date, pageId, options = {}) {
   return null
 }
 
-function longDate(on) {
-  return new Date(`${on}T00:00:00Z`).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'UTC'
-  })
-}
-
 /**
- * A frozen copy of the journey, mounted at /handoffs/<journey>/<date>, or
- * { error, status } when there is nothing to show. `journey.frozen` carries
- * what the banner says.
- *
- * `date` is either a handoff date, which shows the whole journey as it was
- * in that handoff's commit, or `latest`, which shows the page being visited
- * from its own most recent handoff commit, and a page never handed over
- * from the live content. Either way the whole journey works under the
- * mount, so Back and Continue stay inside the copy.
+ * A frozen copy of the journey mounted at /handoffs/<journey>/<date>, or
+ * { error, status } when there is nothing to show. `date` is a handoff date
+ * or `latest`.
  */
 function loadFrozenJourney(journeyId, date, options = {}) {
   const { pageId = null, ...historyOptions } = options
@@ -230,12 +216,8 @@ function loadFrozenJourney(journeyId, date, options = {}) {
       status: 500
     }
   }
-  // Hook endpoints (the map's boundary check) are registered once on the
-  // live journey; the frozen copy points at the same ones
   Object.assign(journey.routes, live.hookRoutes || {})
   journey.hookRoutes = live.hookRoutes
-  // Which pages were handed over, and when, for the banner: under a date,
-  // the stamps in that snapshot; under `latest`, the stamps on main
   const pages = {}
   for (const page of latest ? stamps : journey.pages) {
     const on = latest ? page.on : page.handoff
@@ -270,6 +252,5 @@ module.exports = {
   extractSnapshot,
   ensureSnapshot,
   resolveHandoffCommit,
-  loadFrozenJourney,
-  longDate
+  loadFrozenJourney
 }
