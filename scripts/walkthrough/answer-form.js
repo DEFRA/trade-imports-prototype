@@ -75,7 +75,11 @@ const answerNamed = (answers, name) => {
   )?.[name]
 }
 
-const lookupAnswer = (answers, name, today = new Date()) => {
+const lookupAnswer = (
+  answers,
+  name,
+  { today = new Date(), isDateControl = false } = {}
+) => {
   const part = DATE_PART.exec(name)
   if (part) {
     const parts = datePartsOf(answerNamed(answers, part[1]), today)
@@ -86,7 +90,9 @@ const lookupAnswer = (answers, name, today = new Date()) => {
   const answer = answerNamed(answers, name)
   const parts = datePartsOf(answer, today)
   const alreadySlashed = typeof answer === 'string' && SLASHED_DATE.test(answer)
-  return parts && !alreadySlashed
+  const isoInTextControl =
+    typeof answer === 'string' && ISO_DATE.test(answer) && !isDateControl
+  return parts && !alreadySlashed && !isoInTextControl
     ? `${parts.day}/${parts.month}/${parts.year}`
     : answer
 }
@@ -99,6 +105,7 @@ const controlsOf = (form) =>
       name: element.name,
       value: element.value,
       checked: element.checked === true,
+      isDateControl: element.classList.contains('moj-js-datepicker-input'),
       disabled: element.disabled,
       options:
         element.tagName === 'SELECT'
@@ -192,7 +199,9 @@ const answerText = async (walk, locators, group, wanted) => {
 const answerGroup = async (walk, form, group, answers) => {
   const [{ type, tag, name }] = group
   const locators = locatorsOf(form, group)
-  const wanted = lookupAnswer(answers, name)
+  const wanted = lookupAnswer(answers, name, {
+    isDateControl: group.some((control) => control.isDateControl)
+  })
   if (type === 'radio') {
     return answerRadios(walk, locators, group, String(wanted))
   }

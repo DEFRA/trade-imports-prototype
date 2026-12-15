@@ -1,6 +1,7 @@
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
+const { loadJourney } = require('../app/lib/journey-engine/loader')
 
 function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), `${prefix}-`))
@@ -152,6 +153,24 @@ pages:
   }
 }
 
+const loadedJourneyFolders = trackTempDirs()
+
+/**
+ * Writes a journey around the page under test, loads it from a temp content
+ * folder and records the folder for removeLoadedJourneys.
+ */
+function loadJourneyAroundPage(id, options) {
+  const contentDir = writeContentFolder({
+    [id]: journeyAroundPage(id, options)
+  })
+  loadedJourneyFolders.track(contentDir)
+  return loadJourney(id, { contentDir })
+}
+
+function removeLoadedJourneys() {
+  loadedJourneyFolders.removeAll()
+}
+
 module.exports = {
   makeTempDir,
   removeTempDir,
@@ -160,5 +179,7 @@ module.exports = {
   writeJourney,
   loadableJourney,
   journeyAroundPage,
+  loadJourneyAroundPage,
+  removeLoadedJourneys,
   brokenJourney
 }

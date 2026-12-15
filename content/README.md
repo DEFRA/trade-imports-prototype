@@ -268,16 +268,23 @@ The date is stored as `YYYY-MM-DD`. Show it back with `{{ arrivalDate | date }}`
 An option on a `radios` or `checkboxes` page can show fields beneath it when it is chosen. List them under `reveal:` on the option, each written like a field of a `form` page (`name`, `label`, `hint`, `optional`, `width`, `autocomplete`, `type`, `errors`), and give each a `sessionKey`, the key its answer is stored under. The loader refuses a revealed field with no `sessionKey`.
 
 ```markdown
+---
+type: radios
 options:
-
-- label: Another reason
-  value: other
-  reveal:
-  - name: other-reason
-    sessionKey: otherReason
-    label: Say what the reason is
-    errors:
-    required: Enter the reason for importing
+  - label: Sale on the commercial market
+    value: commercial
+  - label: Another reason
+    value: other
+    reveal:
+      - name: other-reason
+        sessionKey: otherReason
+        label: Say what the reason is
+        width: 20
+        errors:
+          required: Enter the reason for importing
+errors:
+  required: Select why you are importing
+---
 ```
 
 A revealed field is checked only while its option is chosen. Choosing a different option clears the answers of the fields revealed by the others. A copy variant keeps each option's revealed field names and session keys.

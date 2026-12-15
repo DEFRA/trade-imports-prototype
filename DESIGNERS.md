@@ -4,10 +4,10 @@ One page for everyone who designs in this prototype. The full reference for the 
 
 ## Two kinds of designer
 
-| You are a            | You change                                                                                                  | You touch                                                                                     |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Content designer     | The words and the flow: headings, hints, options, errors, buttons, page order, branching, which pages exist | The markdown pages in `content/<journey>/pages/` and `content/<journey>/journey.yaml`         |
-| Interaction designer | Pages the content files cannot say: custom pages and plain Kit pages                                        | Templates in `app/views/<journey>/` and hooks in `app/lib/<journey>/`, built with their agent |
+| You are a            | You change                                                                                                                                                    | You touch                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Content designer     | The words and the flow: headings, hints, options, errors, buttons, dates, reveals, task lists and add-another lists, page order, branching, which pages exist | The markdown pages in `content/<journey>/pages/` and `content/<journey>/journey.yaml`         |
+| Interaction designer | Pages the content files cannot say: custom pages and plain Kit pages                                                                                          | Templates in `app/views/<journey>/` and hooks in `app/lib/<journey>/`, built with their agent |
 
 ## A journey is a folder
 

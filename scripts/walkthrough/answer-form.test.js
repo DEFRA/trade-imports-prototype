@@ -35,9 +35,15 @@ describe('the answer a control is given', () => {
   it('gives each part of a date asked for as days from today', () => {
     const answers = { arrivalDate: { daysFromToday: 7 } }
 
-    expect(lookupAnswer(answers, 'arrivalDate-day', TODAY)).toBe('21')
-    expect(lookupAnswer(answers, 'arrivalDate-month', TODAY)).toBe('12')
-    expect(lookupAnswer(answers, 'arrivalDate-year', TODAY)).toBe('2026')
+    expect(lookupAnswer(answers, 'arrivalDate-day', { today: TODAY })).toBe(
+      '21'
+    )
+    expect(lookupAnswer(answers, 'arrivalDate-month', { today: TODAY })).toBe(
+      '12'
+    )
+    expect(lookupAnswer(answers, 'arrivalDate-year', { today: TODAY })).toBe(
+      '2026'
+    )
   })
 
   it('gives each part of a date written as day, month and year', () => {
@@ -47,7 +53,9 @@ describe('the answer a control is given', () => {
   it('writes a date for a single date box', () => {
     const answers = { arrivalDate: { daysFromToday: 7 } }
 
-    expect(lookupAnswer(answers, 'arrivalDate', TODAY)).toBe('21/12/2026')
+    expect(lookupAnswer(answers, 'arrivalDate', { today: TODAY })).toBe(
+      '21/12/2026'
+    )
   })
 
   it('gives each part of a date written as year, month and day', () => {
@@ -59,8 +67,16 @@ describe('the answer a control is given', () => {
   })
 
   it('writes a date written as year, month and day for a single date box', () => {
-    expect(lookupAnswer({ arrivalDate: '2027-01-05' }, 'arrivalDate')).toBe(
-      '5/1/2027'
+    expect(
+      lookupAnswer({ arrivalDate: '2027-01-05' }, 'arrivalDate', {
+        isDateControl: true
+      })
+    ).toBe('5/1/2027')
+  })
+
+  it('types a year, month and day answer as it is into a text control', () => {
+    expect(lookupAnswer({ reference: '2027-01-05' }, 'reference')).toBe(
+      '2027-01-05'
     )
   })
 })
