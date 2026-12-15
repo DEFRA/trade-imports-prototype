@@ -613,7 +613,9 @@ Developers looking for what to build can search the content for `handoff:`.
 
 `tim prototype snapshot <journey> --at <commit>`, or the Take a snapshot page under tools, writes a real journey at a commit as an ordinary content journey in `content/<journey>/`. Change it like any other: nothing in it is read-only.
 
-`snapshots/<journey>/snapshot.json` holds where it came from. The page cards on the journey's tools page show "Not seen rendered" for a page the real tests never reach, and "Real rule not modelled" for a real rule the engine cannot say. "Not read from source" marks a field whose name, label or options the real template builds in code, so the page is written as a custom page that shows what could be read.
+`snapshots/<journey>/snapshot.json` holds where it came from. The page cards on the journey's tools page show "Not seen rendered" for a page the real frontend's own tests never reach, and "Real rule not modelled" for a real rule the engine cannot say. "Not read from source" marks a field whose name, label or options the real template builds in code, so the page is written as a custom page that shows what could be read.
+
+A snapshot journey's `journey.yaml` `preview.data` holds the last answer the frontend's own tests gave each question page, stored as the engine stores it. Where the tests showed that a page's answer decided the next page, the page gets one `next:` rule per answer, ahead of the flow order.
 
 ## Adding a new journey
 
