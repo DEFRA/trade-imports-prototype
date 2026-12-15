@@ -1,10 +1,11 @@
 const { test, expect } = require('@playwright/test')
 const {
+  loadFrozenJourney,
   loadJourney,
   journeyScenarios,
   mainChain
 } = require('../../app/lib/journey-engine')
-const { readPlan } = require('../../scripts/walkthrough/plan')
+const { readHandoffPlan, readPlan } = require('../../scripts/walkthrough/plan')
 const { runWalk } = require('../../scripts/walkthrough/steps')
 const { walkContentStory } = require('../../scripts/walkthrough/drive-content')
 const { createFastWalk } = require('../walkthrough-support')
@@ -44,6 +45,36 @@ test.describe('walking a content journey', () => {
     const chain = mainChain(loadJourney(JOURNEY_ID))
     expect(pictureNames(testInfo)).toHaveLength(chain.length)
     expect(pageOf('confirmation').path).toBe(new URL(page.url()).pathname)
+  })
+
+  test('walks the journey as handed over under its dated frozen address, one picture for each page it visits', async ({
+    page
+  }, testInfo) => {
+    const handoffDate = '2026-10-23'
+    const [{ stories }] = readHandoffPlan({
+      journeyId: JOURNEY_ID,
+      date: handoffDate
+    })
+    const frozenJourney = loadFrozenJourney(JOURNEY_ID, handoffDate).journey
+    const walk = createFastWalk({ page, testInfo })
+
+    await runWalk(walk, () => walkContentStory(walk, stories[0], frozenJourney))
+
+    const pagesReached = testInfo.annotations
+      .filter(({ type }) => type === 'Page reached')
+      .map(({ description }) => description)
+    expect({
+      everyPageUnderTheDatedAddress: pagesReached.every((pathname) =>
+        pathname.startsWith(`/handoffs/${JOURNEY_ID}/${handoffDate}/`)
+      ),
+      pictures: pictureNames(testInfo)
+    }).toEqual({
+      everyPageUnderTheDatedAddress: true,
+      pictures: mainChain(frozenJourney).map(
+        (pageId, index) =>
+          `${String(index + 1).padStart(2, '0')} ${frozenJourney.byId.get(pageId).content.heading}`
+      )
+    })
   })
 
   test('pictures a sample that is not live as one page at its preview address', async ({

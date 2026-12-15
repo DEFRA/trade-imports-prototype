@@ -8,6 +8,11 @@ const USAGE = [
   'Options:',
   '  --journey <id>[,<id>]  walk only these journeys: a content journey id, an',
   '                         overlay id, or heroku. Repeat it for more',
+  '  --handoff <tag>        walk the journey as handed over at a tag, such as',
+  '                         handoff/apply-juggling-licence/2026-10-23, through',
+  '                         its frozen copy. Needs --set',
+  '  --set <set>            the real set the handoff is compared with, such as',
+  '                         high-risk-plants. Needs --handoff',
   '  --no-open              do not open the demo page when done (agents',
   '                         always use this: opening it waits for Ctrl+C)',
   '  --show                 open the last demo page again, without walking',
@@ -18,6 +23,8 @@ const USAGE = [
   '  --help                 show this help'
 ].join('\n')
 
+const HANDOFF_TAG = /^handoff\/([a-z0-9][a-z0-9-]*)\/(\d{4}-\d{2}-\d{2})$/
+
 const FLAGS = Object.freeze({
   '--show': 'show',
   '--fast': 'fast',
@@ -25,6 +32,16 @@ const FLAGS = Object.freeze({
   '--help': 'help',
   '-h': 'help'
 })
+
+const VALUE_FLAGS = ['--journey', '--handoff', '--set']
+
+const NEEDS_VALUE = {
+  '--journey':
+    '--journey needs a journey id after it, like --journey apply-juggling-licence.',
+  '--handoff':
+    '--handoff needs a tag after it, like --handoff handoff/apply-juggling-licence/2026-10-23.',
+  '--set': '--set needs a set after it, like --set high-risk-plants.'
+}
 
 const splitList = (value) =>
   value
@@ -34,6 +51,8 @@ const splitList = (value) =>
 
 const emptyOptions = () => ({
   journeys: [],
+  handoff: null,
+  set: null,
   open: true,
   show: false,
   fast: false,
@@ -41,15 +60,49 @@ const emptyOptions = () => ({
   help: false
 })
 
-const readJourneyValue = (argv, index) => {
+const valueFlagOf = (arg) =>
+  VALUE_FLAGS.find((flag) => arg === flag || arg.startsWith(`${flag}=`))
+
+const readFlagValue = (argv, index, flag) => {
   const arg = argv[index]
-  if (arg.startsWith('--journey=')) {
-    return { value: arg.slice('--journey='.length), consumed: 1 }
+  if (arg.startsWith(`${flag}=`)) {
+    return { value: arg.slice(flag.length + 1), consumed: 1 }
   }
   const value = argv[index + 1]
   return value === undefined || value.startsWith('--')
     ? { value: null, consumed: 1 }
     : { value, consumed: 2 }
+}
+
+const applyValue = (options, flag, value) => {
+  if (flag === '--journey') {
+    options.journeys.push(...splitList(value))
+  } else if (flag === '--handoff') {
+    options.handoff = value
+  } else {
+    options.set = value
+  }
+}
+
+const handoffProblems = (options) => {
+  const problems = []
+  if (options.handoff && !HANDOFF_TAG.test(options.handoff)) {
+    problems.push(
+      `"${options.handoff}" is not a handoff tag. A tag reads handoff/<journey>/<YYYY-MM-DD>.`
+    )
+  }
+  if (options.handoff && !options.set) {
+    problems.push('--handoff needs --set, the real set to compare it with.')
+  }
+  if (options.set && !options.handoff) {
+    problems.push('--set only goes with --handoff.')
+  }
+  if (options.handoff && options.journeys.length > 0) {
+    problems.push(
+      '--handoff walks the journey its tag names, so it cannot go with --journey.'
+    )
+  }
+  return problems
 }
 
 const parseWalkthroughArgs = (argv) => {
@@ -58,20 +111,19 @@ const parseWalkthroughArgs = (argv) => {
   let index = 0
   while (index < argv.length) {
     const arg = argv[index]
+    const flag = valueFlagOf(arg)
     if (FLAGS[arg]) {
       options[FLAGS[arg]] = true
       index += 1
     } else if (arg === '--no-open') {
       options.open = false
       index += 1
-    } else if (arg === '--journey' || arg.startsWith('--journey=')) {
-      const { value, consumed } = readJourneyValue(argv, index)
+    } else if (flag) {
+      const { value, consumed } = readFlagValue(argv, index, flag)
       if (value === null) {
-        problems.push(
-          '--journey needs a journey id after it, like --journey apply-juggling-licence.'
-        )
+        problems.push(NEEDS_VALUE[flag])
       } else {
-        options.journeys.push(...splitList(value))
+        applyValue(options, flag, value)
       }
       index += consumed
     } else {
@@ -83,7 +135,12 @@ const parseWalkthroughArgs = (argv) => {
   if (options.ci) {
     options.open = false
   }
-  return { options, problems }
+  return { options, problems: [...problems, ...handoffProblems(options)] }
 }
 
-module.exports = { USAGE, parseWalkthroughArgs }
+const handoffOf = (tag) => {
+  const [, journeyId, date] = HANDOFF_TAG.exec(tag)
+  return { journeyId, date }
+}
+
+module.exports = { USAGE, parseWalkthroughArgs, handoffOf }

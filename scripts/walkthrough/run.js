@@ -1,11 +1,29 @@
 const { execFileSync, spawnSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
-const { parseWalkthroughArgs, USAGE } = require('./options')
-const { HEROKU_JOURNEY_ID, readPlan, unknownJourneys } = require('./plan')
+const { parseWalkthroughArgs, handoffOf, USAGE } = require('./options')
+const {
+  HEROKU_JOURNEY_ID,
+  readHandoffPlan,
+  readPlan,
+  unknownJourneys
+} = require('./plan')
 const { paceFromEnv } = require('./pace')
 const { exitCodeOf, readVerdict, summaryLines } = require('./verdict')
-const { copyTraceSets, traceFolderOf } = require('./trace-sets')
+const {
+  copyTraceSets,
+  handoffTraceFolderOf,
+  traceFolderOf
+} = require('./trace-sets')
+const { writeHandoffRecord } = require('./handoff-record')
+const { journeyHandoffs, loadJourney } = require('../../app/lib/journey-engine')
+const { tagCommit } = require('../../app/lib/journey-engine/history')
+const { listOverlays } = require('../../app/lib/real-journeys/manifest')
+const { readRegistry } = require('../../app/lib/real-journeys/registry')
+const { readLedger } = require('../../app/lib/real-journeys/ledger')
+const {
+  prototypeOnlyOf
+} = require('../../app/lib/real-journeys/prototype-only')
 const { copyMedia } = require('./demo/media')
 const { buildDemoModel } = require('./demo/model')
 const { renderDemoPage } = require('./demo/render')
@@ -65,9 +83,10 @@ const serverFor = async (plan) => {
   }
 }
 
-const playwrightEnv = ({ journeys, fast, server }) => ({
+const playwrightEnv = ({ journeys, handoff, fast, server }) => ({
   ...process.env,
   WALKTHROUGH_ONLY: journeys.join(','),
+  WALKTHROUGH_HANDOFF: handoff ?? '',
   WALKTHROUGH_PACE: fast
     ? 'fast'
     : paceFromEnv(process.env.WALKTHROUGH_PACE).name,
@@ -77,15 +96,25 @@ const playwrightEnv = ({ journeys, fast, server }) => ({
   WALKTHROUGH_PORT: String(server.port)
 })
 
+const commitFolderOf = (commit) => (journeyId) =>
+  traceFolderOf(journeyId, commit)
+
+const handoffFolderOf = (tag) => (journeyId) =>
+  handoffTraceFolderOf(journeyId, handoffOf(tag).date)
+
 const removeOutputsOfThisRun = (
   plan,
-  { walkthroughsDir = WALKTHROUGHS_DIR, commit = currentCommit() } = {}
+  {
+    walkthroughsDir = WALKTHROUGHS_DIR,
+    commit = currentCommit(),
+    folderOf = commitFolderOf(commit)
+  } = {}
 ) => {
   const { tracesDir, reportFile, resultsDir } = outputsIn(walkthroughsDir)
   fs.rmSync(resultsDir, { recursive: true, force: true })
   fs.rmSync(reportFile, { force: true })
   for (const journey of plan) {
-    fs.rmSync(path.join(tracesDir, traceFolderOf(journey.id, commit)), {
+    fs.rmSync(path.join(tracesDir, folderOf(journey.id)), {
       recursive: true,
       force: true
     })
@@ -93,7 +122,10 @@ const removeOutputsOfThisRun = (
 }
 
 const runPlaywright = ({ options, plan, server }) => {
-  removeOutputsOfThisRun(plan)
+  removeOutputsOfThisRun(
+    plan,
+    options.handoff ? { folderOf: handoffFolderOf(options.handoff) } : {}
+  )
   fs.mkdirSync(WALKTHROUGHS_DIR, { recursive: true })
   return spawnSync(
     'npx',
@@ -107,7 +139,11 @@ const runPlaywright = ({ options, plan, server }) => {
 }
 
 const publish = ({ report, verdict, commit }) => {
-  copyTraceSets({ report, commit, tracesRoot: OUTPUTS.tracesDir })
+  copyTraceSets({
+    report,
+    folderOf: commitFolderOf(commit),
+    tracesRoot: OUTPUTS.tracesDir
+  })
   const mediaOf = copyMedia({ report, siteDir: SITE_DIR })
   return renderDemoPage({
     model: buildDemoModel({
@@ -169,11 +205,72 @@ const openDemo = (file) => {
   spawnSync('open', [file], { stdio: 'inherit' })
 }
 
+const overlayOfSet = (set) =>
+  listOverlays(readRegistry()).find(
+    (overlay) => overlay.set === set && !overlay.error
+  )
+
+const recordHandoffWalk = ({ tag, set, tagCommitSha }) => {
+  const { journeyId, date } = handoffOf(tag)
+  const overlay = overlayOfSet(set)
+  writeHandoffRecord({
+    traceFolder: path.join(
+      OUTPUTS.tracesDir,
+      handoffTraceFolderOf(journeyId, date)
+    ),
+    handoff: { tag, tagCommit: tagCommitSha, journeyId, date, set },
+    handedOver: journeyHandoffs(loadJourney(journeyId)),
+    ledger: overlay ? readLedger(overlay) : undefined,
+    prototypeOnly: overlay ? prototypeOnlyOf(overlay) : undefined
+  })
+}
+
+const walkHandoff = async (options) => {
+  const { journeyId, date } = handoffOf(options.handoff)
+  const tagCommitSha = tagCommit(journeyId, date)
+  if (!tagCommitSha) {
+    console.error(
+      `Git has no tag ${options.handoff}. Fetch the tags with "git fetch --tags", or hand the page over first.`
+    )
+    return 1
+  }
+  const plan = readHandoffPlan({ journeyId, date })
+  runPlaywright({
+    options,
+    plan,
+    server: { mode: KIT_ONLY_SERVER, port: await pickFreePort() }
+  })
+  const verdict = readVerdict(readReport(), {
+    expectedJourneys: [journeyId]
+  })
+  console.info(summaryLines(verdict).join('\n'))
+  if (!verdict.crashed) {
+    copyTraceSets({
+      report: readReport(),
+      folderOf: handoffFolderOf(options.handoff),
+      tracesRoot: OUTPUTS.tracesDir
+    })
+    recordHandoffWalk({
+      tag: options.handoff,
+      set: options.set,
+      tagCommitSha
+    })
+  } else {
+    console.error(
+      `The walk crashed, so handoff.json, ledger.json and prototype-only.json were not written for ${options.handoff}.`
+    )
+  }
+  return exitCodeOf(verdict)
+}
+
 const walkthrough = async (argv) => {
   const { options, problems } = parseWalkthroughArgs(argv)
   if (options.help || problems.length > 0) {
     console.info(problems.concat(USAGE).join('\n'))
     return problems.length > 0 ? 1 : 0
+  }
+  if (options.handoff) {
+    return walkHandoff(options)
   }
   if (options.show) {
     openDemo(path.join(SITE_DIR, 'index.html'))

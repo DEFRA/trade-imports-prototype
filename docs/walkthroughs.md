@@ -69,6 +69,10 @@ The demo page, its videos and its pictures are a public release asset.
 - The page holds no secrets
 - It carries no trace sets: those stay in `.walkthroughs/traces/` and are never published
 
+## Walking a handoff
+
+`npm run walkthrough -- --handoff handoff/<journey>/<date> --set <set>` walks one story, "As handed over", on the journey's frozen copy under `/handoffs/<journey>/<date>/`. It writes its trace set to `.walkthroughs/traces/<journey>-handoff-<date>/`, with an `index.json` listing each trace, the pages it reached and its status, a `handoff.json`, and the set's ledger and prototype-only list. Every trace set a run writes has the same `index.json`. [handoff.md](./handoff.md) says what reads it.
+
 ## Options
 
 Run `npm run walkthrough -- --help`. The pace is `WALKTHROUGH_PACE=fast` or `--fast`: it skips the human pauses and is for checking that stories still reach their end.

@@ -1,10 +1,4 @@
 // From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
-//
-// Prototype tools: journey flow diagrams and live screen walls
-//
-// Everything here is generated from content/<journey>/journey.yaml, so the
-// diagram and the wall can never drift from the running prototype.
-//
 
 const archiver = require('archiver')
 const govukPrototypeKit = require('govuk-prototype-kit')
@@ -37,6 +31,7 @@ const {
   today,
   againNote
 } = require('../lib/journey-engine')
+const { withHandoffState } = require('../lib/journey-engine/handoff-state')
 const { getFamilies } = require('../config/shared/journeys')
 const { getPath } = require('../lib/journey-engine/expressions')
 const {
@@ -45,9 +40,6 @@ const {
   PREVIEW_COPY_PARAM
 } = require('../lib/journey-engine/preview-params')
 
-// Where the prototype is published, for the "copy link" buttons on the wall:
-// PUBLIC_BASE_URL when set, otherwise the address the wall was opened on
-// (set it locally to copy links that work for other people)
 function publicBaseUrl(req) {
   const base =
     process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get('host')}`
@@ -65,26 +57,18 @@ function pageView(page, journey, via) {
     isCustom: page.type === 'custom',
     isExit: !(page.next && page.next.length),
     variants: previewVariants(page),
-    // Alternative copy for the same page (pages/<id>~<variant>.md), each a
-    // card of its own beside the page and compared at compareUrl
     copies: copyVariants(page),
     compareUrl: copyVariants(page).length
       ? `/tools/journeys/${journey.id}/compare/${page.id}`
       : null,
-    // Every error the page can show, for the card's Show menu
     errorStates: previewErrorStates(page),
     shared: page.shared,
     contentFile: page.contentFile,
-    // `handoff: <date>` in journey.yaml: ready for dev, or changed since
     handoff: pageHandoff(journey, page),
-    // The menu's "Mark ready for dev", when running locally
     handoffMark: handoffMark(journey, page)
   }
 }
 
-// A branch that leaves the journey for an absolute path: no screen here,
-// just a card saying where it goes. Inside a group's section the same card
-// stands for a page of the journey outside the group.
 function externalView(entry) {
   return {
     via: entry.via || '',
@@ -95,7 +79,6 @@ function externalView(entry) {
   }
 }
 
-// A group folded into one card on the main wall, pointing at its section
 function groupView(page, via) {
   return {
     via: via || '',
@@ -122,9 +105,6 @@ function levelViews(levels, journey) {
   }))
 }
 
-// The Scenarios tab: each page's standard state, preview and copy variants,
-// with the sample answer each of the journey's `scenarios.columns` shows.
-// A column with `pages` appears on those pages only
 function scenarioViews(journey) {
   const columns = [].concat(
     (journey.scenarios && journey.scenarios.columns) || []
@@ -173,21 +153,16 @@ function loadOr404(req, res) {
   }
 }
 
-// Whether a checkbox in a GET form was ticked. The kit's auto-store-data.js
-// adds a hidden `_unchecked` input for every checkbox on submit, so a
-// ticked box arrives as ['1', '_unchecked'] rather than '1'
 function ticked(value) {
   return [].concat(value).includes('1')
 }
 
-// The homepage, opened on the tab that holds the journey's card
 function homeUrl(journey) {
   const family = (journey.homepage || {}).family
   const known = getFamilies().some((entry) => entry.id === family)
   return `/#${known ? family : 'other'}`
 }
 
-// The homepage lists every journey and links each one's wall
 router.get('/tools/journeys', (req, res) => {
   res.redirect('/')
 })
@@ -197,11 +172,7 @@ router.get('/tools/journeys/:journey', (req, res) => {
   if (!journey) {
     return
   }
-  // The main journey with each group (sign in, account creation) folded
-  // into one card and one node, then a section per group
   const sections = journeySections(journey)
-  // `source` is the real journey, for the handoff lookup (git blames its
-  // journey.yaml); `byId` is the collapsed view of its pages
   const collapsed = { byId: new Map(), source: journey }
   for (const row of sections.main.levels) {
     for (const entry of row.pages) {
@@ -251,17 +222,13 @@ router.get('/tools/journeys/:journey', (req, res) => {
     homeUrl: homeUrl(journey),
     layoutLibraryPath: LAYOUT_LIBRARY_PATH,
     publicBaseUrl: publicBaseUrl(req),
-    // Playwright is a dev dependency, so the export is local-only
     canExportScreens: canExportScreens(),
-    // Marking pages ready for dev from the wall writes journey.yaml
     canMarkHandoffs: canMarkHandoffs(),
-    // Pages handed to development, newest first
-    handoffs: journeyHandoffs(journey),
+    handoffs: withHandoffState(journeyHandoffs(journey), journey.id),
     scenarios: scenarioViews(journey),
     levels,
     groups,
     edges: getEdges(journey),
-    // Inlined in a <script> tag, so keep "</" out of the JSON
     graphJson: JSON.stringify(graphs).replace(/</g, '\\u003c')
   })
 })
@@ -282,16 +249,6 @@ router.get('/tools/journeys/:journey/flow.mmd', (req, res) => {
   res.type('text/plain').send(toMermaid(journey))
 })
 
-// Every screen as a JPG, zipped. Drives headless Chromium over the preview
-// URLs, so it takes a little while and needs Playwright installed.
-// ?viewport=mobile captures at phone width (see VIEWPORTS in screenshots.js)
-// ?errors=1 also captures each form's error state; leave it off for a
-// quicker export with fewer files to drag onto a whiteboard.
-// ?section=main&section=one-login picks which parts to export (the main
-// journey and each group); everything when left out
-// ?screens=handoff exports only the pages handed to development, each from
-// its frozen copy (see snapshots.js), instead of every page live
-// ?stamp=1 marks each screen with today's date ("Exported: 15 Oct 2026")
 router.get('/tools/journeys/:journey/screens.zip', async (req, res) => {
   const journey = loadOr404(req, res)
   if (!journey) {
@@ -359,11 +316,6 @@ router.get('/tools/journeys/:journey/screens.zip', async (req, res) => {
   archive.finalize()
 })
 
-// One page's copies side by side: its own copy and each copy variant
-// (pages/<id>~<variant>.md), at desktop or mobile width, in the error
-// state if wanted, and with any of the page's sample answers (its preview
-// variants; ?variant=<id> picks one up front). Opened from the "Compare
-// side by side" link on the wall
 router.get('/tools/journeys/:journey/compare/:page', (req, res) => {
   const journey = loadOr404(req, res)
   if (!journey) {
@@ -388,8 +340,6 @@ router.get('/tools/journeys/:journey/compare/:page', (req, res) => {
       file: fileOf(page.contentFile),
       folder: page.contentFile.replace(/\/[^/]+$/, '')
     },
-    // The page's own copy first, then each variant; `query` picks the copy
-    // on the preview URL (`_copy`, so the session's choice is left alone)
     copies: [
       { id: null, label: 'Default', file: fileOf(page.contentFile), query: '' },
       ...copyVariants(page).map((copy) => ({
@@ -410,10 +360,6 @@ router.get('/tools/journeys/:journey/compare/:page', (req, res) => {
   })
 })
 
-// Mark a page ready for dev from its card on the wall, by writing its
-// `handoff:` line in journey.yaml (local only, see handoff-marks.js).
-// `mark` dates it today, `remove` takes it out and `undo` puts back the
-// line as last committed
 router.post(
   '/tools/journeys/:journey/pages/:page/handoff/:action',
   async (req, res) => {
@@ -457,12 +403,6 @@ router.post(
   }
 )
 
-// One screen as a JPG, for the export button on each card of the wall.
-// Always desktop width; ?error=1 captures the form's error state (or
-// ?error=<key> one of its other errors, such as max),
-// ?variant=<id> one of the page's preview variants, ?copy=<id> one of its
-// copy variants, ?handoff=1 the frozen copy of the page as handed over and
-// ?stamp=1 marks it with today's date
 router.get('/tools/journeys/:journey/screens/:page.jpg', async (req, res) => {
   const journey = loadOr404(req, res)
   if (!journey) {

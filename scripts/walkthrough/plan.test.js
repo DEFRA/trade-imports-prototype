@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 const {
   buildPlan,
+  buildHandoffPlan,
   readContentJourneys,
   scenariosOfExample,
   slugOf,
@@ -71,6 +72,44 @@ const heroku = {
 
 const planOf = (inputs) =>
   buildPlan({ journeys: [], heroku: null, overlays: [], ...inputs })
+
+describe('the story of a handoff', () => {
+  it('walks the journey from its start page in the frozen copy of that date', () => {
+    const [journey] = buildHandoffPlan({
+      journeyId: 'j',
+      date: '2026-10-23',
+      frozen: {
+        journey: {
+          name: 'A journey',
+          basePath: '/handoffs/j/2026-10-23',
+          start: 'start'
+        }
+      }
+    })
+
+    expect(journey.stories).toEqual([
+      expect.objectContaining({
+        kind: 'handoff',
+        start: '/handoffs/j/2026-10-23/start'
+      })
+    ])
+  })
+
+  it('is unreadable, with the reason, when nothing was handed over on that date', () => {
+    const [journey] = buildHandoffPlan({
+      journeyId: 'j',
+      date: '2026-10-23',
+      frozen: { error: 'No page of j was handed over on 2026-01-01' }
+    })
+
+    expect(journey.stories).toEqual([
+      expect.objectContaining({
+        kind: 'unreadable',
+        reason: 'No page of j was handed over on 2026-01-01'
+      })
+    ])
+  })
+})
 
 describe('the stories of a content journey', () => {
   const [journey] = planOf({ journeys: [contentJourney] })

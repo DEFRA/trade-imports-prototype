@@ -17,7 +17,7 @@
   {% if card.handoff %}
     {% set readyCount = card.handoff.count - card.handoff.changed %}
     {% if readyCount %}
-    <a class="govuk-link govuk-link--no-visited-state journey-card__handoff" href="{{ card.toolsUrl }}#handoffs">{{ govukTag({ text: readyCount ~ (" page" if readyCount == 1 else " pages") ~ " ready for dev", classes: "govuk-tag--turquoise" }) }}</a>
+    <a class="govuk-link govuk-link--no-visited-state journey-card__handoff" href="{{ card.toolsUrl }}#handoffs">{{ govukTag({ text: readyCount ~ (" page" if readyCount == 1 else " pages") ~ " ready for development", classes: "govuk-tag--turquoise" }) }}</a>
     {% endif %}
     {% if card.handoff.changed %}
     <a class="govuk-link govuk-link--no-visited-state journey-card__handoff" href="{{ card.toolsUrl }}#handoffs">{{ govukTag({ text: card.handoff.changed ~ (" page" if card.handoff.changed == 1 else " pages") ~ " changed since handoff", classes: "govuk-tag--yellow" }) }}</a>
@@ -82,7 +82,7 @@
     </p>
     {% if card.handoff and card.handoff.url %}
     <p class="govuk-body">
-      <a href="{{ card.handoff.url }}" class="govuk-link journey-card__ready">Ready for dev journey<span class="govuk-visually-hidden">: {{ card.title }}</span></a>
+      <a href="{{ card.handoff.url }}" class="govuk-link journey-card__ready">Ready for development journey<span class="govuk-visually-hidden">: {{ card.title }}</span></a>
     </p>
     {% endif %}
   {% endif %}

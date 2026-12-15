@@ -5,6 +5,7 @@ const {
   groupJourneysIntoSections
 } = require('../../app/config/shared/journeys')
 const {
+  loadFrozenJourney,
   loadJourney,
   journeyScenarios
 } = require('../../app/lib/journey-engine')
@@ -148,6 +149,33 @@ const buildPlan = ({ journeys, heroku, overlays, only = [] }) =>
       withFeatured({ ...journey, stories: withUniqueSlugs(journey.stories) })
     )
 
+const HANDOFF_STORY_NAME = 'As handed over'
+
+const handoffStory = ({ date, frozen }) =>
+  frozen.error
+    ? unreadable(HANDOFF_STORY_NAME, frozen.error)
+    : {
+        kind: 'handoff',
+        date,
+        name: HANDOFF_STORY_NAME,
+        start: `${frozen.journey.basePath}/${frozen.journey.start}`
+      }
+
+const buildHandoffPlan = ({ journeyId, date, frozen }) => [
+  withFeatured({
+    id: journeyId,
+    title: frozen.journey?.name ?? journeyId,
+    stories: withUniqueSlugs([handoffStory({ date, frozen })])
+  })
+]
+
+const readHandoffPlan = ({ journeyId, date }) =>
+  buildHandoffPlan({
+    journeyId,
+    date,
+    frozen: loadFrozenJourney(journeyId, date)
+  })
+
 const unknownJourneys = (plan, only) =>
   only.filter((id) => !plan.some((journey) => journey.id === id))
 
@@ -269,6 +297,8 @@ const onlyFromEnv = (value) =>
 module.exports = {
   HEROKU_JOURNEY_ID,
   buildPlan,
+  buildHandoffPlan,
+  readHandoffPlan,
   unknownJourneys,
   scenariosOfExample,
   readContentJourneys,

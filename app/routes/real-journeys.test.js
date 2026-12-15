@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 
 const { express } = require('../../test-support/kit-dependencies')
-const nunjucks = require('nunjucks')
+const { viewEngine } = require('../../test-support/view-engine')
 const { trackTempDirs } = require('../../test-support/content-folder')
 const {
   takenFormWithNote,
@@ -110,36 +110,11 @@ describe('seeding an overlay', () => {
   })
 })
 
-const VIEWS_DIR = path.join(__dirname, '..', 'views')
-const GOVUK_DIST = path.join(
-  path.dirname(require.resolve('govuk-frontend/package.json')),
-  'dist'
-)
-
-const viewEngine = () => {
-  const layoutDir = tempDir('layout')
-  fs.mkdirSync(path.join(layoutDir, 'layouts'))
-  fs.writeFileSync(
-    path.join(layoutDir, 'layouts', 'main.html'),
-    '{% block pageTitle %}{% endblock %}{% block main %}{% endblock %}'
-  )
-  const environment = new nunjucks.Environment(
-    new nunjucks.FileSystemLoader([layoutDir, VIEWS_DIR, GOVUK_DIST]),
-    { autoescape: true }
-  )
-  environment
-    .getTemplate('govuk/components/back-link/macro.njk')
-    .getExported((error, exported) => {
-      if (error) {
-        throw error
-      }
-      environment.addGlobal('govukBackLink', exported.govukBackLink)
-    })
-  return environment
-}
-
 const startAppRenderingViews = async (overlays) => {
-  const environment = viewEngine()
+  const environment = viewEngine({
+    layoutDir: tempDir('layout'),
+    govukMacros: { govukBackLink: 'back-link' }
+  })
   return startApp(overlays, (app) =>
     app.use((req, res, next) => {
       res.render = (view, context) =>

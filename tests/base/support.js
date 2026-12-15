@@ -54,6 +54,20 @@ const givePassword = async (page) => {
   await page.getByRole('button', { name: 'Continue' }).click()
 }
 
+const saveParticipantState = async (
+  page,
+  name,
+  { folder = os.tmpdir(), visiting } = {}
+) => {
+  await givePassword(page)
+  if (visiting) {
+    await page.goto(visiting)
+  }
+  const storageState = path.join(folder, `${name}-${process.pid}.json`)
+  await page.context().storageState({ path: storageState })
+  return storageState
+}
+
 const signInToOverlay = async (page, overlay) => {
   await givePassword(page)
   await page.goto(overlay.setBase)
@@ -67,13 +81,11 @@ const runCheckoutSpecThroughLightTool = async ({
   titleFilter,
   configFile = path.join(__dirname, 'checkout.playwright.config.js')
 }) => {
-  await givePassword(page)
-  await page.goto(overlay.setBase)
-  const storageState = path.join(
-    os.tmpdir(),
-    `participant-${overlay.id}-${process.pid}.json`
+  const storageState = await saveParticipantState(
+    page,
+    `participant-${overlay.id}`,
+    { visiting: overlay.setBase }
   )
-  await page.context().storageState({ path: storageState })
   return runCheckoutSpec({
     checkoutDir: overlay.checkoutDir,
     nodeBin: overlay.nodeBin,
@@ -341,6 +353,7 @@ module.exports = {
   overlayOf,
   seedShapeCount,
   givePassword,
+  saveParticipantState,
   signInToOverlay,
   crumbIn,
   startNotification,

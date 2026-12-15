@@ -51,6 +51,32 @@ describe('npm run walkthrough', () => {
     expect(lines.join('\n')).toContain('"--nonsense" is not an option')
   })
 
+  it('reports a handoff tag git does not have on stderr and exits 1 without walking', async () => {
+    const errors = []
+    const error = console.error
+    console.error = (line) => errors.push(line)
+    let status
+    try {
+      status = await walkthrough([
+        '--handoff',
+        'handoff/apply-juggling-licence/2099-01-01',
+        '--set',
+        'high-risk-plants'
+      ])
+    } finally {
+      console.error = error
+    }
+
+    expect({ status, errors }).toEqual({
+      status: 1,
+      errors: [
+        expect.stringContaining(
+          'Git has no tag handoff/apply-juggling-licence/2099-01-01'
+        )
+      ]
+    })
+  })
+
   it('names a journey that is not there and exits 1 without walking', async () => {
     const { status, lines } = await quietly(() =>
       walkthrough(['--journey', 'no-such-journey'])

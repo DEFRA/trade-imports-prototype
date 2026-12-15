@@ -15,9 +15,9 @@ One page for everyone who designs in this prototype. The full reference for the 
 
 ## Handing a page over
 
-When a page is ready for developers, mark it from its card on the screen wall (Mark ready for dev), or add `handoff: <date>` to its entry in `journey.yaml`. The date is the day the design was handed over.
+When a page is ready for development, mark it from its card on the screen wall (Mark ready for development), or add `handoff: <date>` to its entry in `journey.yaml`. The date is the day the design was handed over.
 
-- The wall shows the page as **Ready for dev**. If its copy changes after the handoff, the tag turns yellow: **Changed since handoff**. Editing the copy and putting it back leaves it ready.
+- The wall shows the page as **Ready for development**. If its copy, its copy variants or its own rules in `journey.yaml` change after the handoff, the tag turns yellow: **Changed since handoff**. Editing the copy and putting it back leaves it ready.
 - Handing the same page over again on the same day adds a comment with the time to the line.
 - Once the handoff is committed and merged, a tag `handoff/<journey>/<date>` is created for it, and the frozen copy is served at `/handoffs/<journey>/<date>/<page>`. `/handoffs/<journey>/latest/<page>` is the most recent.
 

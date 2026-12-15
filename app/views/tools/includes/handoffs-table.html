@@ -1,0 +1,104 @@
+{% set handoffHtml %}
+  <p class="tools-legend">Pages marked <code>handoff: &lt;date&gt;</code> in <code>journey.yaml</code>. A page turns yellow when its copy, its copy variants or its own rules in <code>journey.yaml</code> change after the handoff; re-stamp it to hand the change over.{% if canMarkHandoffs %} Running locally, a card's ⋯ menu writes the date for you; commit and push journey.yaml to hand it over.{% endif %} Each handoff is tagged in git as <code>handoff/{{ journey.id }}/&lt;date&gt;</code> when it lands on main, so the copy as handed over stays linkable. "Frozen page" opens the page as handed over, however much the live copy moves after; the link appears once the date is committed. It points at <code>/handoffs/{{ journey.id }}/latest/&lt;page&gt;</code>, which follows each page's newest handoff, so it is the one to put on a story; the dated form in its tooltip pins one handoff for good. The real page column shows the maturity and signed-off dates of the real page the handoff pairs with, and the as built column lists how the real page differs from the handed over one; both are written by <code>tim prototype handoff</code>.</p>
+  {% set handoffRows = [] %}
+  {% for item in handoffs %}
+    {% set statusHtml %}
+      {{ govukTag({ text: item.label, classes: "govuk-tag--yellow" if item.changed else "govuk-tag--turquoise" }) }}
+      {% if item.changed and item.lastChanged %}<br><span class="tools-section__count">{% if item.uncommitted %}uncommitted edits{% else %}changed {{ item.lastChangedOn }}{% endif %}</span>{% endif %}
+    {% endset %}
+    {% set pictureHtml %}
+      {%- if item.datedUrl -%}
+      <div class="wall-card__frame handoffs__picture" style="--wall-scale: 0.2">
+        <iframe src="{{ item.datedUrl }}?preview=1&amp;embed=1" title="{{ item.id }} as handed over on {{ item.on }}" tabindex="-1" loading="lazy"></iframe>
+      </div>
+      {%- else -%}
+      <span class="tools-section__count">commit to freeze</span>
+      {%- endif -%}
+    {% endset %}
+    {% set realPageHtml %}
+      {%- if item.state and item.state.realPage -%}
+        <ul class="govuk-list">
+          {% if item.state.maturity %}<li class="handoffs__maturity">{{ item.state.maturity }}</li>{% endif %}
+          {% for date in item.state.signedOff %}<li class="handoffs__signed-off">Signed off {{ date }}</li>{% endfor %}
+        </ul>
+      {%- elif item.state -%}
+        <span class="tools-section__count">no real page</span>
+      {%- endif -%}
+    {% endset %}
+    {% set asBuiltHtml %}
+      {%- if item.state and item.state.realPage -%}
+        {% if item.state.asBuilt | length %}
+          <ul class="govuk-list handoffs__as-built">
+            {% for difference in item.state.asBuilt %}
+              <li>
+                <strong>{{ difference.what }}</strong>
+                <span class="handoffs__as-built-line"><span class="handoffs__as-built-label">Built:</span> {{ difference.built }}</span>
+                <span class="handoffs__as-built-line"><span class="handoffs__as-built-label">Designed:</span> {{ difference.designed }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="govuk-body-s govuk-!-margin-bottom-0">This page was built as designed.</p>
+        {% endif %}
+      {%- endif -%}
+    {% endset %}
+    {% set linksHtml %}
+      <a class="govuk-link" href="#screen-{{ item.id }}">See screen</a> ·
+      <a class="govuk-link" href="{{ item.path }}?preview=1" target="_blank" rel="noopener">Open</a> ·
+      {% if item.fileUrl %}<a class="govuk-link" href="{{ item.fileUrl }}" target="_blank" rel="noopener">Copy at handoff</a> ·{% endif %}
+      {% if item.frozenUrl %}<a class="govuk-link handoffs__frozen" href="{{ item.frozenUrl }}?preview=1" target="_blank" rel="noopener" title="{{ publicBaseUrl }}{{ item.frozenUrl }} (pinned: {{ publicBaseUrl }}{{ item.datedUrl }})">Frozen page</a>{% endif %}
+    {% endset %}
+    {% set pickHtml %}
+      {%- if item.frozenUrl -%}
+      <div class="govuk-checkboxes govuk-checkboxes--small"><div class="govuk-checkboxes__item">
+        <input class="govuk-checkboxes__input handoffs__pick" id="handoff-pick-{{ item.id }}" type="checkbox" value="{{ publicBaseUrl }}{{ item.frozenUrl }}">
+        <label class="govuk-label govuk-checkboxes__label" for="handoff-pick-{{ item.id }}"><span class="govuk-visually-hidden">Select the frozen page for {{ item.id }}</span></label>
+      </div></div>
+      {%- endif -%}
+    {% endset %}
+    {% set _ = handoffRows.push([
+      { html: pickHtml, classes: "handoffs__pick-cell" },
+      { html: '<span class="wall-card__id">' ~ item.id ~ '</span>' },
+      { text: item.on },
+      { html: statusHtml },
+      { html: '<code>' ~ item.tag ~ '</code>' },
+      { html: pictureHtml },
+      { html: realPageHtml },
+      { html: asBuiltHtml },
+      { html: linksHtml }
+    ]) %}
+  {% endfor %}
+  <div class="handoffs__actions">
+    <button type="button" class="govuk-button govuk-button--secondary" id="handoffs-copy" disabled aria-disabled="true">Copy frozen URLs</button>
+    <span class="handoffs__status" id="handoffs-copy-status" aria-live="polite"></span>
+  </div>
+  {% set pickAllHtml %}
+    <div class="govuk-checkboxes govuk-checkboxes--small"><div class="govuk-checkboxes__item">
+      <input class="govuk-checkboxes__input" id="handoff-pick-all" type="checkbox">
+      <label class="govuk-label govuk-checkboxes__label" for="handoff-pick-all"><span class="govuk-visually-hidden">Select every frozen page</span></label>
+    </div></div>
+  {% endset %}
+  {{ govukTable({
+    classes: "handoffs__table",
+    firstCellIsHeader: false,
+    head: [
+      { html: pickAllHtml, classes: "handoffs__pick-cell" },
+      { text: "Page" },
+      { text: "Handed over" },
+      { text: "Status" },
+      { text: "Git tag" },
+      { text: "Frozen picture" },
+      { text: "Real page" },
+      { text: "As built" },
+      { text: "Links" }
+    ],
+    rows: handoffRows
+  }) }}
+{% endset %}
+<div class="handoffs" id="handoffs">
+  {{ govukDetails({
+    summaryText: "Ready for development (" ~ (handoffs | length) ~ (" screen" if handoffs | length == 1 else " screens") ~ ")",
+    html: handoffHtml,
+    classes: "govuk-!-margin-bottom-0"
+  }) }}
+</div>

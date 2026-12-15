@@ -40,7 +40,7 @@ test.describe('frozen copy of a handoff', () => {
 
   test('serves the page as handed over, with a banner', async ({ page }) => {
     expect(frozen.frozenUrl).toBe(`/handoffs/${journeyId}/latest/${frozen.id}`)
-    const result = loadFrozenJourney(journeyId, 'latest', frozen.id)
+    const result = loadFrozenJourney(journeyId, 'latest', { pageId: frozen.id })
     expect(result.error).toBeUndefined()
     const copy = result.journey
     expect(copy.basePath).toBe(`/handoffs/${journeyId}/latest`)
@@ -82,7 +82,9 @@ test.describe('frozen copy of a handoff', () => {
     expect(frozen.datedUrl).toBe(
       `/handoffs/${journeyId}/${frozen.on}/${frozen.id}`
     )
-    const copy = loadFrozenJourney(journeyId, frozen.on, frozen.id).journey
+    const copy = loadFrozenJourney(journeyId, frozen.on, {
+      pageId: frozen.id
+    }).journey
     expect(copy.basePath).toBe(`/handoffs/${journeyId}/${frozen.on}`)
     expect(copy.frozen.commit).toBe(frozen.stampCommit)
 
@@ -104,7 +106,9 @@ test.describe('frozen copy of a handoff', () => {
       .sort((a, b) => (b.stampedAt || '').localeCompare(a.stampedAt || ''))[0]
 
     for (const slug of ['latest', frozen.on]) {
-      const copy = loadFrozenJourney(journeyId, slug, other.id).journey
+      const copy = loadFrozenJourney(journeyId, slug, {
+        pageId: other.id
+      }).journey
       expect(copy.frozen.pages[other.id]).toBeUndefined()
       // Under `latest` an unstamped page is the live content
       expect(copy.frozen.commit).toBe(

@@ -95,6 +95,10 @@
   .handoffs__pick-cell .govuk-checkboxes__item { float: none; margin: 0; }
   .handoffs__actions { display: flex; align-items: center; gap: 15px; margin-bottom: 10px; }
   .handoffs__actions .govuk-button { margin-bottom: 0; }
+  .handoffs__picture { --wall-height: 760px; }
+  .handoffs__as-built { margin-bottom: 0; }
+  .handoffs__as-built-line { display: block; }
+  .handoffs__as-built-label { font-weight: 700; }
   .handoffs__status { font-size: 16px; color: #00703c; }
   .handoffs__status--failed { color: #d4351c; }
   .wall-card--group .wall-card__frame { display: flex; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box; border: 2px solid #4c2c92; box-shadow: none; background: #efe6f7; }
@@ -143,12 +147,6 @@
 </style>
 {% endblock %}
 
-{#
-  One wall: a row per page on the default path, each followed by the
-  screens that branch off it. Group cards stand for a section further down;
-  external cards for another journey (or, inside a group's section, the
-  rest of this journey).
-#}
 {% macro wallLevels(levels, publicBaseUrl, journey, canExportScreens) %}
 {% for level in levels %}
 <div class="wall-level">
@@ -198,12 +196,9 @@
         <span class="wall-card__id">{{ page.id }}</span>
         <span class="wall-card__type">· {{ page.type }}</span>
         {%- if page.handoff %}
-        <span class="wall-card__handoff" title="Handed to development on {{ page.handoff.on }}{% if page.handoff.changed %}; the copy has changed since{% if page.handoff.uncommitted %} (uncommitted){% endif %}{% endif %}. Tag {{ page.handoff.tag }}{% if page.handoff.frozenUrl %}. Frozen copy at {{ page.handoff.frozenUrl }}{% endif %}">{{ govukTag({ text: page.handoff.label, classes: "govuk-tag--yellow" if page.handoff.changed else "govuk-tag--turquoise" }) }}</span>
+        <span class="wall-card__handoff" title="Handed to development on {{ page.handoff.on }}{% if page.handoff.changed %}; the page has changed since{% if page.handoff.uncommitted %} (uncommitted){% endif %}{% endif %}. Tag {{ page.handoff.tag }}{% if page.handoff.frozenUrl %}. Frozen copy at {{ page.handoff.frozenUrl }}{% endif %}">{{ govukTag({ text: page.handoff.label, classes: "govuk-tag--yellow" if page.handoff.changed else "govuk-tag--turquoise" }) }}</span>
         {%- endif %}
       </span>
-      {#- One control per card: a menu with what to show in the preview
-          (latest, error state, the copy as handed over) and the actions, which
-          follow the chosen view. See screen-wall.js -#}
       {% set exportBase = "/tools/journeys/" + journey.id + "/screens/" + page.id + ".jpg" %}
       <details class="wall-card__menu">
         <summary class="wall-card__menu-button" title="Options"><span class="govuk-visually-hidden">Options for {{ page.id }}</span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg></summary>
@@ -213,9 +208,6 @@
             <legend>Show</legend>
             <label><input type="radio" name="view-{{ page.id }}" value="live" checked data-url="{{ page.path }}?preview=1" data-copy="{{ publicBaseUrl }}{{ page.path }}?preview=1" data-export="{{ exportBase }}" data-label=""> Latest</label>
             {% if page.isQuestion or page.isCustom %}
-            {#- One "Error state" view. A page whose copy names several errors
-                gets a select under it for which one; the radio's data
-                attributes follow the choice (see screen-wall.js) -#}
             {% set first = page.errorStates[0] %}
             <label title="{{ first.message }}"><input type="radio" name="view-{{ page.id }}" value="error" data-url="{{ page.path }}?preview=1&error={{ first.query }}" data-copy="{{ publicBaseUrl }}{{ page.path }}?preview=1&error={{ first.query }}" data-export="{{ exportBase }}?error={{ first.query }}" data-label="{{ first.label }}"> Error state</label>
             {% if page.errorStates.length > 1 %}
@@ -237,26 +229,20 @@
             {% if canExportScreens %}<label class="wall-card__stamp"><input type="checkbox" checked> Stamp with today's date</label><a class="wall-card__copy wall-card__copy--text wall-card__export" href="{{ exportBase }}" download data-feedback="" title="Export screen as JPG" aria-label="Export {{ page.id }} as JPG"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Export JPG</a>{% endif %}
             {% if page.compareUrl %}<a class="govuk-link wall-card__compare" href="{{ page.compareUrl }}">Compare side by side</a>{% endif %}
           </p>
-          {#- Running locally, the page can be marked ready for dev here: the
-              buttons write its `handoff:` line in journey.yaml and Undo puts
-              back the line as last committed. Handing a page over again on
-              the day it was handed over adds a comment to the line, as the
-              date cannot change and the commit still rewrites it. See
-              handoff-marks.js -#}
           {% if page.handoffMark %}
           {% set mark = page.handoffMark %}
           <div class="wall-card__mark" data-mark-url="{{ mark.url }}">
-            <p class="wall-card__mark-title">Ready for dev</p>
+            <p class="wall-card__mark-title">Ready for development</p>
             {% if mark.on and mark.pending %}
-            <p class="wall-card__mark-text">Marked ready for dev {% if mark.again %}again {% endif %}on {{ mark.on }}.</p>
+            <p class="wall-card__mark-text">Marked ready for development {% if mark.again %}again {% endif %}on {{ mark.on }}.</p>
             {% elif mark.on %}
-            <p class="wall-card__mark-text">Handed over on {{ mark.on }}.{% if page.handoff.changed %} The copy has changed since.{% endif %}</p>
+            <p class="wall-card__mark-text">Handed over on {{ mark.on }}.{% if page.handoff.changed %} The page has changed since.{% endif %}</p>
             {% elif mark.committedOn %}
             <p class="wall-card__mark-text">Handoff of {{ mark.committedOn }} removed.</p>
             {% endif %}
             <p class="wall-card__mark-row">
               {% if not mark.on %}
-              <button type="button" class="wall-card__mark-button" data-mark-action="mark">Mark ready for dev</button>
+              <button type="button" class="wall-card__mark-button" data-mark-action="mark">Mark ready for development</button>
               <span class="wall-card__mark-hint">Adds <code>handoff: {{ mark.today }}</code> to journey.yaml</span>
               {% elif not mark.pending and page.handoff.changed %}
               <button type="button" class="wall-card__mark-button" data-mark-action="mark">Hand over again</button>
@@ -283,9 +269,6 @@
     </div>
     {% if page.via %}<p class="wall-card__via">&#8627; {{ page.via }}</p>{% endif %}
   </div>
-  {#- Copy variants: the same page from pages/<id>~<variant>.md, right
-      beside it. The preview and Open use `_copy` (this request only) and
-      Copy link uses `copy`, which sticks for the session it is opened in -#}
   {% for copy in page.copies %}
   <div class="wall-card wall-card--branch wall-card--copy{% if page.isCustom %} wall-card--custom{% endif %}" id="screen-{{ page.id }}~{{ copy.id }}">
     <div class="wall-card__head">
@@ -383,72 +366,9 @@
 
   {% set screensPanel %}
   {% if handoffs | length %}
-  {% set handoffHtml %}
-    <p class="tools-legend">Pages marked <code>handoff: &lt;date&gt;</code> in <code>journey.yaml</code>. A page turns yellow when its copy changes after the handoff; re-stamp it to hand the change over.{% if canMarkHandoffs %} Running locally, a card's ⋯ menu writes the date for you; commit and push journey.yaml to hand it over.{% endif %} Each handoff is tagged in git as <code>handoff/{{ journey.id }}/&lt;date&gt;</code> when it lands on main, so the copy as handed over stays linkable. "Frozen page" opens the page as handed over, however much the live copy moves after; the link appears once the date is committed. It points at <code>/handoffs/{{ journey.id }}/latest/&lt;page&gt;</code>, which follows each page's newest handoff, so it is the one to put on a story; the dated form in its tooltip pins one handoff for good.</p>
-    {% set handoffRows = [] %}
-    {% for item in handoffs %}
-      {% set statusHtml %}
-        {{ govukTag({ text: item.label, classes: "govuk-tag--yellow" if item.changed else "govuk-tag--turquoise" }) }}
-        {% if item.changed and item.lastChanged %}<br><span class="tools-section__count">{% if item.uncommitted %}uncommitted edits{% else %}changed {{ item.lastChangedOn }}{% endif %}</span>{% endif %}
-      {% endset %}
-      {% set linksHtml %}
-        <a class="govuk-link" href="#screen-{{ item.id }}">See screen</a> ·
-        <a class="govuk-link" href="{{ item.path }}?preview=1" target="_blank" rel="noopener">Open</a> ·
-        {% if item.fileUrl %}<a class="govuk-link" href="{{ item.fileUrl }}" target="_blank" rel="noopener">Copy at handoff</a> ·{% endif %}
-        {% if item.frozenUrl %}<a class="govuk-link handoffs__frozen" href="{{ item.frozenUrl }}?preview=1" target="_blank" rel="noopener" title="{{ publicBaseUrl }}{{ item.frozenUrl }} (pinned: {{ publicBaseUrl }}{{ item.datedUrl }})">Frozen page</a>{% else %}<span class="tools-section__count">commit to freeze</span>{% endif %}
-      {% endset %}
-      {% set pickHtml %}
-        {%- if item.frozenUrl -%}
-        <div class="govuk-checkboxes govuk-checkboxes--small"><div class="govuk-checkboxes__item">
-          <input class="govuk-checkboxes__input handoffs__pick" id="handoff-pick-{{ item.id }}" type="checkbox" value="{{ publicBaseUrl }}{{ item.frozenUrl }}">
-          <label class="govuk-label govuk-checkboxes__label" for="handoff-pick-{{ item.id }}"><span class="govuk-visually-hidden">Select the frozen page for {{ item.id }}</span></label>
-        </div></div>
-        {%- endif -%}
-      {% endset %}
-      {% set _ = handoffRows.push([
-        { html: pickHtml, classes: "handoffs__pick-cell" },
-        { html: '<span class="wall-card__id">' ~ item.id ~ '</span>' },
-        { text: item.on },
-        { html: statusHtml },
-        { html: '<code>' ~ item.tag ~ '</code>' },
-        { html: linksHtml }
-      ]) %}
-    {% endfor %}
-    {#- Tick the frozen pages to put on a story and copy their links in
-        one go, one per line; only committed handoffs have a box -#}
-    <div class="handoffs__actions">
-      <button type="button" class="govuk-button govuk-button--secondary" id="handoffs-copy" disabled aria-disabled="true">Copy frozen URLs</button>
-      <span class="handoffs__status" id="handoffs-copy-status" aria-live="polite"></span>
-    </div>
-    {% set pickAllHtml %}
-      <div class="govuk-checkboxes govuk-checkboxes--small"><div class="govuk-checkboxes__item">
-        <input class="govuk-checkboxes__input" id="handoff-pick-all" type="checkbox">
-        <label class="govuk-label govuk-checkboxes__label" for="handoff-pick-all"><span class="govuk-visually-hidden">Select every frozen page</span></label>
-      </div></div>
-    {% endset %}
-    {{ govukTable({
-      classes: "handoffs__table",
-      firstCellIsHeader: false,
-      head: [
-        { html: pickAllHtml, classes: "handoffs__pick-cell" },
-        { text: "Page" },
-        { text: "Handed over" },
-        { text: "Status" },
-        { text: "Git tag" },
-        { text: "Links" }
-      ],
-      rows: handoffRows
-    }) }}
-  {% endset %}
-  <div class="handoffs" id="handoffs">
-    {{ govukDetails({
-      summaryText: "Ready for dev (" ~ (handoffs | length) ~ (" screen" if handoffs | length == 1 else " screens") ~ ")",
-      html: handoffHtml,
-      classes: "govuk-!-margin-bottom-0"
-    }) }}
-  </div>
+    {% include "tools/includes/handoffs-table.html" %}
   {% endif %}
-  <p class="tools-legend">Every screen rendered live with the sample data from <code>journey.yaml → preview</code>. Each row is a page on the default path, followed by the screens that branch off it and how you reach them. Click a screen to open it in a new tab; the ⋯ menu on a card can show its error state or the copy as handed over instead, and copy, open or export whichever is showing. An orange-topped card is an alternative copy of the page beside it, from a <code>&lt;page&gt;~&lt;name&gt;.md</code> file; its menu compares the copies side by side, and its Copy link shows that copy for a whole session.{% if groups | length %} Purple cards stand for a group of screens (sign in, account creation) shown in its own section below.{% endif %}{% if handoffs | length %} A turquoise tag means the page has been handed to development; yellow means its copy has changed since.{% endif %}</p>
+  <p class="tools-legend">Every screen rendered live with the sample data from <code>journey.yaml → preview</code>. Each row is a page on the default path, followed by the screens that branch off it and how you reach them. Click a screen to open it in a new tab; the ⋯ menu on a card can show its error state or the copy as handed over instead, and copy, open or export whichever is showing. An orange-topped card is an alternative copy of the page beside it, from a <code>&lt;page&gt;~&lt;name&gt;.md</code> file; its menu compares the copies side by side, and its Copy link shows that copy for a whole session.{% if groups | length %} Purple cards stand for a group of screens (sign in, account creation) shown in its own section below.{% endif %}{% if handoffs | length %} A turquoise tag means the page has been handed to development; yellow means its copy, copy variants or journey.yaml rules have changed since.{% endif %}</p>
 
   <div class="tools-controls">
     <label for="wall-scale">Zoom</label>
@@ -467,7 +387,7 @@
         fieldset: { legend: { text: "Which copy", classes: "govuk-fieldset__legend--s govuk-!-margin-bottom-1" } },
         items: [
           { value: "live", text: "Latest (every screen)", checked: true },
-          { value: "handoff", text: "As handed over (ready for dev screens only)" }
+          { value: "handoff", text: "As handed over (ready for development screens only)" }
         ]
       }) }}
       <span class="tools-controls__break" aria-hidden="true"></span>

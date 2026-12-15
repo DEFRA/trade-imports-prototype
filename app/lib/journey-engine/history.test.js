@@ -1,13 +1,18 @@
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { commitFiles, initRepo } from '../../../test-support/git-repo'
 import { removeTempDir } from '../../../test-support/content-folder'
 
 const HISTORY_FILE = 'app/lib/journey-engine/history.js'
 const JOURNEY_FILE = 'content/renew/journey.yaml'
 const PAGE_FILE = 'content/renew/pages/start.md'
+const VARIANT_FILE = 'content/renew/pages/start~short.md'
+const CHANGES_FILE = 'app/lib/journey-engine/handoff-changes.js'
+const REAL_REPO_ROOT = path.join(__dirname, '../../..')
+const HANDED_OVER_JOURNEY =
+  'id: renew\npages:\n  - id: start\n    next: years\n    handoff: 2026-01-01\n  - id: years\n    next: end\n'
 
 describe('handoff history', () => {
   let repoDir
@@ -23,6 +28,17 @@ describe('handoff history', () => {
     commitFiles(repoDir, files, 'dated journey', {
       committedAt: '2020-03-04T10:00:00Z'
     })
+  }
+
+  function handOverWithVariant() {
+    commitFiles(
+      repoDir,
+      {
+        [JOURNEY_FILE]: HANDED_OVER_JOURNEY.replace('2026-01-01', '2026-01-02'),
+        [VARIANT_FILE]: 'Short copy\n'
+      },
+      'hand over with a variant'
+    )
   }
 
   function startPageHandoff() {
@@ -45,10 +61,17 @@ describe('handoff history', () => {
         path.join(__dirname, 'history.js'),
         'utf8'
       ),
-      [JOURNEY_FILE]:
-        'id: renew\npages:\n  - id: start\n    handoff: 2026-01-01\n',
+      [CHANGES_FILE]: fs.readFileSync(
+        path.join(__dirname, 'handoff-changes.js'),
+        'utf8'
+      ),
+      [JOURNEY_FILE]: HANDED_OVER_JOURNEY,
       [PAGE_FILE]: 'Handed over copy\n'
     })
+    fs.symlinkSync(
+      path.join(REAL_REPO_ROOT, 'node_modules'),
+      path.join(repoDir, 'node_modules')
+    )
     history = await import(path.join(repoDir, HISTORY_FILE))
   })
 
@@ -69,6 +92,92 @@ describe('handoff history', () => {
   it('reads a page as unchanged when an edit was put back', () => {
     commitPage('Edited copy\n', 'edit')
     commitPage('Handed over copy\n', 'revert')
+
+    expect(startPageHandoff().changed).toBe(false)
+  })
+
+  it('reads a page as changed when its rules in journey.yaml change after the handoff', () => {
+    commitFiles(repoDir, {
+      [JOURNEY_FILE]: HANDED_OVER_JOURNEY.replace('next: years', 'next: end')
+    })
+
+    expect(startPageHandoff().changed).toBe(true)
+  })
+
+  it.each([
+    [
+      'only another page',
+      HANDED_OVER_JOURNEY.replace('next: end', 'next: finish')
+    ],
+    ['a comment', `# a comment\n${HANDED_OVER_JOURNEY}`],
+    ['a blank line', `\n${HANDED_OVER_JOURNEY}`]
+  ])(
+    'reads a page as unchanged when %s in journey.yaml changes',
+    (_, journeyText) => {
+      commitFiles(repoDir, { [JOURNEY_FILE]: journeyText })
+
+      expect(startPageHandoff().changed).toBe(false)
+    }
+  )
+
+  it('reads a page as changed, and warns, when journey.yaml can no longer be parsed', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    fs.writeFileSync(
+      path.join(repoDir, JOURNEY_FILE),
+      `${HANDED_OVER_JOURNEY}  broken: [unclosed\n`
+    )
+
+    const { changed } = startPageHandoff()
+
+    expect({
+      changed,
+      warned: warn.mock.calls.some(([message]) =>
+        message.includes('journey.yaml of renew for page start at working tree')
+      )
+    }).toEqual({ changed: true, warned: true })
+    warn.mockRestore()
+  })
+
+  it('reads a page as changed when a copy variant is added after the handoff', () => {
+    commitFiles(repoDir, { [VARIANT_FILE]: 'Short copy\n' })
+
+    expect(startPageHandoff().changed).toBe(true)
+  })
+
+  it('reads a page as changed when a copy variant handed over is edited', () => {
+    handOverWithVariant()
+    fs.writeFileSync(path.join(repoDir, VARIANT_FILE), 'Edited short copy\n')
+
+    expect(startPageHandoff().changed).toBe(true)
+  })
+
+  it('reads a page as changed when a copy variant is removed after the handoff', () => {
+    handOverWithVariant()
+    fs.rmSync(path.join(repoDir, VARIANT_FILE))
+
+    expect(startPageHandoff().changed).toBe(true)
+  })
+
+  it('reads a page as unchanged when an uncommitted edit is put back', () => {
+    fs.writeFileSync(path.join(repoDir, PAGE_FILE), 'Uncommitted copy\n')
+    const whileEdited = startPageHandoff()
+    fs.writeFileSync(path.join(repoDir, PAGE_FILE), 'Handed over copy\n')
+
+    expect({
+      whileEdited: whileEdited.changed,
+      putBack: startPageHandoff().changed
+    }).toEqual({ whileEdited: true, putBack: false })
+  })
+
+  it('reads a page as unchanged when it is edited beside an uncommitted handoff', () => {
+    commitFiles(repoDir, {
+      [JOURNEY_FILE]: 'id: renew\npages:\n  - id: start\n'
+    })
+    fs.writeFileSync(
+      path.join(repoDir, JOURNEY_FILE),
+      'id: renew\npages:\n  - id: start\n    handoff: 2026-02-02\n'
+    )
+    fs.writeFileSync(path.join(repoDir, PAGE_FILE), 'Edited alongside\n')
 
     expect(startPageHandoff().changed).toBe(false)
   })

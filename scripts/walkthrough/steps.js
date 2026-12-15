@@ -101,6 +101,7 @@ const pageStep = async (
   const { page } = walk
   const heading = (await headingOf(page)) ?? new URL(page.url()).pathname
   countPage(walk, heading)
+  annotate(walk, 'Page reached', new URL(page.url()).pathname)
   const number = String(walk.count).padStart(2, '0')
   walk.health.where = heading
   await test.step(`${walk.count}. ${heading}${suffix}`, async () => {

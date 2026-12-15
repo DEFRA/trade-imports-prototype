@@ -1,4 +1,4 @@
-const { devices } = require('@playwright/test')
+const { defineConfig, devices } = require('@playwright/test')
 const {
   productionGlobalSetup,
   productionWebServerEnv
@@ -51,7 +51,24 @@ const chromiumProject = {
   use: { ...devices['Desktop Chrome'] }
 }
 
+const baseOverlayConfig = ({ testDir, defaultPort, timeout }) => {
+  prepareBaseOverlays()
+  const port = process.env.PORT || defaultPort
+  return defineConfig({
+    testDir,
+    globalSetup: productionGlobalSetup,
+    timeout,
+    forbidOnly: !!process.env.CI,
+    workers: 1,
+    reporter: [['list']],
+    use: { baseURL: `http://localhost:${port}` },
+    projects: [chromiumProject],
+    webServer: webServerFor({ port, overlaysDir: BASE_OVERLAYS_DIR })
+  })
+}
+
 module.exports = {
+  baseOverlayConfig,
   BASE_OVERLAYS_DIR,
   chromiumProject,
   keepAwakeForRun,

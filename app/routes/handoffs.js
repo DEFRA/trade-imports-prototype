@@ -39,7 +39,7 @@ router.use(`${HANDOFFS_MOUNT}/:journeyId/:date`, (req, res, next) => {
   }
   // The page the visit starts on decides which handoff commit is shown
   const pageId = req.path.split('/').filter(Boolean)[0] || null
-  const result = loadFrozenJourney(journeyId, date, pageId)
+  const result = loadFrozenJourney(journeyId, date, { pageId })
   if (result.error) {
     return res.status(result.status).render('handoffs/not-found', {
       journeyId,

@@ -179,7 +179,8 @@ function longDate(on) {
  * from the live content. Either way the whole journey works under the
  * mount, so Back and Continue stay inside the copy.
  */
-function loadFrozenJourney(journeyId, date, pageId, options = {}) {
+function loadFrozenJourney(journeyId, date, options = {}) {
+  const { pageId = null, ...historyOptions } = options
   const latest = date === LATEST
   if (!latest && !isHandoffDate(date)) {
     return { error: `${date} is not a date written YYYY-MM-DD`, status: 404 }
@@ -190,7 +191,7 @@ function loadFrozenJourney(journeyId, date, pageId, options = {}) {
   } catch (error) {
     return { error: error.message, status: 404 }
   }
-  const stamps = journeyHandoffs(live, options).filter(
+  const stamps = journeyHandoffs(live, historyOptions).filter(
     (item) => item.stampCommit
   )
   let resolved
@@ -198,7 +199,7 @@ function loadFrozenJourney(journeyId, date, pageId, options = {}) {
     const own = stamps.find((item) => item.id === (pageId || live.start))
     resolved = own ? { commit: own.stampCommit, via: 'page' } : null
   } else {
-    resolved = resolveHandoffCommit(journeyId, date, pageId, options)
+    resolved = resolveHandoffCommit(journeyId, date, pageId, historyOptions)
     if (!resolved) {
       return {
         error: `No page of ${journeyId} was handed over on ${date}`,

@@ -1320,7 +1320,7 @@ function resolveFrozenSummaryPath(target) {
   // Required here: snapshots.js requires this file
   const { loadFrozenJourney } = require('./snapshots')
   const [, journeyId, date, pageId] = match
-  const { journey } = loadFrozenJourney(journeyId, date, pageId)
+  const { journey } = loadFrozenJourney(journeyId, date, { pageId })
   if (journey && journey.byId.has(pageId)) {
     return { journey, page: journey.byId.get(pageId) }
   }

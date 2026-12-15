@@ -26,6 +26,7 @@
     "test:fit:ci": "playwright test --forbid-only --reporter=list,html",
     "test:production": "playwright test --config playwright.production.config.js",
     "test:base": "playwright test --config playwright.base.config.js",
+    "test:handoff": "playwright test --config playwright.handoff.config.js",
     "test:image": "playwright test --config playwright.image.config.js",
     "walkthrough": "node scripts/walkthrough/cli.js",
     "walkthroughs:prepare": "node scripts/walkthrough/prepare-cli.js",
