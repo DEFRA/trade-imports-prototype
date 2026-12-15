@@ -8,6 +8,9 @@ const govukPrototypeKit = require('govuk-prototype-kit')
 const router = govukPrototypeKit.requests.setupRouter()
 const { JOURNEYS, setMountedIds } = require('./config/shared/journeys')
 const { createJourneyRouter, watchContent } = require('./lib/journey-engine')
+const {
+  saveSessionBeforeRedirectAndRender
+} = require('./lib/save-session-before-sending')
 
 const indexRoutes = require('./routes/index.js')
 const toolsRoutes = require('./routes/tools.js')
@@ -15,6 +18,8 @@ const handoffsRoutes = require('./routes/handoffs.js')
 const researchRoutes = require('./routes/research.js')
 const vendorRoutes = require('./routes/vendor.js')
 const walkthroughsRoutes = require('./routes/walkthroughs.js')
+
+router.use(saveSessionBeforeRedirectAndRender)
 
 router.use((req, res, next) => {
   res.locals.currentPath = req.path
