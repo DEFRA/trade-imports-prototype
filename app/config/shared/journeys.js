@@ -35,7 +35,6 @@ const {
 } = require('../../lib/journey-engine/history')
 const { longDate } = require('../../lib/journey-engine/dates')
 const { journeyScenarios } = require('../../lib/journey-engine/flow')
-const { overlayJourneys } = require('../../lib/real-journeys/overlay-cards')
 
 const REGISTRY_FILE = path.join(__dirname, 'journeys.yaml')
 
@@ -293,7 +292,6 @@ function getJourneys() {
     }
   }
   addUnlessRegistered(contentJourneys(), 'content/')
-  addUnlessRegistered(overlayJourneys({ normaliseEntry }), 'overlays/')
   return journeys
 }
 

@@ -38,8 +38,6 @@ the [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend).
 Install [Node.js](http://nodejs.org/) `>= v24` and [npm](https://nodejs.org/) `>= v11`. You will find it easier to use
 the Node Version Manager [nvm](https://github.com/creationix/nvm)
 
-Each real frontend in `overlays/` runs on the Node version its own `.nvmrc` names. The first run downloads that version into `.real-frontends/node/` and checks it against nodejs.org's published checksums, so no second Node install is needed. It needs `git` and network access once, and no Docker.
-
 To use the correct version of Node.js for this application, via nvm:
 
 ```bash
@@ -77,20 +75,17 @@ template provides both tools in a wrapper that runs on the Core Delivery Platfor
 
 ```bash
 npm install
-npm run dev     # prepares and starts each pinned real frontend, then the prototype on http://localhost:3000; serves taken and new pages from overlays/<set>/ with no restart; changing an overlay's pin restarts that overlay's real frontend by itself, with no Kit restart
+npm run dev     # the prototype on http://localhost:3000
 npm test        # Vitest: the engine's unit tests
 npm run test:fit:ci   # Playwright: every spec in tests/e2e, on PORT (default 3054)
 npm run test:production   # the published image's password challenge, on port 3056
-npm run test:base         # the pinned real frontends behind the prototype, on port 3057; serves taken and new pages from a copy in .tmp/base-overlays
-npm run test:image        # builds the image and opens a real journey in it, on port 3058
+npm run test:image        # builds the image and opens the prototype in it, on port 3058
 npm run walkthrough       # walks every journey page by page and builds a demo page of pictures, videos and traces, served at /walkthroughs; see docs/walkthroughs.md
 npm run walkthroughs:prepare   # fetches the published demo page into .walkthroughs/site, which /walkthroughs serves
 npm run data:sync              # reads the real frontends' stub data into app/data/, at main (or a set's branch); --check lists drift, --push opens a pull request. A weekly workflow does the same
-npm run overlay:new -- <set>   # pins a real journey at its latest commit, and syncs that set's data when the pin moves; with the prototype running, it restarts the overlay's real frontend at the new pin. A prototype with taken pages moves with `tim prototype pin-bump <set>`, which runs overlay:new and merges the taken pages
-npm run dev:kit-only      # the prototype alone, with no real frontends and no Heroku postcode files
 ```
 
-The first `npm run dev` prepares each pin (fetch, `npm ci`, build), which takes several minutes. It also fetches Heroku's postcode files (122 MB, at the commit `heroku.json` records) with `npm run heroku-data:prepare`, so it needs network access to github.com. The files are not in the repo. If the fetch fails the prototype still starts, and Heroku's postcode lookup shows an error. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
+Run `npm run heroku-data:prepare` once to fetch Heroku's postcode files (122 MB, at the commit `heroku.json` records). The command needs network access to github.com. The files are not in the repo. Without them the prototype still starts, and Heroku's postcode lookup shows an error. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
 says what each spec covers.
 
 The demo page is at `/walkthroughs`, locally and on the hosted prototype. Videos are made only when a push to `main` carries `[video]` in its message, or when the walkthroughs workflow is run by hand. Such a push publishes twice: its own Publish run, then the one the workflow starts. The published demo page and its videos and pictures are a public release asset.
@@ -252,7 +247,7 @@ the CDP Portal.
 
 For the most part you will not need to be concerned with `docker` when running this prototype. Everything is set up and
 your `docker` will automatically be built, published and pushed when you deploy a new version of your prototype via the
-UI in the CDP Portal. The build fetches each pinned real frontend from GitHub, and Heroku's postcode files at the commit `heroku.json` records, so it needs network access to github.com.
+UI in the CDP Portal. The build fetches Heroku's postcode files at the commit `heroku.json` records, so it needs network access to github.com.
 
 ### Development image
 
@@ -268,11 +263,11 @@ Run:
 docker run -e PORT=3000 -p 3000:3000 trade-imports-prototype:development
 ```
 
-The image holds the Kit, every pinned real frontend, the lifted Heroku journey with its lift record (`heroku.json`) and Heroku's postcode files, fetched at build time: it installs git, copies the frontends' Node version from the parent image, and prepares each pin at build time. The frontends listen on the container's loopback only, behind the password.
+The image holds the Kit, the lifted Heroku journey with its lift record (`heroku.json`) and Heroku's postcode files, fetched at build time. It is reachable only through the prototype's password.
 
 ### Production image
 
-The image holds every pinned real frontend, the overlays, the lifted Heroku journey with its lift record and Heroku's postcode files. The real frontends are reachable only through the prototype's password.
+The image holds the lifted Heroku journey with its lift record and Heroku's postcode files. It is reachable only through the prototype's password.
 
 Build:
 

@@ -58,7 +58,6 @@ module.exports = async function globalSetup() {
     throw error
   }
   process.env.PROTOTYPE_TEST_PASSWORD = password
-  process.env.IMAGE_CONTAINER = container
 
   return removeContainer
 }

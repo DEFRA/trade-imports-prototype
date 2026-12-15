@@ -2,11 +2,7 @@ const fs = require('fs')
 const path = require('path')
 import { describe, it, expect, afterEach } from 'vitest'
 const { trackTempDirs } = require('../../../test-support/content-folder')
-const {
-  readNavigation,
-  buildFlowGraph,
-  takeRequestFor
-} = require('./inventory')
+const { readNavigation } = require('./inventory')
 
 const { tempDir, removeAll } = trackTempDirs()
 const checkoutWithFlow = (flowSource) => {
@@ -40,41 +36,5 @@ describe('#readNavigation', () => {
     expect(() =>
       readNavigation({ nodeBin: process.execPath, ...files })
     ).toThrow(`${files.flowFile} does not export "sections"`)
-  })
-})
-
-describe('#buildFlowGraph', () => {
-  it('draws a node per page and an edge from each page to the next on the main chain', () => {
-    const rows = [
-      { section: 's', id: 'a', slug: 'a', order: 1 },
-      { section: 's', id: 'b', slug: 'b', order: 2 },
-      { section: 's', id: 'c', slug: 'c', order: 3 }
-    ]
-
-    const graph = buildFlowGraph(rows)
-
-    expect(graph.nodes.map((node) => node.id)).toEqual(['a', 'b', 'c'])
-    expect(
-      graph.edges.map(({ fromId, toId, onMainChain }) => [
-        fromId,
-        toId,
-        onMainChain
-      ])
-    ).toEqual([
-      ['a', 'b', true],
-      ['b', 'c', true]
-    ])
-  })
-})
-
-describe('#takeRequestFor', () => {
-  it('names the tim take command with the set and the page id', () => {
-    const request = takeRequestFor(
-      { overlayId: 'high-risk-plants', pin: 'abc' },
-      { id: 'origin', slug: 'origin' }
-    )
-
-    expect(request).toContain('tim prototype take high-risk-plants origin')
-    expect(request).toContain('abc')
   })
 })

@@ -59,7 +59,7 @@ const bodyOf = (commitsRead) =>
   [
     'Refreshes the synced data under `app/data/` from the real frontends.',
     '',
-    'The real frontends change, and the light tool shows their stub data, so a weekly sync keeps it in step.',
+    'The real frontends change, and the lifted Heroku pages read their stub data, so a weekly sync keeps it in step.',
     '',
     'Commits read:',
     ...commitsRead.map((commit) => `- ${commit}`),

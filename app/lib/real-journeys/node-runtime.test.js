@@ -20,7 +20,6 @@ const servers = []
 afterEach(async () => {
   await cleanUp({ removeAll, servers })
   vi.restoreAllMocks()
-  vi.unstubAllEnvs()
 })
 
 describe('#resolveNodeRuntime', { timeout: 30000 }, () => {
@@ -92,26 +91,6 @@ describe('#resolveNodeRuntime', { timeout: 30000 }, () => {
     })
 
     expect(runtime.version).toBe(ownVersion)
-    expect(dist.requests).toEqual([])
-  })
-})
-
-describe('#resolveNodeRuntime in the image', () => {
-  it("refuses a checkout whose .nvmrc differs from the image's Node, naming the ARG to change, and downloads nothing", async () => {
-    vi.stubEnv('IMAGE_FRONTEND_NODE_VERSION', '26.13.1')
-    const dist = await startNodeDist({
-      tarball: Buffer.from(''),
-      checksum: '',
-      servers
-    })
-
-    await expect(
-      resolveNodeRuntime({
-        cacheDir: tempDir('cache'),
-        nvmrcText: 'v26.14.0',
-        distUrl: dist.url
-      })
-    ).rejects.toThrow(/26\.14\.0.*26\.13\.1.*FRONTEND_NODE_VERSION/)
     expect(dist.requests).toEqual([])
   })
 })

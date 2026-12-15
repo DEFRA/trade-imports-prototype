@@ -27,7 +27,6 @@
       <h3>{{ story.name }}</h3>
       <p class="outcome-{{ story.outcome }}">{{ story.outcomeLabel }}</p>
       {% if story.outcomeNote %}<p>{{ story.outcomeNote }}</p>{% endif %}
-      {% if story.pins %}<p>{{ story.pins }}</p>{% endif %}
       {% for note in story.notes %}<p>{{ note }}</p>{% endfor %}
       {% if story.video %}<video controls preload="none" src="{{ story.video }}"></video>{% endif %}
       <div class="pictures">

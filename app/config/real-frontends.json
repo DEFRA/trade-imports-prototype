@@ -5,22 +5,8 @@
       "sets": {
         "high-risk-plants": {
           "flow": "src/server/app/sets/high-risk-plants/journeys/linear/flow/flow.js",
-          "smoke": "fit/journey-smoke.fit.spec.js",
-          "liveDataPages": [
-            "dashboard",
-            "commodities",
-            "place-of-destination",
-            "consignor-select",
-            "consignment-contact-select",
-            "notification-view"
-          ],
           "specPrefix": "plants",
-          "normalGetBranches": [
-            {
-              "from": "commodities",
-              "to": "commodity-details"
-            }
-          ]
+          "pin": "5d8335270bd87ce0c76534c535f340c3576c7b2e"
         }
       }
     },
@@ -29,45 +15,14 @@
       "sets": {
         "live-animals": {
           "flow": "src/server/app/sets/live-animals/journeys/linear/flow/flow.js",
-          "smoke": "fit/journey-smoke.fit.spec.js",
-          "liveDataPages": [
-            "dashboard",
-            "commodities",
-            "transit-countries",
-            "transporters",
-            "accompanying-documents",
-            "addresses",
-            "notification-view"
-          ],
           "specPrefix": "live-animals",
-          "normalGetBranches": [
-            {
-              "from": "consignmentDetails",
-              "to": "commodities"
-            }
-          ]
+          "pin": "3761d465cd096e52b76434ef43eaff4d5aa5aaef"
         },
         "germinal-products": {
           "flow": "src/server/app/sets/germinal-products/journeys/linear/flow/flow.js",
-          "keptSeeder": "germinal-seed-notification.mjs",
-          "keptExampleNotification": "germinal-products-happy-path.json",
           "branch": "feat/EUDPA-854-design-release-2-1-germinal-products",
-          "liveDataPages": [
-            "dashboard",
-            "commodities",
-            "transit-countries",
-            "transporters",
-            "accompanying-documents",
-            "addresses",
-            "notification-view"
-          ],
           "specPrefix": "germinal-products",
-          "normalGetBranches": [
-            {
-              "from": "consignmentDetails",
-              "to": "commodities"
-            }
-          ]
+          "pin": "81a43da1e5ed3c8d0988c8a8244d06e5b3efaf0a"
         }
       }
     }

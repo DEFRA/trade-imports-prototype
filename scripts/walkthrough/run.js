@@ -18,16 +18,10 @@ const {
 const { writeHandoffRecord } = require('./handoff-record')
 const { journeyHandoffs, loadJourney } = require('../../app/lib/journey-engine')
 const { tagCommit } = require('../../app/lib/journey-engine/history')
-const { listOverlays } = require('../../app/lib/real-journeys/manifest')
-const { readRegistry } = require('../../app/lib/real-journeys/registry')
-const { readLedger } = require('../../app/lib/real-journeys/ledger')
-const {
-  prototypeOnlyOf
-} = require('../../app/lib/real-journeys/prototype-only')
 const { copyMedia } = require('./demo/media')
 const { buildDemoModel } = require('./demo/model')
 const { renderDemoPage } = require('./demo/render')
-const { pickFreePort } = require('../../app/lib/real-journeys/port-probe')
+const { pickFreePort } = require('./port-probe')
 const {
   WALKTHROUGHS_DIR,
   SITE_DIR
@@ -39,9 +33,6 @@ const {
 } = require('../lift-heroku/fidelity')
 
 const ROOT = path.join(__dirname, '..', '..')
-const PRODUCTION_SERVER = 'production'
-const KIT_ONLY_SERVER = 'kit-only'
-const STORIES_NEEDING_REAL_JOURNEYS = new Set(['base', 'smoke'])
 
 const outputsIn = (walkthroughsDir) => ({
   tracesDir: path.join(walkthroughsDir, 'traces'),
@@ -71,17 +62,7 @@ const readReport = () => {
 const journeysToWalk = (plan, only) =>
   plan.filter((journey) => only.length === 0 || only.includes(journey.id))
 
-const serverFor = async (plan) => {
-  const needsRealJourneys = plan.some((journey) =>
-    journey.stories.some((story) =>
-      STORIES_NEEDING_REAL_JOURNEYS.has(story.kind)
-    )
-  )
-  return {
-    mode: needsRealJourneys ? PRODUCTION_SERVER : KIT_ONLY_SERVER,
-    port: await pickFreePort()
-  }
-}
+const serverFor = async () => ({ port: await pickFreePort() })
 
 const playwrightEnv = ({ journeys, handoff, fast, server }) => ({
   ...process.env,
@@ -92,7 +73,6 @@ const playwrightEnv = ({ journeys, handoff, fast, server }) => ({
     : paceFromEnv(process.env.WALKTHROUGH_PACE).name,
   WALKTHROUGH_OUTPUT: OUTPUTS.resultsDir,
   WALKTHROUGH_REPORT: OUTPUTS.reportFile,
-  WALKTHROUGH_SERVER: server.mode,
   WALKTHROUGH_PORT: String(server.port)
 })
 
@@ -205,23 +185,15 @@ const openDemo = (file) => {
   spawnSync('open', [file], { stdio: 'inherit' })
 }
 
-const overlayOfSet = (set) =>
-  listOverlays(readRegistry()).find(
-    (overlay) => overlay.set === set && !overlay.error
-  )
-
-const recordHandoffWalk = ({ tag, set, tagCommitSha }) => {
+const recordHandoffWalk = ({ tag, tagCommitSha }) => {
   const { journeyId, date } = handoffOf(tag)
-  const overlay = overlayOfSet(set)
   writeHandoffRecord({
     traceFolder: path.join(
       OUTPUTS.tracesDir,
       handoffTraceFolderOf(journeyId, date)
     ),
-    handoff: { tag, tagCommit: tagCommitSha, journeyId, date, set },
-    handedOver: journeyHandoffs(loadJourney(journeyId)),
-    ledger: overlay ? readLedger(overlay) : undefined,
-    prototypeOnly: overlay ? prototypeOnlyOf(overlay) : undefined
+    handoff: { tag, tagCommit: tagCommitSha, journeyId, date },
+    handedOver: journeyHandoffs(loadJourney(journeyId))
   })
 }
 
@@ -238,7 +210,7 @@ const walkHandoff = async (options) => {
   runPlaywright({
     options,
     plan,
-    server: { mode: KIT_ONLY_SERVER, port: await pickFreePort() }
+    server: await serverFor()
   })
   const verdict = readVerdict(readReport(), {
     expectedJourneys: [journeyId]
@@ -250,14 +222,10 @@ const walkHandoff = async (options) => {
       folderOf: handoffFolderOf(options.handoff),
       tracesRoot: OUTPUTS.tracesDir
     })
-    recordHandoffWalk({
-      tag: options.handoff,
-      set: options.set,
-      tagCommitSha
-    })
+    recordHandoffWalk({ tag: options.handoff, tagCommitSha })
   } else {
     console.error(
-      `The walk crashed, so handoff.json, ledger.json and prototype-only.json were not written for ${options.handoff}.`
+      `The walk crashed, so handoff.json was not written for ${options.handoff}.`
     )
   }
   return exitCodeOf(verdict)
@@ -283,7 +251,7 @@ const walkthrough = async (argv) => {
     return 1
   }
   const plan = journeysToWalk(fullPlan, options.journeys)
-  runPlaywright({ options, plan, server: await serverFor(plan) })
+  runPlaywright({ options, plan, server: await serverFor() })
   const report = readReport()
   const verdict = readVerdict(report, { expectedJourneys: options.journeys })
   console.info(summaryLines(verdict).join('\n'))

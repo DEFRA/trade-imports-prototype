@@ -8,7 +8,6 @@ describe('walkthrough options', () => {
       options: {
         journeys: [],
         handoff: null,
-        set: null,
         open: true,
         show: false,
         fast: false,
@@ -49,33 +48,22 @@ describe('walkthrough options', () => {
     ])
   })
 
-  it('reads a handoff tag with the set to compare it with', () => {
+  it('reads a handoff tag on its own', () => {
     const { options, problems } = parseWalkthroughArgs([
       '--handoff',
-      'handoff/apply-juggling-licence/2026-10-23',
-      '--set=high-risk-plants'
+      'handoff/apply-juggling-licence/2026-10-23'
     ])
 
-    expect({ problems, handoff: options.handoff, set: options.set }).toEqual({
+    expect({ problems, handoff: options.handoff }).toEqual({
       problems: [],
-      handoff: 'handoff/apply-juggling-licence/2026-10-23',
-      set: 'high-risk-plants'
+      handoff: 'handoff/apply-juggling-licence/2026-10-23'
     })
   })
 
   it('refuses a tag that is not handoff/<journey>/<date>', () => {
-    expect(
-      parseWalkthroughArgs(['--handoff', 'v1.2.3', '--set', 'a-set']).problems
-    ).toEqual([
+    expect(parseWalkthroughArgs(['--handoff', 'v1.2.3']).problems).toEqual([
       '"v1.2.3" is not a handoff tag. A tag reads handoff/<journey>/<YYYY-MM-DD>.'
     ])
-  })
-
-  it('refuses a handoff with no set', () => {
-    expect(
-      parseWalkthroughArgs(['--handoff', 'handoff/a-journey/2026-10-23'])
-        .problems
-    ).toEqual(['--handoff needs --set, the real set to compare it with.'])
   })
 
   it('refuses a handoff that is also given a journey', () => {
@@ -83,8 +71,6 @@ describe('walkthrough options', () => {
       parseWalkthroughArgs([
         '--handoff',
         'handoff/a-journey/2026-10-23',
-        '--set',
-        'a-set',
         '--journey',
         'other'
       ]).problems
@@ -99,9 +85,17 @@ describe('walkthrough options', () => {
     ])
   })
 
-  it('refuses a set given without a handoff', () => {
-    expect(parseWalkthroughArgs(['--set', 'a-set']).problems).toEqual([
-      '--set only goes with --handoff.'
+  it('names --set as an option it does not know, with its value', () => {
+    expect(
+      parseWalkthroughArgs([
+        '--handoff',
+        'handoff/a-journey/2026-10-23',
+        '--set',
+        'a-set'
+      ]).problems
+    ).toEqual([
+      '"--set" is not an option walkthrough knows.',
+      '"a-set" is not an option walkthrough knows.'
     ])
   })
 
@@ -111,20 +105,12 @@ describe('walkthrough options', () => {
     ])
   })
 
-  it('says what is wrong with a --set that has no set', () => {
-    expect(parseWalkthroughArgs(['--set']).problems).toEqual([
-      '--set needs a set after it, like --set high-risk-plants.'
-    ])
-  })
-
   it('keeps the last tag when --handoff is repeated', () => {
     const { options, problems } = parseWalkthroughArgs([
       '--handoff',
       'handoff/a-journey/2026-10-22',
       '--handoff',
-      'handoff/a-journey/2026-10-23',
-      '--set',
-      'a-set'
+      'handoff/a-journey/2026-10-23'
     ])
 
     expect({ problems, handoff: options.handoff }).toEqual({

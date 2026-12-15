@@ -6,13 +6,11 @@ const USAGE = [
   'With no options it walks every journey and opens the demo page.',
   '',
   'Options:',
-  '  --journey <id>[,<id>]  walk only these journeys: a content journey id, an',
-  '                         overlay id, or heroku. Repeat it for more',
+  '  --journey <id>[,<id>]  walk only these journeys: a content journey id or',
+  '                         heroku. Repeat it for more',
   '  --handoff <tag>        walk the journey as handed over at a tag, such as',
   '                         handoff/apply-juggling-licence/2026-10-23, through',
-  '                         its frozen copy. Needs --set',
-  '  --set <set>            the real set the handoff is compared with, such as',
-  '                         high-risk-plants. Needs --handoff',
+  '                         its frozen copy',
   '  --no-open              do not open the demo page when done (agents',
   '                         always use this: opening it waits for Ctrl+C)',
   '  --show                 open the last demo page again, without walking',
@@ -33,14 +31,13 @@ const FLAGS = Object.freeze({
   '-h': 'help'
 })
 
-const VALUE_FLAGS = ['--journey', '--handoff', '--set']
+const VALUE_FLAGS = ['--journey', '--handoff']
 
 const NEEDS_VALUE = {
   '--journey':
     '--journey needs a journey id after it, like --journey apply-juggling-licence.',
   '--handoff':
-    '--handoff needs a tag after it, like --handoff handoff/apply-juggling-licence/2026-10-23.',
-  '--set': '--set needs a set after it, like --set high-risk-plants.'
+    '--handoff needs a tag after it, like --handoff handoff/apply-juggling-licence/2026-10-23.'
 }
 
 const splitList = (value) =>
@@ -52,7 +49,6 @@ const splitList = (value) =>
 const emptyOptions = () => ({
   journeys: [],
   handoff: null,
-  set: null,
   open: true,
   show: false,
   fast: false,
@@ -77,10 +73,8 @@ const readFlagValue = (argv, index, flag) => {
 const applyValue = (options, flag, value) => {
   if (flag === '--journey') {
     options.journeys.push(...splitList(value))
-  } else if (flag === '--handoff') {
-    options.handoff = value
   } else {
-    options.set = value
+    options.handoff = value
   }
 }
 
@@ -90,12 +84,6 @@ const handoffProblems = (options) => {
     problems.push(
       `"${options.handoff}" is not a handoff tag. A tag reads handoff/<journey>/<YYYY-MM-DD>.`
     )
-  }
-  if (options.handoff && !options.set) {
-    problems.push('--handoff needs --set, the real set to compare it with.')
-  }
-  if (options.set && !options.handoff) {
-    problems.push('--set only goes with --handoff.')
   }
   if (options.handoff && options.journeys.length > 0) {
     problems.push(

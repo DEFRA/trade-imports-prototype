@@ -132,21 +132,6 @@ const initStandInDataFrontend = ({
     })
   })
 
-const moveStandInMainOn = (
-  repoDir,
-  { portName = 'Aberdeen Airport', commodityCode = '0102' }
-) =>
-  commitFiles(
-    repoDir,
-    {
-      [`${APP}/services/_capture/fixtures.js`]: captureFixtures({
-        portName,
-        commodityCode
-      })
-    },
-    'main moves on'
-  )
-
 const addStandInSetOnBranch = (repoDir, { branch, setId }) => {
   git(repoDir, ['checkout', '--quiet', '-b', branch])
   const head = commitFiles(repoDir, { [FLOW_OF[setId]]: FLOW_TEXT }, 'set')
@@ -170,7 +155,6 @@ const standInRegistry = ({ cloneUrl, frontendKey = 'animals', sets }) => ({
 
 module.exports = {
   initStandInDataFrontend,
-  moveStandInMainOn,
   addStandInSetOnBranch,
   standInRegistry
 }

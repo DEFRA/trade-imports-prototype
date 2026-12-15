@@ -8,7 +8,6 @@ A walkthrough is a recording of the prototype walked page by page: a picture of 
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Every content journey     | The standard walk, then each scenario `journeyScenarios` lists: live samples, non-live samples, copy variants          |
 | The latest Heroku version | One walk from its demo start route in `heroku.json` `demoStartPaths`, through every incomplete task, to the submission |
-| Each overlay on the base  | One walk for each example-notification scenario of its set, then the real journey smoke when the registry names one    |
 
 `journeyScenarios` is the one owner of a journey's scenarios and their addresses. A sample that is not live is a one-page preview, so it gets one picture and no video.
 
@@ -24,7 +23,7 @@ The command exits 1 only when the run itself crashes. A failed story is a findin
 
 ## Answers
 
-A walk answers each form from the journey's own example answers: `previewData` for a content journey, and the example notification for an overlay. A question with no example answer takes a default and the demo page says so under "Answered by default": the first radio option, an example text, a date of 1 January 2026, or an example file.
+A walk answers each form from the journey's own example answers: `previewData` for a content journey. A question with no example answer takes a default and the demo page says so under "Answered by default": the first radio option, an example text, a date of 1 January 2026, or an example file.
 
 ## Where the output goes
 
@@ -56,10 +55,6 @@ A push to `main` carrying `[video]` publishes twice: the push's own Publish run,
 
 The fast pace sets every one of them to nothing, for checking that stories still reach their end.
 
-## Why the walk sets `bypassCSP`
-
-The cursor and highlight ring are added to the page by an init script. The real frontends send a content security policy that blocks their styles, so the walk turns the policy off in the browser, for the walk only, and the overlay loads on every real frontend's pages. The server's policy is untouched.
-
 ## Why the published demo page is safe to publish
 
 The demo page, its videos and its pictures are a public release asset.
@@ -71,7 +66,7 @@ The demo page, its videos and its pictures are a public release asset.
 
 ## Walking a handoff
 
-`npm run walkthrough -- --handoff handoff/<journey>/<date> --set <set>` walks one story, "As handed over", on the journey's frozen copy under `/handoffs/<journey>/<date>/`. It writes its trace set to `.walkthroughs/traces/<journey>-handoff-<date>/`, with an `index.json` listing each trace, the pages it reached and its status, a `handoff.json`, and the set's ledger and prototype-only list. Every trace set a run writes has the same `index.json`. [handoff.md](./handoff.md) says what reads it.
+`npm run walkthrough -- --handoff handoff/<journey>/<date>` walks one story, "As handed over", on the journey's frozen copy under `/handoffs/<journey>/<date>/`. It writes its trace set to `.walkthroughs/traces/<journey>-handoff-<date>/`, with an `index.json` listing each trace, the pages it reached and its status, and a `handoff.json`. Every trace set a run writes has the same `index.json`. [handoff.md](./handoff.md) says what reads it.
 
 ## Options
 

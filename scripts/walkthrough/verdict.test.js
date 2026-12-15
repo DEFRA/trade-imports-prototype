@@ -167,21 +167,19 @@ describe('the verdict of a run', () => {
     })
   })
 
-  it('carries what the story noted and the pages it reached by default', () => {
+  it('carries what the story noted and what it answered by default', () => {
     const verdict = verdictOf({
       title: 'Noted',
       annotations: [
         ...journeyAnnotations,
         { type: 'Noted', description: 'Page: a script failed' },
-        { type: 'Answered by default', description: 'transporter: first' },
-        { type: 'Reached added page', description: 'extra-question' }
+        { type: 'Answered by default', description: 'transporter: first' }
       ]
     })
 
     expect(storyOf(verdict)).toMatchObject({
       notes: ['Page: a script failed'],
-      answeredByDefault: ['transporter: first'],
-      reachedAddedPages: ['extra-question']
+      answeredByDefault: ['transporter: first']
     })
   })
 })

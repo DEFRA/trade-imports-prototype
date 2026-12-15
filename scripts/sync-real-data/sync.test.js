@@ -15,19 +15,9 @@ const {
 const {
   addStandInSetOnBranch,
   initStandInDataFrontend,
-  moveStandInMainOn,
   standInRegistry
 } = require('../../test-support/stand-in-data-frontend')
-const {
-  checkSync,
-  exampleNotificationFileOf,
-  readRecord,
-  syncAll,
-  syncOneSet
-} = require('./sync')
-const {
-  chooseOverlayPin
-} = require('../../app/lib/real-journeys/overlay-command')
+const { checkSync, chooseCommitToRead, readRecord, syncAll } = require('./sync')
 
 const GERMINAL_BRANCH = 'stand-in-germinal'
 const { tempDir, removeAll } = trackTempDirs()
@@ -238,135 +228,42 @@ describe('#checkSync', { timeout: 60000 }, () => {
   })
 })
 
-describe('#syncOneSet', { timeout: 60000 }, () => {
-  const bothSets = (repoDir) =>
-    animalsRegistry(repoDir, { 'live-animals': {}, 'germinal-products': {} })
+describe('#chooseCommitToRead', { timeout: 60000 }, () => {
+  it('reads the head of main for a set whose flow is on main', () => {
+    const { repoDir, head } = initStandInDataFrontend()
+    const registry = animalsRegistry(repoDir)
 
-  const mainChoiceOf = (registry) =>
-    chooseOverlayPin({
-      cloneUrl: registry.frontends.animals.cloneUrl,
+    const choice = chooseCommitToRead({
+      cloneUrl: repoDir,
       set: registry.frontends.animals.sets['live-animals']
     })
 
-  it('rewrites one set and its record entry at the commit given and leaves the other sets as they were', async () => {
+    expect(choice).toEqual({
+      pin: head,
+      source: 'main',
+      reason: 'the set is on main, so it is read at the head of main'
+    })
+  })
+
+  it('reads the head of the set branch for a set whose flow is not on main yet', () => {
     const { repoDir } = initStandInDataFrontend()
-    commitFiles(
-      repoDir,
-      {
-        'src/server/app/sets/germinal-products/journeys/linear/flow/flow.js': `export const sections = []\n`
-      },
-      'germinal lands'
-    )
-    const registry = bothSets(repoDir)
-    await syncAll(syncOptionsFor(registry))
-    const before = readRecord(outRoot, 'animals')
-    moveStandInMainOn(repoDir, { commodityCode: '0103' })
-
-    const outcome = await syncOneSet({
-      ...syncOptionsFor(registry),
-      frontendKey: 'animals',
-      setId: 'live-animals',
-      choice: mainChoiceOf(registry)
+    const branchHead = addStandInSetOnBranch(repoDir, {
+      branch: GERMINAL_BRANCH,
+      setId: 'germinal-products'
+    })
+    const registry = animalsRegistry(repoDir, {
+      'germinal-products': { branch: GERMINAL_BRANCH }
     })
 
-    const after = readRecord(outRoot, 'animals')
-    expect(outcome).toEqual({ synced: true })
-    expect(
-      readJson('animals', 'live-animals', 'commodity-groups.json')[0].code
-    ).toBe('0103')
-    expect(after.sets['live-animals'].commit).not.toBe(
-      before.sets['live-animals'].commit
-    )
-    expect(after.sets['germinal-products']).toEqual(
-      before.sets['germinal-products']
-    )
-  })
-
-  it('leaves the set files and record exactly as they were, and reports the failure without throwing, when a step fails', async () => {
-    const { repoDir } = initStandInDataFrontend()
-    const registry = animalsRegistry(repoDir)
-    await syncAll(syncOptionsFor(registry))
-    const recordBefore = fs.readFileSync(
-      path.join(outRoot, 'animals', 'record.json'),
-      'utf8'
-    )
-    const groupsBefore = fs.readFileSync(
-      path.join(outRoot, 'animals', 'live-animals', 'commodity-groups.json'),
-      'utf8'
-    )
-    commitFiles(repoDir, { '.nvmrc': 'v9.9.8\n' }, 'asks for a Node nobody has')
-    const dist = await missingRuntimeDist()
-
-    const outcome = await syncOneSet({
-      ...syncOptionsFor(registry),
-      distUrl: dist.url,
-      frontendKey: 'animals',
-      setId: 'live-animals',
-      choice: mainChoiceOf(registry)
+    const choice = chooseCommitToRead({
+      cloneUrl: repoDir,
+      set: registry.frontends.animals.sets['germinal-products']
     })
 
-    expect(outcome.synced).toBe(false)
-    expect(outcome.failure.message).toMatch(/failed at node runtime/)
-    expect(
-      fs.readFileSync(path.join(outRoot, 'animals', 'record.json'), 'utf8')
-    ).toBe(recordBefore)
-    expect(
-      fs.readFileSync(
-        path.join(outRoot, 'animals', 'live-animals', 'commodity-groups.json'),
-        'utf8'
-      )
-    ).toBe(groupsBefore)
-  })
-})
-
-describe('#exampleNotificationFileOf', () => {
-  const registry = {
-    frontends: {
-      animals: {
-        sets: {
-          'with-synced': { keptExampleNotification: 'kept.json' },
-          'with-kept': { keptExampleNotification: 'kept.json' },
-          'with-neither': {}
-        }
-      }
-    }
-  }
-
-  const writeRecord = (sets) => {
-    fs.mkdirSync(path.join(outRoot, 'animals'), { recursive: true })
-    fs.writeFileSync(
-      path.join(outRoot, 'animals', 'record.json'),
-      JSON.stringify({ sets })
-    )
-  }
-
-  const fileOf = (setId) =>
-    exampleNotificationFileOf({
-      registry,
-      frontendKey: 'animals',
-      setId,
-      outRoot
+    expect(choice).toEqual({
+      pin: branchHead,
+      source: GERMINAL_BRANCH,
+      reason: `the set is not on main yet, so it is read at the head of ${GERMINAL_BRANCH}`
     })
-
-  beforeEach(() => {
-    writeRecord({
-      'with-synced': { exampleNotification: 'happy-path.json' },
-      'with-kept': { exampleNotification: null },
-      'with-neither': { exampleNotification: null }
-    })
-  })
-
-  it('gives the synced file under the set data folder when the record names one, even beside a kept file', () => {
-    expect(fileOf('with-synced')).toBe(
-      path.join(outRoot, 'animals', 'with-synced', 'happy-path.json')
-    )
-  })
-
-  it('gives the kept file when the record names none', () => {
-    expect(fileOf('with-kept')).toMatch(/app\/lib\/real-journeys\/kept\.json$/)
-  })
-
-  it('gives none when the record and the registry name none', () => {
-    expect(fileOf('with-neither')).toBeUndefined()
   })
 })

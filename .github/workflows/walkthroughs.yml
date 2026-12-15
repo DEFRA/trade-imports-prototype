@@ -33,9 +33,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Fetch the real frontends
-        run: npm run real-frontends:prepare
-
       - name: Fetch the Heroku postcode data
         run: npm run heroku-data:prepare
 

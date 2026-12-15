@@ -1,9 +1,9 @@
 import fs from 'node:fs'
+import net from 'node:net'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 const { trackTempDirs } = require('../../test-support/content-folder')
-const { isAnswering } = require('../../app/lib/real-journeys/port-probe')
 const { FIDELITY_FILE } = require('../lift-heroku/fidelity')
 const {
   citeHerokuWalk,
@@ -31,11 +31,6 @@ const quietly = async (body) => {
   }
 }
 
-const journeyWith = (id, ...kinds) => ({
-  id,
-  stories: kinds.map((kind) => ({ kind, name: kind }))
-})
-
 describe('npm run walkthrough', () => {
   it('prints its usage and exits 0 for --help', async () => {
     const { status, lines } = await quietly(() => walkthrough(['--help']))
@@ -59,9 +54,7 @@ describe('npm run walkthrough', () => {
     try {
       status = await walkthrough([
         '--handoff',
-        'handoff/apply-juggling-licence/2099-01-01',
-        '--set',
-        'high-risk-plants'
+        'handoff/apply-juggling-licence/2099-01-01'
       ])
     } finally {
       console.error = error
@@ -129,21 +122,16 @@ describe('the outputs a run removes', () => {
 })
 
 describe('the server a run walks against', () => {
-  it('is the production server for a plan with a base set and kit-only for one without', async () => {
-    const withBase = await serverFor([journeyWith('a', 'standard', 'base')])
-    const withSmoke = await serverFor([journeyWith('a', 'smoke')])
-    const withoutBase = await serverFor([journeyWith('a', 'standard', 'copy')])
-
-    expect(withBase.mode).toBe('production')
-    expect(withSmoke.mode).toBe('production')
-    expect(withoutBase.mode).toBe('kit-only')
-  })
-
-  it('is on a port nothing answers on', async () => {
-    const { port } = await serverFor([])
+  it('is on a port that has been released, so a server can listen on it', async () => {
+    const { port } = await serverFor()
 
     expect(Number.isInteger(port)).toBe(true)
-    expect(await isAnswering(port)).toBe(false)
+    const server = net.createServer()
+    await new Promise((resolve, reject) => {
+      server.once('error', reject)
+      server.listen(port, '127.0.0.1', resolve)
+    })
+    await new Promise((resolve) => server.close(resolve))
   })
 })
 

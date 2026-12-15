@@ -14,18 +14,11 @@ import {
 const REPO_ROOT = path.join(__dirname, '../..')
 
 describe('#clashesOf', () => {
-  it('names the winner for a prototype route, a set base and a content journey', () => {
+  it('names the winner for a prototype route and a content journey', () => {
     expect(
       clashesOf({
-        herokuPaths: [
-          '/',
-          '/live-animals',
-          '/apply/start',
-          '/apply/other',
-          '/own'
-        ],
+        herokuPaths: ['/', '/apply/start', '/apply/other', '/own'],
         prototypePaths: ['/'],
-        setBases: ['/live-animals'],
         contentPaths: [
           { path: '/apply/start', base: '/apply', answered: true },
           { path: '/apply/other', base: '/apply', answered: false }
@@ -33,11 +26,6 @@ describe('#clashesOf', () => {
       })
     ).toEqual([
       { path: '/', answeredBy: 'a prototype page', winner: 'the prototype' },
-      {
-        path: '/live-animals',
-        answeredBy: 'the real journey at /live-animals',
-        winner: 'the real journey while it runs, otherwise Heroku'
-      },
       {
         path: '/apply/start',
         answeredBy: 'the content journey at /apply',

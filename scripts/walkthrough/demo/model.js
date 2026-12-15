@@ -22,7 +22,6 @@ const storyView = (story, media) => ({
   outcomeNote: outcomeNoteOf(story),
   featured: story.featured,
   notes: [...story.notes, ...story.answeredByDefault],
-  pins: story.pins,
   video: media?.video ?? null,
   pictures: media?.pictures ?? []
 })

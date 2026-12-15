@@ -8,13 +8,13 @@ A designer marks a page `handoff: <date>` in its `journey.yaml` entry. That page
 2. Walk the handoff, in this repo:
 
    ```bash
-   npm run walkthrough -- --handoff handoff/<journey>/<date> --set <set>
+   npm run walkthrough -- --handoff handoff/<journey>/<date>
    ```
 
-3. Capture the real app at a commit, through this prototype, from the workspace:
+3. Capture the real app at a commit, from the workspace. tim runs the real frontend's own FIT suite in a copy of that commit:
 
    ```bash
-   tim capture <workarea> --app <app> --commit <sha> --base-url <this prototype's address> --no-web-server --storage-state <file>
+   tim capture <workarea> --app <app> --commit <sha>
    ```
 
 4. Assemble both into the workarea:
@@ -23,19 +23,15 @@ A designer marks a page `handoff: <date>` in its `journey.yaml` entry. That page
    tim prototype handoff <workarea> --tag handoff/<journey>/<date> --app <app> --commit <sha>
    ```
 
-`npm run test:handoff` does all four against the example journey and the high-risk plants set, in a scratch workarea, `workareas/handoff-proof/`. It needs the workspace (`tim` on the path and `repos/trade-imports-plants-frontend` holding the pin), so it runs locally and not in CI.
-
 ## What the walk records
 
 The walk opens the journey under `/handoffs/<journey>/<date>/`, the frozen copy of the tag's content, so every URL in the trace is the dated frozen URL. It writes `.walkthroughs/traces/<journey>-handoff-<date>/`:
 
-| File                  | What it holds                                                                                                                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<story>.zip`         | The Playwright trace                                                                                                                                        |
-| `index.json`          | Each trace: file, spec, test, status and the pages it reached                                                                                               |
-| `handoff.json`        | The tag, its commit, the journey, the date, the set, and each page handed over that day with its dated frozen URL and whether its content has changed since |
-| `ledger.json`         | The set's ledger, or an empty list when the set has none running                                                                                            |
-| `prototype-only.json` | What the prototype's own pages ask for that the real service lacks, and what engineering built differently                                                  |
+| File           | What it holds                                                                                                                                      |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<story>.zip`  | The Playwright trace                                                                                                                               |
+| `index.json`   | Each trace: file, spec, test, status and the pages it reached                                                                                      |
+| `handoff.json` | The tag, its commit, the journey, the date, and each page handed over that day with its dated frozen URL and whether its content has changed since |
 
 `.walkthroughs/` is never committed. The trace set never leaves the machine that walked it.
 
@@ -43,7 +39,8 @@ The walk opens the journey under `/handoffs/<journey>/<date>/`, the frozen copy 
 
 - Refuses a walk or a capture that is missing, a trace set with no `.zip`, and a `.zip` that is not a Playwright trace tim can read. It names the folder or file and the command that makes it again. Nothing is written when it refuses.
 - Copies the walkthrough set to `<workarea>/sources/handoffs/<journey>-<date>/walkthrough/` and writes `page-map.json` beside it.
-- Adds or replaces four sources in the workarea's `sources.json`: the walkthrough set and the capture (`trace`), the ledger and the prototype-only list (`document`). A new id goes last in `precedence`. The programme owner moves it.
+- Writes `real-pages.json` beside the walkthrough folder: what each real page says and how it differs from the design.
+- Adds or replaces three sources in the workarea's `sources.json`: the walkthrough set and the capture (`trace`), and the real-page state (`document`). A new id goes last in `precedence`. The programme owner moves it.
 - Writes `app/data/handoff-state/<journey>.json` here. Only `tim prototype handoff` writes that folder. Never edit it by hand.
 
 The workarea can be any programme's, a design release's included. The pages that can be handed over today are those of `content/*/journey.yaml`. The plants prototype's design release pages are not, so nothing is written to that release's `sources.json` yet.
@@ -68,4 +65,4 @@ An uncommitted edit counts by its content, so an edit put back is not a change. 
 
 ## Why a trace, not a checkout of the tag
 
-The frozen copy is already served from a snapshot of the tag, so the dated frozen URLs are literally what was walked. A checkout of the tag would need a second working copy, and the capture of the real app needs the prototype running, which Playwright's own `webServer` starts.
+The frozen copy is already served from a snapshot of the tag, so the dated frozen URLs are literally what was walked. A checkout of the tag would need a second working copy.

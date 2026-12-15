@@ -81,9 +81,6 @@ const storyOf = (spec) => {
     headline: headline ?? null,
     notes: descriptionsOf(annotations, 'Noted'),
     answeredByDefault: descriptionsOf(annotations, 'Answered by default'),
-    pins: descriptionsOf(annotations, 'Pins')[0] ?? null,
-    reachedAddedPages: descriptionsOf(annotations, 'Reached added page'),
-    unreachedAddedPages: descriptionsOf(annotations, 'Added page not reached'),
     pagesReached: Number(descriptionsOf(annotations, 'Pages reached')[0] ?? 0),
     durationMs: result?.duration ?? 0,
     ...outcomeOf(test, result, annotations)
@@ -167,10 +164,7 @@ const summaryLines = (verdict) => {
         .map((story) => `  ${failedSentence(story)}`),
       ...journey.stories
         .filter((story) => story.outcome === 'capped')
-        .map((story) => `  ${cappedSentence(story)}`),
-      ...journey.stories
-        .filter((story) => story.pins)
-        .map((story) => `  '${story.name}': ${story.pins}`)
+        .map((story) => `  ${cappedSentence(story)}`)
     ]
   })
 }

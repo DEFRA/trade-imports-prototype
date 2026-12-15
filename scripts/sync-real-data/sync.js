@@ -1,13 +1,10 @@
 const fs = require('fs')
 const path = require('path')
-const { headOf } = require('../../app/lib/real-journeys/git-remote')
 const {
-  chooseOverlayPin
-} = require('../../app/lib/real-journeys/overlay-command')
-const {
-  frontendOf,
-  keptExampleNotificationOf
-} = require('../../app/lib/real-journeys/registry')
+  headOf,
+  mainHasFile
+} = require('../../app/lib/real-journeys/git-remote')
+const { frontendOf } = require('../../app/lib/real-journeys/registry')
 const { filesUnder, readAtCommit } = require('./read-commit')
 
 const DATA_ROOT = path.join(__dirname, '..', '..', 'app', 'data')
@@ -119,6 +116,21 @@ const applyParts = ({
   writeRecord(outRoot, frontendKey, record)
 }
 
+const chooseCommitToRead = ({ cloneUrl, set }) => {
+  if (set.branch && !mainHasFile(cloneUrl, set.flow)) {
+    return {
+      pin: headOf(cloneUrl, set.branch),
+      source: set.branch,
+      reason: `the set is not on main yet, so it is read at the head of ${set.branch}`
+    }
+  }
+  return {
+    pin: headOf(cloneUrl, 'main'),
+    source: 'main',
+    reason: 'the set is on main, so it is read at the head of main'
+  }
+}
+
 const planFrontend = async (context, frontendKey) => {
   const { cloneUrl, sets } = frontendOf(context.registry, frontendKey)
   const frontendPart = await readFrontendPart(
@@ -128,7 +140,7 @@ const planFrontend = async (context, frontendKey) => {
   )
   const setParts = []
   for (const setId of Object.keys(sets)) {
-    const choice = chooseOverlayPin({ cloneUrl, set: sets[setId] })
+    const choice = chooseCommitToRead({ cloneUrl, set: sets[setId] })
     if (choice.source !== 'main') {
       context.print(
         `${setId}: read at ${choice.pin} from ${choice.source}. ${choice.reason}`
@@ -158,27 +170,6 @@ const syncAll = async (options) => {
   }
   for (const plan of plans) {
     applyParts({ outRoot: context.outRoot, ...plan })
-  }
-}
-
-const syncOneSet = async ({ frontendKey, setId, choice, ...options }) => {
-  const context = withDefaults(options)
-  try {
-    const setPart = await readSetPart(context, frontendKey, setId, choice)
-    const frontendPart =
-      choice.source === 'main'
-        ? await readFrontendPart(context, frontendKey, choice.pin)
-        : undefined
-    applyParts({
-      outRoot: context.outRoot,
-      frontendKey,
-      cloneUrl: frontendOf(context.registry, frontendKey).cloneUrl,
-      frontendPart,
-      setParts: [{ setId, part: setPart }]
-    })
-    return { synced: true }
-  } catch (failure) {
-    return { synced: false, failure }
   }
 }
 
@@ -234,19 +225,6 @@ const checkSync = async (options) => {
   return differences
 }
 
-const exampleNotificationFileOf = ({
-  registry,
-  frontendKey,
-  setId,
-  outRoot = DATA_ROOT
-}) => {
-  const synced = readRecord(outRoot, frontendKey)?.sets?.[setId]
-    ?.exampleNotification
-  return synced
-    ? path.join(frontendDirOf(outRoot, frontendKey), setId, synced)
-    : keptExampleNotificationOf(registry, frontendKey, setId)
-}
-
 const commitsRead = (outRoot, registry) =>
   Object.keys(registry.frontends).flatMap((frontendKey) => {
     const record = readRecord(outRoot, frontendKey)
@@ -264,9 +242,8 @@ module.exports = {
   DATA_ROOT,
   RECORD_FILE,
   syncAll,
-  syncOneSet,
   checkSync,
   readRecord,
-  exampleNotificationFileOf,
+  chooseCommitToRead,
   commitsRead
 }

@@ -9,16 +9,6 @@ const {
   loadJourney,
   journeyScenarios
 } = require('../../app/lib/journey-engine')
-const { listOverlays } = require('../../app/lib/real-journeys/manifest')
-const {
-  readRegistry,
-  smokeOf
-} = require('../../app/lib/real-journeys/registry')
-const {
-  exampleNotificationFileOf,
-  readRecord,
-  DATA_ROOT
-} = require('../sync-real-data/sync')
 
 const HEROKU_RECORD = path.join(__dirname, '..', '..', 'heroku.json')
 const HEROKU_JOURNEY_ID = 'heroku'
@@ -101,48 +91,16 @@ const herokuJourney = (heroku) => ({
   ]
 })
 
-const baseStories = (overlay) => {
-  if (overlay.unreadable) {
-    return [unreadable('Example notification', overlay.unreadable)]
-  }
-  return [
-    ...overlay.scenarios.map((scenario) => ({
-      kind: 'base',
-      name: scenario.name,
-      overlayId: overlay.id,
-      setId: overlay.set,
-      scenario,
-      pins: { overlay: overlay.pin, example: overlay.exampleCommit }
-    })),
-    ...(overlay.smokeFile
-      ? [
-          {
-            kind: 'smoke',
-            name: 'The real journey smoke',
-            overlayId: overlay.id,
-            setId: overlay.set,
-            specFile: overlay.smokeFile
-          }
-        ]
-      : [])
-  ]
-}
-
 const wanted = (only, id) => only.length === 0 || only.includes(id)
 
-const buildPlan = ({ journeys, heroku, overlays, only = [] }) =>
+const buildPlan = ({ journeys, heroku, only = [] }) =>
   [
     ...journeys.map((journey) => ({
       id: journey.id,
       title: journey.title,
       stories: contentStories(journey)
     })),
-    ...(heroku ? [herokuJourney(heroku)] : []),
-    ...overlays.map((overlay) => ({
-      id: overlay.id,
-      title: overlay.title,
-      stories: baseStories(overlay)
-    }))
+    ...(heroku ? [herokuJourney(heroku)] : [])
   ]
     .filter((journey) => wanted(only, journey.id))
     .map((journey) =>
@@ -178,19 +136,6 @@ const readHandoffPlan = ({ journeyId, date }) =>
 
 const unknownJourneys = (plan, only) =>
   only.filter((id) => !plan.some((journey) => journey.id === id))
-
-const scenariosOfExample = (example) => {
-  if (example.values) {
-    return [
-      { name: 'The example notification', answers: example.values, steps: [] }
-    ]
-  }
-  return Object.entries(example).map(([key, scenario]) => ({
-    name: scenario.useCase ?? key,
-    answers: Object.assign({}, ...scenario.steps.map((step) => step.fields)),
-    steps: scenario.steps
-  }))
-}
 
 const readContentJourney = (card) => {
   if (card.error) {
@@ -237,54 +182,10 @@ const readHeroku = () => {
   }
 }
 
-const readOverlay = (registry, overlay) => {
-  const title = overlay.id
-  if (overlay.error) {
-    return { id: overlay.id, title, unreadable: overlay.error }
-  }
-  const file = exampleNotificationFileOf({
-    registry,
-    frontendKey: overlay.frontend,
-    setId: overlay.set
-  })
-  if (!file) {
-    return {
-      id: overlay.id,
-      title,
-      unreadable: `${overlay.set} has no example notification: its record in app/data names none and the registry keeps none.`
-    }
-  }
-  try {
-    return {
-      id: overlay.id,
-      title,
-      set: overlay.set,
-      pin: overlay.pin,
-      exampleCommit: readRecord(DATA_ROOT, overlay.frontend)?.sets?.[
-        overlay.set
-      ]?.commit,
-      scenarios: scenariosOfExample(JSON.parse(fs.readFileSync(file, 'utf8'))),
-      smokeFile: smokeOf(registry, overlay.frontend, overlay.set)
-    }
-  } catch (error) {
-    return {
-      id: overlay.id,
-      title,
-      unreadable: `${overlay.set}'s example notification could not be read: ${error.message}`
-    }
-  }
-}
-
-const readOverlays = () => {
-  const registry = readRegistry()
-  return listOverlays(registry).map((overlay) => readOverlay(registry, overlay))
-}
-
 const readPlan = ({ only = [] } = {}) =>
   buildPlan({
     journeys: readContentJourneys(),
     heroku: readHeroku(),
-    overlays: readOverlays(),
     only
   })
 
@@ -300,7 +201,6 @@ module.exports = {
   buildHandoffPlan,
   readHandoffPlan,
   unknownJourneys,
-  scenariosOfExample,
   readContentJourneys,
   readPlan,
   onlyFromEnv,

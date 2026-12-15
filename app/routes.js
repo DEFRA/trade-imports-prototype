@@ -8,12 +8,9 @@ const govukPrototypeKit = require('govuk-prototype-kit')
 const router = govukPrototypeKit.requests.setupRouter()
 const { JOURNEYS, setMountedIds } = require('./config/shared/journeys')
 const { createJourneyRouter, watchContent } = require('./lib/journey-engine')
-const { createPassThrough } = require('./lib/real-journeys/pass-through')
-const { runningOverlays } = require('./lib/real-journeys/runtime-record')
 
 const indexRoutes = require('./routes/index.js')
 const toolsRoutes = require('./routes/tools.js')
-const realJourneysRoutes = require('./routes/real-journeys.js')
 const handoffsRoutes = require('./routes/handoffs.js')
 const researchRoutes = require('./routes/research.js')
 const vendorRoutes = require('./routes/vendor.js')
@@ -32,11 +29,8 @@ router.use((req, res, next) => {
 router.use('/', researchRoutes)
 router.use('/', indexRoutes)
 router.use('/', toolsRoutes)
-router.use('/', realJourneysRoutes)
 router.use('/', vendorRoutes)
 router.use('/', walkthroughsRoutes)
-
-router.use('/', createPassThrough(runningOverlays))
 
 const mounted = []
 

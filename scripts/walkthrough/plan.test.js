@@ -4,7 +4,6 @@ const {
   buildPlan,
   buildHandoffPlan,
   readContentJourneys,
-  scenariosOfExample,
   slugOf,
   unknownJourneys
 } = require('./plan')
@@ -51,27 +50,13 @@ const contentJourney = {
   scenarios: [scenarioPage]
 }
 
-const plantsOverlay = {
-  id: 'high-risk-plants',
-  title: 'high-risk-plants',
-  set: 'high-risk-plants',
-  pin: 'a'.repeat(40),
-  exampleCommit: 'b'.repeat(40),
-  scenarios: [
-    { name: 'Spruce from Germany', answers: {}, steps: [] },
-    { name: 'Seed potatoes', answers: {}, steps: [] }
-  ],
-  smokeFile: 'fit/journey-smoke.fit.spec.js'
-}
-
 const heroku = {
   version: 'release-2',
   basePath: '/release-2',
   startPath: 'start-here'
 }
 
-const planOf = (inputs) =>
-  buildPlan({ journeys: [], heroku: null, overlays: [], ...inputs })
+const planOf = (inputs) => buildPlan({ journeys: [], heroku: null, ...inputs })
 
 describe('the story of a handoff', () => {
   it('walks the journey from its start page in the frozen copy of that date', () => {
@@ -206,68 +191,14 @@ describe('the story of the latest Heroku version', () => {
   })
 })
 
-describe('the stories of a set on the base', () => {
-  it('has one story for each scenario of the example notification and one for the smoke', () => {
-    const [journey] = planOf({ overlays: [plantsOverlay] })
-
-    expect(journey.stories.map(({ kind, name }) => [kind, name])).toEqual([
-      ['base', 'Spruce from Germany'],
-      ['base', 'Seed potatoes'],
-      ['smoke', 'The real journey smoke']
-    ])
-  })
-
-  it('has no smoke story for a set with no smoke file', () => {
-    const [journey] = planOf({
-      overlays: [{ ...plantsOverlay, smokeFile: undefined }]
-    })
-
-    expect(journey.stories.map(({ kind }) => kind)).toEqual(['base', 'base'])
-  })
-
-  it('records the pin of the overlay and the commit the example was read at', () => {
-    const [journey] = planOf({ overlays: [plantsOverlay] })
-
-    expect(journey.stories[0].pins).toEqual({
-      overlay: 'a'.repeat(40),
-      example: 'b'.repeat(40)
-    })
-  })
-
-  it('fails with the reason when the example notification cannot be read', () => {
-    const [journey] = planOf({
-      overlays: [
-        {
-          id: 'germinal-products',
-          title: 'germinal-products',
-          unreadable: 'no example notification'
-        }
-      ]
-    })
-
-    expect(journey.stories).toEqual([
-      expect.objectContaining({
-        kind: 'unreadable',
-        reason: 'no example notification'
-      })
-    ])
-  })
-})
-
 describe('the journeys of a plan', () => {
-  it('come in the order of the homepage sections, then Heroku, then the sets on the base', () => {
+  it('come in the order of the homepage sections, then Heroku', () => {
     const plan = planOf({
       journeys: [contentJourney, { ...contentJourney, id: 'k' }],
-      heroku,
-      overlays: [plantsOverlay]
+      heroku
     })
 
-    expect(plan.map((journey) => journey.id)).toEqual([
-      'j',
-      'k',
-      'heroku',
-      'high-risk-plants'
-    ])
+    expect(plan.map((journey) => journey.id)).toEqual(['j', 'k', 'heroku'])
   })
 
   it('read from the repository, follow the homepage sections', () => {
@@ -295,25 +226,6 @@ describe('the journeys of a plan', () => {
     const plan = planOf({ journeys: [contentJourney] })
 
     expect(unknownJourneys(plan, ['j', 'nope'])).toEqual(['nope'])
-  })
-})
-
-describe('the scenarios of an example notification', () => {
-  it('is one scenario when the example holds one set of values', () => {
-    expect(scenariosOfExample({ values: { a: 1 } })).toEqual([
-      { name: 'The example notification', answers: { a: 1 }, steps: [] }
-    ])
-  })
-
-  it('is one scenario for each use case, answered by every step merged', () => {
-    const steps = [
-      { slug: 'one', fields: { a: 1 } },
-      { slug: 'two', fields: { b: 2 } }
-    ]
-
-    expect(
-      scenariosOfExample({ seeds: { useCase: 'Seed potatoes', steps } })
-    ).toEqual([{ name: 'Seed potatoes', answers: { a: 1, b: 2 }, steps }])
   })
 })
 

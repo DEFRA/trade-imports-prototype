@@ -6,7 +6,7 @@ const { isUnder } = require('./source-map')
 
 const PROTOTYPE_ROUTE_FILES = ['index', 'tools', 'research', 'vendor']
 
-const clashesOf = ({ herokuPaths, prototypePaths, setBases, contentPaths }) =>
+const clashesOf = ({ herokuPaths, prototypePaths, contentPaths }) =>
   herokuPaths.flatMap((herokuPath) => [
     ...(prototypePaths.includes(herokuPath)
       ? [
@@ -17,13 +17,6 @@ const clashesOf = ({ herokuPaths, prototypePaths, setBases, contentPaths }) =>
           }
         ]
       : []),
-    ...setBases
-      .filter((base) => isUnder(herokuPath, base))
-      .map((base) => ({
-        path: herokuPath,
-        answeredBy: `the real journey at ${base}`,
-        winner: 'the real journey while it runs, otherwise Heroku'
-      })),
     ...contentPaths
       .filter((entry) => entry.path === herokuPath)
       .map(({ base, answered }) => ({
@@ -109,17 +102,8 @@ const currentClashes = ({ repoRoot }) => {
   const { getJourneys } = require(
     path.join(appDir, 'config', 'shared', 'journeys')
   )
-  const { readRegistry } = require(
-    path.join(appDir, 'lib', 'real-journeys', 'registry')
-  )
-  const { setBaseOf } = require(
-    path.join(appDir, 'lib', 'real-journeys', 'set-base')
-  )
   const routers = heroku.recordOfRouters()
   const rootRouter = routers.find((router) => router.basePath === '/')
-  const setIds = Object.values(readRegistry().frontends).flatMap((frontend) =>
-    Object.keys(frontend.sets)
-  )
   return clashesOf({
     herokuPaths: [
       ...rootRouter.getPaths,
@@ -134,7 +118,6 @@ const currentClashes = ({ repoRoot }) => {
     prototypePaths: PROTOTYPE_ROUTE_FILES.flatMap((file) =>
       getPathsOfRouter(require(path.join(appDir, 'routes', `${file}.js`)))
     ),
-    setBases: setIds.map(setBaseOf),
     contentPaths: getJourneys()
       .filter((journey) => journey.source === 'content' && !journey.error)
       .flatMap((journey) => contentPathsOf({ appDir, journey, routers }))

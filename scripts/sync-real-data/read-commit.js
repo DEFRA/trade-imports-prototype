@@ -68,7 +68,7 @@ const readAtCommit = async ({
   try {
     const bareRepo = await atStep('fetch', subject, () =>
       fetchPin({
-        bareRepo: bareRepoOf(cacheRoot, { frontend: frontendKey }),
+        bareRepo: bareRepoOf(cacheRoot, frontendKey),
         cloneUrl,
         commit
       })

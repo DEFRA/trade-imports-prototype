@@ -115,7 +115,7 @@ const startConvertedApp = async (contentDir) => {
       }
     }
   })
-  const app = await startKitLikeApp(undefined, {
+  const app = await startKitLikeApp({
     mount(kit) {
       kit.engine('html', (file, options, done) =>
         done(null, JSON.stringify(shownOf(options)))

@@ -3,12 +3,7 @@ import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 const { trackTempDirs } = require('../../test-support/content-folder')
-const {
-  HANDOFF_FILE,
-  LEDGER_FILE,
-  PROTOTYPE_ONLY_FILE,
-  writeHandoffRecord
-} = require('./handoff-record')
+const { HANDOFF_FILE, writeHandoffRecord } = require('./handoff-record')
 
 const { tempDir, removeAll } = trackTempDirs()
 
@@ -18,8 +13,7 @@ const handoff = {
   tag: 'handoff/a-journey/2026-10-23',
   tagCommit: 'abc',
   journeyId: 'a-journey',
-  date: '2026-10-23',
-  set: 'a-set'
+  date: '2026-10-23'
 }
 
 const handedOver = [
@@ -58,39 +52,11 @@ describe('the handoff record', () => {
     })
   })
 
-  it('writes the ledger and the prototype-only list it is given', () => {
-    const traceFolder = tempDir('trace-set')
-    const ledger = [{ kind: 'refused-answer', page: 'origin', count: 2 }]
-    const prototypeOnly = {
-      notBuiltYet: [{ kind: 'answer', pageId: 'origin', name: 'extra' }],
-      builtDifferently: []
-    }
-
-    writeHandoffRecord({
-      traceFolder,
-      handoff,
-      handedOver,
-      ledger,
-      prototypeOnly
-    })
-
-    expect({
-      ledger: readJson(traceFolder, LEDGER_FILE),
-      prototypeOnly: readJson(traceFolder, PROTOTYPE_ONLY_FILE)
-    }).toEqual({ ledger, prototypeOnly })
-  })
-
-  it('writes an empty ledger and an empty prototype-only list when the set has none', () => {
+  it('leaves handoff.json as the only file in the trace folder', () => {
     const traceFolder = tempDir('trace-set')
 
     writeHandoffRecord({ traceFolder, handoff, handedOver })
 
-    expect({
-      ledger: readJson(traceFolder, LEDGER_FILE),
-      prototypeOnly: readJson(traceFolder, PROTOTYPE_ONLY_FILE)
-    }).toEqual({
-      ledger: [],
-      prototypeOnly: { notBuiltYet: [], builtDifferently: [] }
-    })
+    expect(fs.readdirSync(traceFolder)).toEqual([HANDOFF_FILE])
   })
 })
