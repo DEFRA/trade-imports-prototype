@@ -609,6 +609,12 @@ What happens next:
 
 Developers looking for what to build can search the content for `handoff:`.
 
+## Taking a real journey as a snapshot
+
+`tim prototype snapshot <journey> --at <commit>`, or the Take a snapshot page under tools, writes a real journey at a commit as an ordinary content journey in `content/<journey>/`. Change it like any other: nothing in it is read-only.
+
+`snapshots/<journey>/snapshot.json` holds where it came from. The page cards on the journey's tools page show "Not seen rendered" for a page the real tests never reach, and "Real rule not modelled" for a real rule the engine cannot say. "Not read from source" marks a field whose name, label or options the real template builds in code, so the page is written as a custom page that shows what could be read.
+
 ## Adding a new journey
 
 1. Copy `content/apply-juggling-licence/` to `content/<id>/` (the id becomes the URL, `/<id>/...`) and change `id`, `name` and `serviceName` at the top of `journey.yaml`. Delete the pages you do not need from `pages/` and from `journey.yaml`, and take out the `handoff:` dates. The example's hooks (the reference number made on check your answers) live in `app/lib/apply-juggling-licence/hooks.js`: copy that to `app/lib/<id>/hooks.js` too if you keep the page.

@@ -65,4 +65,4 @@ An uncommitted edit counts by its content, so an edit put back is not a change. 
 
 ## Why a trace, not a checkout of the tag
 
-The frozen copy is already served from a snapshot of the tag, so the dated frozen URLs are literally what was walked. A checkout of the tag would need a second working copy.
+The frozen copy of the tag is already served, so the dated frozen URLs are literally what was walked. A checkout of the tag would need a second working copy.

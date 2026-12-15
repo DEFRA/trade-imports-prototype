@@ -7,7 +7,7 @@ const {
   journeyHandoffs,
   loadFrozenJourney,
   resolveHandoffCommit,
-  snapshotDir
+  frozenCopyDir
 } = require('../../app/lib/journey-engine')
 const { gotoTools, hasJourney } = require('./helpers/journey')
 
@@ -134,16 +134,19 @@ test.describe('frozen copy of a handoff', () => {
     await expect(page.locator('.app-frozen-banner')).toBeVisible()
   })
 
-  test('the snapshot is the file at the handoff commit', () => {
-    const dir = snapshotDir(frozen.stampCommit)
+  test('the frozen copy is the file at the handoff commit', () => {
+    const dir = frozenCopyDir(frozen.stampCommit)
     expect(dir).toBeTruthy()
-    const snapshot = fs.readFileSync(path.join(dir, frozen.contentFile), 'utf8')
+    const frozenCopy = fs.readFileSync(
+      path.join(dir, frozen.contentFile),
+      'utf8'
+    )
     const committed = execFileSync(
       'git',
       ['show', `${frozen.stampCommit}:${frozen.contentFile}`],
       { cwd: repoRoot, encoding: 'utf8' }
     )
-    expect(snapshot).toBe(committed)
+    expect(frozenCopy).toBe(committed)
   })
 
   test('the mount root goes to the frozen start page', async ({ page }) => {

@@ -13,7 +13,7 @@ const LABELS = {
   ready: 'Ready for development',
   changed: 'Changed since handoff'
 }
-const SNAPSHOT_MS = 10 * 1000
+const GIT_READ_MS = 10 * 1000
 const GIT_OPTIONS = {
   cwd: REPO_ROOT,
   encoding: 'utf8',
@@ -150,7 +150,7 @@ function handoffLine(yamlText, pageId) {
   return entry && entry.handoffAt !== -1 ? entry.handoffAt + 1 : null
 }
 
-let snapshot = null
+let cachedGitState = null
 let refreshing = null
 let refreshAgain = false
 
@@ -245,7 +245,7 @@ function* readBlobsAt(commits, files) {
   return blobs
 }
 
-function* readSnapshot() {
+function* readGitState() {
   let ids = []
   try {
     ids = fs.readdirSync(CONTENT_DIR).sort()
@@ -425,9 +425,9 @@ function refreshHistory() {
     do {
       refreshAgain = false
       try {
-        snapshot = await runAsync(readSnapshot())
+        cachedGitState = await runAsync(readGitState())
       } catch (error) {
-        console.warn('Handoff history: git snapshot failed', error)
+        console.warn('Handoff history: git read failed', error)
       }
     } while (refreshAgain)
     refreshing = null
@@ -435,27 +435,27 @@ function refreshHistory() {
   return refreshing
 }
 
-function currentSnapshot() {
-  if (!snapshot) {
-    snapshot = runSync(readSnapshot())
-  } else if (!refreshing && Date.now() - snapshot.at > SNAPSHOT_MS) {
+function currentGitState() {
+  if (!cachedGitState) {
+    cachedGitState = runSync(readGitState())
+  } else if (!refreshing && Date.now() - cachedGitState.at > GIT_READ_MS) {
     refreshHistory()
   }
-  return snapshot
+  return cachedGitState
 }
 
-function snapshotHistory(journey, page, snap) {
+function historyFromGitState(journey, page, gitState) {
   const file = gitPath(page.contentFile)
-  const lines = snap.blamed.get(journey.id) || []
+  const lines = gitState.blamed.get(journey.id) || []
   const yamlText = lines.map((line) => (line ? line.text : '')).join('\n')
   const line = handoffLine(yamlText, page.id)
   const stamp = line ? lines[line - 1] : null
   const stampCommit = stamp && !isZeroCommit(stamp.commit) ? stamp.commit : null
-  const uncommitted = snap.uncommitted.has(file)
+  const uncommitted = gitState.uncommitted.has(file)
   const changed =
     stampCommit !== null &&
     pageChangedSinceHandoff({
-      snap,
+      gitState,
       stampCommit,
       pageFile: file,
       pageId: page.id,
@@ -465,7 +465,7 @@ function snapshotHistory(journey, page, snap) {
   return {
     stampedAt: stampCommit ? stamp.at : null,
     stampCommit,
-    lastChanged: snap.lastChanged.get(file) || null,
+    lastChanged: gitState.lastChanged.get(file) || null,
     changed,
     uncommitted,
     source: 'git'
@@ -534,10 +534,14 @@ function history(journey, page, options) {
     return { ...manifest.pages[key], source: 'manifest' }
   }
   if (options.exec) {
-    return snapshotHistory(journey, page, runSync(readSnapshot(), options.exec))
+    return historyFromGitState(
+      journey,
+      page,
+      runSync(readGitState(), options.exec)
+    )
   }
   if (hasGit()) {
-    return snapshotHistory(journey, page, currentSnapshot())
+    return historyFromGitState(journey, page, currentGitState())
   }
   return {
     stampedAt: null,
@@ -621,32 +625,33 @@ function newestModifiedOn(files) {
   return newest ? localDate(new Date(newest)) : null
 }
 
-function uncommittedJourneyDate(journeyId, snap) {
-  const uncommitted = [...snap.uncommitted].filter(
+function uncommittedJourneyDate(journeyId, gitState) {
+  const uncommitted = [...gitState.uncommitted].filter(
     (file) => journeyFolderOwner(file) === journeyId
   )
   if (uncommitted.length) {
     return newestModifiedOn(uncommitted)
   }
-  if (!snap.journeyUpdated.has(journeyId)) {
+  if (!gitState.journeyUpdated.has(journeyId)) {
     return newestModifiedOn(journeyFolderFiles(journeyId))
   }
   return null
 }
 
-function committedJourneyDate(journeyId, snap) {
-  const date = snap.journeyUpdated.get(journeyId)
+function committedJourneyDate(journeyId, gitState) {
+  const date = gitState.journeyUpdated.get(journeyId)
   return date ? date.slice(0, 10) : null
 }
 
 function journeyUpdatedOn(journeyId, options = {}) {
-  let snap = null
+  let gitState = null
   if (options.exec) {
-    snap = runSync(readSnapshot(), options.exec)
+    gitState = runSync(readGitState(), options.exec)
   } else if (hasGit()) {
-    snap = currentSnapshot()
+    gitState = currentGitState()
   }
-  const uncommittedDate = snap && uncommittedJourneyDate(journeyId, snap)
+  const uncommittedDate =
+    gitState && uncommittedJourneyDate(journeyId, gitState)
   if (uncommittedDate) {
     return uncommittedDate
   }
@@ -655,17 +660,17 @@ function journeyUpdatedOn(journeyId, options = {}) {
   if (recorded) {
     return recorded.updatedOn
   }
-  return snap && committedJourneyDate(journeyId, snap)
+  return gitState && committedJourneyDate(journeyId, gitState)
 }
 
 function collectHistory(journeys) {
-  const snap = runSync(readSnapshot())
+  const gitState = runSync(readGitState())
   const pages = {}
   const journeyDates = {}
   for (const journey of journeys) {
     const date =
-      uncommittedJourneyDate(journey.id, snap) ||
-      committedJourneyDate(journey.id, snap)
+      uncommittedJourneyDate(journey.id, gitState) ||
+      committedJourneyDate(journey.id, gitState)
     if (date) {
       journeyDates[journey.id] = { updatedOn: date }
     }
@@ -676,7 +681,7 @@ function collectHistory(journeys) {
         continue
       }
       const { stampedAt, stampCommit, lastChanged, changed, uncommitted } =
-        snapshotHistory(journey, page, snap)
+        historyFromGitState(journey, page, gitState)
       pages[`${journey.id}/${page.id}`] = {
         on: page.handoff,
         stampedAt,

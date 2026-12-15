@@ -4,7 +4,7 @@
 // each page from its own most recent handoff; /handoffs/<journey>/<date>/<page>
 // pins the whole journey to one handoff's commit.
 //
-// Serves the journey from the snapshot (see app/lib/journey-engine/snapshots.js)
+// Serves the journey from its frozen copy
 // with the same dispatcher as the live journey, so Back, Continue and Change
 // links all stay inside the copy.
 //

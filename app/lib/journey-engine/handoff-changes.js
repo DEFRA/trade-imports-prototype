@@ -30,24 +30,32 @@ const ruleEntryOf = ({ yamlText, journeyId, pageId, commit }) => {
   }
 }
 
-const contentNow = (snap, file) => {
-  if (!snap.uncommitted.has(file)) {
-    return snap.blobs.get(`HEAD:${file}`)
+const contentNow = (gitState, file) => {
+  if (!gitState.uncommitted.has(file)) {
+    return gitState.blobs.get(`HEAD:${file}`)
   }
-  return snap.workingBlobs.get(file)
+  return gitState.workingBlobs.get(file)
 }
 
-const copyChanged = ({ snap, stampCommit, pageFile }) =>
-  snap.files
+const copyChanged = ({ gitState, stampCommit, pageFile }) =>
+  gitState.files
     .filter(copyFamilyOf(pageFile))
     .some(
       (file) =>
-        snap.blobs.get(`${stampCommit}:${file}`) !== contentNow(snap, file)
+        gitState.blobs.get(`${stampCommit}:${file}`) !==
+        contentNow(gitState, file)
     )
 
-const rulesChanged = ({ snap, stampCommit, journeyId, pageId, yamlText }) => {
+const rulesChanged = ({
+  gitState,
+  stampCommit,
+  journeyId,
+  pageId,
+  yamlText
+}) => {
   const then = ruleEntryOf({
-    yamlText: snap.stampYaml.get(stampYamlKey(stampCommit, journeyId)) ?? '',
+    yamlText:
+      gitState.stampYaml.get(stampYamlKey(stampCommit, journeyId)) ?? '',
     journeyId,
     pageId,
     commit: stampCommit

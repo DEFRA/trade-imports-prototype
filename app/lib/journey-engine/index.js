@@ -52,10 +52,11 @@ const {
 const {
   loadFrozenJourney,
   resolveHandoffCommit,
-  extractSnapshot,
-  snapshotDir,
+  extractFrozenCopy,
+  frozenCopyDir,
   MOUNT: HANDOFFS_MOUNT
-} = require('./snapshots')
+} = require('./frozen-copies')
+const { pageSnapshotMarks } = require('./snapshot-record')
 const { evaluate, firstMatch, describeCondition } = require('./expressions')
 
 module.exports = {
@@ -103,9 +104,10 @@ module.exports = {
   LATEST,
   loadFrozenJourney,
   resolveHandoffCommit,
-  extractSnapshot,
-  snapshotDir,
+  extractFrozenCopy,
+  frozenCopyDir,
   HANDOFFS_MOUNT,
+  pageSnapshotMarks,
   evaluate,
   firstMatch,
   describeCondition

@@ -29,7 +29,8 @@ const {
   setHandoff,
   committedHandoff,
   today,
-  againNote
+  againNote,
+  pageSnapshotMarks
 } = require('../lib/journey-engine')
 const { withHandoffState } = require('../lib/journey-engine/handoff-state')
 const { getFamilies } = require('../config/shared/journeys')
@@ -65,7 +66,8 @@ function pageView(page, journey, via) {
     shared: page.shared,
     contentFile: page.contentFile,
     handoff: pageHandoff(journey, page),
-    handoffMark: handoffMark(journey, page)
+    handoffMark: handoffMark(journey, page),
+    snapshotMarks: pageSnapshotMarks(journey.id, page.id)
   }
 }
 

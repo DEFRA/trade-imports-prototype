@@ -3,13 +3,13 @@
 /**
  * Extracts content/ at every handoff commit into app/data/handoffs/<commit>,
  * so the deployed prototype (no .git folder) can serve the frozen copies at
- * /handoffs/<journey>/<date>/... (app/lib/journey-engine/snapshots.js).
+ * /handoffs/<journey>/<date>/....
  *
  * Reads the commits from app/data/content-history.json, so run
  * `npm run handoff:manifest` first. Idempotent: commits already extracted
  * are left alone.
  *
- *   npm run handoff:snapshots
+ *   npm run handoff:frozen-copies
  */
 
 const fs = require('fs')
@@ -17,8 +17,8 @@ const path = require('path')
 const { MANIFEST_FILE } = require('../app/lib/journey-engine/history')
 const {
   BAKED_ROOT,
-  extractSnapshot
-} = require('../app/lib/journey-engine/snapshots')
+  extractFrozenCopy
+} = require('../app/lib/journey-engine/frozen-copies')
 
 let manifest
 try {
@@ -41,14 +41,14 @@ for (const commit of Object.values(manifest.tags || {})) {
 }
 
 if (commits.size === 0) {
-  console.log('No handoffs to snapshot')
+  console.log('No handoffs to extract')
   process.exit(0)
 }
 
 for (const commit of commits) {
-  const dir = extractSnapshot(commit, BAKED_ROOT)
+  const dir = extractFrozenCopy(commit, BAKED_ROOT)
   console.log(`${commit.slice(0, 7)}  ${path.relative(process.cwd(), dir)}`)
 }
 console.log(
-  `${commits.size} snapshot${commits.size === 1 ? '' : 's'} in ${path.relative(process.cwd(), BAKED_ROOT)}`
+  `${commits.size} frozen cop${commits.size === 1 ? 'y' : 'ies'} in ${path.relative(process.cwd(), BAKED_ROOT)}`
 )

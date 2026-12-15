@@ -12,7 +12,7 @@
  *
  * Both sources are re-read on demand (cheap, mtime-cached), so edits to
  * either YAML show on the homepage without a restart. `JOURNEYS` is the
- * snapshot taken at boot, which is what routing needs.
+ * read of the files taken at boot, which is what routing needs.
  *
  * It also owns the homepage's sections: each status has a tag (its text and
  * colour) and a section, and `groupJourneysIntoSections` puts the cards in
@@ -241,7 +241,7 @@ function contentJourney(id) {
               count: handoffs.length,
               changed: handoffs.filter((page) => page.changed).length,
               // The journey in handoff mode (every page from its newest
-              // handoff, see snapshots.js), once a stamp is committed
+              // handoff), once a stamp is committed
               url: handoffs.some((page) => page.frozenUrl)
                 ? `/handoffs/${id}/latest?preview=1`
                 : null

@@ -258,6 +258,31 @@
             <p class="wall-card__mark-status" aria-live="polite"></p>
           </div>
           {% endif %}
+          {% if page.snapshotMarks %}
+          {% set marks = page.snapshotMarks %}
+          <div class="wall-card__snapshot-marks">
+            {% if marks.notSeenRendered %}
+            <p class="wall-card__mark-title">Not seen rendered</p>
+            <p class="wall-card__mark-text">No test of the real frontend reached this page, so it was written from source only.</p>
+            {% endif %}
+            {% if marks.notReadFromSource.length %}
+            <p class="wall-card__mark-title">Not read from source</p>
+            <ul class="govuk-list govuk-list--bullet">
+              {% for item in marks.notReadFromSource %}
+              <li>{{ item.field or "A field" }}: {{ item.parts | join(", ") }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+            {% if marks.rulesNotModelled.length %}
+            <p class="wall-card__mark-title">Real rule not modelled</p>
+            <ul class="govuk-list govuk-list--bullet">
+              {% for rule in marks.rulesNotModelled %}
+              <li>{{ rule.message }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+          {% endif %}
           <p class="wall-card__file" title="{{ page.contentFile }}">{% if page.shared %}{{ page.contentFile | replace("content/", "") }}{% else %}{{ page.id }}.md{% endif %}</p>
         </div>
       </details>

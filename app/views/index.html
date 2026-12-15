@@ -18,6 +18,12 @@
       Each card is a user journey in this prototype. Select a journey to start it,
       or open its tools page to see the flow and every screen at once.
     </p>
+
+    {% if canTakeSnapshots %}
+    <p class="govuk-body">
+      <a class="govuk-link" href="/tools/snapshot">Take a snapshot of a real journey</a>
+    </p>
+    {% endif %}
   </div>
 </div>
 

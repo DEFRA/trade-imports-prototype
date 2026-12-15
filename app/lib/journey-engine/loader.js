@@ -1020,7 +1020,7 @@ function validateEmailBackLinks(journey, problems) {
 
 /**
  * Load (and cache) a journey definition. `options.contentDir` reads the
- * journey from another folder laid out like content/ (a handoff snapshot)
+ * journey from another folder laid out like content/ (a frozen copy)
  * and `options.basePath` mounts it somewhere other than its own path; both
  * are left out for the live journey.
  */
@@ -1138,7 +1138,7 @@ function resolveFrozenSummaryPath(target) {
   if (!match || !getJourneyIds().includes(match[1])) {
     return null
   }
-  const { loadFrozenJourney } = require('./snapshots')
+  const { loadFrozenJourney } = require('./frozen-copies')
   const [, journeyId, date, pageId] = match
   const { journey } = loadFrozenJourney(journeyId, date, { pageId })
   if (journey && journey.byId.has(pageId)) {

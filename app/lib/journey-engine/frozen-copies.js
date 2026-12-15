@@ -2,22 +2,15 @@
 /**
  * Journey engine: frozen copies of handoffs
  *
- * A page handed to development (`handoff: <date>` in journey.yaml, see
- * history.js) gets a URL that keeps showing the copy as handed over however
- * much the live page moves afterwards:
+ * A frozen copy is the content/ folder as it was at the commit that wrote a
+ * page's handoff line, extracted with `git archive` into a folder laid out
+ * like the repository (<frozen copy>/content/<journey>/...) and mounted at
+ * /handoffs/<journey>/<date>/<page>. Only the content (copy, options, errors,
+ * flow) is frozen; templates, hooks and the engine are today's.
  *
- *   /handoffs/<journey>/<date>/<page>
- *
- * The copy comes from a snapshot of content/ at the commit that wrote the
- * handoff line, extracted with `git archive` into a folder laid out like
- * the repository (<snapshot>/content/<journey>/...), which the loader reads
- * like content/ itself. Templates, hooks and the engine are today's; only
- * the content (copy, options, errors, flow) is frozen.
- *
- * Locally the snapshot is extracted on demand into .tmp/handoffs/<commit>.
- * The deployed prototype has no .git folder, so scripts/handoff-snapshots.js
- * extracts every commit the manifest names into app/data/handoffs/<commit>
- * at build time, which is looked up first.
+ * A frozen copy is looked up first in app/data/handoffs/<commit> (baked at
+ * build time, for a deployment with no .git folder), then extracted on demand
+ * into .tmp/handoffs/<commit>.
  */
 
 const fs = require('fs')
@@ -46,10 +39,10 @@ function basePathFor(journeyId, on) {
 }
 
 /**
- * The folder holding a commit's snapshot (it contains content/), looking in
+ * The folder holding a commit's frozen copy (it contains content/), looking in
  * the baked folder first and then the local cache, or null.
  */
-function snapshotDir(commit) {
+function frozenCopyDir(commit) {
   if (!SHA_RE.test(commit)) {
     return null
   }
@@ -65,10 +58,10 @@ function snapshotDir(commit) {
 /**
  * Extract content/ at `commit` into <root>/<commit>/content with git
  * archive. Written next to its final name and renamed into place, so a
- * request arriving mid-extraction never sees a half-written snapshot.
- * Returns the snapshot folder.
+ * request arriving mid-extraction never sees a half-written frozen copy.
+ * Returns the frozen copy folder.
  */
-function extractSnapshot(commit, root) {
+function extractFrozenCopy(commit, root) {
   if (!SHA_RE.test(commit)) {
     throw new Error(`Not a commit: ${commit}`)
   }
@@ -82,7 +75,7 @@ function extractSnapshot(commit, root) {
     {
       cwd: REPO_ROOT,
       maxBuffer: 64 * 1024 * 1024,
-      stdio: ['ignore', 'pipe', 'ignore']
+      stdio: ['ignore', 'pipe', 'pipe']
     }
   )
   const staging = `${dest}.${process.pid}.${Date.now()}`
@@ -90,7 +83,7 @@ function extractSnapshot(commit, root) {
   try {
     execFileSync('tar', ['-x', '-C', staging], {
       input: archive,
-      stdio: ['pipe', 'ignore', 'ignore']
+      stdio: ['pipe', 'ignore', 'pipe']
     })
     fs.mkdirSync(root, { recursive: true })
     fs.renameSync(staging, dest)
@@ -106,11 +99,11 @@ function extractSnapshot(commit, root) {
 }
 
 /**
- * The snapshot folder for a commit, extracting it locally when git is
+ * The frozen copy folder for a commit, extracting it locally when git is
  * available. Null when it cannot be had (no git and not baked).
  */
-function ensureSnapshot(commit) {
-  const existing = snapshotDir(commit)
+function ensureFrozenCopy(commit) {
+  const existing = frozenCopyDir(commit)
   if (existing) {
     return existing
   }
@@ -118,9 +111,9 @@ function ensureSnapshot(commit) {
     return null
   }
   try {
-    return extractSnapshot(commit, LOCAL_ROOT)
+    return extractFrozenCopy(commit, LOCAL_ROOT)
   } catch (error) {
-    console.warn(`⚠ Could not snapshot ${commit}: ${error.message}`)
+    console.warn(`Could not extract a frozen copy of ${commit}`, error)
     return null
   }
 }
@@ -195,7 +188,7 @@ function loadFrozenJourney(journeyId, date, options = {}) {
   }
   let dir = null
   if (resolved) {
-    dir = ensureSnapshot(resolved.commit)
+    dir = ensureFrozenCopy(resolved.commit)
     if (!dir) {
       return {
         error: `The copy handed over on ${date} (commit ${resolved.commit.slice(0, 7)}) is not available here`,
@@ -248,9 +241,9 @@ module.exports = {
   BAKED_ROOT,
   LOCAL_ROOT,
   basePathFor,
-  snapshotDir,
-  extractSnapshot,
-  ensureSnapshot,
+  frozenCopyDir,
+  extractFrozenCopy,
+  ensureFrozenCopy,
   resolveHandoffCommit,
   loadFrozenJourney
 }

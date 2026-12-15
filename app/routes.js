@@ -18,6 +18,7 @@ const handoffsRoutes = require('./routes/handoffs.js')
 const researchRoutes = require('./routes/research.js')
 const vendorRoutes = require('./routes/vendor.js')
 const walkthroughsRoutes = require('./routes/walkthroughs.js')
+const snapshotToolsRoutes = require('./routes/snapshot-tools.js')
 
 router.use(saveSessionBeforeRedirectAndRender)
 
@@ -36,6 +37,7 @@ router.use('/', indexRoutes)
 router.use('/', toolsRoutes)
 router.use('/', vendorRoutes)
 router.use('/', walkthroughsRoutes)
+router.use('/', snapshotToolsRoutes)
 
 const mounted = []
 
