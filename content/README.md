@@ -574,6 +574,8 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
   Each opens in a new tab unless `newTab: false`. An `href` is a page of this journey (a query string is fine), a path into another journey when it starts with `/`, or a full URL. `?research=false` on any page hides the section for the session (`?research=true` shows it again).
 
 - **Journey-wide research links**: `research:` at the top of `journey.yaml` shows its links on every page, before the page's own.
+
+- **Open research round**: `researchRound: open` at the top of `journey.yaml` marks a round in progress. `tim prototype adopt` refuses a journey with it set, so data pinned for the round does not move. Remove the key when the round closes.
 - **Survey link**: `feedbackUrl:` at the top of `journey.yaml` (or on a page) adds a survey link to the phase banner.
 - **Turn errors off**: the footer link (or `?errors=false`) turns validation off for the session, so a participant can click through without filling anything in. Blank answers are then filled from `preview.data`, so keep the sample answers complete enough for every guard to pass.
 - **Seeing any screen**: `?preview=1` on any page shows it with the sample answers, without walking the journey. A summary page opened this way keeps its sample answers apart from the visitor's own: its Change links, and the pages they lead through, carry on with the sample answers and never change what the visitor gave. `?preview=1&error=1` shows a question page with its `required` error, and `?preview=1&error=<key>` any other error it defines.
@@ -658,7 +660,7 @@ pages:
       - goto: juggling-objects
 ```
 
-Journey keys beside `pages`: `id`, `name`, `serviceName`, `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` layout:
+Journey keys beside `pages`: `id`, `name`, `serviceName`, `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids"), `researchRound` (`open` marks a research round in progress, and `tim prototype adopt` refuses the journey while it is set; see "User research aids") and `header` for the `staff` layout:
 
 ```yaml
 header:

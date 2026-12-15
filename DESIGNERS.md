@@ -58,7 +58,7 @@ Run `tim prototype take <overlay> <page>` with the prototype running to take one
 
 - `placeholders:` in `journey.yaml` names a value to post for a required field your page dropped.
 - A page that drops a field the real journey reads to choose its next page is listed under "Needs a person" on the real journey tools page (`#needs-a-person`) and in the prototype log.
-- `after:` puts a page you added after a real page.
+- `after:` puts a page you added after a real page, or after another new page you added earlier in the journey.
 - `tim` writes `links: []` on a taken custom page. A new custom page you add lists the pages its template links to under `links:`.
 - A taken page keeps the real header, Back link, footer and error messages.
 - Every page in the set's `liveDataPages` (`app/config/real-frontends.json`) is taken this way: the dashboard, the hub (a notification's task list), check answers and the address pickers, for example. Each is taken as a custom page, and its template gets `liveData`:
@@ -71,6 +71,16 @@ Run `tim prototype take <overlay> <page>` with the prototype running to take one
 - Run `tim prototype pin-bump <overlay>` with the prototype running to move to the newest real commit. It keeps your words, lists what changed since you took each page in `overlays/<set>/pin-bump.md`, and offers to let go of or re-take a page the real page now covers. Moving the pin restarts that overlay's real frontend, so its stub notifications are lost.
 - Open `/tools/real-journeys/<set>/ledger` to see what the real service refused, what the prototype answered instead, and what is not built yet or built differently. It cannot see rules the backend, PIMS or IPAFFS would refuse that the stub accepts. The ledger has four lists:
   - **Refused by the real service**: an answer the real frontend would not accept, with its error message, or a page it sent the participant back from.
-  - **Not built yet**: a field, option or new page the real service does not have. Each carries a "needs engineering" check and the requirement ids of the page it sits on. Take it to engineering with those ids.
+  - **Not built yet**: a field, option or new page the real service does not have. Each carries a "needs engineering" check and the requirement ids of its real page: for a taken page, that page; for a new page, the real page at the head of its chain of new pages. Take it to engineering with those ids.
   - **Answered by the prototype**: a placeholder the prototype posted for a field your page dropped.
   - **Built differently**: engineering has built it, but not as you designed it. Choose whether to let go of the page or take it again.
+
+Run `tim prototype adopt <overlay> <journey>` to move a content journey you made before the base onto an overlay. The first run writes `overlays/<set>/adopt-<journey>.md` and `.json`, a list of what happens to every page. Run it again with `--confirm <list id>` to write the pages and remove the old journey.
+
+- A page that matches a real page by heading and fields becomes a taken page that keeps your words.
+- A page that matches no real page becomes a new page after the page before it.
+- A page with no change by you since the port goes back to the real page.
+- An ambiguous or refused page is marked "needs a person", and blocks `--confirm` until you resolve it.
+- Hooks, other views, page rules and journey-level keys are not carried: the list names them, and they stay where they are.
+- Adopt refuses a journey while its research round is open (`researchRound: open` in `journey.yaml`).
+- Adopt refuses a shallow checkout. Run `git fetch --unshallow` first.

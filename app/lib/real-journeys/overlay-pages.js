@@ -90,10 +90,27 @@ const takenPageOf = ({ page, record, raw, overlaysDir }) => {
   }
 }
 
-const refusalOfAddedPage = ({ id, after, inventoryRows, afterPagesTaken }) => {
-  const afterRow = inventoryRows.find((row) => row.id === after)
-  if (!afterRow) {
-    return `its after page ${after} is not a page of the real journey`
+const afterPageOf = ({ after, inventoryRows, pages }) => {
+  const realRow = inventoryRows.find((row) => row.id === after)
+  if (realRow) {
+    return { realRow }
+  }
+  const newPage = pages.added.find(({ id }) => id === after)
+  return newPage ? { newPage } : {}
+}
+
+const refusalOfAddedPage = ({
+  id,
+  after,
+  afterPage: { realRow, newPage },
+  inventoryRows,
+  pages,
+  afterPagesTaken
+}) => {
+  if (!realRow && !newPage) {
+    return pages.needsPerson.some((refused) => refused.id === after)
+      ? `its after page ${after} is a new page that needs a person`
+      : `its after page ${after} is not a page of the real journey or a new page placed earlier`
   }
   if (inventoryRows.some((row) => row.slug === id || row.id === id)) {
     return `its id ${id} is the id of a real page`
@@ -108,25 +125,31 @@ const addedPageOf = ({
   page,
   raw,
   inventoryRows,
+  pages,
   afterPagesTaken,
   overlaysDir
 }) => {
+  const afterPage = afterPageOf({ after: raw.after, inventoryRows, pages })
   const reason = refusalOfAddedPage({
     id: page.id,
     after: raw.after,
+    afterPage,
     inventoryRows,
+    pages,
     afterPagesTaken
   })
   if (reason) {
     return { refusal: reason }
   }
   afterPagesTaken.add(raw.after)
-  const afterRow = inventoryRows.find((row) => row.id === raw.after)
+  const { realRow, newPage } = afterPage
+  const headRow = realRow ?? newPage.headRealPage
   return {
     added: {
       id: page.id,
       after: raw.after,
-      afterSlug: afterRow.slug,
+      ...(realRow && { afterSlug: realRow.slug }),
+      headRealPage: { id: headRow.id, slug: headRow.slug },
       page,
       shownNames: shownNamesOf(page, overlaysDir)
     }
@@ -153,6 +176,7 @@ const sortPages = ({
           page,
           raw,
           inventoryRows,
+          pages,
           afterPagesTaken,
           overlaysDir
         })
@@ -264,6 +288,7 @@ module.exports = {
   readOverlayPages,
   readInventory,
   realControlNames,
+  shownNamesOf,
   kitOnlyNamesOf,
   ownPagesOf,
   overlaysDirOf,

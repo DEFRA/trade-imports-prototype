@@ -5,6 +5,7 @@ const path = require('path')
 const { trackTempDirs } = require('../../../test-support/content-folder')
 const {
   radiosMarkdown,
+  newPageEntry,
   arrivalStatusRecord,
   takenFormWithNote,
   requirementsCitingReq1,
@@ -21,11 +22,12 @@ const takenRadios = ({ options, shown = ['already-arrived'] } = {}) => ({
   record: arrivalStatusRecord(options)
 })
 
-const newPage = () => ({
-  id: 'extra-question',
-  yaml: 'field: extraQuestion\nafter: arrival-status',
-  markdown: radiosMarkdown('Added', 'extraQuestion', ['a', 'b'])
-})
+const newPage = () =>
+  newPageEntry({
+    id: 'extra-question',
+    field: 'extraQuestion',
+    after: 'arrival-status'
+  })
 
 const overlayOf = (entries, files = {}) =>
   overlayWithPages({ temp, entries, files })
@@ -83,6 +85,25 @@ describe('#prototypeOnlyOf', () => {
         name: 'extraQuestion',
         requirements: [{ id: 'req-1', title: 'Arrival' }]
       })
+    ])
+  })
+
+  it('lists a chained new page field citing the requirement ids of the real page at the head of its chain', () => {
+    const overlay = overlayOf(
+      [
+        newPage(),
+        newPageEntry({ id: 'second-extra', after: 'extra-question' })
+      ],
+      { 'requirements.json': requirements }
+    )
+
+    const { notBuiltYet } = prototypeOnlyOf(overlay)
+
+    expect(
+      notBuiltYet.map(({ pageId, requirements: ids }) => [pageId, ids])
+    ).toEqual([
+      ['extra-question', [{ id: 'req-1', title: 'Arrival' }]],
+      ['second-extra', [{ id: 'req-1', title: 'Arrival' }]]
     ])
   })
 

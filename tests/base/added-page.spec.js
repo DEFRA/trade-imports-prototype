@@ -71,4 +71,44 @@ test.describe('a new page after a real plants page', () => {
       new RegExp(`${notificationPath}/arrival-details(\\?.*)?$`)
     )
   })
+
+  test('sends the participant through two chained new pages, then to the page the real page named', async ({
+    page
+  }) => {
+    addNewPage({
+      setId: SET_ID,
+      id: 'second-extra-question',
+      after: 'extra-question',
+      heading: 'A second extra question',
+      field: 'secondExtraQuestion',
+      options: ['third', 'fourth']
+    })
+    const real = await realPageCopy(
+      page,
+      overlay,
+      `${notificationPath}/arrival-details`
+    )
+    const realHeader = await collapsedTextOf(real.locator('.govuk-header'))
+
+    await page.goto(`${notificationPath}/arrival-status`)
+    await page.locator('input[value="not-yet-arrived"]').check()
+    await continueButton(page).click()
+
+    await expect(page).toHaveURL(`${notificationPath}/extra-question`)
+    await expect(page.locator('.govuk-header')).toHaveText(realHeader)
+    await page.locator('input[value="first"]').check()
+    await continueButton(page).click()
+
+    await expect(page).toHaveURL(`${notificationPath}/second-extra-question`)
+    await expect(page.locator('h1').first()).toHaveText(
+      'A second extra question'
+    )
+    await expect(page.locator('.govuk-header')).toHaveText(realHeader)
+    await page.locator('input[value="third"]').check()
+    await continueButton(page).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`${notificationPath}/arrival-details(\\?.*)?$`)
+    )
+  })
 })

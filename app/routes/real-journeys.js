@@ -12,6 +12,12 @@ const {
   readInventory,
   ownPagesOf
 } = require('../lib/real-journeys/overlay-pages')
+const {
+  readContentJourney,
+  hasContentJourney,
+  GitHistoryUnreadableError,
+  contentRepoRoot
+} = require('../lib/real-journeys/content-journey-read')
 const { ledgerPageOf } = require('../lib/real-journeys/ledger-page')
 const { readSeededPageForm } = require('../lib/real-journeys/page-form')
 const { readRegistry, setOf, hubOf } = require('../lib/real-journeys/registry')
@@ -111,6 +117,40 @@ router.get('/tools/real-journeys/:overlay/kit-only-fields.json', (req, res) => {
       ])
     )
   )
+})
+
+router.get('/tools/real-journeys/:overlay/adopt/:journey.json', (req, res) => {
+  const overlay = overlayNamed(req)
+  const journeyId = req.params.journey
+  const repoRoot = contentRepoRoot()
+  if (
+    !overlay ||
+    journeyId === overlay.id ||
+    !hasContentJourney({ repoRoot, journeyId })
+  ) {
+    answerNotFound(res)
+    return
+  }
+  try {
+    res.json(readContentJourney({ journeyId, repoRoot }))
+  } catch (error) {
+    if (error instanceof GitHistoryUnreadableError) {
+      console.warn(
+        `Overlay ${overlay.id}: the git history of the content journey ${journeyId} cannot be read`,
+        error
+      )
+      res
+        .status(503)
+        .type('text/plain')
+        .send('The prototype git history cannot be read')
+      return
+    }
+    console.warn(
+      `Overlay ${overlay.id}: the content journey ${journeyId} could not be read`,
+      error
+    )
+    answerFailure(res, `The content journey ${journeyId} could not be read`)
+  }
 })
 
 router.get('/tools/real-journeys/:overlay/ledger', (req, res) => {

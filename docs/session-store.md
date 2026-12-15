@@ -6,7 +6,7 @@ The kit writes the file in place. A request that reads it mid-write (the map pag
 
 Saving also reads every other session file and deletes the ones it cannot parse, which catches sessions mid-write the same way.
 
-A proxied request changes only the current overlay, the held target under `overlayAnswers` after a POST on a page a new page follows, and the answers mirror: a POST the real service accepted (answered with a redirect) copies its answers by field name into `overlayAnswers[overlayId][journeyId].mirror`. The pass-through reloads the stored session before it proxies, so the Kit's automatic storing of request data cannot write into `session.data`.
+A proxied request changes only the current overlay, the held target under `overlayAnswers` after a POST on a page a new page follows (it stays held through a chain of new pages until the last one sends the participant on), and the answers mirror: a POST the real service accepted (answered with a redirect) copies its answers by field name into `overlayAnswers[overlayId][journeyId].mirror`. The pass-through reloads the stored session before it proxies, so the Kit's automatic storing of request data cannot write into `session.data`.
 
 ## What `AtomicFileStore` changes
 

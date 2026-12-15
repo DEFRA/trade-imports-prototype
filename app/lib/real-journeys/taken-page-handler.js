@@ -3,7 +3,8 @@ const { buildContext, buildModel } = require('../journey-engine/router')
 const { validatePage } = require('../journey-engine/validation')
 const { readForm, readErrorSummary, putBodyInMain } = require('./real-page')
 const { takenPageEnvironment } = require('./taken-page-environment')
-const { overlaysDirOf, kitOnlyNamesOf } = require('./overlay-pages')
+const { overlaysDirOf, kitOnlyNamesOf, ownPagesOf } = require('./overlay-pages')
+const { redirectAfterNewPage } = require('./new-page-redirect')
 const {
   notificationPagePathOf,
   notificationPathOf
@@ -130,7 +131,11 @@ const chromePathOf = ({ req, overlay, route, entry }) => {
   }
   return (
     entry.heldTarget ??
-    notificationPagePathOf(overlay, route.journeyId, route.page.afterSlug)
+    notificationPagePathOf(
+      overlay,
+      route.journeyId,
+      route.page.headRealPage.slug
+    )
   )
 }
 
@@ -389,6 +394,20 @@ const serveNewPagePost = async (req, res, route, overlay) => {
     body: req.body,
     names: route.page.shownNames
   })
+  const next = redirectAfterNewPage({
+    overlay,
+    added: ownPagesOf(overlay).added,
+    newPage: route.page,
+    journeyId: route.journeyId
+  })
+  if (next) {
+    await saveSession(req)
+    console.log(
+      `Overlay ${overlay.id}: new page ${route.page.id} sent notification ${route.journeyId} on to new page ${next.following.id}`
+    )
+    res.redirect(303, next.location)
+    return
+  }
   const target = entry.heldTarget
   entry.heldTarget = null
   await saveSession(req)

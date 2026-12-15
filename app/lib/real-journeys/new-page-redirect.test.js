@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { redirectForNewPage } from './new-page-redirect'
+import { redirectForNewPage, redirectAfterNewPage } from './new-page-redirect'
 
 const overlay = { id: 'high-risk-plants', setBase: '/high-risk-plants' }
 const added = [
@@ -36,5 +36,56 @@ describe('#redirectForNewPage', () => {
     ['a response with no redirect', { location: undefined }]
   ])('leaves %s as the real app sent it', (_, overrides) => {
     expect(redirect(overrides)).toBeNull()
+  })
+})
+
+describe('chained new pages', () => {
+  const first = {
+    id: 'first-extra',
+    after: 'arrival-status',
+    afterSlug: 'arrival-status',
+    headRealPage: { id: 'arrival-status', slug: 'arrival-status' }
+  }
+  const second = {
+    id: 'second-extra',
+    after: 'first-extra',
+    headRealPage: first.headRealPage
+  }
+
+  it('sends a POST on the real page to the first page of a chain, whichever order the pages are listed in', () => {
+    const result = redirectForNewPage({
+      overlay,
+      added: [second, first],
+      method: 'POST',
+      path: `${base}/arrival-status`,
+      location: `${base}/arrival-details`
+    })
+
+    expect(result.location).toBe(`${base}/first-extra`)
+  })
+
+  it('sends a POST on a new page to the new page that follows it', () => {
+    const result = redirectAfterNewPage({
+      overlay,
+      added: [first, second],
+      newPage: first,
+      journeyId: 'n1'
+    })
+
+    expect(result).toEqual({
+      following: second,
+      location: `${base}/second-extra`
+    })
+  })
+
+  it('sends a POST on the last new page of a chain on to nothing', () => {
+    const result = redirectAfterNewPage({
+      overlay,
+      added: [first, second],
+      newPage: second,
+      journeyId: 'n1'
+    })
+
+    expect(result).toBeNull()
   })
 })

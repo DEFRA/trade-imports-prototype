@@ -9,7 +9,8 @@ import {
 
 const {
   writeOverlayFolder,
-  radiosMarkdown
+  radiosMarkdown,
+  newPageEntry
 } = require('../../../test-support/overlay-folder')
 const { removeTempDir } = require('../../../test-support/content-folder')
 
@@ -19,6 +20,8 @@ const inventoryRows = [
   { id: 'arrival-status', slug: 'arrival-status' },
   { id: 'arrival-details', slug: 'arrival-details' }
 ]
+
+const headArrivalStatus = { id: 'arrival-status', slug: 'arrival-status' }
 
 const field = (name, extra = {}) => ({
   name,
@@ -130,18 +133,40 @@ describe('#readOverlayPages taken pages', () => {
 })
 
 describe('#readOverlayPages new pages', () => {
-  const newEntry = (id, after) => ({
-    id,
-    yaml: `field: ${id}\nafter: ${after}`,
-    markdown: radiosMarkdown('Added', id, ['a', 'b'])
-  })
+  const newEntry = (id, after) => newPageEntry({ id, after })
 
-  it('loads a new page after a real page', () => {
+  it('loads a new page after a real page, recording the real page as its head', () => {
     const pages = pagesOf([newEntry('extra-question', 'arrival-status')])
 
+    expect(pages.added).toEqual([
+      expect.objectContaining({
+        id: 'extra-question',
+        after: 'arrival-status',
+        afterSlug: 'arrival-status',
+        headRealPage: { id: 'arrival-status', slug: 'arrival-status' }
+      })
+    ])
+  })
+
+  it('loads a new page after an earlier new page, recording the new page it follows, no real slug and the real page at the head of the chain', () => {
+    const pages = pagesOf([
+      newEntry('first-extra', 'arrival-status'),
+      newEntry('second-extra', 'first-extra'),
+      newEntry('third-extra', 'second-extra')
+    ])
+
     expect(
-      pages.added.map(({ id, after, afterSlug }) => [id, after, afterSlug])
-    ).toEqual([['extra-question', 'arrival-status', 'arrival-status']])
+      pages.added.map(({ id, after, headRealPage, ...rest }) => [
+        id,
+        after,
+        'afterSlug' in rest,
+        headRealPage
+      ])
+    ).toEqual([
+      ['first-extra', 'arrival-status', true, headArrivalStatus],
+      ['second-extra', 'first-extra', false, headArrivalStatus],
+      ['third-extra', 'second-extra', false, headArrivalStatus]
+    ])
   })
 
   it('lists a new page whose after is not a real page as needing a person', () => {
@@ -151,13 +176,47 @@ describe('#readOverlayPages new pages', () => {
     expect(pages.needsPerson[0].reason).toContain('made-up is not a page')
   })
 
+  it('lists a new page whose after is a new page placed later as needing a person', () => {
+    const pages = pagesOf([
+      newEntry('second-extra', 'first-extra'),
+      newEntry('first-extra', 'arrival-status')
+    ])
+
+    expect(pages.added.map(({ id }) => id)).toEqual(['first-extra'])
+    expect(pages.needsPerson).toEqual([
+      {
+        id: 'second-extra',
+        reason:
+          'its after page first-extra is not a page of the real journey or a new page placed earlier'
+      }
+    ])
+  })
+
+  it('lists a new page after a refused new page as needing a person', () => {
+    const pages = pagesOf([
+      newEntry('first-extra', 'made-up'),
+      newEntry('second-extra', 'first-extra')
+    ])
+
+    expect(pages.needsPerson.map(({ id, reason }) => [id, reason])).toEqual([
+      [
+        'first-extra',
+        'its after page made-up is not a page of the real journey or a new page placed earlier'
+      ],
+      [
+        'second-extra',
+        'its after page first-extra is a new page that needs a person'
+      ]
+    ])
+  })
+
   it('lists a new page whose id is a real slug as needing a person', () => {
     const pages = pagesOf([newEntry('arrival-details', 'arrival-status')])
 
     expect(pages.needsPerson[0].reason).toContain('id of a real page')
   })
 
-  it('lists a second new page after the same real page as needing a person', () => {
+  it('lists a second new page after the same page as needing a person', () => {
     const pages = pagesOf([
       newEntry('first-extra', 'arrival-status'),
       newEntry('second-extra', 'arrival-status')
@@ -165,6 +224,22 @@ describe('#readOverlayPages new pages', () => {
 
     expect(pages.added.map(({ id }) => id)).toEqual(['first-extra'])
     expect(pages.needsPerson[0].reason).toContain('already follows')
+  })
+
+  it('lists a second new page after the same new page as needing a person', () => {
+    const pages = pagesOf([
+      newEntry('first-extra', 'arrival-status'),
+      newEntry('second-extra', 'first-extra'),
+      newEntry('third-extra', 'first-extra')
+    ])
+
+    expect(pages.added.map(({ id }) => id)).toEqual([
+      'first-extra',
+      'second-extra'
+    ])
+    expect(pages.needsPerson[0].reason).toBe(
+      'another new page already follows first-extra'
+    )
   })
 })
 

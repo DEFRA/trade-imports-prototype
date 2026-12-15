@@ -32,4 +32,18 @@ const redirectForNewPage = ({ overlay, added, method, path, location }) => {
   }
 }
 
-module.exports = { redirectForNewPage }
+/**
+ * Where a POST on a new page goes when another new page follows it: that
+ * page, with the real target still held. Null when no new page follows.
+ */
+const redirectAfterNewPage = ({ overlay, added, newPage, journeyId }) => {
+  const following = added.find(({ after }) => after === newPage.id)
+  return following
+    ? {
+        following,
+        location: notificationPagePathOf(overlay, journeyId, following.id)
+      }
+    : null
+}
+
+module.exports = { redirectForNewPage, redirectAfterNewPage }

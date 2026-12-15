@@ -3,6 +3,7 @@ const { expect, test } = require('@playwright/test')
 const PAGE_CAP = 60
 const HTTP_ERROR = 400
 const PICTURE_QUALITY = 70
+const NAVIGATION_WAIT_MS = 15 * 1000
 const HIDE_OVERLAY_STYLE = '[data-walkthrough-overlay]{display:none!important}'
 const START_HEADING = 'the start'
 
@@ -150,7 +151,18 @@ const press = async (walk, button) => {
   const from = page.url()
   walk.health.refusal = null
   await walk.pace.beforePress(button)
+  const navigated = page
+    .waitForEvent('framenavigated', {
+      predicate: (frame) => frame === page.mainFrame(),
+      timeout: NAVIGATION_WAIT_MS
+    })
+    .catch((error) => {
+      if (error.name !== 'TimeoutError') {
+        throw error
+      }
+    })
   await button.click()
+  await navigated
   await page.waitForLoadState('load')
   failIfUnreachable(walk)
   const errors = await errorSummaryOf(page)

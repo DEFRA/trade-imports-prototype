@@ -14,6 +14,7 @@ const {
 const {
   writeOverlayFolder,
   radiosMarkdown,
+  newPageEntry,
   checkoutWithGovukFrontend
 } = require('../../../test-support/overlay-folder')
 const { quietTestRun } = require('../../../test-support/quiet-test-run')
@@ -85,11 +86,21 @@ button: Continue
   }
 })
 
-const addedRadios = () => ({
-  id: 'extra-question',
-  yaml: 'field: extraQuestion\nafter: arrival-status',
-  markdown: radiosMarkdown('Added heading', 'extraQuestion', ['a', 'b'])
-})
+const addedRadios = () =>
+  newPageEntry({
+    id: 'extra-question',
+    field: 'extraQuestion',
+    after: 'arrival-status',
+    heading: 'Added heading'
+  })
+
+const chainedRadios = () =>
+  newPageEntry({
+    id: 'second-extra',
+    field: 'secondExtra',
+    after: 'extra-question',
+    heading: 'Chained heading'
+  })
 
 const setUp = async (entries) => {
   const frontend = await startStandInRealFrontend()
@@ -298,6 +309,39 @@ describe('a new page', () => {
 
     expect(response.status).toBe(400)
     expect(await response.text()).toContain('Your own message')
+  })
+})
+
+describe('chained new pages', () => {
+  it('sends the participant through each new page in turn, then on to the real target', async () => {
+    const { browser } = await setUp([addedRadios(), chainedRadios()])
+
+    const real = await postArrivalStatus(browser)
+    const first = await browser.post(
+      `${BASE}/n1/extra-question`,
+      'extraQuestion=a',
+      FORM
+    )
+    const second = await browser.post(
+      `${BASE}/n1/second-extra`,
+      'secondExtra=b',
+      FORM
+    )
+
+    expect(real.headers.get('location')).toBe(`${BASE}/n1/extra-question`)
+    expect(first.headers.get('location')).toBe(`${BASE}/n1/second-extra`)
+    expect(second.headers.get('location')).toBe(NEXT_PAGE_PATH)
+  })
+
+  it('shows a chained page inside the chrome of the real page at the head of its chain when no target is held', async () => {
+    const { browser, frontend } = await setUp([addedRadios(), chainedRadios()])
+
+    const response = await browser.get(`${BASE}/n1/second-extra`)
+
+    const html = await response.text()
+    expect(html).toContain('Chained heading')
+    expect(html).toContain('Real header')
+    expect(frontend.journeyPage.gets).toEqual([`${BASE}/n1/arrival-status`])
   })
 })
 

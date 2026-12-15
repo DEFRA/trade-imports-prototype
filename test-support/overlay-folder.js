@@ -56,6 +56,17 @@ errors:
 # ${heading}
 `
 
+/**
+ * The entry of a new page placed after the page `after` names, which is a
+ * real page or an earlier new page: a radios page asking `field`, which
+ * defaults to its id.
+ */
+const newPageEntry = ({ id, after, field = id, heading = 'Added' }) => ({
+  id,
+  yaml: `field: ${field}\nafter: ${after}`,
+  markdown: radiosMarkdown(heading, field, ['a', 'b'])
+})
+
 const arrivalStatusField = {
   name: 'arrivalStatus',
   mandatory: false,
@@ -142,6 +153,7 @@ const checkoutWithGovukFrontend = ({ tempDirs, inventoryRows }) => {
 module.exports = {
   writeOverlayFolder,
   radiosMarkdown,
+  newPageEntry,
   arrivalStatusRecord,
   takenFormWithNote,
   requirementsCitingReq1,

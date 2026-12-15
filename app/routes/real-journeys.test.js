@@ -10,6 +10,9 @@ const {
   requirementsCitingReq1,
   overlayWithPages
 } = require('../../test-support/overlay-folder')
+const {
+  contentJourneyRepo
+} = require('../../test-support/content-journey-repo')
 const { cleanUp } = require('../../test-support/clean-up')
 const { RECORD_ENV } = require('../lib/real-journeys/runtime-record')
 const router = require('./real-journeys')
@@ -303,5 +306,104 @@ describe('the status of an overlay', () => {
     )
 
     expect(response.status).toBe(404)
+  })
+})
+
+describe('the adopt read of a content journey', () => {
+  const adoptUrl = (origin, journeyId, overlayId = 'a-set') =>
+    `${origin}/tools/real-journeys/${overlayId}/adopt/${journeyId}.json`
+
+  const repoWithJourney = () => {
+    const repo = contentJourneyRepo()
+    temp.track(repo.repoRoot)
+    vi.stubEnv('CONTENT_JOURNEY_REPO_ROOT', repo.repoRoot)
+    return repo
+  }
+
+  it('answers each page of the content journey and its own files', async () => {
+    const { journeyId } = repoWithJourney()
+    const origin = await startApp([overlayWith('unused.json')])
+
+    const response = await fetch(adoptUrl(origin, journeyId))
+    const body = await response.json()
+
+    expect(response.status).toBe(200)
+    expect(body).toMatchObject({
+      journey: 'old-journey',
+      researchRoundOpen: false,
+      ownFiles: { hooks: ['app/lib/old-journey/hooks.js'] }
+    })
+    expect(body.pages.map(({ id }) => id)).toEqual([
+      'start',
+      'consignment-kind',
+      'hub',
+      'summary'
+    ])
+  })
+
+  it('answers 404 for a journey with no content folder', async () => {
+    repoWithJourney()
+    const origin = await startApp([overlayWith('unused.json')])
+
+    const response = await fetch(adoptUrl(origin, 'missing'))
+
+    expect(response.status).toBe(404)
+  })
+
+  it('answers 404 when the journey id is the overlay id', async () => {
+    const { journeyId } = repoWithJourney()
+    const origin = await startApp([
+      overlayWith('unused.json', { id: journeyId, set: journeyId })
+    ])
+
+    const response = await fetch(adoptUrl(origin, journeyId, journeyId))
+
+    expect(response.status).toBe(404)
+  })
+
+  it('answers 502 and not the git history refusal when a page of the journey cannot be read', async () => {
+    const { repoRoot, journeyId } = repoWithJourney()
+    const template = path.join(repoRoot, 'app', 'views', journeyId, 'hub.html')
+    fs.rmSync(template)
+    fs.mkdirSync(template)
+    const origin = await startApp([overlayWith('unused.json')])
+
+    const response = await fetch(adoptUrl(origin, journeyId))
+
+    expect(response.status).toBe(502)
+    expect(await response.text()).toBe(
+      'The content journey old-journey could not be read'
+    )
+  })
+
+  it('answers 404 for an overlay that is not running', async () => {
+    const { journeyId } = repoWithJourney()
+    const origin = await startApp([])
+
+    const response = await fetch(adoptUrl(origin, journeyId))
+
+    expect(response.status).toBe(404)
+  })
+
+  it('answers 503 and warns once with the overlay, the journey and the error when git cannot be read', async () => {
+    const { repoRoot, journeyId } = repoWithJourney()
+    const copy = temp.tempDir('no-git')
+    fs.cpSync(path.join(repoRoot, 'content'), path.join(copy, 'content'), {
+      recursive: true
+    })
+    vi.stubEnv('CONTENT_JOURNEY_REPO_ROOT', copy)
+    const origin = await startApp([overlayWith('unused.json')])
+
+    const response = await fetch(adoptUrl(origin, journeyId))
+
+    expect(response.status).toBe(503)
+    expect(
+      console.warn.mock.calls.map(([message, error]) => [message, error.name])
+    ).toEqual([
+      [
+        'Overlay a-set: the git history of the content journey old-journey cannot be read',
+        'GitHistoryUnreadableError'
+      ]
+    ])
   })
 })

@@ -69,7 +69,11 @@ const itemsOfTakenPage = ({ taken, requirementsOf }) => {
 
 const itemsOfAddedPage = ({ added, requirementsOf }) =>
   added.shownNames.map((name) =>
-    newPageItem({ added, name, requirements: requirementsOf(added.after) })
+    newPageItem({
+      added,
+      name,
+      requirements: requirementsOf(added.headRealPage.id)
+    })
   )
 
 const isStillOwned = (pages, pageId) =>

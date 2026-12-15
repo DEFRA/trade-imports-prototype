@@ -47,6 +47,12 @@ function commitFiles(repoDir, files, message = 'commit', { committedAt } = {}) {
   return git(repoDir, ['rev-parse', 'HEAD'])
 }
 
+function shallowClone(repoDir) {
+  const cloneDir = makeTempDir('shallow')
+  git(cloneDir, ['clone', '--quiet', '--depth', '1', `file://${repoDir}`, '.'])
+  return cloneDir
+}
+
 function tagCommit(repoDir, tag, commit = 'HEAD') {
   git(repoDir, ['tag', tag, commit])
 }
@@ -96,6 +102,7 @@ module.exports = {
   git,
   initRepo,
   commitFiles,
+  shallowClone,
   tagCommit,
   listTags,
   initStandInFrontend
