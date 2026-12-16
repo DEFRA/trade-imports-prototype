@@ -112,3 +112,25 @@ describe('#normaliseEntry', () => {
     ).toBe('experimental')
   })
 })
+
+describe('#normaliseEntry for a snapshot journey', () => {
+  const snapshotSource = {
+    frontend: 'plants',
+    commit: 'abcdef0123456789',
+    shortCommit: 'abcdef0',
+    copiedFrom: null
+  }
+
+  it('gives the card the source the record names', () => {
+    expect(
+      normaliseEntry({ id: 'plants' }, 'content', { snapshotSource })
+        .snapshotSource
+    ).toEqual(snapshotSource)
+  })
+
+  it('gives a card with no record no source', () => {
+    expect(normaliseEntry({ id: 'juggling' }, 'content').snapshotSource).toBe(
+      null
+    )
+  })
+})

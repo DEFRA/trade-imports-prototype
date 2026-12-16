@@ -37,9 +37,54 @@ const snapshotJourneyIds = (snapshotsDir = SNAPSHOTS_DIR) =>
         .filter((journeyId) => readRecord(journeyId, snapshotsDir))
     : []
 
+const SHORT_COMMIT_LENGTH = 7
+
+/**
+ * Where the record says a journey was taken from: the frontend, the short and
+ * full commit, and for a copy the journey it was copied from. Null for a
+ * journey with no record.
+ *
+ * @returns {{ frontend: string, commit: string, shortCommit: string, copiedFrom: string | null } | null}
+ */
+function journeySource(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
+  const record = readRecord(journeyId, snapshotsDir)
+  if (!record) {
+    return null
+  }
+  return {
+    frontend: record.source.frontend,
+    commit: record.source.commit,
+    shortCommit: record.source.commit.slice(0, SHORT_COMMIT_LENGTH),
+    copiedFrom: record.copiedFrom?.journey ?? null
+  }
+}
+
+/**
+ * The "Not built yet" list tim wrote beside a journey's record: when it was
+ * worked out and each item. Null for a journey with no record and for one
+ * whose list has not been worked out.
+ *
+ * @returns {{ workedOutAt: string, commit: string, shortCommit: string, items: object[] } | null}
+ */
+function journeyNotBuiltYet(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
+  const file = path.join(snapshotsDir, journeyId, 'not-built-yet.json')
+  if (!readRecord(journeyId, snapshotsDir) || !fs.existsSync(file)) {
+    return null
+  }
+  const { workedOutAt, commit, items } = JSON.parse(
+    fs.readFileSync(file, 'utf8')
+  )
+  return {
+    workedOutAt,
+    commit,
+    shortCommit: commit.slice(0, SHORT_COMMIT_LENGTH),
+    items
+  }
+}
+
 /**
  * The snapshot journey of the latest take of a frontend, or of one of its
- * sets when `set` is given.
+ * sets when `set` is given. A copy of a journey is never a take.
  *
  * @param {object} args
  * @param {string} args.frontend - The frontend the snapshot was taken from, such as `animals`
@@ -56,8 +101,10 @@ function newestSnapshotJourney({
   const takes = snapshotJourneyIds(snapshotsDir)
     .map((journeyId) => ({
       journeyId,
-      source: readRecord(journeyId, snapshotsDir).source
+      record: readRecord(journeyId, snapshotsDir)
     }))
+    .filter(({ record }) => !record.copiedFrom)
+    .map(({ journeyId, record }) => ({ journeyId, source: record.source }))
     .filter(
       ({ source }) =>
         source.frontend === frontend && (!set || source.set === set)
@@ -211,6 +258,8 @@ function journeyListBackedFields(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
 module.exports = {
   SNAPSHOTS_DIR,
   journeyListBackedFields,
+  journeyNotBuiltYet,
+  journeySource,
   prototypeFileOf,
   journeyReferenceLists,
   journeyStylesheet,

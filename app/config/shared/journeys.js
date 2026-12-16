@@ -33,6 +33,7 @@ const {
   journeyHandoffs,
   journeyUpdatedOn
 } = require('../../lib/journey-engine/history')
+const { journeySource } = require('../../lib/journey-engine/snapshot-record')
 const { longDate } = require('../../lib/journey-engine/dates')
 const { journeyScenarios } = require('../../lib/journey-engine/flow')
 
@@ -204,6 +205,7 @@ function normaliseEntry(raw, source, extra = {}) {
     hasStartPage: entryPath === '/start',
     toolsUrl: extra.toolsUrl,
     handoff: extra.handoff || null,
+    snapshotSource: extra.snapshotSource || null,
     scenarioCount: extra.scenarioCount || 0,
     mount: raw.mount !== false,
     error: extra.error
@@ -232,6 +234,7 @@ function contentJourney(id) {
         entryPath: `/${journey.start}`,
         toolsUrl: `/tools/journeys/${id}`,
         updatedOn: journeyUpdatedOn(id),
+        snapshotSource: journeySource(id),
         scenarioCount: journeyScenarios(journey).reduce(
           (count, page) => count + page.samples.length + page.copies.length,
           0

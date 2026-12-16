@@ -125,7 +125,7 @@ describe('journey flow', () => {
   })
 
   describe('the scenarios of a journey', () => {
-    const scenariosOf = () => {
+    const scenariosOf = (copyId = 'other') => {
       const dir = writeContentFolder({
         flow: {
           yaml: `id: flow
@@ -148,7 +148,7 @@ pages:
           pages: {
             start: contentPage('Start'),
             question: contentPage('Question'),
-            'question~other': contentPage('Other question')
+            [`question~${copyId}`]: contentPage('Other question')
           }
         }
       })
@@ -179,6 +179,14 @@ pages:
       ).toEqual([
         ['/flow/question?preview=1&_copy=other', '/flow/start?copy=other']
       ])
+    })
+
+    it('opens a copy variant named b from its question~b file', () => {
+      const [{ copies }] = scenariosOf('b')
+
+      expect(
+        copies.map(({ address, shareAddress }) => [address, shareAddress])
+      ).toEqual([['/flow/question?preview=1&_copy=b', '/flow/start?copy=b']])
     })
   })
 

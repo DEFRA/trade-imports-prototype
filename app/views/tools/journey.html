@@ -346,6 +346,33 @@
     <a class="govuk-link" href="/tools/journeys/{{ journey.id }}/flow.mmd">flow.mmd</a>
   </p>
 
+  {% if snapshotSource %}
+  {% from "tools/includes/snapshot-source.html" import snapshotSourceText %}
+  <p class="govuk-body" id="snapshot-source">{{ snapshotSourceText(snapshotSource) }}</p>
+  {% if canMarkHandoffs %}
+  <form method="post" action="/tools/journeys/{{ journey.id }}/copy" novalidate class="govuk-!-margin-bottom-4">
+    {{ govukInput({
+      id: "copy-name",
+      name: "name",
+      classes: "govuk-input--width-20",
+      label: { text: "Name for a copy of this journey" },
+      hint: { text: "Lowercase letters, numbers and hyphens. The copy gets its own address and the same source commit." }
+    }) }}
+    {{ govukButton({ text: "Copy this journey", classes: "govuk-button--secondary" }) }}
+  </form>
+  {% endif %}
+  <section id="not-built-yet" class="govuk-!-margin-bottom-6">
+    <h2 class="govuk-heading-m">Not built yet</h2>
+    {% from "tools/includes/not-built-yet-list.html" import notBuiltYetList %}
+    {{ notBuiltYetList(notBuiltYet) }}
+    {% if canMarkHandoffs %}
+    <form method="post" action="/tools/journeys/{{ journey.id }}/not-built-yet">
+      {{ govukButton({ text: "Work out what is not built yet", classes: "govuk-button--secondary" }) }}
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
+
   {% set flowPanel %}
   <p class="tools-legend">Solid arrows are form submissions. Dotted arrows are links, change links and returns to check your answers. Dashed boxes are exits to another journey. Click a node to open the screen with sample data.{% if groups | length %} Purple boxes are groups of screens (sign in, account creation) with a diagram of their own below; inside those, dashed boxes are the rest of this journey.{% endif %}</p>
   <div class="tools-controls">

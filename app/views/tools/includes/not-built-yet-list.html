@@ -1,0 +1,20 @@
+{% macro notBuiltYetList(notBuiltYet) %}
+{% if notBuiltYet %}
+<p class="govuk-body-s">Worked out {{ notBuiltYet.workedOutAt }} against commit <code>{{ notBuiltYet.shortCommit }}</code>. {{ notBuiltYet.items | length }} {{ "item" if notBuiltYet.items | length == 1 else "items" }}.</p>
+{% for page, pageItems in notBuiltYet.items | groupby("page") %}
+<h3 class="govuk-heading-s">{{ page }}</h3>
+<ul class="govuk-list govuk-list--bullet">
+  {% for item in pageItems %}
+  <li>
+    {{ item.kind }}{% if item.field %}, field <code>{{ item.field }}</code>{% endif %}{% if item.option %}, option <code>{{ item.option }}</code>{% endif %}{% if item.where %}, <code>{{ item.where }}</code>{% endif %}{% if item.from %}: {{ item.from }} to {{ item.to }}{% elif item.to %}: {{ item.to }}{% endif %}{% if item.needsCheck %} (a person should check this){% endif %}
+    {% if item.requirements | length %}
+    <span class="govuk-hint govuk-!-display-inline">[{% for requirement in item.requirements %}{{ requirement.id }}: {{ requirement.title }}{{ ", " if not loop.last }}{% endfor %}]</span>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+{% else %}
+<p class="govuk-body-s">Not worked out yet.</p>
+{% endif %}
+{% endmacro %}

@@ -1,9 +1,12 @@
 const govukPrototypeKit = require('govuk-prototype-kit')
 const { requireFromKit } = require('../lib/kit-modules')
 const realFrontends = require('../config/real-frontends.json')
-const { runTimSnapshot } = require('../lib/snapshot-journeys/run-tim-snapshot')
+const {
+  runTimPrototype
+} = require('../lib/snapshot-journeys/run-tim-prototype')
 const { canMarkHandoffs } = require('../lib/journey-engine')
 const {
+  snapshotJourneyIds,
   snapshotPictureFile,
   PICTURE_URL_PATTERN
 } = require('../lib/journey-engine/snapshot-record')
@@ -14,7 +17,7 @@ const realJourneyIds = (frontends) =>
   )
 
 const createSnapshotToolsRouter = ({
-  takeSnapshot = runTimSnapshot,
+  runTim = runTimPrototype,
   isOffered = canMarkHandoffs,
   journeyIds = realJourneyIds(realFrontends),
   snapshotsDir
@@ -34,13 +37,18 @@ const createSnapshotToolsRouter = ({
     res.sendFile(file)
   })
 
-  router.use('/tools/snapshot', (req, res, next) => {
+  const requireOffered = (req, res, next) => {
     if (!isOffered()) {
+      console.warn(
+        `Refused a request on ${req.originalUrl}: the snapshot tools are not offered here`
+      )
       res.status(404).type('text/plain').send('Not available here')
       return
     }
     next()
-  })
+  }
+
+  router.use('/tools/snapshot', requireOffered)
 
   router.get('/tools/snapshot', (req, res) => {
     res.render('tools/snapshot', { journeyIds })
@@ -56,12 +64,71 @@ const createSnapshotToolsRouter = ({
       })
       return
     }
-    const outcome = await takeSnapshot({ journey, commit })
+    const outcome = await runTim({
+      args: ['snapshot', journey, ...(commit ? ['--at', commit] : [])],
+      description: `take a snapshot of ${journey} at ${commit || 'the branch tip'}`
+    })
     res.render('tools/snapshot', {
       journeyIds,
       ...(outcome.ok ? { taken: outcome.result } : { refusal: outcome.message })
     })
   })
+
+  const requireRecordedJourney = (req, res, next) => {
+    if (!snapshotJourneyIds(snapshotsDir).includes(req.params.journey)) {
+      console.warn(
+        `Refused a request on ${req.path}: journey ${req.params.journey} has no record`
+      )
+      res.status(404).render('tools/journey-action', {
+        journeyId: req.params.journey,
+        refusal: `${req.params.journey} has no record of a real source, so it cannot be copied or compared.`
+      })
+      return
+    }
+    next()
+  }
+
+  router.post(
+    '/tools/journeys/:journey/copy',
+    requireOffered,
+    requireRecordedJourney,
+    readForm,
+    async (req, res) => {
+      const journeyId = req.params.journey
+      const name = String(req.body.name || '').trim()
+      const outcome = await runTim({
+        args: ['copy', journeyId, name],
+        description: `copy ${journeyId} to ${name}`
+      })
+      res.render('tools/journey-action', {
+        journeyId,
+        ...(outcome.ok
+          ? { copied: outcome.result }
+          : { refusal: outcome.message })
+      })
+    }
+  )
+
+  router.post(
+    '/tools/journeys/:journey/not-built-yet',
+    requireOffered,
+    requireRecordedJourney,
+    async (req, res) => {
+      const journeyId = req.params.journey
+      const outcome = await runTim({
+        args: ['not-built-yet', journeyId],
+        description: `work out what is not built yet for ${journeyId}`
+      })
+      if (outcome.ok) {
+        res.redirect(`/tools/journeys/${journeyId}#not-built-yet`)
+        return
+      }
+      res.render('tools/journey-action', {
+        journeyId,
+        refusal: outcome.message
+      })
+    }
+  )
 
   return router
 }

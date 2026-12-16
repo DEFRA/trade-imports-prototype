@@ -56,6 +56,25 @@ test.describe('homepage', () => {
     }
   })
 
+  test('shows on each snapshot journey card the frontend and short commit its record names', async ({
+    page
+  }) => {
+    await page.goto('/')
+
+    for (const journeyId of snapshotJourneyIds()) {
+      const { source } = JSON.parse(
+        fs.readFileSync(
+          path.join(__dirname, '../../snapshots', journeyId, 'snapshot.json'),
+          'utf8'
+        )
+      )
+      const sourceLine = `Source: ${source.frontend} frontend at commit ${source.commit.slice(0, 7)}.`
+      await expect(
+        page.locator('.journey-card').filter({ hasText: sourceLine })
+      ).toHaveCount(1)
+    }
+  })
+
   test('lists the sections that hold cards, in order, under their headings', async ({
     page
   }) => {

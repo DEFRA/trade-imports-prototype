@@ -1,20 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { load } from 'cheerio'
 
-const { trackTempDirs } = require('../../../../test-support/content-folder')
-const { viewEngine } = require('../../../../test-support/view-engine')
+const { macroRenderer } = require('../../../../test-support/macro-renderer')
 
-const { tempDir, removeAll } = trackTempDirs()
+const { renderMacro, removeAll } = macroRenderer()
 
 afterEach(removeAll)
 
 const render = (snapshotMarks) =>
-  load(
-    viewEngine({ layoutDir: tempDir('layout') }).renderString(
-      '{% from "tools/includes/snapshot-marks.html" import snapshotMarks %}{{ snapshotMarks(marks, heading) }}',
-      { marks: snapshotMarks, heading: 'Where from' }
-    )
-  )
+  renderMacro('tools/includes/snapshot-marks.html', 'snapshotMarks', {
+    marks: snapshotMarks,
+    heading: 'Where from'
+  })
 
 const marks = (overrides) => ({
   notSeenRendered: false,

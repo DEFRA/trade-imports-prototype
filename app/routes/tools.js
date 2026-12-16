@@ -32,6 +32,10 @@ const {
   againNote,
   pageSnapshotMarks
 } = require('../lib/journey-engine')
+const {
+  journeySource,
+  journeyNotBuiltYet
+} = require('../lib/journey-engine/snapshot-record')
 const { withHandoffState } = require('../lib/journey-engine/handoff-state')
 const { getFamilies } = require('../config/shared/journeys')
 const { getPath } = require('../lib/journey-engine/expressions')
@@ -226,6 +230,8 @@ router.get('/tools/journeys/:journey', (req, res) => {
     publicBaseUrl: publicBaseUrl(req),
     canExportScreens: canExportScreens(),
     canMarkHandoffs: canMarkHandoffs(),
+    snapshotSource: journeySource(journey.id),
+    notBuiltYet: journeyNotBuiltYet(journey.id),
     handoffs: withHandoffState(journeyHandoffs(journey), journey.id),
     scenarios: scenarioViews(journey),
     levels,

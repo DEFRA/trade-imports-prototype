@@ -19,75 +19,130 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/dashboard/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "referenceNumber label",
+          "location": {
+            "kind": "part",
+            "field": "referenceNumber",
+            "part": "label"
+          },
           "copyKey": "search.label"
         },
         {
-          "where": "sort label",
+          "location": {
+            "kind": "part",
+            "field": "sort",
+            "part": "label"
+          },
           "copyKey": "sort.label"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text body",
+          "location": {
+            "kind": "text",
+            "name": "body"
+          },
           "copyKey": "body"
         },
         {
-          "where": "text startButton",
+          "location": {
+            "kind": "text",
+            "name": "startButton"
+          },
           "copyKey": "startButton"
         },
         {
-          "where": "text notificationsHeading",
+          "location": {
+            "kind": "text",
+            "name": "notificationsHeading"
+          },
           "copyKey": "notificationsHeading"
         },
         {
-          "where": "text searchHeading",
+          "location": {
+            "kind": "text",
+            "name": "searchHeading"
+          },
           "copyKey": "search.heading"
         },
         {
-          "where": "text searchLabel",
+          "location": {
+            "kind": "text",
+            "name": "searchLabel"
+          },
           "copyKey": "search.label"
         },
         {
-          "where": "text searchButton",
+          "location": {
+            "kind": "text",
+            "name": "searchButton"
+          },
           "copyKey": "search.button"
         },
         {
-          "where": "text paginationResultsNone",
+          "location": {
+            "kind": "text",
+            "name": "paginationResultsNone"
+          },
           "copyKey": "pagination.results.none"
         },
         {
-          "where": "text sortLabel",
+          "location": {
+            "kind": "text",
+            "name": "sortLabel"
+          },
           "copyKey": "sort.label"
         },
         {
-          "where": "text sortOptionsArrivalNewest",
+          "location": {
+            "kind": "text",
+            "name": "sortOptionsArrivalNewest"
+          },
           "copyKey": "sort.options.arrivalNewest"
         },
         {
-          "where": "text sortOptionsArrivalOldest",
+          "location": {
+            "kind": "text",
+            "name": "sortOptionsArrivalOldest"
+          },
           "copyKey": "sort.options.arrivalOldest"
         },
         {
-          "where": "text sortOptionsCreatedNewest",
+          "location": {
+            "kind": "text",
+            "name": "sortOptionsCreatedNewest"
+          },
           "copyKey": "sort.options.createdNewest"
         },
         {
-          "where": "text sortOptionsCreatedOldest",
+          "location": {
+            "kind": "text",
+            "name": "sortOptionsCreatedOldest"
+          },
           "copyKey": "sort.options.createdOldest"
         },
         {
-          "where": "text sortUpdate",
+          "location": {
+            "kind": "text",
+            "name": "sortUpdate"
+          },
           "copyKey": "sort.update"
         },
         {
-          "where": "text emptyText",
+          "location": {
+            "kind": "text",
+            "name": "emptyText"
+          },
           "copyKey": "emptyText"
         }
       ],
@@ -111,39 +166,68 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/commodity-type/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "commodityType label",
+          "location": {
+            "kind": "part",
+            "field": "commodityType",
+            "part": "label"
+          },
           "copyKey": "legend"
         },
         {
-          "where": "commodityType hint",
+          "location": {
+            "kind": "part",
+            "field": "commodityType",
+            "part": "hint"
+          },
           "copyKey": "hint"
         },
         {
-          "where": "commodityType error required",
+          "location": {
+            "kind": "error",
+            "field": "commodityType",
+            "situation": "required"
+          },
           "copyKey": "commodityType"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text hint",
+          "location": {
+            "kind": "text",
+            "name": "hint"
+          },
           "copyKey": "hint"
         },
         {
-          "where": "text typeLabelsPotatoes",
+          "location": {
+            "kind": "text",
+            "name": "typeLabelsPotatoes"
+          },
           "copyKey": "typeLabels.potatoes"
         },
         {
-          "where": "text typeLabelsPlantsForPlanting",
+          "location": {
+            "kind": "text",
+            "name": "typeLabelsPlantsForPlanting"
+          },
           "copyKey": "typeLabels.plants-for-planting"
         },
         {
-          "where": "text typeLabelsWoodAndCutTrees",
+          "location": {
+            "kind": "text",
+            "name": "typeLabelsWoodAndCutTrees"
+          },
           "copyKey": "typeLabels.wood-and-cut-trees"
         }
       ],
@@ -202,43 +286,73 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/commodities/copy/copy.en.js",
       "strings": [
         {
-          "where": "text listTitle",
+          "location": {
+            "kind": "text",
+            "name": "listTitle"
+          },
           "copyKey": "list.title"
         },
         {
-          "where": "text listTableCaption",
+          "location": {
+            "kind": "text",
+            "name": "listTableCaption"
+          },
           "copyKey": "list.table.caption"
         },
         {
-          "where": "text listTableCategory",
+          "location": {
+            "kind": "text",
+            "name": "listTableCategory"
+          },
           "copyKey": "list.table.category"
         },
         {
-          "where": "text listTableGenusOrVariety",
+          "location": {
+            "kind": "text",
+            "name": "listTableGenusOrVariety"
+          },
           "copyKey": "list.table.genusOrVariety"
         },
         {
-          "where": "text listTableQuantity",
+          "location": {
+            "kind": "text",
+            "name": "listTableQuantity"
+          },
           "copyKey": "list.table.quantity"
         },
         {
-          "where": "text listTableActionsHidden",
+          "location": {
+            "kind": "text",
+            "name": "listTableActionsHidden"
+          },
           "copyKey": "list.table.actionsHidden"
         },
         {
-          "where": "text categoryLabelsSeedPotatoes",
+          "location": {
+            "kind": "text",
+            "name": "categoryLabelsSeedPotatoes"
+          },
           "copyKey": "categoryLabels.seed-potatoes"
         },
         {
-          "where": "text listChange",
+          "location": {
+            "kind": "text",
+            "name": "listChange"
+          },
           "copyKey": "list.change"
         },
         {
-          "where": "text listRemove",
+          "location": {
+            "kind": "text",
+            "name": "listRemove"
+          },
           "copyKey": "list.remove"
         },
         {
-          "where": "text listAddAnother",
+          "location": {
+            "kind": "text",
+            "name": "listAddAnother"
+          },
           "copyKey": "list.addAnother"
         }
       ],
@@ -299,47 +413,80 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/commodities/copy/copy.en.js",
       "strings": [
         {
-          "where": "text detailsTitle",
+          "location": {
+            "kind": "text",
+            "name": "detailsTitle"
+          },
           "copyKey": "details.title"
         },
         {
-          "where": "text detailsCategoryLegend",
+          "location": {
+            "kind": "text",
+            "name": "detailsCategoryLegend"
+          },
           "copyKey": "details.categoryLegend"
         },
         {
-          "where": "text categoryLabelsSeedPotatoes",
+          "location": {
+            "kind": "text",
+            "name": "categoryLabelsSeedPotatoes"
+          },
           "copyKey": "categoryLabels.seed-potatoes"
         },
         {
-          "where": "text categoryLabelsWarePotatoes",
+          "location": {
+            "kind": "text",
+            "name": "categoryLabelsWarePotatoes"
+          },
           "copyKey": "categoryLabels.ware-potatoes"
         },
         {
-          "where": "text detailsFieldsPotatoVarietyLabel",
+          "location": {
+            "kind": "text",
+            "name": "detailsFieldsPotatoVarietyLabel"
+          },
           "copyKey": "details.fields.potatoVariety.label"
         },
         {
-          "where": "text detailsFieldsPotatoVarietyHint",
+          "location": {
+            "kind": "text",
+            "name": "detailsFieldsPotatoVarietyHint"
+          },
           "copyKey": "details.fields.potatoVariety.hint"
         },
         {
-          "where": "text listTableQuantity",
+          "location": {
+            "kind": "text",
+            "name": "listTableQuantity"
+          },
           "copyKey": "list.table.quantity"
         },
         {
-          "where": "text detailsFieldsQuantityHint",
+          "location": {
+            "kind": "text",
+            "name": "detailsFieldsQuantityHint"
+          },
           "copyKey": "details.fields.quantity.hint"
         },
         {
-          "where": "text detailsFieldsPotatoIntendedUseLabel",
+          "location": {
+            "kind": "text",
+            "name": "detailsFieldsPotatoIntendedUseLabel"
+          },
           "copyKey": "details.fields.potatoIntendedUse.label"
         },
         {
-          "where": "text detailsFieldsPotatoIntendedUseHint",
+          "location": {
+            "kind": "text",
+            "name": "detailsFieldsPotatoIntendedUseHint"
+          },
           "copyKey": "details.fields.potatoIntendedUse.hint"
         },
         {
-          "where": "text detailsSaveAndAddAnother",
+          "location": {
+            "kind": "text",
+            "name": "detailsSaveAndAddAnother"
+          },
           "copyKey": "details.saveAndAddAnother"
         }
       ],
@@ -516,19 +663,30 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/origin/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text countryLabel",
+          "location": {
+            "kind": "text",
+            "name": "countryLabel"
+          },
           "copyKey": "country.label"
         },
         {
-          "where": "text countrySelectText",
+          "location": {
+            "kind": "text",
+            "name": "countrySelectText"
+          },
           "copyKey": "country.selectText"
         }
       ],
@@ -651,31 +809,53 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/arrival-status/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "arrivalStatus label",
+          "location": {
+            "kind": "part",
+            "field": "arrivalStatus",
+            "part": "label"
+          },
           "copyKey": "legend"
         },
         {
-          "where": "arrivalStatus error required",
+          "location": {
+            "kind": "error",
+            "field": "arrivalStatus",
+            "situation": "required"
+          },
           "copyKey": "arrivalStatus"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text statusLabelsAlreadyArrived",
+          "location": {
+            "kind": "text",
+            "name": "statusLabelsAlreadyArrived"
+          },
           "copyKey": "statusLabels.already-arrived"
         },
         {
-          "where": "text statusLabelsNotYetArrived",
+          "location": {
+            "kind": "text",
+            "name": "statusLabelsNotYetArrived"
+          },
           "copyKey": "statusLabels.not-yet-arrived"
         },
         {
-          "where": "text statusHintsNotYetArrived",
+          "location": {
+            "kind": "text",
+            "name": "statusHintsNotYetArrived"
+          },
           "copyKey": "statusHints.not-yet-arrived"
         }
       ],
@@ -734,51 +914,89 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/arrival-details/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "arrivalTime label",
+          "location": {
+            "kind": "part",
+            "field": "arrivalTime",
+            "part": "label"
+          },
           "copyKey": "time.label"
         },
         {
-          "where": "arrivalTime hint",
+          "location": {
+            "kind": "part",
+            "field": "arrivalTime",
+            "part": "hint"
+          },
           "copyKey": "time.hint"
         },
         {
-          "where": "arrivalTime error required",
+          "location": {
+            "kind": "error",
+            "field": "arrivalTime",
+            "situation": "required"
+          },
           "copyKey": "arrivalTime"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text dateLabelsPotatoes",
+          "location": {
+            "kind": "text",
+            "name": "dateLabelsPotatoes"
+          },
           "copyKey": "dateLabels.potatoes"
         },
         {
-          "where": "text dateHintsPotatoes",
+          "location": {
+            "kind": "text",
+            "name": "dateHintsPotatoes"
+          },
           "copyKey": "dateHints.potatoes"
         },
         {
-          "where": "text timeLabel",
+          "location": {
+            "kind": "text",
+            "name": "timeLabel"
+          },
           "copyKey": "time.label"
         },
         {
-          "where": "text timeHint",
+          "location": {
+            "kind": "text",
+            "name": "timeHint"
+          },
           "copyKey": "time.hint"
         },
         {
-          "where": "text placeOfLandingLabel",
+          "location": {
+            "kind": "text",
+            "name": "placeOfLandingLabel"
+          },
           "copyKey": "placeOfLanding.label"
         },
         {
-          "where": "text placeOfLandingHint",
+          "location": {
+            "kind": "text",
+            "name": "placeOfLandingHint"
+          },
           "copyKey": "placeOfLanding.hint"
         },
         {
-          "where": "text placeOfLandingSelectText",
+          "location": {
+            "kind": "text",
+            "name": "placeOfLandingSelectText"
+          },
           "copyKey": "placeOfLanding.selectText"
         }
       ],
@@ -935,15 +1153,23 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/place-of-destination/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text descriptionsPotatoes",
+          "location": {
+            "kind": "text",
+            "name": "descriptionsPotatoes"
+          },
           "copyKey": "descriptions.potatoes"
         }
       ],
@@ -1012,15 +1238,23 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/consignor-select/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text description",
+          "location": {
+            "kind": "text",
+            "name": "description"
+          },
           "copyKey": "description"
         }
       ],
@@ -1077,35 +1311,58 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/identification-numbers/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text fieldsProducerIdentificationNumberLabel",
+          "location": {
+            "kind": "text",
+            "name": "fieldsProducerIdentificationNumberLabel"
+          },
           "copyKey": "fields.producerIdentificationNumber.label"
         },
         {
-          "where": "text fieldsProducerIdentificationNumberHint",
+          "location": {
+            "kind": "text",
+            "name": "fieldsProducerIdentificationNumberHint"
+          },
           "copyKey": "fields.producerIdentificationNumber.hint"
         },
         {
-          "where": "text fieldsCropIdentificationNumberLabel",
+          "location": {
+            "kind": "text",
+            "name": "fieldsCropIdentificationNumberLabel"
+          },
           "copyKey": "fields.cropIdentificationNumber.label"
         },
         {
-          "where": "text fieldsCropIdentificationNumberHint",
+          "location": {
+            "kind": "text",
+            "name": "fieldsCropIdentificationNumberHint"
+          },
           "copyKey": "fields.cropIdentificationNumber.hint"
         },
         {
-          "where": "text fieldsConsignmentNumberLabel",
+          "location": {
+            "kind": "text",
+            "name": "fieldsConsignmentNumberLabel"
+          },
           "copyKey": "fields.consignmentNumber.label"
         },
         {
-          "where": "text fieldsConsignmentNumberHint",
+          "location": {
+            "kind": "text",
+            "name": "fieldsConsignmentNumberHint"
+          },
           "copyKey": "fields.consignmentNumber.hint"
         }
       ],
@@ -1288,23 +1545,37 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/consignment-contact-select/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text description",
+          "location": {
+            "kind": "text",
+            "name": "description"
+          },
           "copyKey": "description"
         },
         {
-          "where": "text saveActionsSaveAndReturnToHub",
+          "location": {
+            "kind": "text",
+            "name": "saveActionsSaveAndReturnToHub"
+          },
           "copyKey": "saveActions.saveAndReturnToHub"
         },
         {
-          "where": "text saveActionsCancelAndReturnToHub",
+          "location": {
+            "kind": "text",
+            "name": "saveActionsCancelAndReturnToHub"
+          },
           "copyKey": "saveActions.cancelAndReturnToHub"
         }
       ],
@@ -1369,135 +1640,233 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/check-answers/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text delete",
+          "location": {
+            "kind": "text",
+            "name": "delete"
+          },
           "copyKey": "delete"
         },
         {
-          "where": "text importReferencesHeading",
+          "location": {
+            "kind": "text",
+            "name": "importReferencesHeading"
+          },
           "copyKey": "importReferences.heading"
         },
         {
-          "where": "text lateIcon",
+          "location": {
+            "kind": "text",
+            "name": "lateIcon"
+          },
           "copyKey": "late.icon"
         },
         {
-          "where": "text importReferencesWarning",
+          "location": {
+            "kind": "text",
+            "name": "importReferencesWarning"
+          },
           "copyKey": "importReferences.warning"
         },
         {
-          "where": "text importReferencesNotificationReference",
+          "location": {
+            "kind": "text",
+            "name": "importReferencesNotificationReference"
+          },
           "copyKey": "importReferences.notificationReference"
         },
         {
-          "where": "text importReferencesCustomsDocumentCode",
+          "location": {
+            "kind": "text",
+            "name": "importReferencesCustomsDocumentCode"
+          },
           "copyKey": "importReferences.customsDocumentCode"
         },
         {
-          "where": "text sectionsConsignment",
+          "location": {
+            "kind": "text",
+            "name": "sectionsConsignment"
+          },
           "copyKey": "sections.consignment"
         },
         {
-          "where": "text cardsImport",
+          "location": {
+            "kind": "text",
+            "name": "cardsImport"
+          },
           "copyKey": "cards.import"
         },
         {
-          "where": "text labelsCommodityType",
+          "location": {
+            "kind": "text",
+            "name": "labelsCommodityType"
+          },
           "copyKey": "labels.commodityType"
         },
         {
-          "where": "text typeLabelsWoodAndCutTrees",
+          "location": {
+            "kind": "text",
+            "name": "typeLabelsWoodAndCutTrees"
+          },
           "copyKey": "typeLabels.wood-and-cut-trees"
         },
         {
-          "where": "text change",
+          "location": {
+            "kind": "text",
+            "name": "change"
+          },
           "copyKey": "change"
         },
         {
-          "where": "text labelsCountryOfOrigin",
+          "location": {
+            "kind": "text",
+            "name": "labelsCountryOfOrigin"
+          },
           "copyKey": "labels.countryOfOrigin"
         },
         {
-          "where": "text labelsCategory",
+          "location": {
+            "kind": "text",
+            "name": "labelsCategory"
+          },
           "copyKey": "labels.category"
         },
         {
-          "where": "text categoryLabelsConiferWoodWithoutBark",
+          "location": {
+            "kind": "text",
+            "name": "categoryLabelsConiferWoodWithoutBark"
+          },
           "copyKey": "categoryLabels.conifer-wood-without-bark"
         },
         {
-          "where": "text labelsCommodityCode",
+          "location": {
+            "kind": "text",
+            "name": "labelsCommodityCode"
+          },
           "copyKey": "labels.commodityCode"
         },
         {
-          "where": "text labelsQuantity",
+          "location": {
+            "kind": "text",
+            "name": "labelsQuantity"
+          },
           "copyKey": "labels.quantity"
         },
         {
-          "where": "text labelsPhytosanitaryTreatments",
+          "location": {
+            "kind": "text",
+            "name": "labelsPhytosanitaryTreatments"
+          },
           "copyKey": "labels.phytosanitaryTreatments"
         },
         {
-          "where": "text sectionsArrival",
+          "location": {
+            "kind": "text",
+            "name": "sectionsArrival"
+          },
           "copyKey": "sections.arrival"
         },
         {
-          "where": "text cardsArrival",
+          "location": {
+            "kind": "text",
+            "name": "cardsArrival"
+          },
           "copyKey": "cards.arrival"
         },
         {
-          "where": "text labelsArrivalStatus",
+          "location": {
+            "kind": "text",
+            "name": "labelsArrivalStatus"
+          },
           "copyKey": "labels.arrivalStatus"
         },
         {
-          "where": "text statusLabelsNotYetArrived",
+          "location": {
+            "kind": "text",
+            "name": "statusLabelsNotYetArrived"
+          },
           "copyKey": "statusLabels.not-yet-arrived"
         },
         {
-          "where": "text editDetails",
+          "location": {
+            "kind": "text",
+            "name": "editDetails"
+          },
           "copyKey": "editDetails"
         },
         {
-          "where": "text labelsName",
+          "location": {
+            "kind": "text",
+            "name": "labelsName"
+          },
           "copyKey": "labels.name"
         },
         {
-          "where": "text labelsAddress",
+          "location": {
+            "kind": "text",
+            "name": "labelsAddress"
+          },
           "copyKey": "labels.address"
         },
         {
-          "where": "text sectionsAddresses",
+          "location": {
+            "kind": "text",
+            "name": "sectionsAddresses"
+          },
           "copyKey": "sections.addresses"
         },
         {
-          "where": "text cardsConsignor",
+          "location": {
+            "kind": "text",
+            "name": "cardsConsignor"
+          },
           "copyKey": "cards.consignor"
         },
         {
-          "where": "text cardsIdentification",
+          "location": {
+            "kind": "text",
+            "name": "cardsIdentification"
+          },
           "copyKey": "cards.identification"
         },
         {
-          "where": "text labelsConsignmentNumber",
+          "location": {
+            "kind": "text",
+            "name": "labelsConsignmentNumber"
+          },
           "copyKey": "labels.consignmentNumber"
         },
         {
-          "where": "text cardsContact",
+          "location": {
+            "kind": "text",
+            "name": "cardsContact"
+          },
           "copyKey": "cards.contact"
         },
         {
-          "where": "text submitHeading",
+          "location": {
+            "kind": "text",
+            "name": "submitHeading"
+          },
           "copyKey": "submit.heading"
         },
         {
-          "where": "text submitBody",
+          "location": {
+            "kind": "text",
+            "name": "submitBody"
+          },
           "copyKey": "submit.body"
         },
         {
-          "where": "text continue",
+          "location": {
+            "kind": "text",
+            "name": "continue"
+          },
           "copyKey": "continue"
         }
       ],
@@ -1712,15 +2081,25 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/declaration/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "declaration label",
+          "location": {
+            "kind": "part",
+            "field": "declaration",
+            "part": "label"
+          },
           "copyKey": "declarationLegend"
         },
         {
-          "where": "declaration option confirmed",
+          "location": {
+            "kind": "option",
+            "field": "declaration",
+            "value": "confirmed"
+          },
           "copyKey": "declarationLabel"
         }
       ],
@@ -1777,27 +2156,44 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/confirmation/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text reference",
+          "location": {
+            "kind": "text",
+            "name": "reference"
+          },
           "copyKey": "reference"
         },
         {
-          "where": "text body",
+          "location": {
+            "kind": "text",
+            "name": "body"
+          },
           "copyKey": "body"
         },
         {
-          "where": "text viewNotification",
+          "location": {
+            "kind": "text",
+            "name": "viewNotification"
+          },
           "copyKey": "viewNotification"
         },
         {
-          "where": "text returnToDashboard",
+          "location": {
+            "kind": "text",
+            "name": "returnToDashboard"
+          },
           "copyKey": "returnToDashboard"
         }
       ],
@@ -1831,23 +2227,37 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/amend/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text question",
+          "location": {
+            "kind": "text",
+            "name": "question"
+          },
           "copyKey": "question"
         },
         {
-          "where": "text confirmButton",
+          "location": {
+            "kind": "text",
+            "name": "confirmButton"
+          },
           "copyKey": "confirmButton"
         },
         {
-          "where": "text goBackLink",
+          "location": {
+            "kind": "text",
+            "name": "goBackLink"
+          },
           "copyKey": "goBackLink"
         }
       ],
@@ -1864,75 +2274,128 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/hub/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text statusesCompleted",
+          "location": {
+            "kind": "text",
+            "name": "statusesCompleted"
+          },
           "copyKey": "statuses.completed"
         },
         {
-          "where": "text statusesNotYetStarted",
+          "location": {
+            "kind": "text",
+            "name": "statusesNotYetStarted"
+          },
           "copyKey": "statuses.notYetStarted"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text taskListHeading",
+          "location": {
+            "kind": "text",
+            "name": "taskListHeading"
+          },
           "copyKey": "taskListHeading"
         },
         {
-          "where": "text groupsAboutTheConsignment",
+          "location": {
+            "kind": "text",
+            "name": "groupsAboutTheConsignment"
+          },
           "copyKey": "groups.about-the-consignment"
         },
         {
-          "where": "text rowsCommoditiesTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsCommoditiesTitle"
+          },
           "copyKey": "rows.commodities.title"
         },
         {
-          "where": "text rowsOriginTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsOriginTitle"
+          },
           "copyKey": "rows.origin.title"
         },
         {
-          "where": "text groupsArrivalAndDestination",
+          "location": {
+            "kind": "text",
+            "name": "groupsArrivalAndDestination"
+          },
           "copyKey": "groups.arrival-and-destination"
         },
         {
-          "where": "text rowsArrivalTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsArrivalTitle"
+          },
           "copyKey": "rows.arrival.title"
         },
         {
-          "where": "text rowsDestinationTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsDestinationTitle"
+          },
           "copyKey": "rows.destination.title"
         },
         {
-          "where": "text groupsConsignmentParties",
+          "location": {
+            "kind": "text",
+            "name": "groupsConsignmentParties"
+          },
           "copyKey": "groups.consignment-parties"
         },
         {
-          "where": "text rowsIdentificationNumbersTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsIdentificationNumbersTitle"
+          },
           "copyKey": "rows.identificationNumbers.title"
         },
         {
-          "where": "text rowsContactTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsContactTitle"
+          },
           "copyKey": "rows.contact.title"
         },
         {
-          "where": "text groupsCheckAndSubmit",
+          "location": {
+            "kind": "text",
+            "name": "groupsCheckAndSubmit"
+          },
           "copyKey": "groups.check-and-submit"
         },
         {
-          "where": "text rowsReviewTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsReviewTitle"
+          },
           "copyKey": "rows.review.title"
         },
         {
-          "where": "text statusesCannotStartYet",
+          "location": {
+            "kind": "text",
+            "name": "statusesCannotStartYet"
+          },
           "copyKey": "statuses.cannotStartYet"
         },
         {
-          "where": "text returnToDashboard",
+          "location": {
+            "kind": "text",
+            "name": "returnToDashboard"
+          },
           "copyKey": "returnToDashboard"
         }
       ],
@@ -1983,19 +2446,30 @@
       "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/cancel-amend/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text confirmButton",
+          "location": {
+            "kind": "text",
+            "name": "confirmButton"
+          },
           "copyKey": "confirmButton"
         },
         {
-          "where": "text goBackLink",
+          "location": {
+            "kind": "text",
+            "name": "goBackLink"
+          },
           "copyKey": "goBackLink"
         }
       ],

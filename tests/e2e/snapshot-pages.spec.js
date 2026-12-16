@@ -80,6 +80,18 @@ test.describe('snapshot journeys', () => {
         ).toEqual([])
       })
 
+      test(`the tools page of ${journeyId} names its source and holds a Not built yet section`, async ({
+        page
+      }) => {
+        const response = await page.goto(`/tools/journeys/${journeyId}`)
+
+        expect(response.status()).toBe(200)
+        await expect(page.locator('#snapshot-source')).toContainText(
+          /Source: .+ frontend at commit [0-9a-f]{7}\./
+        )
+        await expect(page.locator('#not-built-yet h2')).toHaveCount(1)
+      })
+
       test('every page opens at its preview address and shows a heading', async ({
         page
       }, testInfo) => {

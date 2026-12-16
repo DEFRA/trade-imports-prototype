@@ -43,6 +43,10 @@
     {% if card.description %}
     <p class="govuk-body">{{ card.description }}</p>
     {% endif %}
+    {% if card.snapshotSource %}
+    {% from "tools/includes/snapshot-source.html" import snapshotSourceText %}
+    <p class="govuk-body-s govuk-!-margin-bottom-2">{{ snapshotSourceText(card.snapshotSource) }}</p>
+    {% endif %}
     {% if card.lastUpdated %}
     <p class="govuk-body-s govuk-!-margin-bottom-2">Last updated: {{ card.lastUpdated }}</p>
     {% endif %}

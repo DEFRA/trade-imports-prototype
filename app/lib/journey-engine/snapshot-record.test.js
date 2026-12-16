@@ -4,7 +4,9 @@ import path from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   journeyListBackedFields,
+  journeyNotBuiltYet,
   journeyReferenceLists,
+  journeySource,
   journeyStatusCellKeys,
   journeyStylesheet,
   newestSnapshotJourney,
@@ -349,6 +351,19 @@ describe('the newest snapshot of a frontend or a set', () => {
     ).toBe('germinal-products')
   })
 
+  it('never gives a copy of a journey, however recent', () => {
+    writeTakenSnapshotRecord(
+      snapshotsDir,
+      'live-animals-trial',
+      takenAt('animals', 'live-animals', '2026-12-17T10:30:00.000Z'),
+      { copiedFrom: { journey: 'live-animals' } }
+    )
+
+    expect(newestSnapshotJourney({ frontend: 'animals', snapshotsDir })).toBe(
+      'live-animals'
+    )
+  })
+
   it('throws, naming the frontend and the snapshots folder, when the frontend has no snapshot', () => {
     expect(() =>
       newestSnapshotJourney({ frontend: 'ins', snapshotsDir })
@@ -365,6 +380,54 @@ describe('the newest snapshot of a frontend or a set', () => {
     ).toThrow(
       `No snapshot of set live-animals of the plants frontend in ${snapshotsDir}`
     )
+  })
+})
+
+describe('where a journey was taken from', () => {
+  it('gives the frontend, the commit and its short form, and what a copy was copied from', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants-trial', {
+      source: { frontend: 'plants', commit: 'abcdef0123456789' },
+      copiedFrom: { journey: 'plants' }
+    })
+
+    expect(journeySource('plants-trial', snapshotsDir)).toEqual({
+      frontend: 'plants',
+      commit: 'abcdef0123456789',
+      shortCommit: 'abcdef0',
+      copiedFrom: 'plants'
+    })
+  })
+
+  it('gives nothing for a journey with no record', () => {
+    expect(journeySource('juggling', snapshotsDir)).toBeNull()
+  })
+})
+
+describe('the Not built yet list beside a record', () => {
+  it('gives when it was worked out, its commit and its items', () => {
+    const journeyDir = writeSnapshotRecord(snapshotsDir, 'plants', {})
+    fs.writeFileSync(
+      path.join(journeyDir, 'not-built-yet.json'),
+      JSON.stringify({
+        journey: 'plants',
+        workedOutAt: '2026-12-16T10:00:00.000Z',
+        commit: 'abcdef0123456789',
+        items: [{ kind: 'new-page', page: 'origin', requirements: ['r-1'] }]
+      })
+    )
+
+    expect(journeyNotBuiltYet('plants', snapshotsDir)).toEqual({
+      workedOutAt: '2026-12-16T10:00:00.000Z',
+      commit: 'abcdef0123456789',
+      shortCommit: 'abcdef0',
+      items: [{ kind: 'new-page', page: 'origin', requirements: ['r-1'] }]
+    })
+  })
+
+  it('gives nothing for a journey whose list has not been worked out', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {})
+
+    expect(journeyNotBuiltYet('plants', snapshotsDir)).toBeNull()
   })
 })
 

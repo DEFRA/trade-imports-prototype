@@ -1,0 +1,3 @@
+{% macro snapshotSourceText(source) -%}
+{% if source.copiedFrom %}Copy of <code>{{ source.copiedFrom }}</code>. {% endif %}Source: <code>{{ source.frontend }}</code> frontend at commit <code>{{ source.shortCommit }}</code>.
+{%- endmacro %}

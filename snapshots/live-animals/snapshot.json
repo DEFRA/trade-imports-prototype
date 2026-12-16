@@ -24,11 +24,17 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/dashboard/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "referenceNumber label",
+          "location": {
+            "kind": "part",
+            "field": "referenceNumber",
+            "part": "label"
+          },
           "copyKey": "search.label"
         }
       ],
@@ -45,83 +51,150 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/origin/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "regionOfOriginCodeSuffix label",
+          "location": {
+            "kind": "part",
+            "field": "regionOfOriginCodeSuffix",
+            "part": "label"
+          },
           "copyKey": "regionCode.label"
         },
         {
-          "where": "regionOfOriginCodeSuffix hint",
+          "location": {
+            "kind": "part",
+            "field": "regionOfOriginCodeSuffix",
+            "part": "hint"
+          },
           "copyKey": "regionCode.hint"
         },
         {
-          "where": "regionOfOriginCodeRequirement label",
+          "location": {
+            "kind": "part",
+            "field": "regionOfOriginCodeRequirement",
+            "part": "label"
+          },
           "copyKey": "regionRequirement.legend"
         },
         {
-          "where": "regionOfOriginCodeRequirement hint",
+          "location": {
+            "kind": "part",
+            "field": "regionOfOriginCodeRequirement",
+            "part": "hint"
+          },
           "copyKey": "regionRequirement.hint"
         },
         {
-          "where": "regionOfOriginCodeRequirement option yes",
+          "location": {
+            "kind": "option",
+            "field": "regionOfOriginCodeRequirement",
+            "value": "yes"
+          },
           "copyKey": "regionRequirement.yes"
         },
         {
-          "where": "regionOfOriginCodeRequirement option no",
+          "location": {
+            "kind": "option",
+            "field": "regionOfOriginCodeRequirement",
+            "value": "no"
+          },
           "copyKey": "regionRequirement.no"
         },
         {
-          "where": "internalReferenceNumber label",
+          "location": {
+            "kind": "part",
+            "field": "internalReferenceNumber",
+            "part": "label"
+          },
           "copyKey": "internalReference.label"
         },
         {
-          "where": "internalReferenceNumber hint",
+          "location": {
+            "kind": "part",
+            "field": "internalReferenceNumber",
+            "part": "hint"
+          },
           "copyKey": "internalReference.hint"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text countryLabel",
+          "location": {
+            "kind": "text",
+            "name": "countryLabel"
+          },
           "copyKey": "country.label"
         },
         {
-          "where": "text countrySelectText",
+          "location": {
+            "kind": "text",
+            "name": "countrySelectText"
+          },
           "copyKey": "country.selectText"
         },
         {
-          "where": "text regionRequirementLegend",
+          "location": {
+            "kind": "text",
+            "name": "regionRequirementLegend"
+          },
           "copyKey": "regionRequirement.legend"
         },
         {
-          "where": "text regionRequirementHint",
+          "location": {
+            "kind": "text",
+            "name": "regionRequirementHint"
+          },
           "copyKey": "regionRequirement.hint"
         },
         {
-          "where": "text regionRequirementYes",
+          "location": {
+            "kind": "text",
+            "name": "regionRequirementYes"
+          },
           "copyKey": "regionRequirement.yes"
         },
         {
-          "where": "text regionCodeLabel",
+          "location": {
+            "kind": "text",
+            "name": "regionCodeLabel"
+          },
           "copyKey": "regionCode.label"
         },
         {
-          "where": "text regionCodeHint",
+          "location": {
+            "kind": "text",
+            "name": "regionCodeHint"
+          },
           "copyKey": "regionCode.hint"
         },
         {
-          "where": "text regionRequirementNo",
+          "location": {
+            "kind": "text",
+            "name": "regionRequirementNo"
+          },
           "copyKey": "regionRequirement.no"
         },
         {
-          "where": "text internalReferenceLabel",
+          "location": {
+            "kind": "text",
+            "name": "internalReferenceLabel"
+          },
           "copyKey": "internalReference.label"
         },
         {
-          "where": "text internalReferenceHint",
+          "location": {
+            "kind": "text",
+            "name": "internalReferenceHint"
+          },
           "copyKey": "internalReference.hint"
         }
       ],
@@ -245,47 +318,80 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/commodities/copy/copy.en.js",
       "strings": [
         {
-          "where": "text searchTitle",
+          "location": {
+            "kind": "text",
+            "name": "searchTitle"
+          },
           "copyKey": "search.title"
         },
         {
-          "where": "text searchInset",
+          "location": {
+            "kind": "text",
+            "name": "searchInset"
+          },
           "copyKey": "search.inset"
         },
         {
-          "where": "text searchSearchLabel",
+          "location": {
+            "kind": "text",
+            "name": "searchSearchLabel"
+          },
           "copyKey": "search.searchLabel"
         },
         {
-          "where": "text searchSearchHint",
+          "location": {
+            "kind": "text",
+            "name": "searchSearchHint"
+          },
           "copyKey": "search.searchHint"
         },
         {
-          "where": "text searchSearchButton",
+          "location": {
+            "kind": "text",
+            "name": "searchSearchButton"
+          },
           "copyKey": "search.searchButton"
         },
         {
-          "where": "text searchHelpSummary",
+          "location": {
+            "kind": "text",
+            "name": "searchHelpSummary"
+          },
           "copyKey": "search.help.summary"
         },
         {
-          "where": "text searchHelpReference",
+          "location": {
+            "kind": "text",
+            "name": "searchHelpReference"
+          },
           "copyKey": "search.help.reference"
         },
         {
-          "where": "text searchHelpDescribes",
+          "location": {
+            "kind": "text",
+            "name": "searchHelpDescribes"
+          },
           "copyKey": "search.help.describes"
         },
         {
-          "where": "text searchHelpLookupPrefix",
+          "location": {
+            "kind": "text",
+            "name": "searchHelpLookupPrefix"
+          },
           "copyKey": "search.help.lookupPrefix"
         },
         {
-          "where": "text searchHelpLookupLink",
+          "location": {
+            "kind": "text",
+            "name": "searchHelpLookupLink"
+          },
           "copyKey": "search.help.lookupLink"
         },
         {
-          "where": "text searchHelpLookupNewTab",
+          "location": {
+            "kind": "text",
+            "name": "searchHelpLookupNewTab"
+          },
           "copyKey": "search.help.lookupNewTab"
         }
       ],
@@ -317,111 +423,193 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/import-reason/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "purposeInInternalMarket label",
+          "location": {
+            "kind": "part",
+            "field": "purposeInInternalMarket",
+            "part": "label"
+          },
           "copyKey": "purpose.legend"
         },
         {
-          "where": "reasonForImport label",
+          "location": {
+            "kind": "part",
+            "field": "reasonForImport",
+            "part": "label"
+          },
           "copyKey": "legend"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text legend",
+          "location": {
+            "kind": "text",
+            "name": "legend"
+          },
           "copyKey": "legend"
         },
         {
-          "where": "text reasonHintsInternalMarket",
+          "location": {
+            "kind": "text",
+            "name": "reasonHintsInternalMarket"
+          },
           "copyKey": "reasonHints.internalMarket"
         },
         {
-          "where": "text purposeLegend",
+          "location": {
+            "kind": "text",
+            "name": "purposeLegend"
+          },
           "copyKey": "purpose.legend"
         },
         {
-          "where": "text purposeHintsTransferOfOwnershipSaleGift",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsTransferOfOwnershipSaleGift"
+          },
           "copyKey": "purpose.hints.transfer-of-ownership-sale-gift"
         },
         {
-          "where": "text purposeHintsTransferOfOwnershipRescue",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsTransferOfOwnershipRescue"
+          },
           "copyKey": "purpose.hints.transfer-of-ownership-rescue"
         },
         {
-          "where": "text purposeHintsBreeding",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsBreeding"
+          },
           "copyKey": "purpose.hints.breeding"
         },
         {
-          "where": "text purposeHintsResearch",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsResearch"
+          },
           "copyKey": "purpose.hints.research"
         },
         {
-          "where": "text purposeHintsRacingCompetitionShowOrTraining",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsRacingCompetitionShowOrTraining"
+          },
           "copyKey": "purpose.hints.racing-competition-show-or-training"
         },
         {
-          "where": "text purposeHintsApprovedPremisesOrBody",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsApprovedPremisesOrBody"
+          },
           "copyKey": "purpose.hints.approved-premises-or-body"
         },
         {
-          "where": "text purposeHintsCompanionAnimalNotForResaleOrRehoming",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsCompanionAnimalNotForResaleOrRehoming"
+          },
           "copyKey": "purpose.hints.companion-animal-not-for-resale-or-rehoming"
         },
         {
-          "where": "text purposeHintsProduction",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsProduction"
+          },
           "copyKey": "purpose.hints.production"
         },
         {
-          "where": "text purposeHintsSlaughter",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsSlaughter"
+          },
           "copyKey": "purpose.hints.slaughter"
         },
         {
-          "where": "text purposeHintsFattening",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsFattening"
+          },
           "copyKey": "purpose.hints.fattening"
         },
         {
-          "where": "text purposeHintsRestocking",
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsRestocking"
+          },
           "copyKey": "purpose.hints.restocking"
         },
         {
-          "where": "text reasonHintsTranshipmentOrOnwardTravel",
+          "location": {
+            "kind": "text",
+            "name": "reasonHintsTranshipmentOrOnwardTravel"
+          },
           "copyKey": "reasonHints.transhipmentOrOnwardTravel"
         },
         {
-          "where": "text countryLabel",
+          "location": {
+            "kind": "text",
+            "name": "countryLabel"
+          },
           "copyKey": "country.label"
         },
         {
-          "where": "text countrySelectText",
+          "location": {
+            "kind": "text",
+            "name": "countrySelectText"
+          },
           "copyKey": "country.selectText"
         },
         {
-          "where": "text reasonHintsTransit",
+          "location": {
+            "kind": "text",
+            "name": "reasonHintsTransit"
+          },
           "copyKey": "reasonHints.transit"
         },
         {
-          "where": "text portLabel",
+          "location": {
+            "kind": "text",
+            "name": "portLabel"
+          },
           "copyKey": "port.label"
         },
         {
-          "where": "text reasonHintsReEntry",
+          "location": {
+            "kind": "text",
+            "name": "reasonHintsReEntry"
+          },
           "copyKey": "reasonHints.reEntry"
         },
         {
-          "where": "text reasonHintsTemporaryAdmissionHorses",
+          "location": {
+            "kind": "text",
+            "name": "reasonHintsTemporaryAdmissionHorses"
+          },
           "copyKey": "reasonHints.temporaryAdmissionHorses"
         },
         {
-          "where": "text dateLabel",
+          "location": {
+            "kind": "text",
+            "name": "dateLabel"
+          },
           "copyKey": "date.label"
         },
         {
-          "where": "text dateHint",
+          "location": {
+            "kind": "text",
+            "name": "dateHint"
+          },
           "copyKey": "date.hint"
         }
       ],
@@ -634,43 +822,73 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/commodities/copy/copy.en.js",
       "strings": [
         {
-          "where": "text consignmentDetailsTitle",
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTitle"
+          },
           "copyKey": "consignmentDetails.title"
         },
         {
-          "where": "text selectedCommoditiesCaption",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesCaption"
+          },
           "copyKey": "selectedCommodities.caption"
         },
         {
-          "where": "text selectedCommoditiesCommodityCode",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesCommodityCode"
+          },
           "copyKey": "selectedCommodities.commodityCode"
         },
         {
-          "where": "text selectedCommoditiesSpecies",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesSpecies"
+          },
           "copyKey": "selectedCommodities.species"
         },
         {
-          "where": "text selectedCommoditiesActionsHidden",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesActionsHidden"
+          },
           "copyKey": "selectedCommodities.actionsHidden"
         },
         {
-          "where": "text consignmentDetailsTableRemove",
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTableRemove"
+          },
           "copyKey": "consignmentDetails.table.remove"
         },
         {
-          "where": "text consignmentDetailsAddAnother",
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsAddAnother"
+          },
           "copyKey": "consignmentDetails.addAnother"
         },
         {
-          "where": "text selectedCommoditiesNumberOfAnimals",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesNumberOfAnimals"
+          },
           "copyKey": "selectedCommodities.numberOfAnimals"
         },
         {
-          "where": "text consignmentDetailsPackagesLabel",
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsPackagesLabel"
+          },
           "copyKey": "consignmentDetails.packages.label"
         },
         {
-          "where": "text consignmentDetailsPackagesHint",
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsPackagesHint"
+          },
           "copyKey": "consignmentDetails.packages.hint"
         }
       ],
@@ -788,59 +1006,101 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/commodities/copy/copy.en.js",
       "strings": [
         {
-          "where": "text identificationTitle",
+          "location": {
+            "kind": "text",
+            "name": "identificationTitle"
+          },
           "copyKey": "identification.title"
         },
         {
-          "where": "text identificationInset",
+          "location": {
+            "kind": "text",
+            "name": "identificationInset"
+          },
           "copyKey": "identification.inset"
         },
         {
-          "where": "text selectedCommoditiesCaption",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesCaption"
+          },
           "copyKey": "selectedCommodities.caption"
         },
         {
-          "where": "text selectedCommoditiesCommodityCode",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesCommodityCode"
+          },
           "copyKey": "selectedCommodities.commodityCode"
         },
         {
-          "where": "text selectedCommoditiesSpecies",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesSpecies"
+          },
           "copyKey": "selectedCommodities.species"
         },
         {
-          "where": "text selectedCommoditiesNumberOfAnimals",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesNumberOfAnimals"
+          },
           "copyKey": "selectedCommodities.numberOfAnimals"
         },
         {
-          "where": "text selectedCommoditiesActionsHidden",
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesActionsHidden"
+          },
           "copyKey": "selectedCommodities.actionsHidden"
         },
         {
-          "where": "text identificationSummaryChange",
+          "location": {
+            "kind": "text",
+            "name": "identificationSummaryChange"
+          },
           "copyKey": "identification.summary.change"
         },
         {
-          "where": "text consignmentDetailsAddAnother",
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsAddAnother"
+          },
           "copyKey": "consignmentDetails.addAnother"
         },
         {
-          "where": "text identificationSaveAndFinish",
+          "location": {
+            "kind": "text",
+            "name": "identificationSaveAndFinish"
+          },
           "copyKey": "identification.saveAndFinish"
         },
         {
-          "where": "text identificationChangeAnimalCount",
+          "location": {
+            "kind": "text",
+            "name": "identificationChangeAnimalCount"
+          },
           "copyKey": "identification.changeAnimalCount"
         },
         {
-          "where": "text identificationIdentifierLabelsAnimalIdentifierPassport",
+          "location": {
+            "kind": "text",
+            "name": "identificationIdentifierLabelsAnimalIdentifierPassport"
+          },
           "copyKey": "identification.identifierLabels.animalIdentifierPassport"
         },
         {
-          "where": "text identificationIdentifierLabelsAnimalIdentifierMicrochip",
+          "location": {
+            "kind": "text",
+            "name": "identificationIdentifierLabelsAnimalIdentifierMicrochip"
+          },
           "copyKey": "identification.identifierLabels.animalIdentifierMicrochip"
         },
         {
-          "where": "text identificationIdentifierLabelsAnimalIdentifierTattoo",
+          "location": {
+            "kind": "text",
+            "name": "identificationIdentifierLabelsAnimalIdentifierTattoo"
+          },
           "copyKey": "identification.identifierLabels.animalIdentifierTattoo"
         }
       ],
@@ -989,51 +1249,90 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/additional-details/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "animalsCertifiedFor label",
+          "location": {
+            "kind": "part",
+            "field": "animalsCertifiedFor",
+            "part": "label"
+          },
           "copyKey": "certified.legend"
         },
         {
-          "where": "animalsCertifiedFor hint",
+          "location": {
+            "kind": "part",
+            "field": "animalsCertifiedFor",
+            "part": "hint"
+          },
           "copyKey": "certified.hint"
         },
         {
-          "where": "containsUnweanedAnimals label",
+          "location": {
+            "kind": "part",
+            "field": "containsUnweanedAnimals",
+            "part": "label"
+          },
           "copyKey": "unweaned.legend"
         },
         {
-          "where": "containsUnweanedAnimals hint",
+          "location": {
+            "kind": "part",
+            "field": "containsUnweanedAnimals",
+            "part": "hint"
+          },
           "copyKey": "unweaned.hint"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text certifiedLegend",
+          "location": {
+            "kind": "text",
+            "name": "certifiedLegend"
+          },
           "copyKey": "certified.legend"
         },
         {
-          "where": "text certifiedHint",
+          "location": {
+            "kind": "text",
+            "name": "certifiedHint"
+          },
           "copyKey": "certified.hint"
         },
         {
-          "where": "text unweanedLegend",
+          "location": {
+            "kind": "text",
+            "name": "unweanedLegend"
+          },
           "copyKey": "unweaned.legend"
         },
         {
-          "where": "text unweanedHint",
+          "location": {
+            "kind": "text",
+            "name": "unweanedHint"
+          },
           "copyKey": "unweaned.hint"
         },
         {
-          "where": "text unweanedYes",
+          "location": {
+            "kind": "text",
+            "name": "unweanedYes"
+          },
           "copyKey": "unweaned.yes"
         },
         {
-          "where": "text unweanedNo",
+          "location": {
+            "kind": "text",
+            "name": "unweanedNo"
+          },
           "copyKey": "unweaned.no"
         }
       ],
@@ -1111,83 +1410,143 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js",
       "strings": [
         {
-          "where": "text portOfEntryTitle",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryTitle"
+          },
           "copyKey": "portOfEntry.title"
         },
         {
-          "where": "text portOfEntryArrivalDateLabel",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryArrivalDateLabel"
+          },
           "copyKey": "portOfEntry.arrivalDate.label"
         },
         {
-          "where": "text portOfEntryArrivalDateHint",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryArrivalDateHint"
+          },
           "copyKey": "portOfEntry.arrivalDate.hint"
         },
         {
-          "where": "text portOfEntryPortLabel",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryPortLabel"
+          },
           "copyKey": "portOfEntry.port.label"
         },
         {
-          "where": "text portOfEntryPortHint",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryPortHint"
+          },
           "copyKey": "portOfEntry.port.hint"
         },
         {
-          "where": "text portOfEntryPortSelectText",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryPortSelectText"
+          },
           "copyKey": "portOfEntry.port.selectText"
         },
         {
-          "where": "text portOfEntryMeansLabel",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansLabel"
+          },
           "copyKey": "portOfEntry.means.label"
         },
         {
-          "where": "text portOfEntryMeansSelectText",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansSelectText"
+          },
           "copyKey": "portOfEntry.means.selectText"
         },
         {
-          "where": "text portOfEntryMeansOptionsAIRPLANE",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansOptionsAIRPLANE"
+          },
           "copyKey": "portOfEntry.means.options.AIRPLANE"
         },
         {
-          "where": "text portOfEntryMeansOptionsRAILWAY",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansOptionsRAILWAY"
+          },
           "copyKey": "portOfEntry.means.options.RAILWAY"
         },
         {
-          "where": "text portOfEntryMeansOptionsROADVEHICLE",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansOptionsROADVEHICLE"
+          },
           "copyKey": "portOfEntry.means.options.ROAD_VEHICLE"
         },
         {
-          "where": "text portOfEntryMeansOptionsVESSEL",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansOptionsVESSEL"
+          },
           "copyKey": "portOfEntry.means.options.VESSEL"
         },
         {
-          "where": "text portOfEntryIdentificationLabel",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationLabel"
+          },
           "copyKey": "portOfEntry.identification.label"
         },
         {
-          "where": "text portOfEntryIdentificationHintLead",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintLead"
+          },
           "copyKey": "portOfEntry.identification.hint.lead"
         },
         {
-          "where": "text portOfEntryIdentificationHintItems0",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintItems0"
+          },
           "copyKey": "portOfEntry.identification.hint.items.0"
         },
         {
-          "where": "text portOfEntryIdentificationHintItems1",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintItems1"
+          },
           "copyKey": "portOfEntry.identification.hint.items.1"
         },
         {
-          "where": "text portOfEntryIdentificationHintItems2",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintItems2"
+          },
           "copyKey": "portOfEntry.identification.hint.items.2"
         },
         {
-          "where": "text portOfEntryIdentificationHintItems3",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintItems3"
+          },
           "copyKey": "portOfEntry.identification.hint.items.3"
         },
         {
-          "where": "text portOfEntryDocumentReferenceLabel",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryDocumentReferenceLabel"
+          },
           "copyKey": "portOfEntry.documentReference.label"
         },
         {
-          "where": "text portOfEntryDocumentReferenceHint",
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryDocumentReferenceHint"
+          },
           "copyKey": "portOfEntry.documentReference.hint"
         }
       ],
@@ -1284,31 +1643,52 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js",
       "strings": [
         {
-          "where": "text transitCountriesTitle",
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesTitle"
+          },
           "copyKey": "transitCountries.title"
         },
         {
-          "where": "text transitCountriesBetweenCountries",
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesBetweenCountries"
+          },
           "copyKey": "transitCountries.betweenCountries"
         },
         {
-          "where": "text transitCountriesExcludesUk",
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesExcludesUk"
+          },
           "copyKey": "transitCountries.excludesUk"
         },
         {
-          "where": "text transitCountriesCountryLabel",
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesCountryLabel"
+          },
           "copyKey": "transitCountries.country.label"
         },
         {
-          "where": "text transitCountriesCountryHint",
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesCountryHint"
+          },
           "copyKey": "transitCountries.country.hint"
         },
         {
-          "where": "text transitCountriesCountrySelectText",
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesCountrySelectText"
+          },
           "copyKey": "transitCountries.country.selectText"
         },
         {
-          "where": "text transitCountriesAdd",
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesAdd"
+          },
           "copyKey": "transitCountries.add"
         }
       ],
@@ -1389,103 +1769,178 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/transport/copy/copy.en.js",
       "strings": [
         {
-          "where": "text transportersTitle",
+          "location": {
+            "kind": "text",
+            "name": "transportersTitle"
+          },
           "copyKey": "transporters.title"
         },
         {
-          "where": "text transportersIntro",
+          "location": {
+            "kind": "text",
+            "name": "transportersIntro"
+          },
           "copyKey": "transporters.intro"
         },
         {
-          "where": "text transportersGuidanceAuthorisationLead",
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceAuthorisationLead"
+          },
           "copyKey": "transporters.guidance.authorisationLead"
         },
         {
-          "where": "text transportersGuidanceAuthorisationConditions0",
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceAuthorisationConditions0"
+          },
           "copyKey": "transporters.guidance.authorisationConditions.0"
         },
         {
-          "where": "text transportersGuidanceAuthorisationConditions1",
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceAuthorisationConditions1"
+          },
           "copyKey": "transporters.guidance.authorisationConditions.1"
         },
         {
-          "where": "text transportersGuidanceAuthorisationConditions2",
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceAuthorisationConditions2"
+          },
           "copyKey": "transporters.guidance.authorisationConditions.2"
         },
         {
-          "where": "text transportersGuidanceLinkText",
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceLinkText"
+          },
           "copyKey": "transporters.guidance.linkText"
         },
         {
-          "where": "text transportersGuidanceDaeraValid",
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceDaeraValid"
+          },
           "copyKey": "transporters.guidance.daeraValid"
         },
         {
-          "where": "text transportersGuidanceEuNotValid",
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceEuNotValid"
+          },
           "copyKey": "transporters.guidance.euNotValid"
         },
         {
-          "where": "text transportersResultsHeading",
+          "location": {
+            "kind": "text",
+            "name": "transportersResultsHeading"
+          },
           "copyKey": "transporters.resultsHeading"
         },
         {
-          "where": "text transportersSearchLabel",
+          "location": {
+            "kind": "text",
+            "name": "transportersSearchLabel"
+          },
           "copyKey": "transporters.search.label"
         },
         {
-          "where": "text transportersSearchHint",
+          "location": {
+            "kind": "text",
+            "name": "transportersSearchHint"
+          },
           "copyKey": "transporters.search.hint"
         },
         {
-          "where": "text transportersAdd",
+          "location": {
+            "kind": "text",
+            "name": "transportersAdd"
+          },
           "copyKey": "transporters.add"
         },
         {
-          "where": "text transportersTableSelectHidden",
+          "location": {
+            "kind": "text",
+            "name": "transportersTableSelectHidden"
+          },
           "copyKey": "transporters.table.selectHidden"
         },
         {
-          "where": "text transportersTableName",
+          "location": {
+            "kind": "text",
+            "name": "transportersTableName"
+          },
           "copyKey": "transporters.table.name"
         },
         {
-          "where": "text transportersTableAddress",
+          "location": {
+            "kind": "text",
+            "name": "transportersTableAddress"
+          },
           "copyKey": "transporters.table.address"
         },
         {
-          "where": "text transportersTableApprovalNumber",
+          "location": {
+            "kind": "text",
+            "name": "transportersTableApprovalNumber"
+          },
           "copyKey": "transporters.table.approvalNumber"
         },
         {
-          "where": "text transportersTableType",
+          "location": {
+            "kind": "text",
+            "name": "transportersTableType"
+          },
           "copyKey": "transporters.table.type"
         },
         {
-          "where": "text transportersTableStatus",
+          "location": {
+            "kind": "text",
+            "name": "transportersTableStatus"
+          },
           "copyKey": "transporters.table.status"
         },
         {
-          "where": "text transportersTableActionHidden",
+          "location": {
+            "kind": "text",
+            "name": "transportersTableActionHidden"
+          },
           "copyKey": "transporters.table.actionHidden"
         },
         {
-          "where": "text transportersTypesCommercial",
+          "location": {
+            "kind": "text",
+            "name": "transportersTypesCommercial"
+          },
           "copyKey": "transporters.types.Commercial"
         },
         {
-          "where": "text transportersStatusesApproved",
+          "location": {
+            "kind": "text",
+            "name": "transportersStatusesApproved"
+          },
           "copyKey": "transporters.statuses.Approved"
         },
         {
-          "where": "text transportersViewDetails",
+          "location": {
+            "kind": "text",
+            "name": "transportersViewDetails"
+          },
           "copyKey": "transporters.viewDetails"
         },
         {
-          "where": "text transportersTypesPrivate",
+          "location": {
+            "kind": "text",
+            "name": "transportersTypesPrivate"
+          },
           "copyKey": "transporters.types.Private"
         },
         {
-          "where": "text transportersStatusesNew",
+          "location": {
+            "kind": "text",
+            "name": "transportersStatusesNew"
+          },
           "copyKey": "transporters.statuses.New"
         }
       ],
@@ -1517,171 +1972,298 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/documents/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "accompanyingDocumentReference label",
+          "location": {
+            "kind": "part",
+            "field": "accompanyingDocumentReference",
+            "part": "label"
+          },
           "copyKey": "reference.label"
         },
         {
-          "where": "accompanyingDocumentType label",
+          "location": {
+            "kind": "part",
+            "field": "accompanyingDocumentType",
+            "part": "label"
+          },
           "copyKey": "documentType.label"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text guidanceIntro",
+          "location": {
+            "kind": "text",
+            "name": "guidanceIntro"
+          },
           "copyKey": "guidance.intro"
         },
         {
-          "where": "text guidanceOtherDocumentsLead",
+          "location": {
+            "kind": "text",
+            "name": "guidanceOtherDocumentsLead"
+          },
           "copyKey": "guidance.otherDocumentsLead"
         },
         {
-          "where": "text guidanceOtherDocuments0",
+          "location": {
+            "kind": "text",
+            "name": "guidanceOtherDocuments0"
+          },
           "copyKey": "guidance.otherDocuments.0"
         },
         {
-          "where": "text guidanceOtherDocuments1",
+          "location": {
+            "kind": "text",
+            "name": "guidanceOtherDocuments1"
+          },
           "copyKey": "guidance.otherDocuments.1"
         },
         {
-          "where": "text guidanceAdditionalSummary",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalSummary"
+          },
           "copyKey": "guidance.additional.summary"
         },
         {
-          "where": "text guidanceAdditionalCaption",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalCaption"
+          },
           "copyKey": "guidance.additional.caption"
         },
         {
-          "where": "text guidanceAdditionalConsignment",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalConsignment"
+          },
           "copyKey": "guidance.additional.consignment"
         },
         {
-          "where": "text guidanceAdditionalDocumentsNeeded",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalDocumentsNeeded"
+          },
           "copyKey": "guidance.additional.documentsNeeded"
         },
         {
-          "where": "text guidanceAdditionalRows0Consignment",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows0Consignment"
+          },
           "copyKey": "guidance.additional.rows.0.consignment"
         },
         {
-          "where": "text guidanceAdditionalRows0Documents",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows0Documents"
+          },
           "copyKey": "guidance.additional.rows.0.documents"
         },
         {
-          "where": "text guidanceAdditionalRows1Consignment",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows1Consignment"
+          },
           "copyKey": "guidance.additional.rows.1.consignment"
         },
         {
-          "where": "text guidanceAdditionalRows1Documents",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows1Documents"
+          },
           "copyKey": "guidance.additional.rows.1.documents"
         },
         {
-          "where": "text guidanceAdditionalRows2Consignment",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows2Consignment"
+          },
           "copyKey": "guidance.additional.rows.2.consignment"
         },
         {
-          "where": "text guidanceAdditionalRows2Documents",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows2Documents"
+          },
           "copyKey": "guidance.additional.rows.2.documents"
         },
         {
-          "where": "text guidanceAdditionalLinkText",
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalLinkText"
+          },
           "copyKey": "guidance.additional.linkText"
         },
         {
-          "where": "text fileUploadHeading",
+          "location": {
+            "kind": "text",
+            "name": "fileUploadHeading"
+          },
           "copyKey": "fileUploadHeading"
         },
         {
-          "where": "text referenceLabel",
+          "location": {
+            "kind": "text",
+            "name": "referenceLabel"
+          },
           "copyKey": "reference.label"
         },
         {
-          "where": "text documentTypeLabel",
+          "location": {
+            "kind": "text",
+            "name": "documentTypeLabel"
+          },
           "copyKey": "documentType.label"
         },
         {
-          "where": "text documentTypeSelectText",
+          "location": {
+            "kind": "text",
+            "name": "documentTypeSelectText"
+          },
           "copyKey": "documentType.selectText"
         },
         {
-          "where": "text typesITAHC",
+          "location": {
+            "kind": "text",
+            "name": "typesITAHC"
+          },
           "copyKey": "types.ITAHC"
         },
         {
-          "where": "text typesVETERINARYHEALTHCERTIFICATE",
+          "location": {
+            "kind": "text",
+            "name": "typesVETERINARYHEALTHCERTIFICATE"
+          },
           "copyKey": "types.VETERINARY_HEALTH_CERTIFICATE"
         },
         {
-          "where": "text typesSELFDECLARATION",
+          "location": {
+            "kind": "text",
+            "name": "typesSELFDECLARATION"
+          },
           "copyKey": "types.SELF_DECLARATION"
         },
         {
-          "where": "text typesJOURNEYLOG",
+          "location": {
+            "kind": "text",
+            "name": "typesJOURNEYLOG"
+          },
           "copyKey": "types.JOURNEY_LOG"
         },
         {
-          "where": "text typesIMPORTPERMIT",
+          "location": {
+            "kind": "text",
+            "name": "typesIMPORTPERMIT"
+          },
           "copyKey": "types.IMPORT_PERMIT"
         },
         {
-          "where": "text typesCITESPERMITORCERTIFICATE",
+          "location": {
+            "kind": "text",
+            "name": "typesCITESPERMITORCERTIFICATE"
+          },
           "copyKey": "types.CITES_PERMIT_OR_CERTIFICATE"
         },
         {
-          "where": "text typesAIRWAYBILL",
+          "location": {
+            "kind": "text",
+            "name": "typesAIRWAYBILL"
+          },
           "copyKey": "types.AIR_WAYBILL"
         },
         {
-          "where": "text typesSEAWAYBILL",
+          "location": {
+            "kind": "text",
+            "name": "typesSEAWAYBILL"
+          },
           "copyKey": "types.SEA_WAYBILL"
         },
         {
-          "where": "text typesRAILWAYBILL",
+          "location": {
+            "kind": "text",
+            "name": "typesRAILWAYBILL"
+          },
           "copyKey": "types.RAIL_WAYBILL"
         },
         {
-          "where": "text typesBILLOFLADING",
+          "location": {
+            "kind": "text",
+            "name": "typesBILLOFLADING"
+          },
           "copyKey": "types.BILL_OF_LADING"
         },
         {
-          "where": "text typesCOMMERCIALINVOICE",
+          "location": {
+            "kind": "text",
+            "name": "typesCOMMERCIALINVOICE"
+          },
           "copyKey": "types.COMMERCIAL_INVOICE"
         },
         {
-          "where": "text typesPACKINGORSPECIESLIST",
+          "location": {
+            "kind": "text",
+            "name": "typesPACKINGORSPECIESLIST"
+          },
           "copyKey": "types.PACKING_OR_SPECIES_LIST"
         },
         {
-          "where": "text typesOTHER",
+          "location": {
+            "kind": "text",
+            "name": "typesOTHER"
+          },
           "copyKey": "types.OTHER"
         },
         {
-          "where": "text dateOfIssueLabel",
+          "location": {
+            "kind": "text",
+            "name": "dateOfIssueLabel"
+          },
           "copyKey": "dateOfIssue.label"
         },
         {
-          "where": "text dateOfIssueHint",
+          "location": {
+            "kind": "text",
+            "name": "dateOfIssueHint"
+          },
           "copyKey": "dateOfIssue.hint"
         },
         {
-          "where": "text fileLabel",
+          "location": {
+            "kind": "text",
+            "name": "fileLabel"
+          },
           "copyKey": "file.label"
         },
         {
-          "where": "text fileMustBe",
+          "location": {
+            "kind": "text",
+            "name": "fileMustBe"
+          },
           "copyKey": "file.mustBe"
         },
         {
-          "where": "text fileNoZipFiles",
+          "location": {
+            "kind": "text",
+            "name": "fileNoZipFiles"
+          },
           "copyKey": "file.noZipFiles"
         },
         {
-          "where": "text addAnother",
+          "location": {
+            "kind": "text",
+            "name": "addAnother"
+          },
           "copyKey": "addAnother"
         }
       ],
@@ -1970,19 +2552,33 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/cph-number/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "cphCounty label",
+          "location": {
+            "kind": "part",
+            "field": "cphCounty",
+            "part": "label"
+          },
           "copyKey": "cph.county"
         },
         {
-          "where": "cphParish label",
+          "location": {
+            "kind": "part",
+            "field": "cphParish",
+            "part": "label"
+          },
           "copyKey": "cph.parish"
         },
         {
-          "where": "cphHolding label",
+          "location": {
+            "kind": "part",
+            "field": "cphHolding",
+            "part": "label"
+          },
           "copyKey": "cph.holding"
         }
       ],
@@ -2102,71 +2698,122 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/permanent-address/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "null label",
+          "location": {
+            "kind": "part",
+            "field": "null",
+            "part": "label"
+          },
           "copyKey": "legend"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text warning",
+          "location": {
+            "kind": "text",
+            "name": "warning"
+          },
           "copyKey": "warning"
         },
         {
-          "where": "text legend",
+          "location": {
+            "kind": "text",
+            "name": "legend"
+          },
           "copyKey": "legend"
         },
         {
-          "where": "text optionsPlaceOfDestination",
+          "location": {
+            "kind": "text",
+            "name": "optionsPlaceOfDestination"
+          },
           "copyKey": "options.placeOfDestination"
         },
         {
-          "where": "text optionsNewAddress",
+          "location": {
+            "kind": "text",
+            "name": "optionsNewAddress"
+          },
           "copyKey": "options.newAddress"
         },
         {
-          "where": "text optionsNewAddressHint",
+          "location": {
+            "kind": "text",
+            "name": "optionsNewAddressHint"
+          },
           "copyKey": "options.newAddressHint"
         },
         {
-          "where": "text addressNameOrOrganisationName",
+          "location": {
+            "kind": "text",
+            "name": "addressNameOrOrganisationName"
+          },
           "copyKey": "address.nameOrOrganisationName"
         },
         {
-          "where": "text addressAddressLine1",
+          "location": {
+            "kind": "text",
+            "name": "addressAddressLine1"
+          },
           "copyKey": "address.addressLine1"
         },
         {
-          "where": "text addressAddressLine2",
+          "location": {
+            "kind": "text",
+            "name": "addressAddressLine2"
+          },
           "copyKey": "address.addressLine2"
         },
         {
-          "where": "text addressTownOrCity",
+          "location": {
+            "kind": "text",
+            "name": "addressTownOrCity"
+          },
           "copyKey": "address.townOrCity"
         },
         {
-          "where": "text addressCounty",
+          "location": {
+            "kind": "text",
+            "name": "addressCounty"
+          },
           "copyKey": "address.county"
         },
         {
-          "where": "text addressPostcode",
+          "location": {
+            "kind": "text",
+            "name": "addressPostcode"
+          },
           "copyKey": "address.postcode"
         },
         {
-          "where": "text addressEmail",
+          "location": {
+            "kind": "text",
+            "name": "addressEmail"
+          },
           "copyKey": "address.email"
         },
         {
-          "where": "text addressPhone",
+          "location": {
+            "kind": "text",
+            "name": "addressPhone"
+          },
           "copyKey": "address.phone"
         },
         {
-          "where": "text addressHintsPhone",
+          "location": {
+            "kind": "text",
+            "name": "addressHintsPhone"
+          },
           "copyKey": "addressHints.phone"
         }
       ],
@@ -2271,99 +2918,171 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/addresses/copy/copy.en.js",
       "strings": [
         {
-          "where": "text pickerCaption",
+          "location": {
+            "kind": "text",
+            "name": "pickerCaption"
+          },
           "copyKey": "picker.caption"
         },
         {
-          "where": "text hubTitle",
+          "location": {
+            "kind": "text",
+            "name": "hubTitle"
+          },
           "copyKey": "hub.title"
         },
         {
-          "where": "text hubIntro",
+          "location": {
+            "kind": "text",
+            "name": "hubIntro"
+          },
           "copyKey": "hub.intro"
         },
         {
-          "where": "text hubWarning",
+          "location": {
+            "kind": "text",
+            "name": "hubWarning"
+          },
           "copyKey": "hub.warning"
         },
         {
-          "where": "text partiesPlaceOfOriginTitle",
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfOriginTitle"
+          },
           "copyKey": "parties.placeOfOrigin.title"
         },
         {
-          "where": "text partiesPlaceOfOriginHint",
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfOriginHint"
+          },
           "copyKey": "parties.placeOfOrigin.hint"
         },
         {
-          "where": "text partiesPlaceOfOriginAdd",
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfOriginAdd"
+          },
           "copyKey": "parties.placeOfOrigin.add"
         },
         {
-          "where": "text partiesConsignorTitle",
+          "location": {
+            "kind": "text",
+            "name": "partiesConsignorTitle"
+          },
           "copyKey": "parties.consignor.title"
         },
         {
-          "where": "text partiesConsignorHint",
+          "location": {
+            "kind": "text",
+            "name": "partiesConsignorHint"
+          },
           "copyKey": "parties.consignor.hint"
         },
         {
-          "where": "text partiesConsignorAdd",
+          "location": {
+            "kind": "text",
+            "name": "partiesConsignorAdd"
+          },
           "copyKey": "parties.consignor.add"
         },
         {
-          "where": "text partiesConsigneeTitle",
+          "location": {
+            "kind": "text",
+            "name": "partiesConsigneeTitle"
+          },
           "copyKey": "parties.consignee.title"
         },
         {
-          "where": "text partiesConsigneeHint",
+          "location": {
+            "kind": "text",
+            "name": "partiesConsigneeHint"
+          },
           "copyKey": "parties.consignee.hint"
         },
         {
-          "where": "text partiesConsigneeAdd",
+          "location": {
+            "kind": "text",
+            "name": "partiesConsigneeAdd"
+          },
           "copyKey": "parties.consignee.add"
         },
         {
-          "where": "text partiesImporterTitle",
+          "location": {
+            "kind": "text",
+            "name": "partiesImporterTitle"
+          },
           "copyKey": "parties.importer.title"
         },
         {
-          "where": "text partiesImporterHint",
+          "location": {
+            "kind": "text",
+            "name": "partiesImporterHint"
+          },
           "copyKey": "parties.importer.hint"
         },
         {
-          "where": "text partiesImporterAdd",
+          "location": {
+            "kind": "text",
+            "name": "partiesImporterAdd"
+          },
           "copyKey": "parties.importer.add"
         },
         {
-          "where": "text partiesPlaceOfDestinationTitle",
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfDestinationTitle"
+          },
           "copyKey": "parties.placeOfDestination.title"
         },
         {
-          "where": "text partiesPlaceOfDestinationHint",
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfDestinationHint"
+          },
           "copyKey": "parties.placeOfDestination.hint"
         },
         {
-          "where": "text partiesPlaceOfDestinationAdd",
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfDestinationAdd"
+          },
           "copyKey": "parties.placeOfDestination.add"
         },
         {
-          "where": "text hubPermanentAddressTitle",
+          "location": {
+            "kind": "text",
+            "name": "hubPermanentAddressTitle"
+          },
           "copyKey": "hub.permanentAddress.title"
         },
         {
-          "where": "text hubPermanentAddressLeadIn",
+          "location": {
+            "kind": "text",
+            "name": "hubPermanentAddressLeadIn"
+          },
           "copyKey": "hub.permanentAddress.leadIn"
         },
         {
-          "where": "text hubPermanentAddressBullets0",
+          "location": {
+            "kind": "text",
+            "name": "hubPermanentAddressBullets0"
+          },
           "copyKey": "hub.permanentAddress.bullets.0"
         },
         {
-          "where": "text hubPermanentAddressBullets1",
+          "location": {
+            "kind": "text",
+            "name": "hubPermanentAddressBullets1"
+          },
           "copyKey": "hub.permanentAddress.bullets.1"
         },
         {
-          "where": "text hubPermanentAddressAdd",
+          "location": {
+            "kind": "text",
+            "name": "hubPermanentAddressAdd"
+          },
           "copyKey": "hub.permanentAddress.add"
         }
       ],
@@ -2380,247 +3099,429 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/check-answers/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text importReferencesHeading",
+          "location": {
+            "kind": "text",
+            "name": "importReferencesHeading"
+          },
           "copyKey": "importReferences.heading"
         },
         {
-          "where": "text warningIcon",
+          "location": {
+            "kind": "text",
+            "name": "warningIcon"
+          },
           "copyKey": "warningIcon"
         },
         {
-          "where": "text importReferencesWarning",
+          "location": {
+            "kind": "text",
+            "name": "importReferencesWarning"
+          },
           "copyKey": "importReferences.warning"
         },
         {
-          "where": "text importReferencesNotificationReference",
+          "location": {
+            "kind": "text",
+            "name": "importReferencesNotificationReference"
+          },
           "copyKey": "importReferences.notificationReference"
         },
         {
-          "where": "text importReferencesCustomsDocumentCode",
+          "location": {
+            "kind": "text",
+            "name": "importReferencesCustomsDocumentCode"
+          },
           "copyKey": "importReferences.customsDocumentCode"
         },
         {
-          "where": "text sectionsAboutTheConsignment",
+          "location": {
+            "kind": "text",
+            "name": "sectionsAboutTheConsignment"
+          },
           "copyKey": "sections.aboutTheConsignment"
         },
         {
-          "where": "text cardsOriginOfImport",
+          "location": {
+            "kind": "text",
+            "name": "cardsOriginOfImport"
+          },
           "copyKey": "cards.originOfImport"
         },
         {
-          "where": "text change",
+          "location": {
+            "kind": "text",
+            "name": "change"
+          },
           "copyKey": "change"
         },
         {
-          "where": "text hiddenCardsOriginOfImport",
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsOriginOfImport"
+          },
           "copyKey": "hidden.cards.originOfImport"
         },
         {
-          "where": "text rowsCountryOfOrigin",
+          "location": {
+            "kind": "text",
+            "name": "rowsCountryOfOrigin"
+          },
           "copyKey": "rows.countryOfOrigin"
         },
         {
-          "where": "text rowsRegionCode",
+          "location": {
+            "kind": "text",
+            "name": "rowsRegionCode"
+          },
           "copyKey": "rows.regionCode"
         },
         {
-          "where": "text rowsInternalReference",
+          "location": {
+            "kind": "text",
+            "name": "rowsInternalReference"
+          },
           "copyKey": "rows.internalReference"
         },
         {
-          "where": "text cardsWhatAreYouImporting",
+          "location": {
+            "kind": "text",
+            "name": "cardsWhatAreYouImporting"
+          },
           "copyKey": "cards.whatAreYouImporting"
         },
         {
-          "where": "text hiddenCardsWhatAreYouImporting",
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsWhatAreYouImporting"
+          },
           "copyKey": "hidden.cards.whatAreYouImporting"
         },
         {
-          "where": "text rowsCommodityCode",
+          "location": {
+            "kind": "text",
+            "name": "rowsCommodityCode"
+          },
           "copyKey": "rows.commodityCode"
         },
         {
-          "where": "text rowsSpeciesCommonName",
+          "location": {
+            "kind": "text",
+            "name": "rowsSpeciesCommonName"
+          },
           "copyKey": "rows.speciesCommonName"
         },
         {
-          "where": "text rowsSpecies",
+          "location": {
+            "kind": "text",
+            "name": "rowsSpecies"
+          },
           "copyKey": "rows.species"
         },
         {
-          "where": "text cardsMainImportReason",
+          "location": {
+            "kind": "text",
+            "name": "cardsMainImportReason"
+          },
           "copyKey": "cards.mainImportReason"
         },
         {
-          "where": "text hiddenCardsMainImportReason",
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsMainImportReason"
+          },
           "copyKey": "hidden.cards.mainImportReason"
         },
         {
-          "where": "text rowsPurpose",
+          "location": {
+            "kind": "text",
+            "name": "rowsPurpose"
+          },
           "copyKey": "rows.purpose"
         },
         {
-          "where": "text sectionsDescriptionOfTheGoods",
+          "location": {
+            "kind": "text",
+            "name": "sectionsDescriptionOfTheGoods"
+          },
           "copyKey": "sections.descriptionOfTheGoods"
         },
         {
-          "where": "text rowsNumberOfAnimals",
+          "location": {
+            "kind": "text",
+            "name": "rowsNumberOfAnimals"
+          },
           "copyKey": "rows.numberOfAnimals"
         },
         {
-          "where": "text rowsNumberOfPackages",
+          "location": {
+            "kind": "text",
+            "name": "rowsNumberOfPackages"
+          },
           "copyKey": "rows.numberOfPackages"
         },
         {
-          "where": "text identificationDetailsHeading",
+          "location": {
+            "kind": "text",
+            "name": "identificationDetailsHeading"
+          },
           "copyKey": "identificationDetails.heading"
         },
         {
-          "where": "text identificationDetailsAnimalColumn",
+          "location": {
+            "kind": "text",
+            "name": "identificationDetailsAnimalColumn"
+          },
           "copyKey": "identificationDetails.animalColumn"
         },
         {
-          "where": "text cardsAdditionalDetails",
+          "location": {
+            "kind": "text",
+            "name": "cardsAdditionalDetails"
+          },
           "copyKey": "cards.additionalDetails"
         },
         {
-          "where": "text hiddenCardsAdditionalDetails",
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsAdditionalDetails"
+          },
           "copyKey": "hidden.cards.additionalDetails"
         },
         {
-          "where": "text rowsCertifiedFor",
+          "location": {
+            "kind": "text",
+            "name": "rowsCertifiedFor"
+          },
           "copyKey": "rows.certifiedFor"
         },
         {
-          "where": "text rowsUnweaned",
+          "location": {
+            "kind": "text",
+            "name": "rowsUnweaned"
+          },
           "copyKey": "rows.unweaned"
         },
         {
-          "where": "text yesNoNo",
+          "location": {
+            "kind": "text",
+            "name": "yesNoNo"
+          },
           "copyKey": "yesNo.no"
         },
         {
-          "where": "text sectionsTransportAndArrival",
+          "location": {
+            "kind": "text",
+            "name": "sectionsTransportAndArrival"
+          },
           "copyKey": "sections.transportAndArrival"
         },
         {
-          "where": "text cardsArrivalDetails",
+          "location": {
+            "kind": "text",
+            "name": "cardsArrivalDetails"
+          },
           "copyKey": "cards.arrivalDetails"
         },
         {
-          "where": "text hiddenCardsArrivalDetails",
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsArrivalDetails"
+          },
           "copyKey": "hidden.cards.arrivalDetails"
         },
         {
-          "where": "text rowsPortOfEntry",
+          "location": {
+            "kind": "text",
+            "name": "rowsPortOfEntry"
+          },
           "copyKey": "rows.portOfEntry"
         },
         {
-          "where": "text rowsArrivalDate",
+          "location": {
+            "kind": "text",
+            "name": "rowsArrivalDate"
+          },
           "copyKey": "rows.arrivalDate"
         },
         {
-          "where": "text rowsMeansOfTransport",
+          "location": {
+            "kind": "text",
+            "name": "rowsMeansOfTransport"
+          },
           "copyKey": "rows.meansOfTransport"
         },
         {
-          "where": "text rowsTransportIdentification",
+          "location": {
+            "kind": "text",
+            "name": "rowsTransportIdentification"
+          },
           "copyKey": "rows.transportIdentification"
         },
         {
-          "where": "text rowsTransportDocumentReference",
+          "location": {
+            "kind": "text",
+            "name": "rowsTransportDocumentReference"
+          },
           "copyKey": "rows.transportDocumentReference"
         },
         {
-          "where": "text groupsTransitCountries",
+          "location": {
+            "kind": "text",
+            "name": "groupsTransitCountries"
+          },
           "copyKey": "groups.transitCountries"
         },
         {
-          "where": "text rowsTransitedCountries",
+          "location": {
+            "kind": "text",
+            "name": "rowsTransitedCountries"
+          },
           "copyKey": "rows.transitedCountries"
         },
         {
-          "where": "text hiddenRowsTransitCountries",
+          "location": {
+            "kind": "text",
+            "name": "hiddenRowsTransitCountries"
+          },
           "copyKey": "hidden.rows.transitCountries"
         },
         {
-          "where": "text cardsTransportDetails",
+          "location": {
+            "kind": "text",
+            "name": "cardsTransportDetails"
+          },
           "copyKey": "cards.transportDetails"
         },
         {
-          "where": "text hiddenCardsTransportDetails",
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsTransportDetails"
+          },
           "copyKey": "hidden.cards.transportDetails"
         },
         {
-          "where": "text rowsName",
+          "location": {
+            "kind": "text",
+            "name": "rowsName"
+          },
           "copyKey": "rows.name"
         },
         {
-          "where": "text rowsAddress",
+          "location": {
+            "kind": "text",
+            "name": "rowsAddress"
+          },
           "copyKey": "rows.address"
         },
         {
-          "where": "text rowsCountry",
+          "location": {
+            "kind": "text",
+            "name": "rowsCountry"
+          },
           "copyKey": "rows.country"
         },
         {
-          "where": "text rowsApprovalNumber",
+          "location": {
+            "kind": "text",
+            "name": "rowsApprovalNumber"
+          },
           "copyKey": "rows.approvalNumber"
         },
         {
-          "where": "text rowsType",
+          "location": {
+            "kind": "text",
+            "name": "rowsType"
+          },
           "copyKey": "rows.type"
         },
         {
-          "where": "text sectionsDocuments",
+          "location": {
+            "kind": "text",
+            "name": "sectionsDocuments"
+          },
           "copyKey": "sections.documents"
         },
         {
-          "where": "text rowsDocumentReference",
+          "location": {
+            "kind": "text",
+            "name": "rowsDocumentReference"
+          },
           "copyKey": "rows.documentReference"
         },
         {
-          "where": "text sectionsAddresses",
+          "location": {
+            "kind": "text",
+            "name": "sectionsAddresses"
+          },
           "copyKey": "sections.addresses"
         },
         {
-          "where": "text cardsConsignmentAddresses",
+          "location": {
+            "kind": "text",
+            "name": "cardsConsignmentAddresses"
+          },
           "copyKey": "cards.consignmentAddresses"
         },
         {
-          "where": "text hiddenCardsConsignmentAddresses",
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsConsignmentAddresses"
+          },
           "copyKey": "hidden.cards.consignmentAddresses"
         },
         {
-          "where": "text rowsPlaceOfOrigin",
+          "location": {
+            "kind": "text",
+            "name": "rowsPlaceOfOrigin"
+          },
           "copyKey": "rows.placeOfOrigin"
         },
         {
-          "where": "text rowsConsignor",
+          "location": {
+            "kind": "text",
+            "name": "rowsConsignor"
+          },
           "copyKey": "rows.consignor"
         },
         {
-          "where": "text rowsConsignee",
+          "location": {
+            "kind": "text",
+            "name": "rowsConsignee"
+          },
           "copyKey": "rows.consignee"
         },
         {
-          "where": "text rowsImporter",
+          "location": {
+            "kind": "text",
+            "name": "rowsImporter"
+          },
           "copyKey": "rows.importer"
         },
         {
-          "where": "text rowsPlaceOfDestination",
+          "location": {
+            "kind": "text",
+            "name": "rowsPlaceOfDestination"
+          },
           "copyKey": "rows.placeOfDestination"
         },
         {
-          "where": "text rowsCph",
+          "location": {
+            "kind": "text",
+            "name": "rowsCph"
+          },
           "copyKey": "rows.cph"
         },
         {
-          "where": "text submitButton",
+          "location": {
+            "kind": "text",
+            "name": "submitButton"
+          },
           "copyKey": "submit.button"
         }
       ],
@@ -3092,15 +3993,25 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/declaration/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "declaration label",
+          "location": {
+            "kind": "part",
+            "field": "declaration",
+            "part": "label"
+          },
           "copyKey": "declarationLegend"
         },
         {
-          "where": "declaration option confirmed",
+          "location": {
+            "kind": "option",
+            "field": "declaration",
+            "value": "confirmed"
+          },
           "copyKey": "declarationLabel"
         }
       ],
@@ -3169,111 +4080,191 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/confirmation/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text panelReferencePrefix",
+          "location": {
+            "kind": "text",
+            "name": "panelReferencePrefix"
+          },
           "copyKey": "panel.referencePrefix"
         },
         {
-          "where": "text outstandingHeading",
+          "location": {
+            "kind": "text",
+            "name": "outstandingHeading"
+          },
           "copyKey": "outstanding.heading"
         },
         {
-          "where": "text outstandingIntro",
+          "location": {
+            "kind": "text",
+            "name": "outstandingIntro"
+          },
           "copyKey": "outstanding.intro"
         },
         {
-          "where": "text outstandingDocuments",
+          "location": {
+            "kind": "text",
+            "name": "outstandingDocuments"
+          },
           "copyKey": "outstanding.documents"
         },
         {
-          "where": "text transportingHeading",
+          "location": {
+            "kind": "text",
+            "name": "transportingHeading"
+          },
           "copyKey": "transporting.heading"
         },
         {
-          "where": "text transportingDirect",
+          "location": {
+            "kind": "text",
+            "name": "transportingDirect"
+          },
           "copyKey": "transporting.direct"
         },
         {
-          "where": "text transportingInspection",
+          "location": {
+            "kind": "text",
+            "name": "transportingInspection"
+          },
           "copyKey": "transporting.inspection"
         },
         {
-          "where": "text transportingStay",
+          "location": {
+            "kind": "text",
+            "name": "transportingStay"
+          },
           "copyKey": "transporting.stay"
         },
         {
-          "where": "text transportingStayItems0",
+          "location": {
+            "kind": "text",
+            "name": "transportingStayItems0"
+          },
           "copyKey": "transporting.stayItems.0"
         },
         {
-          "where": "text transportingStayItems1",
+          "location": {
+            "kind": "text",
+            "name": "transportingStayItems1"
+          },
           "copyKey": "transporting.stayItems.1"
         },
         {
-          "where": "text viewOrAmendHeading",
+          "location": {
+            "kind": "text",
+            "name": "viewOrAmendHeading"
+          },
           "copyKey": "viewOrAmend.heading"
         },
         {
-          "where": "text viewOrAmendBody",
+          "location": {
+            "kind": "text",
+            "name": "viewOrAmendBody"
+          },
           "copyKey": "viewOrAmend.body"
         },
         {
-          "where": "text viewOrAmendDashboardLink",
+          "location": {
+            "kind": "text",
+            "name": "viewOrAmendDashboardLink"
+          },
           "copyKey": "viewOrAmend.dashboardLink"
         },
         {
-          "where": "text viewOrAmendCreateButton",
+          "location": {
+            "kind": "text",
+            "name": "viewOrAmendCreateButton"
+          },
           "copyKey": "viewOrAmend.createButton"
         },
         {
-          "where": "text helpHeading",
+          "location": {
+            "kind": "text",
+            "name": "helpHeading"
+          },
           "copyKey": "help.heading"
         },
         {
-          "where": "text helpImportsEmailPrefix",
+          "location": {
+            "kind": "text",
+            "name": "helpImportsEmailPrefix"
+          },
           "copyKey": "help.importsEmailPrefix"
         },
         {
-          "where": "text helpImportsEmail",
+          "location": {
+            "kind": "text",
+            "name": "helpImportsEmail"
+          },
           "copyKey": "help.importsEmail"
         },
         {
-          "where": "text helpTechnicalHelp",
+          "location": {
+            "kind": "text",
+            "name": "helpTechnicalHelp"
+          },
           "copyKey": "help.technicalHelp"
         },
         {
-          "where": "text helpTelephone",
+          "location": {
+            "kind": "text",
+            "name": "helpTelephone"
+          },
           "copyKey": "help.telephone"
         },
         {
-          "where": "text helpEmailPrefix",
+          "location": {
+            "kind": "text",
+            "name": "helpEmailPrefix"
+          },
           "copyKey": "help.emailPrefix"
         },
         {
-          "where": "text helpOpeningHours",
+          "location": {
+            "kind": "text",
+            "name": "helpOpeningHours"
+          },
           "copyKey": "help.openingHours"
         },
         {
-          "where": "text helpCustomsPrefix",
+          "location": {
+            "kind": "text",
+            "name": "helpCustomsPrefix"
+          },
           "copyKey": "help.customsPrefix"
         },
         {
-          "where": "text helpCustomsLink",
+          "location": {
+            "kind": "text",
+            "name": "helpCustomsLink"
+          },
           "copyKey": "help.customsLink"
         },
         {
-          "where": "text helpOpensInNewTab",
+          "location": {
+            "kind": "text",
+            "name": "helpOpensInNewTab"
+          },
           "copyKey": "help.opensInNewTab"
         },
         {
-          "where": "text helpCallCharges",
+          "location": {
+            "kind": "text",
+            "name": "helpCallCharges"
+          },
           "copyKey": "help.callCharges"
         }
       ],
@@ -3323,119 +4314,205 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/hub/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text statusesComplete",
+          "location": {
+            "kind": "text",
+            "name": "statusesComplete"
+          },
           "copyKey": "statuses.complete"
         },
         {
-          "where": "text statusesToDo",
+          "location": {
+            "kind": "text",
+            "name": "statusesToDo"
+          },
           "copyKey": "statuses.toDo"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text commodityTotalsHeading",
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsHeading"
+          },
           "copyKey": "commodityTotals.heading"
         },
         {
-          "where": "text commodityTotalsAnimalsLabel",
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsAnimalsLabel"
+          },
           "copyKey": "commodityTotals.animalsLabel"
         },
         {
-          "where": "text commodityTotalsAnimalsCaption",
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsAnimalsCaption"
+          },
           "copyKey": "commodityTotals.animalsCaption"
         },
         {
-          "where": "text commodityTotalsPackagesLabel",
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsPackagesLabel"
+          },
           "copyKey": "commodityTotals.packagesLabel"
         },
         {
-          "where": "text commodityTotalsPackagesCaption",
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsPackagesCaption"
+          },
           "copyKey": "commodityTotals.packagesCaption"
         },
         {
-          "where": "text taskListHeading",
+          "location": {
+            "kind": "text",
+            "name": "taskListHeading"
+          },
           "copyKey": "taskListHeading"
         },
         {
-          "where": "text groupsAboutTheConsignment",
+          "location": {
+            "kind": "text",
+            "name": "groupsAboutTheConsignment"
+          },
           "copyKey": "groups.about-the-consignment"
         },
         {
-          "where": "text rowsOriginTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsOriginTitle"
+          },
           "copyKey": "rows.origin.title"
         },
         {
-          "where": "text rowsCommoditiesTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsCommoditiesTitle"
+          },
           "copyKey": "rows.commodities.title"
         },
         {
-          "where": "text rowsImportReasonTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsImportReasonTitle"
+          },
           "copyKey": "rows.importReason.title"
         },
         {
-          "where": "text groupsDescriptionOfTheGoods",
+          "location": {
+            "kind": "text",
+            "name": "groupsDescriptionOfTheGoods"
+          },
           "copyKey": "groups.description-of-the-goods"
         },
         {
-          "where": "text rowsConsignmentDetailsTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsConsignmentDetailsTitle"
+          },
           "copyKey": "rows.consignmentDetails.title"
         },
         {
-          "where": "text rowsAnimalIdentificationTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsAnimalIdentificationTitle"
+          },
           "copyKey": "rows.animalIdentification.title"
         },
         {
-          "where": "text rowsAdditionalDetailsTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsAdditionalDetailsTitle"
+          },
           "copyKey": "rows.additionalDetails.title"
         },
         {
-          "where": "text groupsTransportAndArrival",
+          "location": {
+            "kind": "text",
+            "name": "groupsTransportAndArrival"
+          },
           "copyKey": "groups.transport-and-arrival"
         },
         {
-          "where": "text rowsArrivalDetailsTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsArrivalDetailsTitle"
+          },
           "copyKey": "rows.arrivalDetails.title"
         },
         {
-          "where": "text rowsTransitCountriesTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsTransitCountriesTitle"
+          },
           "copyKey": "rows.transitCountries.title"
         },
         {
-          "where": "text rowsTransporterTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsTransporterTitle"
+          },
           "copyKey": "rows.transporter.title"
         },
         {
-          "where": "text groupsDocuments",
+          "location": {
+            "kind": "text",
+            "name": "groupsDocuments"
+          },
           "copyKey": "groups.documents"
         },
         {
-          "where": "text rowsDocumentsTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsDocumentsTitle"
+          },
           "copyKey": "rows.documents.title"
         },
         {
-          "where": "text groupsConsignmentParties",
+          "location": {
+            "kind": "text",
+            "name": "groupsConsignmentParties"
+          },
           "copyKey": "groups.consignment-parties"
         },
         {
-          "where": "text rowsAddressesTitle",
+          "location": {
+            "kind": "text",
+            "name": "rowsAddressesTitle"
+          },
           "copyKey": "rows.addresses.title"
         },
         {
-          "where": "text rowsAddressesHint",
+          "location": {
+            "kind": "text",
+            "name": "rowsAddressesHint"
+          },
           "copyKey": "rows.addresses.hint"
         },
         {
-          "where": "text reviewAndSubmit",
+          "location": {
+            "kind": "text",
+            "name": "reviewAndSubmit"
+          },
           "copyKey": "reviewAndSubmit"
         },
         {
-          "where": "text returnToDashboard",
+          "location": {
+            "kind": "text",
+            "name": "returnToDashboard"
+          },
           "copyKey": "returnToDashboard"
         }
       ],
@@ -3624,23 +4701,37 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/amend/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text question",
+          "location": {
+            "kind": "text",
+            "name": "question"
+          },
           "copyKey": "question"
         },
         {
-          "where": "text confirmButton",
+          "location": {
+            "kind": "text",
+            "name": "confirmButton"
+          },
           "copyKey": "confirmButton"
         },
         {
-          "where": "text goBackLink",
+          "location": {
+            "kind": "text",
+            "name": "goBackLink"
+          },
           "copyKey": "goBackLink"
         }
       ],
@@ -3657,19 +4748,30 @@
       "copyFile": "src/server/app/sets/live-animals/journeys/linear/features/cancel-amend/copy/copy.en.js",
       "strings": [
         {
-          "where": "heading",
+          "location": {
+            "kind": "heading"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text title",
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
           "copyKey": "title"
         },
         {
-          "where": "text confirmButton",
+          "location": {
+            "kind": "text",
+            "name": "confirmButton"
+          },
           "copyKey": "confirmButton"
         },
         {
-          "where": "text goBackLink",
+          "location": {
+            "kind": "text",
+            "name": "goBackLink"
+          },
           "copyKey": "goBackLink"
         }
       ],

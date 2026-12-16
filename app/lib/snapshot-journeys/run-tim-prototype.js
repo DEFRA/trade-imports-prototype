@@ -1,24 +1,8 @@
 const { execFile } = require('child_process')
 const path = require('path')
 
-const REPO_ROOT = path.join(__dirname, '../../..')
-const MAX_OUTPUT_BYTES = 8 * 1024 * 1024
 const TIM_MISSING_MESSAGE =
   'tim is not on your PATH. Run npm --prefix tim link in the workspace, then try again.'
-
-function timArguments({ journey, commit }) {
-  return [
-    'prototype',
-    'snapshot',
-    journey,
-    ...(commit ? ['--at', commit] : []),
-    '--json'
-  ]
-}
-
-function describeRequest({ journey, commit }) {
-  return `${journey} at ${commit || 'the branch tip'}`
-}
 
 function envelopeOf(stdout) {
   try {
@@ -37,18 +21,15 @@ function isAnswer(envelope) {
   return envelope?.ok === true || refusalMessageOf(envelope) !== null
 }
 
-function outcomeOf({ error, stdout, request }) {
+function outcomeOf({ error, stdout, description }) {
   if (error?.code === 'ENOENT') {
-    console.warn(
-      `Could not take a snapshot of ${describeRequest(request)}: tim was not found`,
-      error
-    )
+    console.warn(`Could not ${description}: tim was not found`, error)
     return { ok: false, message: TIM_MISSING_MESSAGE }
   }
   const envelope = envelopeOf(stdout)
   if (!isAnswer(envelope)) {
     console.warn(
-      `Could not take a snapshot of ${describeRequest(request)}: tim answered with no usable JSON: ${stdout}`,
+      `Could not ${description}: tim answered with no usable JSON: ${stdout}`,
       error
     )
     return {
@@ -60,26 +41,30 @@ function outcomeOf({ error, stdout, request }) {
     return { ok: true, result: envelope.result }
   }
   const message = refusalMessageOf(envelope)
-  console.warn(
-    `tim refused a snapshot of ${describeRequest(request)}: ${message}`
-  )
+  console.warn(`tim refused to ${description}: ${message}`)
   return { ok: false, message }
 }
 
 /**
- * Runs `tim prototype snapshot` for a real journey from this repo's folder,
+ * Runs one `tim prototype` subcommand with `--json` from this repo's folder,
  * so tim finds the workspace by walking up. Answers `{ ok: true, result }`
  * with tim's result, or `{ ok: false, message }` with what tim said.
+ *
+ * @param {object} request
+ * @param {string[]} request.args - The subcommand and its arguments, such as `['copy', 'plants', 'plants-trial']`
+ * @param {string} request.description - What the request does, for the log, such as `copy plants to plants-trial`
  */
-function runTimSnapshot(request) {
+function runTimPrototype({ args, description }) {
+  const repoRoot = path.join(__dirname, '../../..')
+  const maxOutputBytes = 8 * 1024 * 1024
   return new Promise((resolve) => {
     execFile(
       'tim',
-      timArguments(request),
-      { cwd: REPO_ROOT, maxBuffer: MAX_OUTPUT_BYTES },
-      (error, stdout) => resolve(outcomeOf({ error, stdout, request }))
+      ['prototype', ...args, '--json'],
+      { cwd: repoRoot, maxBuffer: maxOutputBytes },
+      (error, stdout) => resolve(outcomeOf({ error, stdout, description }))
     )
   })
 }
 
-module.exports = { runTimSnapshot, TIM_MISSING_MESSAGE }
+module.exports = { runTimPrototype, TIM_MISSING_MESSAGE }

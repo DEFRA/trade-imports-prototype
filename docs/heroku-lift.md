@@ -64,7 +64,7 @@ Every top-level Heroku path the lift skips, and the files inside `app/` it skips
 | `app/assets/images/**`             | `app/assets/images/`             |
 | `app/assets/data/**`               | `app/assets/data/`               |
 
-Only these destinations hold lifted files, and the lift writes them. Our own Heroku code is in `app/lib/heroku/`, outside `lifted/`. Prettier ignores these destinations, every folder under `app/data/`, which tools write (`tim prototype handoff` and the take of a snapshot), and `snapshots/`.
+Only these destinations hold lifted files, and the lift writes them. Our own Heroku code is in `app/lib/heroku/`, outside `lifted/`. Prettier ignores these destinations, every folder under `app/data/`, which tools write (`tim prototype handoff`, the take of a snapshot, `tim prototype copy` and `tim prototype not-built-yet`), and `snapshots/`.
 
 ## Data from the real services
 
