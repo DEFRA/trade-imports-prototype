@@ -1,0 +1,39 @@
+{% macro snapshotMarks(marks, heading) %}
+{% if marks %}
+<div class="wall-card__snapshot-marks">
+  {% if marks.notSeenRendered %}
+  <p class="wall-card__mark-title">Not seen rendered</p>
+  <p class="wall-card__mark-text">No test of the real frontend reached this page, so it was written from source only.</p>
+  {% endif %}
+  {% if marks.notReadFromSource.length %}
+  <p class="wall-card__mark-title">Not read from source</p>
+  <ul class="govuk-list govuk-list--bullet">
+    {% for item in marks.notReadFromSource %}
+    <li>{{ item.field or "A field" }}: {{ item.parts | join(", ") }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if marks.rulesNotModelled.length %}
+  <p class="wall-card__mark-title">Real rule not modelled</p>
+  <ul class="govuk-list govuk-list--bullet">
+    {% for rule in marks.rulesNotModelled %}
+    <li>{{ rule.message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if marks.errorStates.length %}
+  <p class="wall-card__mark-title">Error states the tests showed</p>
+  {% for state in marks.errorStates %}
+  <ul class="govuk-list govuk-list--bullet">
+    {% for message in state.messages %}
+    <li>{{ message.text }}</li>
+    {% endfor %}
+  </ul>
+  {% if state.pictureUrl %}
+  <a class="govuk-link" href="{{ state.pictureUrl }}"><img class="govuk-!-width-full" src="{{ state.pictureUrl }}" alt="{{ heading }}: error state {{ loop.index }} the tests showed" loading="lazy"></a>
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+</div>
+{% endif %}
+{% endmacro %}

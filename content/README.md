@@ -613,7 +613,7 @@ Developers looking for what to build can search the content for `handoff:`.
 
 `tim prototype snapshot <journey> --at <commit>`, or the Take a snapshot page under tools, writes a real journey at a commit as an ordinary content journey in `content/<journey>/`. Change it like any other: nothing in it is read-only.
 
-`snapshots/<journey>/snapshot.json` holds where it came from. The page cards on the journey's tools page show "Not seen rendered" for a page the real frontend's own tests never reach, and "Real rule not modelled" for a real rule the engine cannot say. "Not read from source" marks a field whose name, label or options the real template builds in code, and, when the tests never rendered it, its page is written as a custom page that shows what could be read.
+`snapshots/<journey>/snapshot.json` holds where it came from. The page cards on the journey's tools page show "Not seen rendered" for a page the real frontend's own tests never reach, and "Real rule not modelled" for a real rule the engine cannot say. The cards also list the error states the tests showed, each with its messages and a picture. "Not read from source" marks a field whose name, label or options the real template builds in code, and, when the tests never rendered it, its page is written as a custom page that shows what could be read.
 
 A page the tests rendered that is not a question the engine draws itself is laid out as the real page drew it: a custom page whose words are in its page file `text:` (keyed by their copy keys in the record), whose other text is sample view data in the page entry's `preview.data` (`sampleView`, filled into the page by the take's `app/lib/<journey>/hooks.js`), and whose journey links are listed in `links:`.
 

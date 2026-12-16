@@ -2,7 +2,11 @@ import fs from 'fs'
 import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { pageSnapshotMarks } from './snapshot-record'
+import {
+  pageSnapshotMarks,
+  snapshotPictureFile,
+  snapshotPictureUrl
+} from './snapshot-record'
 
 let snapshotsDir
 
@@ -41,8 +45,70 @@ describe('the marks a snapshot record gives a page', () => {
       notReadFromSource: [{ field: 'country', parts: ['items'] }],
       rulesNotModelled: [
         { copyKey: 'arrivalDate.inFuture', message: 'Date is in the future' }
-      ]
+      ],
+      errorStates: []
     })
+  })
+
+  it('gives each error state with its messages and the address of its picture, and null for a state with none', () => {
+    writeRecord('plants', {
+      pages: {
+        origin: {
+          seenRendered: true,
+          errorStates: [
+            {
+              messages: [{ text: 'Enter a country', copyKey: 'country' }],
+              picture: 'origin-1.jpeg'
+            },
+            {
+              messages: [{ text: 'Not one we model', copyKey: null }],
+              picture: null
+            }
+          ]
+        }
+      }
+    })
+
+    expect(
+      pageSnapshotMarks('plants', 'origin', snapshotsDir).errorStates
+    ).toEqual([
+      {
+        messages: [{ text: 'Enter a country', copyKey: 'country' }],
+        pictureUrl: snapshotPictureUrl({
+          journeyId: 'plants',
+          fileName: 'origin-1.jpeg'
+        })
+      },
+      {
+        messages: [{ text: 'Not one we model', copyKey: null }],
+        pictureUrl: null
+      }
+    ])
+  })
+
+  it('gives no picture address to an error state whose picture is not a plain file name', () => {
+    writeRecord('plants', {
+      pages: {
+        origin: {
+          seenRendered: true,
+          errorStates: [
+            {
+              messages: [{ text: 'Enter a country', copyKey: 'country' }],
+              picture: 'bad name/../x.png'
+            }
+          ]
+        }
+      }
+    })
+
+    expect(
+      pageSnapshotMarks('plants', 'origin', snapshotsDir).errorStates
+    ).toEqual([
+      {
+        messages: [{ text: 'Enter a country', copyKey: 'country' }],
+        pictureUrl: null
+      }
+    ])
   })
 
   it('gives a page seen rendered no not-seen mark', () => {
@@ -51,7 +117,8 @@ describe('the marks a snapshot record gives a page', () => {
     expect(pageSnapshotMarks('plants', 'origin', snapshotsDir)).toEqual({
       notSeenRendered: false,
       notReadFromSource: [],
-      rulesNotModelled: []
+      rulesNotModelled: [],
+      errorStates: []
     })
   })
 
@@ -63,5 +130,54 @@ describe('the marks a snapshot record gives a page', () => {
     writeRecord('plants', { pages: { origin: {} } })
 
     expect(pageSnapshotMarks('plants', 'elsewhere', snapshotsDir)).toBeNull()
+  })
+})
+
+describe('the picture a request names', () => {
+  const writePicture = (journeyId, fileName, bytes) => {
+    fs.mkdirSync(path.join(snapshotsDir, journeyId, 'pictures'), {
+      recursive: true
+    })
+    fs.writeFileSync(
+      path.join(snapshotsDir, journeyId, 'pictures', fileName),
+      bytes
+    )
+  }
+
+  it('gives the path of the picture file under the journey pictures folder', () => {
+    writePicture('plants', 'origin-1.jpeg', 'jpeg bytes')
+
+    expect(
+      snapshotPictureFile({
+        journeyId: 'plants',
+        fileName: 'origin-1.jpeg',
+        snapshotsDir
+      })
+    ).toBe(path.join(snapshotsDir, 'plants', 'pictures', 'origin-1.jpeg'))
+  })
+
+  it('gives nothing for a file that is not there', () => {
+    expect(
+      snapshotPictureFile({
+        journeyId: 'plants',
+        fileName: 'origin-1.jpeg',
+        snapshotsDir
+      })
+    ).toBeNull()
+  })
+
+  it('refuses a file name with a path separator or a parent folder, and a journey id that is not a plain name', () => {
+    writePicture('plants', 'origin-1.jpeg', 'jpeg bytes')
+    fs.writeFileSync(path.join(snapshotsDir, 'snapshot.json'), '{}')
+
+    expect(
+      [
+        { journeyId: 'plants', fileName: '../snapshot.json' },
+        { journeyId: 'plants', fileName: '..%2Fsnapshot.json' },
+        { journeyId: 'plants', fileName: 'a/origin-1.jpeg' },
+        { journeyId: '..', fileName: 'snapshot.json' },
+        { journeyId: 'plants/pictures', fileName: 'origin-1.jpeg' }
+      ].map((request) => snapshotPictureFile({ ...request, snapshotsDir }))
+    ).toEqual([null, null, null, null, null])
   })
 })

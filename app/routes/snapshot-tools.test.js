@@ -1,4 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import fs from 'fs'
+import path from 'path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { load } from 'cheerio'
 
 const { express } = require('../../test-support/kit-dependencies')
@@ -6,6 +8,7 @@ const { viewEngine } = require('../../test-support/view-engine')
 const { trackTempDirs } = require('../../test-support/content-folder')
 const { cleanUp } = require('../../test-support/clean-up')
 const { createSnapshotToolsRouter } = require('./snapshot-tools')
+const { snapshotPictureUrl } = require('../lib/journey-engine/snapshot-record')
 
 const { tempDir, removeAll } = trackTempDirs()
 const servers = []
@@ -145,5 +148,72 @@ describe('the snapshot tools page', () => {
 
     expect(response.status).toBe(400)
     expect(asked).toEqual([])
+  })
+})
+
+describe('the pictures of a snapshot journey', () => {
+  const PICTURE_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x01])
+
+  const startAppHoldingPicture = () => {
+    const snapshotsDir = tempDir('snapshots')
+    fs.mkdirSync(path.join(snapshotsDir, 'plants', 'pictures'), {
+      recursive: true
+    })
+    fs.writeFileSync(
+      path.join(snapshotsDir, 'plants', 'pictures', 'origin-1.jpeg'),
+      PICTURE_BYTES
+    )
+    fs.writeFileSync(path.join(snapshotsDir, 'plants', 'snapshot.json'), '{}')
+    return startApp({ isOffered: () => false, snapshotsDir })
+  }
+
+  it('serves a recorded picture at the address the card shows, where the snapshot tools are not offered', async () => {
+    const origin = await startAppHoldingPicture()
+
+    const response = await fetch(
+      `${origin}${snapshotPictureUrl({ journeyId: 'plants', fileName: 'origin-1.jpeg' })}`
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toBe('image/jpeg')
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(PICTURE_BYTES)
+  })
+
+  it('answers 404 for a name that leaves the pictures folder and for a picture that is not there', async () => {
+    const origin = await startAppHoldingPicture()
+
+    const statuses = await Promise.all(
+      [
+        '/snapshot-pictures/plants/..%2Fsnapshot.json',
+        '/snapshot-pictures/plants/origin-2.jpeg'
+      ].map(async (url) => (await fetch(`${origin}${url}`)).status)
+    )
+
+    expect(statuses).toEqual([404, 404])
+  })
+
+  it('logs one line naming the journey and file for a picture it refuses, and answers 404', async () => {
+    const origin = await startAppHoldingPicture()
+    const warned = []
+    const warn = vi
+      .spyOn(console, 'warn')
+      .mockImplementation((message) => warned.push(message))
+
+    try {
+      const refused = await fetch(
+        `${origin}/snapshot-pictures/plants/..%2Fsnapshot.json`
+      )
+      const missing = await fetch(
+        `${origin}/snapshot-pictures/plants/origin-2.jpeg`
+      )
+
+      expect([refused.status, missing.status]).toEqual([404, 404])
+    } finally {
+      warn.mockRestore()
+    }
+    expect(warned).toEqual([
+      'Refused snapshot picture: journey plants, file ../snapshot.json, not a plain name or not there',
+      'Refused snapshot picture: journey plants, file origin-2.jpeg, not a plain name or not there'
+    ])
   })
 })
