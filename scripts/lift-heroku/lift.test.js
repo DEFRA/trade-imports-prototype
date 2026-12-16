@@ -311,7 +311,7 @@ describe('lift:heroku', () => {
     const entry = {
       subject: 'A data module',
       from: 'app/data/no-such-transform.js',
-      source: 'synced',
+      source: 'snapshot',
       transform: 'no-such-transform'
     }
 

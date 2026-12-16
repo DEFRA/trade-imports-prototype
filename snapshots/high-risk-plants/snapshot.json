@@ -1,0 +1,2179 @@
+{
+  "source": {
+    "frontend": "plants",
+    "cloneUrl": "https://github.com/DEFRA/trade-imports-plants-frontend.git",
+    "set": "high-risk-plants",
+    "commit": "5d8335270bd87ce0c76534c535f340c3576c7b2e",
+    "branch": "main",
+    "takenAt": "2026-12-16T14:07:30.336Z"
+  },
+  "capture": {
+    "commit": "5d8335270bd87ce0c76534c535f340c3576c7b2e",
+    "folder": "workareas/prototype-snapshots/traces/high-risk-plants/5d8335270bd87ce0c76534c535f340c3576c7b2e",
+    "suitePassed": true,
+    "gaps": []
+  },
+  "pages": {
+    "dashboard": {
+      "realPageId": "dashboard",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/dashboard/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "referenceNumber label",
+          "copyKey": "search.label"
+        },
+        {
+          "where": "sort label",
+          "copyKey": "sort.label"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text body",
+          "copyKey": "body"
+        },
+        {
+          "where": "text startButton",
+          "copyKey": "startButton"
+        },
+        {
+          "where": "text notificationsHeading",
+          "copyKey": "notificationsHeading"
+        },
+        {
+          "where": "text searchHeading",
+          "copyKey": "search.heading"
+        },
+        {
+          "where": "text searchLabel",
+          "copyKey": "search.label"
+        },
+        {
+          "where": "text searchButton",
+          "copyKey": "search.button"
+        },
+        {
+          "where": "text paginationResultsNone",
+          "copyKey": "pagination.results.none"
+        },
+        {
+          "where": "text sortLabel",
+          "copyKey": "sort.label"
+        },
+        {
+          "where": "text sortOptionsArrivalNewest",
+          "copyKey": "sort.options.arrivalNewest"
+        },
+        {
+          "where": "text sortOptionsArrivalOldest",
+          "copyKey": "sort.options.arrivalOldest"
+        },
+        {
+          "where": "text sortOptionsCreatedNewest",
+          "copyKey": "sort.options.createdNewest"
+        },
+        {
+          "where": "text sortOptionsCreatedOldest",
+          "copyKey": "sort.options.createdOldest"
+        },
+        {
+          "where": "text sortUpdate",
+          "copyKey": "sort.update"
+        },
+        {
+          "where": "text emptyText",
+          "copyKey": "emptyText"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [
+        {
+          "field": "sort",
+          "parts": [
+            "items"
+          ]
+        }
+      ],
+      "rulesNotModelled": [],
+      "picture": "dashboard-page.jpeg",
+      "errorStates": []
+    },
+    "commodity-type": {
+      "realPageId": "commodity-type",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/commodity-type/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "commodityType label",
+          "copyKey": "legend"
+        },
+        {
+          "where": "commodityType hint",
+          "copyKey": "hint"
+        },
+        {
+          "where": "commodityType error required",
+          "copyKey": "commodityType"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text hint",
+          "copyKey": "hint"
+        },
+        {
+          "where": "text typeLabelsPotatoes",
+          "copyKey": "typeLabels.potatoes"
+        },
+        {
+          "where": "text typeLabelsPlantsForPlanting",
+          "copyKey": "typeLabels.plants-for-planting"
+        },
+        {
+          "where": "text typeLabelsWoodAndCutTrees",
+          "copyKey": "typeLabels.wood-and-cut-trees"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-COMMODITY-TYPE-001",
+          "title": "The page asks the commodity type, offering the three service types with a timing hint each"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-TYPE-002",
+          "title": "A chosen commodity type is accepted"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-TYPE-003",
+          "title": "A value the service does not offer is rejected"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-TYPE-004",
+          "title": "Saving with no type chosen is refused on either save control, focusing the first option"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-TYPE-005",
+          "title": "The page offers a full set of save controls, being reached directly from Overview"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-TYPE-006",
+          "title": "The back link goes to where the notification was started, or to where the user came from"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [
+        {
+          "field": "commodityType",
+          "parts": [
+            "items"
+          ]
+        }
+      ],
+      "rulesNotModelled": [],
+      "picture": "commodity-type-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select what you are importing",
+              "copyKey": "commodityType"
+            }
+          ],
+          "picture": "commodity-type-1.jpeg"
+        }
+      ]
+    },
+    "commodities": {
+      "realPageId": "commodities",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/commodities/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "text listTitle",
+          "copyKey": "list.title"
+        },
+        {
+          "where": "text listTableCaption",
+          "copyKey": "list.table.caption"
+        },
+        {
+          "where": "text listTableCategory",
+          "copyKey": "list.table.category"
+        },
+        {
+          "where": "text listTableGenusOrVariety",
+          "copyKey": "list.table.genusOrVariety"
+        },
+        {
+          "where": "text listTableQuantity",
+          "copyKey": "list.table.quantity"
+        },
+        {
+          "where": "text listTableActionsHidden",
+          "copyKey": "list.table.actionsHidden"
+        },
+        {
+          "where": "text categoryLabelsSeedPotatoes",
+          "copyKey": "categoryLabels.seed-potatoes"
+        },
+        {
+          "where": "text listChange",
+          "copyKey": "list.change"
+        },
+        {
+          "where": "text listRemove",
+          "copyKey": "list.remove"
+        },
+        {
+          "where": "text listAddAnother",
+          "copyKey": "list.addAnother"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-COMMODITIES-001",
+          "title": "The page lists every saved line, showing its category, genus or variety, and quantity"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITIES-002",
+          "title": "A consignment with no line at all is sent straight to the entry sub-page"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITIES-003",
+          "title": "Change opens the entry sub-page pre-filled for that line"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITIES-004",
+          "title": "Remove takes the named line off the list, and removing the last line reopens the entry sub-page"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITIES-005",
+          "title": "A change of commodity type that removes lines is reported on this page"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITIES-006",
+          "title": "The page ends with its primary action alone, and continuing with a line saved opens origin"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITIES-007",
+          "title": "The back link returns to commodity type after Save and continue, to the review from a Change link, and to Overview otherwise"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Add at least one commodity"
+        }
+      ],
+      "picture": "commodities-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Add at least one commodity",
+              "copyKey": null
+            }
+          ],
+          "picture": "commodities-1.jpeg"
+        }
+      ]
+    },
+    "commodity-details": {
+      "realPageId": "commodity-details",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/commodities/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "text detailsTitle",
+          "copyKey": "details.title"
+        },
+        {
+          "where": "text detailsCategoryLegend",
+          "copyKey": "details.categoryLegend"
+        },
+        {
+          "where": "text categoryLabelsSeedPotatoes",
+          "copyKey": "categoryLabels.seed-potatoes"
+        },
+        {
+          "where": "text categoryLabelsWarePotatoes",
+          "copyKey": "categoryLabels.ware-potatoes"
+        },
+        {
+          "where": "text detailsFieldsPotatoVarietyLabel",
+          "copyKey": "details.fields.potatoVariety.label"
+        },
+        {
+          "where": "text detailsFieldsPotatoVarietyHint",
+          "copyKey": "details.fields.potatoVariety.hint"
+        },
+        {
+          "where": "text listTableQuantity",
+          "copyKey": "list.table.quantity"
+        },
+        {
+          "where": "text detailsFieldsQuantityHint",
+          "copyKey": "details.fields.quantity.hint"
+        },
+        {
+          "where": "text detailsFieldsPotatoIntendedUseLabel",
+          "copyKey": "details.fields.potatoIntendedUse.label"
+        },
+        {
+          "where": "text detailsFieldsPotatoIntendedUseHint",
+          "copyKey": "details.fields.potatoIntendedUse.hint"
+        },
+        {
+          "where": "text detailsSaveAndAddAnother",
+          "copyKey": "details.saveAndAddAnother"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-001",
+          "title": "The page opens on the category question alone, with no per-line fields yet"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-002",
+          "title": "Category guidance is shown where the commodity type needs it"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-003",
+          "title": "Continuing with no category is refused, focusing the first option"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-004",
+          "title": "Choosing a category reveals the fields that category calls for"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-005",
+          "title": "A complete line is accepted and returned to the list"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-006",
+          "title": "Save and add another returns to an empty category question"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-007",
+          "title": "Invalid or missing answers are refused without discarding what was typed"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-008",
+          "title": "Changing a saved line's category re-asks with the new fields"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-009",
+          "title": "The back link follows where the list's back link would go while the consignment holds no line, and is the list once it holds one"
+        },
+        {
+          "id": "REQ-PLANTS-COMMODITY-DETAILS-010",
+          "title": "The genus field is a searchable list"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Enter the variety"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter the quantity"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter the intended use"
+        },
+        {
+          "copyKey": null,
+          "message": "Select the category of goods"
+        },
+        {
+          "copyKey": null,
+          "message": "Select the genus"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter the species"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter the commodity code"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter the EPPO code"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter the size of the trees"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a whole number greater than 0"
+        }
+      ],
+      "picture": "commodity-details-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Enter the variety",
+              "copyKey": null
+            },
+            {
+              "text": "Enter the quantity",
+              "copyKey": null
+            },
+            {
+              "text": "Enter the intended use",
+              "copyKey": null
+            }
+          ],
+          "picture": "commodity-details-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select the category of goods",
+              "copyKey": null
+            }
+          ],
+          "picture": "commodity-details-2.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter the quantity",
+              "copyKey": null
+            },
+            {
+              "text": "Enter the intended use",
+              "copyKey": null
+            }
+          ],
+          "picture": "commodity-details-3.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select the genus",
+              "copyKey": null
+            },
+            {
+              "text": "Enter the species",
+              "copyKey": null
+            },
+            {
+              "text": "Enter the commodity code",
+              "copyKey": null
+            },
+            {
+              "text": "Enter the quantity",
+              "copyKey": null
+            },
+            {
+              "text": "Enter the EPPO code",
+              "copyKey": null
+            },
+            {
+              "text": "Enter the size of the trees",
+              "copyKey": null
+            }
+          ],
+          "picture": "commodity-details-4.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a whole number greater than 0",
+              "copyKey": null
+            }
+          ],
+          "picture": "commodity-details-5.jpeg"
+        }
+      ]
+    },
+    "origin": {
+      "realPageId": "origin",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/origin/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text countryLabel",
+          "copyKey": "country.label"
+        },
+        {
+          "where": "text countrySelectText",
+          "copyKey": "country.selectText"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-ORIGIN-001",
+          "title": "The page asks for the country of origin"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-002",
+          "title": "The country field is a searchable list that filters as the user types"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-003",
+          "title": "The country field offers select text and every origin country the service primes, and submits a country code"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-004",
+          "title": "A search matching no country says so"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-005",
+          "title": "The country field works without client-side JavaScript"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-006",
+          "title": "A complete origin answer is accepted"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-007",
+          "title": "Saving without a country is refused on either save control, focusing the field"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-008",
+          "title": "A ware-potato consignment shows its origin-scope guidance"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-009",
+          "title": "The page offers a full set of save controls and is reachable from Overview"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-010",
+          "title": "The back link opens the commodities list after Save and continue, and otherwise goes to where the user came from"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-011",
+          "title": "Completing the origin page completes the origin task row"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-012",
+          "title": "The country question carries no hint, and its empty search box invites a search"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-013",
+          "title": "With JavaScript, the country search has a joined search button"
+        },
+        {
+          "id": "REQ-PLANTS-ORIGIN-014",
+          "title": "With JavaScript, the country search announces its results"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "countryRequired",
+          "message": "Select the country where the consignment originates from"
+        },
+        {
+          "copyKey": "countryNoLongerAvailable",
+          "message": "The saved country is no longer available. Select a country from the list."
+        },
+        {
+          "copyKey": "narrowing.ware-potatoes",
+          "message": "Select Poland, Portugal, Romania or Spain – ware potatoes from other countries do not need to be notified"
+        },
+        {
+          "copyKey": "narrowing.conifer-wood-without-bark",
+          "message": "Select Italy, France, Portugal or Spain – conifer wood without bark from other countries does not need to be notified"
+        },
+        {
+          "copyKey": "narrowing.eu-member-states",
+          "message": "Select an EU member state – plants and wood from other countries do not need to be notified"
+        }
+      ],
+      "picture": "origin-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select Poland, Portugal, Romania or Spain – ware potatoes from other countries do not need to be notified",
+              "copyKey": "narrowing.ware-potatoes"
+            }
+          ],
+          "picture": "origin-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select an EU member state – plants and wood from other countries do not need to be notified",
+              "copyKey": "narrowing.eu-member-states"
+            }
+          ],
+          "picture": "origin-2.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select the country where the consignment originates from",
+              "copyKey": "countryRequired"
+            }
+          ],
+          "picture": "origin-3.jpeg"
+        }
+      ]
+    },
+    "arrival-status": {
+      "realPageId": "arrival-status",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/arrival-status/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "arrivalStatus label",
+          "copyKey": "legend"
+        },
+        {
+          "where": "arrivalStatus error required",
+          "copyKey": "arrivalStatus"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text statusLabelsAlreadyArrived",
+          "copyKey": "statusLabels.already-arrived"
+        },
+        {
+          "where": "text statusLabelsNotYetArrived",
+          "copyKey": "statusLabels.not-yet-arrived"
+        },
+        {
+          "where": "text statusHintsNotYetArrived",
+          "copyKey": "statusHints.not-yet-arrived"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-ARRIVAL-STATUS-001",
+          "title": "The page asks whether the consignment has arrived, offering both answers with timing hints"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-STATUS-002",
+          "title": "The heading names Great Britain, not England"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-STATUS-003",
+          "title": "A chosen arrival status is accepted"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-STATUS-004",
+          "title": "A value the service does not offer is rejected"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-STATUS-005",
+          "title": "Saving with no status chosen is refused on either save control, focusing the first option"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-STATUS-006",
+          "title": "The page offers a full set of save controls and is reachable from Overview"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [
+        {
+          "field": "arrivalStatus",
+          "parts": [
+            "items"
+          ]
+        }
+      ],
+      "rulesNotModelled": [],
+      "picture": "arrival-status-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select whether the consignment has arrived",
+              "copyKey": "arrivalStatus"
+            }
+          ],
+          "picture": "arrival-status-1.jpeg"
+        }
+      ]
+    },
+    "arrival-details": {
+      "realPageId": "arrival-details",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/arrival-details/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "arrivalTime label",
+          "copyKey": "time.label"
+        },
+        {
+          "where": "arrivalTime hint",
+          "copyKey": "time.hint"
+        },
+        {
+          "where": "arrivalTime error required",
+          "copyKey": "arrivalTime"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text dateLabelsPotatoes",
+          "copyKey": "dateLabels.potatoes"
+        },
+        {
+          "where": "text dateHintsPotatoes",
+          "copyKey": "dateHints.potatoes"
+        },
+        {
+          "where": "text timeLabel",
+          "copyKey": "time.label"
+        },
+        {
+          "where": "text timeHint",
+          "copyKey": "time.hint"
+        },
+        {
+          "where": "text placeOfLandingLabel",
+          "copyKey": "placeOfLanding.label"
+        },
+        {
+          "where": "text placeOfLandingHint",
+          "copyKey": "placeOfLanding.hint"
+        },
+        {
+          "where": "text placeOfLandingSelectText",
+          "copyKey": "placeOfLanding.selectText"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-001",
+          "title": "The page asks for the arrival date under the sentence the notification's state chooses"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-002",
+          "title": "A potatoes notification also asks for the time and the place of landing"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-003",
+          "title": "The place-of-landing field offers ports by name or code and shows the chosen port as name and code together"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-004",
+          "title": "A complete set of answers for the notification's state is accepted"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-005",
+          "title": "Saving with the page empty is refused on either save control"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-006",
+          "title": "An impossible date is rejected with its own error, distinct from a missing date"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-007",
+          "title": "A future date is refused once the consignment has already arrived"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-008",
+          "title": "An invalid place of landing is rejected"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-009",
+          "title": "An invalid time is rejected, focusing the time field"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-010",
+          "title": "The page offers a full set of save controls and is reachable from Overview"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-011",
+          "title": "Completing the arrival details completes the arrival task row"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-012",
+          "title": "Every arrival question is set in the medium label size"
+        },
+        {
+          "id": "REQ-PLANTS-ARRIVAL-DETAILS-013",
+          "title": "The place-of-landing field works without client-side JavaScript"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label"
+          ]
+        }
+      ],
+      "rulesNotModelled": [
+        {
+          "copyKey": "arrivalDate.required",
+          "message": "Enter the arrival date"
+        },
+        {
+          "copyKey": "arrivalDate.invalid",
+          "message": "Enter a real arrival date"
+        },
+        {
+          "copyKey": "arrivalDate.inFuture",
+          "message": "The date the consignment arrived cannot be in the future"
+        },
+        {
+          "copyKey": "proposedPlaceOfLanding",
+          "message": "Select the proposed place of landing"
+        },
+        {
+          "copyKey": "proposedPlaceOfLandingNoLongerAvailable",
+          "message": "The saved port of landing is no longer available. Select a port from the list."
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a real time, like 14:30"
+        }
+      ],
+      "picture": "arrival-details-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Enter the arrival date",
+              "copyKey": "arrivalDate.required"
+            },
+            {
+              "text": "Enter the expected time of arrival",
+              "copyKey": "arrivalTime"
+            },
+            {
+              "text": "Select the proposed place of landing",
+              "copyKey": "proposedPlaceOfLanding"
+            }
+          ],
+          "picture": "arrival-details-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select the proposed place of landing",
+              "copyKey": "proposedPlaceOfLanding"
+            }
+          ],
+          "picture": "arrival-details-2.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "The date the consignment arrived cannot be in the future",
+              "copyKey": "arrivalDate.inFuture"
+            }
+          ],
+          "picture": "arrival-details-3.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a real arrival date",
+              "copyKey": "arrivalDate.invalid"
+            }
+          ],
+          "picture": "arrival-details-4.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a real time, like 14:30",
+              "copyKey": null
+            }
+          ],
+          "picture": "arrival-details-5.jpeg"
+        }
+      ]
+    },
+    "place-of-destination": {
+      "realPageId": "place-of-destination",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/place-of-destination/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text descriptionsPotatoes",
+          "copyKey": "descriptions.potatoes"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-001",
+          "title": "The page asks its destination question under the heading and description the notification's state chooses"
+        },
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-002",
+          "title": "The page offers search of its role's addresses with a count of results"
+        },
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-003",
+          "title": "A checked row survives a further search"
+        },
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-004",
+          "title": "A chosen address is accepted and replaces any previously saved one"
+        },
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-005",
+          "title": "Saving with nothing chosen moves on without an error, and a value not in the book is refused"
+        },
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-006",
+          "title": "Deleting the chosen address from the address book leaves the destination on the notification"
+        },
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-007",
+          "title": "The page offers a full set of save controls and is reachable from Overview"
+        },
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-008",
+          "title": "Completing the destination completes the destination task row"
+        },
+        {
+          "id": "REQ-PLANTS-PLACE-OF-DESTINATION-009",
+          "title": "The back link goes to the arrival details after Save and continue there"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "placeOfDestination",
+          "message": "Select a place of destination from the list"
+        }
+      ],
+      "picture": "place-of-destination-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select a place of destination from the list",
+              "copyKey": "placeOfDestination"
+            }
+          ],
+          "picture": "place-of-destination-1.jpeg"
+        }
+      ]
+    },
+    "consignor-select": {
+      "realPageId": "consignor-select",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/consignor-select/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text description",
+          "copyKey": "description"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-CONSIGNOR-001",
+          "title": "The page asks for a consignor with the searchable address-book picker"
+        },
+        {
+          "id": "REQ-PLANTS-CONSIGNOR-002",
+          "title": "The page is reachable from Overview's consignor task row"
+        },
+        {
+          "id": "REQ-PLANTS-CONSIGNOR-003",
+          "title": "A chosen consignor is accepted, continues the journey, and persists"
+        },
+        {
+          "id": "REQ-PLANTS-CONSIGNOR-004",
+          "title": "Saving with nothing chosen moves on without an error, and a value not in the book is refused"
+        },
+        {
+          "id": "REQ-PLANTS-CONSIGNOR-005",
+          "title": "The back link returns to the place of destination after Save and continue, and to Overview otherwise"
+        },
+        {
+          "id": "REQ-PLANTS-CONSIGNOR-006",
+          "title": "When consignor is out of scope the page is not served"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "consignor",
+          "message": "Select a consignor from the list"
+        }
+      ],
+      "picture": "consignor-select-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select a consignor from the list",
+              "copyKey": "consignor"
+            }
+          ],
+          "picture": "consignor-select-1.jpeg"
+        }
+      ]
+    },
+    "identification-numbers": {
+      "realPageId": "identification-numbers",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/identification-numbers/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text fieldsProducerIdentificationNumberLabel",
+          "copyKey": "fields.producerIdentificationNumber.label"
+        },
+        {
+          "where": "text fieldsProducerIdentificationNumberHint",
+          "copyKey": "fields.producerIdentificationNumber.hint"
+        },
+        {
+          "where": "text fieldsCropIdentificationNumberLabel",
+          "copyKey": "fields.cropIdentificationNumber.label"
+        },
+        {
+          "where": "text fieldsCropIdentificationNumberHint",
+          "copyKey": "fields.cropIdentificationNumber.hint"
+        },
+        {
+          "where": "text fieldsConsignmentNumberLabel",
+          "copyKey": "fields.consignmentNumber.label"
+        },
+        {
+          "where": "text fieldsConsignmentNumberHint",
+          "copyKey": "fields.consignmentNumber.hint"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-IDENT-NUMBERS-001",
+          "title": "The page shows only the identification fields in scope for the commodity type"
+        },
+        {
+          "id": "REQ-PLANTS-IDENT-NUMBERS-002",
+          "title": "Entered values are saved, trimmed, and shown again on return"
+        },
+        {
+          "id": "REQ-PLANTS-IDENT-NUMBERS-003",
+          "title": "Mandatory fields, length and consignment syntax are enforced"
+        },
+        {
+          "id": "REQ-PLANTS-IDENT-NUMBERS-004",
+          "title": "Save-and-return saves; cancel discards later edits; back returns to the previous step after Save and continue and to Overview otherwise"
+        },
+        {
+          "id": "REQ-PLANTS-IDENT-NUMBERS-005",
+          "title": "Changing commodity type purges out-of-scope fields and keeps the consignment number"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label",
+            "hint"
+          ]
+        }
+      ],
+      "rulesNotModelled": [
+        {
+          "copyKey": "supplierIdentificationNumber.required",
+          "message": "Enter the identification number of the supplier"
+        },
+        {
+          "copyKey": "supplierIdentificationNumber.maxLength",
+          "message": "Supplier identification number must be 58 characters or less"
+        },
+        {
+          "copyKey": "producerIdentificationNumber.required",
+          "message": "Enter the identification number of the producer"
+        },
+        {
+          "copyKey": "producerIdentificationNumber.maxLength",
+          "message": "Producer identification number must be 58 characters or less"
+        },
+        {
+          "copyKey": "cropIdentificationNumber.required",
+          "message": "Enter the crop identification number"
+        },
+        {
+          "copyKey": "cropIdentificationNumber.maxLength",
+          "message": "Crop identification number must be 58 characters or less"
+        },
+        {
+          "copyKey": "consignmentNumber.maxLength",
+          "message": "Consignment number must be 58 characters or less"
+        },
+        {
+          "copyKey": "consignmentNumber.pattern",
+          "message": "Consignment number must only contain letters, numbers and underscores"
+        }
+      ],
+      "picture": "identification-numbers-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Consignment number must be 58 characters or less",
+              "copyKey": "consignmentNumber.maxLength"
+            }
+          ],
+          "picture": "identification-numbers-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter the identification number of the supplier",
+              "copyKey": "supplierIdentificationNumber.required"
+            },
+            {
+              "text": "Consignment number must only contain letters, numbers and underscores",
+              "copyKey": "consignmentNumber.pattern"
+            }
+          ],
+          "picture": "identification-numbers-2.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Consignment number must only contain letters, numbers and underscores",
+              "copyKey": "consignmentNumber.pattern"
+            }
+          ],
+          "picture": "identification-numbers-3.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter the identification number of the producer",
+              "copyKey": "producerIdentificationNumber.required"
+            }
+          ],
+          "picture": "identification-numbers-4.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Crop identification number must be 58 characters or less",
+              "copyKey": "cropIdentificationNumber.maxLength"
+            }
+          ],
+          "picture": "identification-numbers-5.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter the identification number of the supplier",
+              "copyKey": "supplierIdentificationNumber.required"
+            }
+          ],
+          "picture": "identification-numbers-6.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter the crop identification number",
+              "copyKey": "cropIdentificationNumber.required"
+            }
+          ],
+          "picture": "identification-numbers-7.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Supplier identification number must be 58 characters or less",
+              "copyKey": "supplierIdentificationNumber.maxLength"
+            }
+          ],
+          "picture": "identification-numbers-8.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter the identification number of the producer",
+              "copyKey": "producerIdentificationNumber.required"
+            },
+            {
+              "text": "Enter the crop identification number",
+              "copyKey": "cropIdentificationNumber.required"
+            },
+            {
+              "text": "Consignment number must only contain letters, numbers and underscores",
+              "copyKey": "consignmentNumber.pattern"
+            }
+          ],
+          "picture": "identification-numbers-9.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Producer identification number must be 58 characters or less",
+              "copyKey": "producerIdentificationNumber.maxLength"
+            }
+          ],
+          "picture": "identification-numbers-10.jpeg"
+        }
+      ]
+    },
+    "consignment-contact-select": {
+      "realPageId": "consignment-contact-select",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/consignment-contact-select/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text description",
+          "copyKey": "description"
+        },
+        {
+          "where": "text saveActionsSaveAndReturnToHub",
+          "copyKey": "saveActions.saveAndReturnToHub"
+        },
+        {
+          "where": "text saveActionsCancelAndReturnToHub",
+          "copyKey": "saveActions.cancelAndReturnToHub"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-CONTACT-SELECT-001",
+          "title": "The page offers the address book as a table, none chosen in advance"
+        },
+        {
+          "id": "REQ-PLANTS-CONTACT-SELECT-006",
+          "title": "The list can be searched, and a search matching nothing says so"
+        },
+        {
+          "id": "REQ-PLANTS-CONTACT-SELECT-007",
+          "title": "A row ticked is carried across a further search"
+        },
+        {
+          "id": "REQ-PLANTS-CONTACT-SELECT-002",
+          "title": "A chosen contact is accepted, completes the Overview task, and persists"
+        },
+        {
+          "id": "REQ-PLANTS-CONTACT-SELECT-003",
+          "title": "Saving with nothing chosen is allowed, keeping any contact already held"
+        },
+        {
+          "id": "REQ-PLANTS-CONTACT-SELECT-004",
+          "title": "An invalid submitted option is refused without preserving it as chosen"
+        },
+        {
+          "id": "REQ-PLANTS-CONTACT-SELECT-005",
+          "title": "Cancel discards a new choice; the back link returns to identification numbers after Save and continue and on a draft opened from a Change link, and to Overview otherwise"
+        },
+        {
+          "id": "REQ-PLANTS-CONTACT-SELECT-008",
+          "title": "The page is reachable from Overview's contact task row"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "contactAddress",
+          "message": "Select a contact address from the list"
+        }
+      ],
+      "picture": "consignment-contact-select-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select a contact address from the list",
+              "copyKey": "contactAddress"
+            }
+          ],
+          "picture": "consignment-contact-select-1.jpeg"
+        }
+      ]
+    },
+    "notification-view": {
+      "realPageId": "notification-view",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/check-answers/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text delete",
+          "copyKey": "delete"
+        },
+        {
+          "where": "text importReferencesHeading",
+          "copyKey": "importReferences.heading"
+        },
+        {
+          "where": "text lateIcon",
+          "copyKey": "late.icon"
+        },
+        {
+          "where": "text importReferencesWarning",
+          "copyKey": "importReferences.warning"
+        },
+        {
+          "where": "text importReferencesNotificationReference",
+          "copyKey": "importReferences.notificationReference"
+        },
+        {
+          "where": "text importReferencesCustomsDocumentCode",
+          "copyKey": "importReferences.customsDocumentCode"
+        },
+        {
+          "where": "text sectionsConsignment",
+          "copyKey": "sections.consignment"
+        },
+        {
+          "where": "text cardsImport",
+          "copyKey": "cards.import"
+        },
+        {
+          "where": "text labelsCommodityType",
+          "copyKey": "labels.commodityType"
+        },
+        {
+          "where": "text typeLabelsWoodAndCutTrees",
+          "copyKey": "typeLabels.wood-and-cut-trees"
+        },
+        {
+          "where": "text change",
+          "copyKey": "change"
+        },
+        {
+          "where": "text labelsCountryOfOrigin",
+          "copyKey": "labels.countryOfOrigin"
+        },
+        {
+          "where": "text labelsCategory",
+          "copyKey": "labels.category"
+        },
+        {
+          "where": "text categoryLabelsConiferWoodWithoutBark",
+          "copyKey": "categoryLabels.conifer-wood-without-bark"
+        },
+        {
+          "where": "text labelsCommodityCode",
+          "copyKey": "labels.commodityCode"
+        },
+        {
+          "where": "text labelsQuantity",
+          "copyKey": "labels.quantity"
+        },
+        {
+          "where": "text labelsPhytosanitaryTreatments",
+          "copyKey": "labels.phytosanitaryTreatments"
+        },
+        {
+          "where": "text sectionsArrival",
+          "copyKey": "sections.arrival"
+        },
+        {
+          "where": "text cardsArrival",
+          "copyKey": "cards.arrival"
+        },
+        {
+          "where": "text labelsArrivalStatus",
+          "copyKey": "labels.arrivalStatus"
+        },
+        {
+          "where": "text statusLabelsNotYetArrived",
+          "copyKey": "statusLabels.not-yet-arrived"
+        },
+        {
+          "where": "text editDetails",
+          "copyKey": "editDetails"
+        },
+        {
+          "where": "text labelsName",
+          "copyKey": "labels.name"
+        },
+        {
+          "where": "text labelsAddress",
+          "copyKey": "labels.address"
+        },
+        {
+          "where": "text sectionsAddresses",
+          "copyKey": "sections.addresses"
+        },
+        {
+          "where": "text cardsConsignor",
+          "copyKey": "cards.consignor"
+        },
+        {
+          "where": "text cardsIdentification",
+          "copyKey": "cards.identification"
+        },
+        {
+          "where": "text labelsConsignmentNumber",
+          "copyKey": "labels.consignmentNumber"
+        },
+        {
+          "where": "text cardsContact",
+          "copyKey": "cards.contact"
+        },
+        {
+          "where": "text submitHeading",
+          "copyKey": "submit.heading"
+        },
+        {
+          "where": "text submitBody",
+          "copyKey": "submit.body"
+        },
+        {
+          "where": "text continue",
+          "copyKey": "continue"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "parties.consignor",
+          "message": "Correct the address details for the consignor"
+        },
+        {
+          "copyKey": "parties.placeOfDestination",
+          "message": "Correct the address details for the place of destination"
+        },
+        {
+          "copyKey": "parties.contactAddress",
+          "message": "Correct the contact address details for this consignment"
+        },
+        {
+          "copyKey": "cards.importDetails",
+          "message": "Complete import details"
+        },
+        {
+          "copyKey": "cards.commodities",
+          "message": "Complete commodity details"
+        },
+        {
+          "copyKey": "cards.arrivalDetails",
+          "message": "Complete arrival details"
+        },
+        {
+          "copyKey": "cards.placeOfDestination",
+          "message": "Complete place of destination"
+        },
+        {
+          "copyKey": "cards.consignor",
+          "message": "Complete consignor"
+        },
+        {
+          "copyKey": "cards.identificationNumbers",
+          "message": "Complete identification numbers"
+        },
+        {
+          "copyKey": "cards.contact",
+          "message": "Complete contact"
+        },
+        {
+          "copyKey": null,
+          "message": "Select Poland, Portugal, Romania or Spain – ware potatoes from other countries do not need to be notified"
+        },
+        {
+          "copyKey": null,
+          "message": "Select the country where the consignment originates from"
+        }
+      ],
+      "picture": "notification-view-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Complete commodity details",
+              "copyKey": "cards.commodities"
+            },
+            {
+              "text": "Complete arrival details",
+              "copyKey": "cards.arrivalDetails"
+            },
+            {
+              "text": "Complete consignor",
+              "copyKey": "cards.consignor"
+            }
+          ],
+          "picture": "notification-view-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select Poland, Portugal, Romania or Spain – ware potatoes from other countries do not need to be notified",
+              "copyKey": null
+            }
+          ],
+          "picture": "notification-view-2.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Complete contact",
+              "copyKey": "cards.contact"
+            }
+          ],
+          "picture": "notification-view-3.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Complete arrival details",
+              "copyKey": "cards.arrivalDetails"
+            },
+            {
+              "text": "Complete place of destination",
+              "copyKey": "cards.placeOfDestination"
+            },
+            {
+              "text": "Complete consignor",
+              "copyKey": "cards.consignor"
+            }
+          ],
+          "picture": "notification-view-4.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Complete arrival details",
+              "copyKey": "cards.arrivalDetails"
+            },
+            {
+              "text": "Complete place of destination",
+              "copyKey": "cards.placeOfDestination"
+            },
+            {
+              "text": "Complete consignor",
+              "copyKey": "cards.consignor"
+            },
+            {
+              "text": "Complete contact",
+              "copyKey": "cards.contact"
+            }
+          ],
+          "picture": "notification-view-5.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select the country where the consignment originates from",
+              "copyKey": null
+            },
+            {
+              "text": "Complete commodity details",
+              "copyKey": "cards.commodities"
+            },
+            {
+              "text": "Complete arrival details",
+              "copyKey": "cards.arrivalDetails"
+            },
+            {
+              "text": "Complete place of destination",
+              "copyKey": "cards.placeOfDestination"
+            },
+            {
+              "text": "Complete identification numbers",
+              "copyKey": "cards.identificationNumbers"
+            },
+            {
+              "text": "Complete contact",
+              "copyKey": "cards.contact"
+            }
+          ],
+          "picture": "notification-view-6.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Complete commodity details",
+              "copyKey": "cards.commodities"
+            },
+            {
+              "text": "Complete arrival details",
+              "copyKey": "cards.arrivalDetails"
+            },
+            {
+              "text": "Complete place of destination",
+              "copyKey": "cards.placeOfDestination"
+            },
+            {
+              "text": "Complete consignor",
+              "copyKey": "cards.consignor"
+            },
+            {
+              "text": "Complete contact",
+              "copyKey": "cards.contact"
+            }
+          ],
+          "picture": "notification-view-7.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Complete commodity details",
+              "copyKey": "cards.commodities"
+            },
+            {
+              "text": "Complete arrival details",
+              "copyKey": "cards.arrivalDetails"
+            },
+            {
+              "text": "Complete place of destination",
+              "copyKey": "cards.placeOfDestination"
+            },
+            {
+              "text": "Complete contact",
+              "copyKey": "cards.contact"
+            }
+          ],
+          "picture": "notification-view-8.jpeg"
+        }
+      ]
+    },
+    "declaration": {
+      "realPageId": "declaration",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/declaration/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "declaration label",
+          "copyKey": "declarationLegend"
+        },
+        {
+          "where": "declaration option confirmed",
+          "copyKey": "declarationLabel"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-DECLARATION-001",
+          "title": "The page asks the user to confirm the declaration, having told them what they are agreeing to"
+        },
+        {
+          "id": "REQ-PLANTS-DECLARATION-002",
+          "title": "Continuing without confirming the declaration is rejected, focusing the confirmation"
+        },
+        {
+          "id": "REQ-PLANTS-DECLARATION-003",
+          "title": "The page offers a route back to check your answers"
+        },
+        {
+          "id": "REQ-PLANTS-DECLARATION-004",
+          "title": "The declaration page is not shown once the notification has been submitted"
+        },
+        {
+          "id": "REQ-PLANTS-DECLARATION-005",
+          "title": "Confirming the declaration submits the notification and opens confirmation"
+        },
+        {
+          "id": "REQ-PLANTS-DECLARATION-006",
+          "title": "The declaration is confirmed with a small checkbox in a group named for screen readers, and the page shows no status bar"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": false,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "declarationRequired",
+          "message": "Confirm that the information is true and correct before submitting"
+        }
+      ],
+      "picture": "declaration-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Confirm that the information is true and correct before submitting",
+              "copyKey": "declarationRequired"
+            }
+          ],
+          "picture": "declaration-1.jpeg"
+        }
+      ]
+    },
+    "confirmation": {
+      "realPageId": "confirmation",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/confirmation/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text reference",
+          "copyKey": "reference"
+        },
+        {
+          "where": "text body",
+          "copyKey": "body"
+        },
+        {
+          "where": "text viewNotification",
+          "copyKey": "viewNotification"
+        },
+        {
+          "where": "text returnToDashboard",
+          "copyKey": "returnToDashboard"
+        }
+      ],
+      "requirements": [
+        {
+          "id": "REQ-PLANTS-CONFIRMATION-001",
+          "title": "The page confirms the submission and shows the notification's reference number"
+        },
+        {
+          "id": "REQ-PLANTS-CONFIRMATION-002",
+          "title": "The confirmation page is not shown for a notification that has not yet been submitted"
+        },
+        {
+          "id": "REQ-PLANTS-CONFIRMATION-003",
+          "title": "The page offers routes to view the notification and return to the dashboard"
+        },
+        {
+          "id": "REQ-PLANTS-CONFIRMATION-004",
+          "title": "A late submission shows the late banner; an on-time submission does not"
+        }
+      ],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "confirmation-page.jpeg",
+      "errorStates": []
+    },
+    "amend": {
+      "realPageId": "amend",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/amend/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text question",
+          "copyKey": "question"
+        },
+        {
+          "where": "text confirmButton",
+          "copyKey": "confirmButton"
+        },
+        {
+          "where": "text goBackLink",
+          "copyKey": "goBackLink"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "amend-page.jpeg",
+      "errorStates": []
+    },
+    "hub": {
+      "realPageId": "hub",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/hub/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text statusesCompleted",
+          "copyKey": "statuses.completed"
+        },
+        {
+          "where": "text statusesNotYetStarted",
+          "copyKey": "statuses.notYetStarted"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text taskListHeading",
+          "copyKey": "taskListHeading"
+        },
+        {
+          "where": "text groupsAboutTheConsignment",
+          "copyKey": "groups.about-the-consignment"
+        },
+        {
+          "where": "text rowsCommoditiesTitle",
+          "copyKey": "rows.commodities.title"
+        },
+        {
+          "where": "text rowsOriginTitle",
+          "copyKey": "rows.origin.title"
+        },
+        {
+          "where": "text groupsArrivalAndDestination",
+          "copyKey": "groups.arrival-and-destination"
+        },
+        {
+          "where": "text rowsArrivalTitle",
+          "copyKey": "rows.arrival.title"
+        },
+        {
+          "where": "text rowsDestinationTitle",
+          "copyKey": "rows.destination.title"
+        },
+        {
+          "where": "text groupsConsignmentParties",
+          "copyKey": "groups.consignment-parties"
+        },
+        {
+          "where": "text rowsIdentificationNumbersTitle",
+          "copyKey": "rows.identificationNumbers.title"
+        },
+        {
+          "where": "text rowsContactTitle",
+          "copyKey": "rows.contact.title"
+        },
+        {
+          "where": "text groupsCheckAndSubmit",
+          "copyKey": "groups.check-and-submit"
+        },
+        {
+          "where": "text rowsReviewTitle",
+          "copyKey": "rows.review.title"
+        },
+        {
+          "where": "text statusesCannotStartYet",
+          "copyKey": "statuses.cannotStartYet"
+        },
+        {
+          "where": "text returnToDashboard",
+          "copyKey": "returnToDashboard"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "statusCells": [
+        {
+          "name": "status2",
+          "kind": "hubRow",
+          "keys": [
+            "snapshotDone_origin"
+          ],
+          "sampleState": "complete",
+          "states": {
+            "complete": {
+              "textName": "statusesCompleted",
+              "classes": "govuk-tag govuk-tag--green"
+            }
+          }
+        },
+        {
+          "name": "status3",
+          "kind": "hubRow",
+          "keys": [
+            "snapshotDone_arrival_details"
+          ],
+          "sampleState": "notStarted",
+          "states": {
+            "notStarted": {
+              "textName": "statusesNotYetStarted",
+              "classes": "govuk-tag govuk-tag--blue"
+            },
+            "complete": {
+              "textName": "statusesCompleted",
+              "classes": "govuk-tag govuk-tag--green"
+            }
+          }
+        }
+      ],
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "hub-page.jpeg",
+      "errorStates": []
+    },
+    "cancel-amend": {
+      "realPageId": "cancel-amend",
+      "copyFile": "src/server/app/sets/high-risk-plants/journeys/linear/features/cancel-amend/copy/copy.en.js",
+      "strings": [
+        {
+          "where": "heading",
+          "copyKey": "title"
+        },
+        {
+          "where": "text title",
+          "copyKey": "title"
+        },
+        {
+          "where": "text confirmButton",
+          "copyKey": "confirmButton"
+        },
+        {
+          "where": "text goBackLink",
+          "copyKey": "goBackLink"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "cancel-amend-page.jpeg",
+      "errorStates": []
+    },
+    "delete": {
+      "realPageId": "delete",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "delete-page.jpeg",
+      "errorStates": []
+    },
+    "consignment-contact-edit": {
+      "realPageId": "consignment-contact-edit",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "listBackedFields": [
+        {
+          "pageId": "consignment-contact-edit",
+          "field": "countryCode",
+          "answerKey": "countryCode",
+          "list": "countries",
+          "valueProperty": "code",
+          "labelProperty": "name"
+        }
+      ],
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Enter a postcode"
+        }
+      ],
+      "picture": "consignment-contact-edit-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Enter a postcode",
+              "copyKey": null
+            }
+          ],
+          "picture": "consignment-contact-edit-1.jpeg"
+        }
+      ]
+    }
+  },
+  "referenceLists": {
+    "address-book": "app/data/high-risk-plants/address-book.json",
+    "categories": "app/data/high-risk-plants/categories.json",
+    "commodity-types": "app/data/high-risk-plants/commodity-types.json",
+    "countries": "app/data/high-risk-plants/countries.json",
+    "genera": "app/data/high-risk-plants/genera.json",
+    "origin-constraints": "app/data/high-risk-plants/origin-constraints.json",
+    "origin-countries": "app/data/high-risk-plants/origin-countries.json",
+    "ports-of-entry": "app/data/high-risk-plants/ports-of-entry.json"
+  },
+  "stylesheet": "app/assets/high-risk-plants/application.css",
+  "images": [],
+  "files": {
+    "content/high-risk-plants/journey.yaml": "250a5d03f4803ffb3ada525bcdc85b819bcd9742",
+    "content/high-risk-plants/pages/dashboard.md": "3257c053aa043d4ae5707533d32e8dc21c9d028a",
+    "app/views/high-risk-plants/dashboard.html": "0128ea01de7bfd3b696b059e48f8b695ce32a17a",
+    "content/high-risk-plants/pages/commodity-type.md": "298462aa458208ec0ab629147986dd5decb733f8",
+    "app/views/high-risk-plants/commodity-type.html": "3e6ae66b27db14d04855ccc5ede30a1cea828f8f",
+    "content/high-risk-plants/pages/commodities.md": "5568097eafcbd4444b3f0041aff67cbbf1b69811",
+    "app/views/high-risk-plants/commodities.html": "6aff939c4604101bb89e74bb659d24974ab9eca9",
+    "content/high-risk-plants/pages/commodity-details.md": "7db1e9442adf4a3b39d9a327e25db1ac1efd8c80",
+    "app/views/high-risk-plants/commodity-details.html": "2ebcd5ef7066398ebb879edafa8475888da17068",
+    "content/high-risk-plants/pages/origin.md": "104224a44d4c7f7a2864cf8f86a29bbeb23f1334",
+    "app/views/high-risk-plants/origin.html": "bfef3ab52c23681caf16952918fa6d245490ba9d",
+    "content/high-risk-plants/pages/arrival-status.md": "6c259084c7303ebf812460592f378b93f52a094c",
+    "app/views/high-risk-plants/arrival-status.html": "bfc5d6aa2bd6498e0bc3e1f94533430c20f64423",
+    "content/high-risk-plants/pages/arrival-details.md": "94cd12e7ed049a029eb90c0c2f335d6afda88a08",
+    "app/views/high-risk-plants/arrival-details.html": "3a59e52b73262d826b9e7296b5c4697e9ae09c3f",
+    "content/high-risk-plants/pages/place-of-destination.md": "64d478bbe789908e02c97204048f9e1d9224af2e",
+    "app/views/high-risk-plants/place-of-destination.html": "86d7070a567f78cfba0dc6d379ff4d05a9372601",
+    "content/high-risk-plants/pages/consignor-select.md": "5328e2600ccfe1765f520b6f262c1f1879aa5dc9",
+    "app/views/high-risk-plants/consignor-select.html": "0bd830c9e24eb522ce60d87354e18d2f06310606",
+    "content/high-risk-plants/pages/identification-numbers.md": "f8bd207fa378aba8ba3fa485fccfc83792fe6597",
+    "app/views/high-risk-plants/identification-numbers.html": "f06ad0f6b1b24ea1cccf89b3ab9069d730c5f882",
+    "content/high-risk-plants/pages/consignment-contact-select.md": "a2060a75d3b89298e5adefb8c00706643d59ab7e",
+    "app/views/high-risk-plants/consignment-contact-select.html": "01644a393671e9a105557cfbc3770564ac0b736b",
+    "content/high-risk-plants/pages/notification-view.md": "59a882898354f599056c2555edba125fb62c749a",
+    "app/views/high-risk-plants/notification-view.html": "8eae24e66294189dc45ab1925c9457f0b71f2c5a",
+    "content/high-risk-plants/pages/declaration.md": "f6db6ccee42cc5892e96707385366bbf10d28aed",
+    "content/high-risk-plants/pages/confirmation.md": "83087ccdc9aac74d9b6b328e9c63307e092d4432",
+    "app/views/high-risk-plants/confirmation.html": "441cee4327e1797cf907e49a2bfbf6e5bd78060c",
+    "content/high-risk-plants/pages/amend.md": "3790923191b8e5d86ba8b334bffcbd5c9897b06a",
+    "app/views/high-risk-plants/amend.html": "853528c1da765562a0e072a33b21b44ed1118cf4",
+    "content/high-risk-plants/pages/hub.md": "7b2aeed3f2fa17306af0d18cc40e72f77957eb2f",
+    "app/views/high-risk-plants/hub.html": "21e7bf268d90dd0b947782cab2fe787d89a68c1a",
+    "content/high-risk-plants/pages/cancel-amend.md": "22165e219f27ab1b4e6ea3cef4ec1fb10987fdc4",
+    "app/views/high-risk-plants/cancel-amend.html": "117308d7ea18cf9886f7ed491aba1448d7fe525b",
+    "content/high-risk-plants/pages/delete.md": "e55e353e39bc73cd306efc8e48a3ec9d5bc08149",
+    "app/views/high-risk-plants/delete.html": "ce2279f68b2134dd8e72f69d631dab15c4076774",
+    "content/high-risk-plants/pages/consignment-contact-edit.md": "a24d51cb7cb906b6f1eea37a70cc230cf1f696f9",
+    "app/views/high-risk-plants/consignment-contact-edit.html": "baeb246bf59ce1893dcfe01be331cee2fd17e6dc",
+    "snapshots/high-risk-plants/pictures/dashboard-page.jpeg": "d7e9cc708d336aa98539b059eafb90a513f4426e",
+    "snapshots/high-risk-plants/pictures/commodity-type-page.jpeg": "b09489375d688702d7d71df58026cab2f601daed",
+    "snapshots/high-risk-plants/pictures/commodity-type-1.jpeg": "efab661428461b12989d8f84d4e73acb0a94e6c5",
+    "snapshots/high-risk-plants/pictures/commodities-page.jpeg": "cf607d4f72425fe147077cbf49d80d75b388184c",
+    "snapshots/high-risk-plants/pictures/commodities-1.jpeg": "5f375bce337a4fb61740c30e0a58248698ad1222",
+    "snapshots/high-risk-plants/pictures/commodity-details-page.jpeg": "b9c26043dac760626e8557f3d138eee3086face3",
+    "snapshots/high-risk-plants/pictures/commodity-details-1.jpeg": "c9f363f86dadcbff04e049507d2d5e204e34bd8f",
+    "snapshots/high-risk-plants/pictures/commodity-details-2.jpeg": "9a550414e7ec7d1ff2e13f5474babc84982326fc",
+    "snapshots/high-risk-plants/pictures/commodity-details-3.jpeg": "f490562cb551075f1de825c437e7f29936d2d6d9",
+    "snapshots/high-risk-plants/pictures/commodity-details-4.jpeg": "275fd019cb895e542a69e435c3fdb7eabc20a7cc",
+    "snapshots/high-risk-plants/pictures/commodity-details-5.jpeg": "413396419f6fefdbb434452d04e7180fd644ff44",
+    "snapshots/high-risk-plants/pictures/origin-page.jpeg": "40f1d5a30a58f58a262669306ae96528cc1d2316",
+    "snapshots/high-risk-plants/pictures/origin-1.jpeg": "74477f082cd7c3308f55c424848c6c5c6ce250b8",
+    "snapshots/high-risk-plants/pictures/origin-2.jpeg": "793d7ae3a2aa65cc6feb69343f40344b6c388c50",
+    "snapshots/high-risk-plants/pictures/origin-3.jpeg": "5a3419874c548a8ee4be0e02813400c2bf0f1b50",
+    "snapshots/high-risk-plants/pictures/arrival-status-page.jpeg": "efb0ac5707d872d9171ca85985963db38bdbe34b",
+    "snapshots/high-risk-plants/pictures/arrival-status-1.jpeg": "9547a95b557ef6e5285df1a22e7ffe4a9adc63f6",
+    "snapshots/high-risk-plants/pictures/arrival-details-page.jpeg": "4b5d63691ff28cb4241946f7148720a95af5469d",
+    "snapshots/high-risk-plants/pictures/arrival-details-1.jpeg": "887d470b77b732640d35394e4a6b42ac20dc6c87",
+    "snapshots/high-risk-plants/pictures/arrival-details-2.jpeg": "61938108ff96aa3d566b2aef3dce9c91e29a13ed",
+    "snapshots/high-risk-plants/pictures/arrival-details-3.jpeg": "27c4555c3d6c7b5d1ca3e5acf5986af4b59e078d",
+    "snapshots/high-risk-plants/pictures/arrival-details-4.jpeg": "7b4b9d80604e19083464a52fee3710a40253096a",
+    "snapshots/high-risk-plants/pictures/arrival-details-5.jpeg": "cee4e7b1cdd84ded0f18401ff8adf5897cd27cc4",
+    "snapshots/high-risk-plants/pictures/place-of-destination-page.jpeg": "51ab2ef7278094b9d1685b5b04c1fcfbc6923ef1",
+    "snapshots/high-risk-plants/pictures/place-of-destination-1.jpeg": "de32619cc7faab26fff6299c09667996afbc4e2b",
+    "snapshots/high-risk-plants/pictures/consignor-select-page.jpeg": "96861ea721a54beb0cb8cb0e38cb932d3d41e653",
+    "snapshots/high-risk-plants/pictures/consignor-select-1.jpeg": "5c90981341d266d2db6b614f56a45f6cfac355d9",
+    "snapshots/high-risk-plants/pictures/identification-numbers-page.jpeg": "f34c50614eb3915e146f69376ed8e297d6a01474",
+    "snapshots/high-risk-plants/pictures/identification-numbers-1.jpeg": "be70f1b3eb5a42a299d745863665d333c69364ca",
+    "snapshots/high-risk-plants/pictures/identification-numbers-2.jpeg": "d989bb3da6d46344d19f94953cd51d6a751533b5",
+    "snapshots/high-risk-plants/pictures/identification-numbers-3.jpeg": "93fae336f19631fca53a9d51bc9a14f10a321de5",
+    "snapshots/high-risk-plants/pictures/identification-numbers-4.jpeg": "685377e0932c39757463669a14513821c641bd4f",
+    "snapshots/high-risk-plants/pictures/identification-numbers-5.jpeg": "765f4784ca5410aebc814d456a080e10eb60eec9",
+    "snapshots/high-risk-plants/pictures/identification-numbers-6.jpeg": "d58a225ec69a88a271205b40a32c6b4e7c93e39e",
+    "snapshots/high-risk-plants/pictures/identification-numbers-7.jpeg": "64a045d755e3024e0b1cc05d707b32f664da4a5f",
+    "snapshots/high-risk-plants/pictures/identification-numbers-8.jpeg": "347b7337a0607366ffd3694fb45d134379234035",
+    "snapshots/high-risk-plants/pictures/identification-numbers-9.jpeg": "c1aacdbeff38af1cd68738752e2427ff7c714e38",
+    "snapshots/high-risk-plants/pictures/identification-numbers-10.jpeg": "e2859657b405b3e32ca5ac65f0b3337147dca74f",
+    "snapshots/high-risk-plants/pictures/consignment-contact-select-page.jpeg": "9ed2b520723e9f909251b27345d4e9d99a4e643b",
+    "snapshots/high-risk-plants/pictures/consignment-contact-select-1.jpeg": "927c2588776d5ac9294999effea01b5c91430728",
+    "snapshots/high-risk-plants/pictures/notification-view-page.jpeg": "e58afb9d7e6d1448e202769dd0d017960301e0b0",
+    "snapshots/high-risk-plants/pictures/notification-view-1.jpeg": "b0b38a96ab75ccef5f3f6655e5b0e9bbddb0279a",
+    "snapshots/high-risk-plants/pictures/notification-view-2.jpeg": "fed23b481f8d889a72970a80b5b50552694ac89b",
+    "snapshots/high-risk-plants/pictures/notification-view-3.jpeg": "fb4e9adbd5bd090d15cb956eb84caa288ccfa82a",
+    "snapshots/high-risk-plants/pictures/notification-view-4.jpeg": "0862965765805d1e38f41ffdb5f7132191465f81",
+    "snapshots/high-risk-plants/pictures/notification-view-5.jpeg": "82386b5e9711e08b620e02f0a95ada62cf65f8d7",
+    "snapshots/high-risk-plants/pictures/notification-view-6.jpeg": "3c30f129744b8934c6870e1d252f86089a68f939",
+    "snapshots/high-risk-plants/pictures/notification-view-7.jpeg": "86f711d5ba1fe7cde7019be7847b6a4fa4af22d0",
+    "snapshots/high-risk-plants/pictures/notification-view-8.jpeg": "e7e0087c2943a7e3eefd25966a91b1521ac1085a",
+    "snapshots/high-risk-plants/pictures/declaration-page.jpeg": "14d2da9f74f1305b8f88e62db5784886f044789d",
+    "snapshots/high-risk-plants/pictures/declaration-1.jpeg": "0513f9e9c2fc6d3f175ab151756d94ef1eb01db2",
+    "snapshots/high-risk-plants/pictures/confirmation-page.jpeg": "fe3c0578056c9d6feea762bfeb2f928902241a03",
+    "snapshots/high-risk-plants/pictures/amend-page.jpeg": "9628e48cd2c7e206200d2ce6903896c3e56c1b93",
+    "snapshots/high-risk-plants/pictures/hub-page.jpeg": "166878fa4e03069f4c854852a09f8fc17d8431e2",
+    "snapshots/high-risk-plants/pictures/cancel-amend-page.jpeg": "96b944106d216912d466a74d801cfcf6c58dbdd9",
+    "snapshots/high-risk-plants/pictures/delete-page.jpeg": "02b5698d0613cde1c7c7766266980e56d3f6af89",
+    "snapshots/high-risk-plants/pictures/consignment-contact-edit-page.jpeg": "c6acd8c448d2a6b05ec1bcc7f5e113dceb70ce7c",
+    "snapshots/high-risk-plants/pictures/consignment-contact-edit-1.jpeg": "6bb1442924d3af470d67bade179711e222ebc505",
+    "app/lib/high-risk-plants/hooks.js": "c495fe25ceb0b40d65e22001fb4c19e2afc8f360",
+    "app/data/high-risk-plants/address-book.json": "794da7044c3a468a729ba91ed86daa241993770e",
+    "app/data/high-risk-plants/categories.json": "9b3573c41b4c1a86e05c3b79291569afb69b055a",
+    "app/data/high-risk-plants/commodity-types.json": "771f0a54c1c209564a38e48592a7f29f15f6eca6",
+    "app/data/high-risk-plants/countries.json": "c7c8be63fae3d693bae17aeeee5bd53ee5265f9d",
+    "app/data/high-risk-plants/genera.json": "941c989dbacb6063b515e46f961a29e3b1a0a36a",
+    "app/data/high-risk-plants/happy-path.json": "9609beb40316d3d94587b5620859feb193cc6c9f",
+    "app/data/high-risk-plants/origin-constraints.json": "f082d7b04a5305f0bc5328deafcdb0122664a4c9",
+    "app/data/high-risk-plants/origin-countries.json": "4688df9111c5423c6cf2fc427ee4a4d5b6f3a849",
+    "app/data/high-risk-plants/ports-of-entry.json": "50b81a7ebb4217ef7a873e62f1647563191d2f18",
+    "app/assets/high-risk-plants/application.css": "f97e428b883a57a09b592cb9e57273bfa15c8785"
+  }
+}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-const { lookupAnswer } = require('./answer-form')
+const { chromium } = require('@playwright/test')
+const { lookupAnswer, primaryButton } = require('./answer-form')
 
 const TODAY = new Date('2026-12-14T09:00:00Z')
 
@@ -78,5 +79,27 @@ describe('the answer a control is given', () => {
     expect(lookupAnswer({ reference: '2027-01-05' }, 'reference')).toBe(
       '2027-01-05'
     )
+  })
+})
+
+describe('the button that submits a form', () => {
+  it('the primary button skips a submit button marked aria-hidden', async () => {
+    const browser = await chromium.launch()
+    try {
+      const page = await browser.newPage()
+      await page.setContent(`
+        <main id="main-content">
+          <form method="post">
+            <button type="submit" aria-hidden="true">Hidden duplicate</button>
+            <button type="submit">Save and go on</button>
+          </form>
+        </main>`)
+
+      const button = await primaryButton(page)
+
+      expect(await button.textContent()).toBe('Save and go on')
+    } finally {
+      await browser.close()
+    }
   })
 })

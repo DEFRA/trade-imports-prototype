@@ -1,6 +1,10 @@
 {% macro snapshotMarks(marks, heading) %}
 {% if marks %}
 <div class="wall-card__snapshot-marks">
+  {% if marks.pictureUrl %}
+  <p class="wall-card__mark-title">The page as the tests rendered it</p>
+  <a class="govuk-link" href="{{ marks.pictureUrl }}"><img class="govuk-!-width-full" src="{{ marks.pictureUrl }}" alt="{{ heading }}: the page as the tests rendered it" loading="lazy"></a>
+  {% endif %}
   {% if marks.notSeenRendered %}
   <p class="wall-card__mark-title">Not seen rendered</p>
   <p class="wall-card__mark-text">No test of the real frontend reached this page, so it was written from source only.</p>

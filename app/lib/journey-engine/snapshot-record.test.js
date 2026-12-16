@@ -7,13 +7,18 @@ import {
   journeyReferenceLists,
   journeyStatusCellKeys,
   journeyStylesheet,
+  newestSnapshotJourney,
   pageSnapshotMarks,
   pageStatusCells,
+  snapshotJourneyIds,
   snapshotPictureFile,
   snapshotPictureUrl
 } from './snapshot-record'
 
-const { writeSnapshotRecord } = require('../../../test-support/content-folder')
+const {
+  writeSnapshotRecord,
+  writeTakenSnapshotRecord
+} = require('../../../test-support/content-folder')
 
 let snapshotsDir
 
@@ -45,8 +50,29 @@ describe('the marks a snapshot record gives a page', () => {
       rulesNotModelled: [
         { copyKey: 'arrivalDate.inFuture', message: 'Date is in the future' }
       ],
+      pictureUrl: null,
       errorStates: []
     })
+  })
+
+  it('gives the address of the picture the tests rendered of the page', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {
+      pages: { origin: { seenRendered: true, picture: 'origin-page.jpeg' } }
+    })
+
+    expect(pageSnapshotMarks('plants', 'origin', snapshotsDir).pictureUrl).toBe(
+      snapshotPictureUrl({ journeyId: 'plants', fileName: 'origin-page.jpeg' })
+    )
+  })
+
+  it('gives no address to a page picture that is not a plain file name', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {
+      pages: { origin: { seenRendered: true, picture: '../origin-page.jpeg' } }
+    })
+
+    expect(
+      pageSnapshotMarks('plants', 'origin', snapshotsDir).pictureUrl
+    ).toBeNull()
   })
 
   it('gives each error state with its messages and the address of its picture, and null for a state with none', () => {
@@ -119,6 +145,7 @@ describe('the marks a snapshot record gives a page', () => {
       notSeenRendered: false,
       notReadFromSource: [],
       rulesNotModelled: [],
+      pictureUrl: null,
       errorStates: []
     })
   })
@@ -253,9 +280,12 @@ describe('what a snapshot record says about reference data', () => {
   }
 
   it('gives the lists, the stylesheet and the list-backed fields of every page', () => {
-    writeSnapshotRecord(snapshotsDir, 'plants', {
-      referenceLists: { countries: 'app/data/plants/countries.json' },
-      stylesheet: 'app/assets/plants/application.css',
+    const journeyId = 'demo-set'
+    const countriesFile = `app/data/${journeyId}/countries.json`
+    const stylesheetFile = `app/assets/${journeyId}/application.css`
+    writeSnapshotRecord(snapshotsDir, journeyId, {
+      referenceLists: { countries: countriesFile },
+      stylesheet: stylesheetFile,
       pages: {
         origin: { listBackedFields: [field] },
         summary: {}
@@ -263,12 +293,12 @@ describe('what a snapshot record says about reference data', () => {
     })
 
     expect({
-      lists: journeyReferenceLists('plants', snapshotsDir),
-      stylesheet: journeyStylesheet('plants', snapshotsDir),
-      fields: journeyListBackedFields('plants', snapshotsDir)
+      lists: journeyReferenceLists(journeyId, snapshotsDir),
+      stylesheet: journeyStylesheet(journeyId, snapshotsDir),
+      fields: journeyListBackedFields(journeyId, snapshotsDir)
     }).toEqual({
-      lists: { countries: 'app/data/plants/countries.json' },
-      stylesheet: 'app/assets/plants/application.css',
+      lists: { countries: countriesFile },
+      stylesheet: stylesheetFile,
       fields: [field]
     })
   })
@@ -279,5 +309,78 @@ describe('what a snapshot record says about reference data', () => {
       stylesheet: journeyStylesheet('none', snapshotsDir),
       fields: journeyListBackedFields('none', snapshotsDir)
     }).toEqual({ lists: {}, stylesheet: null, fields: [] })
+  })
+})
+
+describe('the newest snapshot of a frontend or a set', () => {
+  const takenAt = (frontend, set, time) => ({ frontend, set, takenAt: time })
+
+  beforeEach(() => {
+    writeTakenSnapshotRecord(
+      snapshotsDir,
+      'germinal-products',
+      takenAt('animals', 'germinal-products', '2026-12-16T09:00:00.000Z')
+    )
+    writeTakenSnapshotRecord(
+      snapshotsDir,
+      'live-animals',
+      takenAt('animals', 'live-animals', '2026-12-16T10:30:00.000Z')
+    )
+    writeTakenSnapshotRecord(
+      snapshotsDir,
+      'high-risk-plants',
+      takenAt('plants', 'high-risk-plants', '2026-12-16T11:00:00.000Z')
+    )
+  })
+
+  it('gives the journey of the latest take of a frontend', () => {
+    expect(newestSnapshotJourney({ frontend: 'animals', snapshotsDir })).toBe(
+      'live-animals'
+    )
+  })
+
+  it('gives the journey taken of the named set', () => {
+    expect(
+      newestSnapshotJourney({
+        frontend: 'animals',
+        set: 'germinal-products',
+        snapshotsDir
+      })
+    ).toBe('germinal-products')
+  })
+
+  it('throws, naming the frontend and the snapshots folder, when the frontend has no snapshot', () => {
+    expect(() =>
+      newestSnapshotJourney({ frontend: 'ins', snapshotsDir })
+    ).toThrow(`No snapshot of the ins frontend in ${snapshotsDir}`)
+  })
+
+  it('throws, naming the set, when the frontend has no snapshot of it', () => {
+    expect(() =>
+      newestSnapshotJourney({
+        frontend: 'plants',
+        set: 'live-animals',
+        snapshotsDir
+      })
+    ).toThrow(
+      `No snapshot of set live-animals of the plants frontend in ${snapshotsDir}`
+    )
+  })
+})
+
+describe('the journeys that have a snapshot record', () => {
+  it('lists each journey folder that holds a record, and leaves out one that holds none', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {})
+    writeSnapshotRecord(snapshotsDir, 'animals', {})
+    fs.mkdirSync(path.join(snapshotsDir, 'no-record'))
+
+    expect(snapshotJourneyIds(snapshotsDir).sort()).toEqual([
+      'animals',
+      'plants'
+    ])
+  })
+
+  it('lists none when there is no snapshots folder', () => {
+    expect(snapshotJourneyIds(path.join(snapshotsDir, 'missing'))).toEqual([])
   })
 })

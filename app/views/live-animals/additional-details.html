@@ -1,0 +1,174 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="6">
+
+    <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset" aria-describedby="animalsCertifiedFor-hint">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+    {{ content.text.certifiedLegend }}
+  </legend>
+  <div id="animalsCertifiedFor-hint" class="govuk-hint">
+    {{ content.text.certifiedHint }}
+  </div>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor" name="animalsCertifiedFor" type="radio" value="further-keeping">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor">
+        {{ data.snapshotView.value4 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-2" name="animalsCertifiedFor" type="radio" value="slaughter">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-2">
+        {{ data.snapshotView.value5 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-3" name="animalsCertifiedFor" type="radio" value="confined-establishment">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-3">
+        {{ data.snapshotView.value6 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-4" name="animalsCertifiedFor" type="radio" value="germinal-products">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-4">
+        {{ data.snapshotView.value7 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-5" name="animalsCertifiedFor" type="radio" value="registered-equine-animal">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-5">
+        {{ data.snapshotView.value8 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-6" name="animalsCertifiedFor" type="radio" value="travelling-circus-animal-act">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-6">
+        {{ data.snapshotView.value9 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-7" name="animalsCertifiedFor" type="radio" value="exhibition">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-7">
+        {{ data.snapshotView.value10 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-8" name="animalsCertifiedFor" type="radio" value="event-or-activity-near-borders">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-8">
+        {{ data.snapshotView.value11 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-9" name="animalsCertifiedFor" type="radio" value="release-into-the-wild">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-9">
+        {{ data.snapshotView.value12 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-10" name="animalsCertifiedFor" type="radio" value="dispatch-centre">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-10">
+        {{ data.snapshotView.value13 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-11" name="animalsCertifiedFor" type="radio" value="relaying-area-purification-centre">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-11">
+        {{ data.snapshotView.value14 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-12" name="animalsCertifiedFor" type="radio" value="ornamental-aquaculture-establishment">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-12">
+        {{ data.snapshotView.value15 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-13" name="animalsCertifiedFor" type="radio" value="technical-use">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-13">
+        {{ data.snapshotView.value16 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-14" name="animalsCertifiedFor" type="radio" value="quarantine-or-similar-establishment">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-14">
+        {{ data.snapshotView.value17 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-15" name="animalsCertifiedFor" type="radio" value="live-aquatic-animals-for-human-consumption">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-15">
+        {{ data.snapshotView.value18 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="animalsCertifiedFor-16" name="animalsCertifiedFor" type="radio" value="other">
+      <label class="govuk-label govuk-radios__label" for="animalsCertifiedFor-16">
+        {{ data.snapshotView.value19 }}
+      </label>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+      <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset" aria-describedby="containsUnweanedAnimals-hint">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+    {{ content.text.unweanedLegend }}
+  </legend>
+  <div id="containsUnweanedAnimals-hint" class="govuk-hint">
+    {{ content.text.unweanedHint }}
+  </div>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="containsUnweanedAnimals" name="containsUnweanedAnimals" type="radio" value="yes">
+      <label class="govuk-label govuk-radios__label" for="containsUnweanedAnimals">
+        {{ content.text.unweanedYes }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="containsUnweanedAnimals-2" name="containsUnweanedAnimals" type="radio" value="no">
+      <label class="govuk-label govuk-radios__label" for="containsUnweanedAnimals-2">
+        {{ content.text.unweanedNo }}
+      </label>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value20 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value21 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value22 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

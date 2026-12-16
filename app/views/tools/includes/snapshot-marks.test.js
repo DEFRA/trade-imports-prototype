@@ -20,6 +20,7 @@ const marks = (overrides) => ({
   notSeenRendered: false,
   notReadFromSource: [],
   rulesNotModelled: [],
+  pictureUrl: null,
   errorStates: [],
   ...overrides
 })
@@ -56,6 +57,32 @@ describe('the snapshot marks on a wall card', () => {
     expect(picture.find('img').attr('alt')).toBe(
       'Where from: error state 1 the tests showed'
     )
+  })
+
+  it('shows the picture of the page as the tests rendered it, before the error states', () => {
+    const $ = render(
+      marks({
+        pictureUrl: '/snapshot-pictures/plants/origin-page.jpeg',
+        errorStates: [
+          {
+            messages: [{ text: 'Enter a country', copyKey: 'country' }],
+            pictureUrl: '/snapshot-pictures/plants/origin-1.jpeg'
+          }
+        ]
+      })
+    )
+
+    const pictures = $('img')
+    expect(pictures.first().attr('src')).toBe(
+      '/snapshot-pictures/plants/origin-page.jpeg'
+    )
+    expect(pictures.first().attr('alt')).toBe(
+      'Where from: the page as the tests rendered it'
+    )
+    expect(pictures.first().parent().attr('href')).toBe(
+      '/snapshot-pictures/plants/origin-page.jpeg'
+    )
+    expect(pictures).toHaveLength(2)
   })
 
   it('titles a page not seen rendered and says no test reached it', () => {

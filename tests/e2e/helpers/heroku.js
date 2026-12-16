@@ -2,6 +2,9 @@ const fs = require('fs')
 const path = require('path')
 require('../../../app/routes/heroku.js')
 const heroku = require('../../../app/lib/heroku')
+const {
+  newestSnapshotList
+} = require('../../../app/lib/snapshot-journeys/snapshot-data')
 const dashboardTemplates = require('../../../app/lib/heroku/lifted/data/dashboard-templates')
 const addressBook = require('../../../app/lib/heroku/lifted/data/address-book')
 const transporters = require('../../../app/lib/heroku/lifted/data/transporters')
@@ -60,28 +63,20 @@ const herokuRouters = () =>
 
 const exampleParameter = (name) => PARAMETER_VALUES[name]()
 
-const SYNCED_ANIMALS_FOLDER = path.join(
-  __dirname,
-  '..',
-  '..',
-  '..',
-  'app',
-  'data',
-  'animals'
-)
+const animalsListOf = (listName) =>
+  newestSnapshotList({ frontend: 'animals', listName })
 
-const readSyncedAnimals = (file) =>
-  JSON.parse(fs.readFileSync(path.join(SYNCED_ANIMALS_FOLDER, file), 'utf8'))
-
-const syncedAnimals = {
-  addressBook: () => readSyncedAnimals('address-book.json'),
-  transporters: () => readSyncedAnimals('transporters.json'),
+const newestAnimalsSnapshot = {
+  addressBook: () => animalsListOf('address-book'),
+  transporters: () => animalsListOf('transporters'),
   originCountryNames: () =>
-    readSyncedAnimals('origin-country-labels.json').map(({ name }) => name),
+    animalsListOf('origin-country-labels').map(({ name }) => name),
   commodityGroup: (code) =>
-    readSyncedAnimals('live-animals/commodity-groups.json').find(
-      (group) => group.code === code
-    )
+    newestSnapshotList({
+      frontend: 'animals',
+      set: 'live-animals',
+      listName: 'commodity-groups'
+    }).find((group) => group.code === code)
 }
 
 const latestHerokuBasePath = () => {
@@ -98,6 +93,6 @@ const latestHerokuBasePath = () => {
 module.exports = {
   herokuRouters,
   exampleParameter,
-  syncedAnimals,
+  newestAnimalsSnapshot,
   latestHerokuBasePath
 }

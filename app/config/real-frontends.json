@@ -4,6 +4,7 @@
       "cloneUrl": "https://github.com/DEFRA/trade-imports-plants-frontend.git",
       "sets": {
         "high-risk-plants": {
+          "name": "High-risk plants",
           "flow": "src/server/app/sets/high-risk-plants/journeys/linear/flow/flow.js",
           "specPrefix": "plants",
           "pin": "5d8335270bd87ce0c76534c535f340c3576c7b2e",
@@ -21,6 +22,7 @@
       "cloneUrl": "https://github.com/DEFRA/trade-imports-animals-frontend.git",
       "sets": {
         "live-animals": {
+          "name": "Live animals",
           "flow": "src/server/app/sets/live-animals/journeys/linear/flow/flow.js",
           "specPrefix": "live-animals",
           "pin": "3761d465cd096e52b76434ef43eaff4d5aa5aaef",
@@ -33,16 +35,18 @@
           }
         },
         "germinal-products": {
+          "name": "Germinal products",
           "flow": "src/server/app/sets/germinal-products/journeys/linear/flow/flow.js",
           "branch": "feat/EUDPA-854-design-release-2-1-germinal-products",
           "specPrefix": "germinal-products",
           "pin": "81a43da1e5ed3c8d0988c8a8244d06e5b3efaf0a",
           "fitScript": "test:fit:ci",
-          "projects": ["journeys", "features"],
+          "projects": ["germinal-products-features"],
           "pagePath": "/germinal-products/notifications/{journeyId}/{slug}",
           "pageAddresses": {
             "dashboard": "/germinal-products",
-            "hub": "/germinal-products/notifications/{journeyId}"
+            "hub": "/germinal-products/notifications/{journeyId}",
+            "accompanying-documents-delete": "/germinal-products/notifications/{journeyId}/accompanying-documents/{uploadId}/delete"
           }
         }
       }

@@ -23,6 +23,58 @@ function readRecord(journeyId, snapshotsDir) {
 }
 
 /**
+ * The ids of the journeys that have a record under the snapshots folder.
+ *
+ * @param {string} [snapshotsDir]
+ * @returns {string[]}
+ */
+const snapshotJourneyIds = (snapshotsDir = SNAPSHOTS_DIR) =>
+  fs.existsSync(snapshotsDir)
+    ? fs
+        .readdirSync(snapshotsDir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => entry.name)
+        .filter((journeyId) => readRecord(journeyId, snapshotsDir))
+    : []
+
+/**
+ * The snapshot journey of the latest take of a frontend, or of one of its
+ * sets when `set` is given.
+ *
+ * @param {object} args
+ * @param {string} args.frontend - The frontend the snapshot was taken from, such as `animals`
+ * @param {string} [args.set] - The set the snapshot was taken of
+ * @param {string} [args.snapshotsDir]
+ * @returns {string} The journey id
+ * @throws {Error} Naming the frontend, the set and the snapshots folder, when no snapshot matches
+ */
+function newestSnapshotJourney({
+  frontend,
+  set,
+  snapshotsDir = SNAPSHOTS_DIR
+}) {
+  const takes = snapshotJourneyIds(snapshotsDir)
+    .map((journeyId) => ({
+      journeyId,
+      source: readRecord(journeyId, snapshotsDir).source
+    }))
+    .filter(
+      ({ source }) =>
+        source.frontend === frontend && (!set || source.set === set)
+    )
+    .sort((first, second) =>
+      second.source.takenAt.localeCompare(first.source.takenAt)
+    )
+  if (takes.length === 0) {
+    const taken = set
+      ? `set ${set} of the ${frontend} frontend`
+      : `the ${frontend} frontend`
+    throw new Error(`No snapshot of ${taken} in ${snapshotsDir}`)
+  }
+  return takes[0].journeyId
+}
+
+/**
  * The address a snapshot journey's picture file is served at.
  *
  * @returns {string}
@@ -54,12 +106,16 @@ function snapshotPictureFile({
   return fs.existsSync(file) ? file : null
 }
 
+function pictureUrlOf(journeyId, fileName) {
+  return isPictureFileName(fileName)
+    ? snapshotPictureUrl({ journeyId, fileName })
+    : null
+}
+
 function errorStateMarkOf(journeyId, errorState) {
   return {
     messages: errorState.messages,
-    pictureUrl: isPictureFileName(errorState.picture)
-      ? snapshotPictureUrl({ journeyId, fileName: errorState.picture })
-      : null
+    pictureUrl: pictureUrlOf(journeyId, errorState.picture)
   }
 }
 
@@ -67,9 +123,10 @@ function errorStateMarkOf(journeyId, errorState) {
  * What the record beside a snapshot journey says about one page: whether the
  * page has not been seen rendered, which parts of its fields were not read
  * from source, the real rules the content engine cannot say, each with its
- * message, and the error states the tests showed, each with its messages and
- * the address of its picture (null when it has none). Null for a journey
- * with no record and for a page the record does not name.
+ * message, the address of the picture the tests rendered of the page (null
+ * when it has none), and the error states the tests showed, each with its
+ * messages and the address of its picture (null when it has none). Null for
+ * a journey with no record and for a page the record does not name.
  *
  * @returns {object | null}
  */
@@ -82,6 +139,7 @@ function pageSnapshotMarks(journeyId, pageId, snapshotsDir = SNAPSHOTS_DIR) {
     notSeenRendered: page.seenRendered === false,
     notReadFromSource: page.fieldsNotRead || [],
     rulesNotModelled: page.rulesNotModelled || [],
+    pictureUrl: pictureUrlOf(journeyId, page.picture),
     errorStates: (page.errorStates || []).map((errorState) =>
       errorStateMarkOf(journeyId, errorState)
     )
@@ -157,6 +215,8 @@ module.exports = {
   journeyReferenceLists,
   journeyStylesheet,
   journeyStatusCellKeys,
+  newestSnapshotJourney,
+  snapshotJourneyIds,
   pageSnapshotMarks,
   pageStatusCells,
   snapshotPictureUrl,

@@ -4,13 +4,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const {
   listLabelOf,
+  newestSnapshotList,
   referenceListOf,
   stylesheetAddressOf
 } = require('./snapshot-data')
 const {
   trackTempDirs,
   writeSnapshotDataFile,
-  writeSnapshotRecord
+  writeSnapshotRecord,
+  writeTakenSnapshotRecord
 } = require('../../../test-support/content-folder')
 const { viewEngine } = require('../../../test-support/view-engine')
 
@@ -36,6 +38,55 @@ beforeEach(() => {
 })
 
 afterEach(() => folders.removeAll())
+
+describe('#newestSnapshotList', () => {
+  const writeTake = ({ journeyId, set, takenAt, countries }) => {
+    const file = `app/data/${journeyId}/countries.json`
+    writeTakenSnapshotRecord(
+      snapshotsDir,
+      journeyId,
+      { frontend: 'animals', set, takenAt },
+      { referenceLists: { countries: file } }
+    )
+    writeSnapshotDataFile(prototypeRoot, file, countries)
+  }
+
+  beforeEach(() => {
+    writeTake({
+      journeyId: 'germinal-products',
+      set: 'germinal-products',
+      takenAt: '2026-12-16T09:00:00.000Z',
+      countries: [{ code: 'ES', name: 'Spain' }]
+    })
+    writeTake({
+      journeyId: 'live-animals',
+      set: 'live-animals',
+      takenAt: '2026-12-16T10:00:00.000Z',
+      countries: COUNTRIES
+    })
+  })
+
+  it('gives the list of the latest take of the frontend when no set is named', () => {
+    expect(
+      newestSnapshotList({
+        frontend: 'animals',
+        listName: 'countries',
+        snapshotsDir
+      })
+    ).toEqual(COUNTRIES)
+  })
+
+  it('gives the list of the latest take of the named set', () => {
+    expect(
+      newestSnapshotList({
+        frontend: 'animals',
+        set: 'germinal-products',
+        listName: 'countries',
+        snapshotsDir
+      })
+    ).toEqual([{ code: 'ES', name: 'Spain' }])
+  })
+})
 
 describe('#referenceListOf', () => {
   it('gives the list as the file the record names holds it', () => {

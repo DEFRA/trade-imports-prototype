@@ -1,0 +1,84 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="0">
+
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="countryOfOrigin">
+    {{ content.text.countryLabel }}
+  </label>
+  <select class="govuk-select" id="countryOfOrigin" name="countryOfOrigin" data-module="app-accessible-autocomplete" data-min-length="0" data-language="en" data-show-all-values="true" data-auto-select="false" data-default-value="" data-no-results="No countries found" data-placeholder="Search for a country">
+    <option value="">{{ content.text.countrySelectText }}</option>
+    <option value="AT">{{ data.snapshotView.value4 }}</option>
+    <option value="PT-20">{{ data.snapshotView.value5 }}</option>
+    <option value="BE">{{ data.snapshotView.value6 }}</option>
+    <option value="BG">{{ data.snapshotView.value7 }}</option>
+    <option value="ES-CN">{{ data.snapshotView.value8 }}</option>
+    <option value="HR">{{ data.snapshotView.value9 }}</option>
+    <option value="CY">{{ data.snapshotView.value10 }}</option>
+    <option value="CZ">{{ data.snapshotView.value11 }}</option>
+    <option value="DK">{{ data.snapshotView.value12 }}</option>
+    <option value="EE">{{ data.snapshotView.value13 }}</option>
+    <option value="FI">{{ data.snapshotView.value14 }}</option>
+    <option value="FR">{{ data.snapshotView.value15 }}</option>
+    <option value="DE">{{ data.snapshotView.value16 }}</option>
+    <option value="GR">{{ data.snapshotView.value17 }}</option>
+    <option value="HU">{{ data.snapshotView.value18 }}</option>
+    <option value="IS">{{ data.snapshotView.value19 }}</option>
+    <option value="IE">{{ data.snapshotView.value20 }}</option>
+    <option value="IT">{{ data.snapshotView.value21 }}</option>
+    <option value="LV">{{ data.snapshotView.value22 }}</option>
+    <option value="LI">{{ data.snapshotView.value23 }}</option>
+    <option value="LT">{{ data.snapshotView.value24 }}</option>
+    <option value="LU">{{ data.snapshotView.value25 }}</option>
+    <option value="PT-30">{{ data.snapshotView.value26 }}</option>
+    <option value="MT">{{ data.snapshotView.value27 }}</option>
+    <option value="NL">{{ data.snapshotView.value28 }}</option>
+    <option value="NO">{{ data.snapshotView.value29 }}</option>
+    <option value="PL">{{ data.snapshotView.value30 }}</option>
+    <option value="PT">{{ data.snapshotView.value31 }}</option>
+    <option value="RO">{{ data.snapshotView.value32 }}</option>
+    <option value="SK">{{ data.snapshotView.value33 }}</option>
+    <option value="SI">{{ data.snapshotView.value34 }}</option>
+    <option value="ES">{{ data.snapshotView.value35 }}</option>
+    <option value="SE">{{ data.snapshotView.value36 }}</option>
+    <option value="CH">{{ data.snapshotView.value37 }}</option>
+  </select>
+</div>
+
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value38 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value39 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value40 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

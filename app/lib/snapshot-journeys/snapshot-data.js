@@ -2,6 +2,7 @@ const fs = require('fs')
 const {
   SNAPSHOTS_DIR,
   journeyReferenceLists,
+  newestSnapshotJourney,
   prototypeFileOf,
   journeyStylesheet
 } = require('../journey-engine/snapshot-record')
@@ -51,6 +52,26 @@ function referenceListOf({
   })
 }
 
+/**
+ * The entries of one reference list of the newest snapshot of a frontend, or
+ * of one of its sets when `set` is given.
+ *
+ * @throws {Error} when no snapshot matches, or as `referenceListOf` does
+ * @returns {Array<object>}
+ */
+function newestSnapshotList({
+  frontend,
+  set,
+  listName,
+  snapshotsDir = SNAPSHOTS_DIR
+}) {
+  return referenceListOf({
+    journeyId: newestSnapshotJourney({ frontend, set, snapshotsDir }),
+    listName,
+    snapshotsDir
+  })
+}
+
 const valueAt = (entry, dottedPath) =>
   dottedPath.split('.').reduce((node, key) => node?.[key], entry)
 
@@ -95,6 +116,7 @@ const snapshotFiltersOver = (snapshotsDir) => ({
 
 module.exports = {
   listLabelOf,
+  newestSnapshotList,
   referenceListOf,
   snapshotFilters: snapshotFiltersOver(),
   snapshotFiltersOver,

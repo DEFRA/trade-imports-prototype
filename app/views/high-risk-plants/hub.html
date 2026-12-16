@@ -1,0 +1,132 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+  <h1 class="govuk-heading-xl">{{ content.text.title }}</h1>
+
+  <section aria-labelledby="task-list-heading">
+    <h2 class="govuk-heading-l" id="task-list-heading">{{ content.text.taskListHeading }}</h2>
+
+      <section aria-labelledby="about-the-consignment-heading">
+        <h3 class="govuk-heading-m" id="about-the-consignment-heading">{{ content.text.groupsAboutTheConsignment }}</h3>
+        
+<ul class="govuk-task-list govuk-!-margin-bottom-8">
+  <li class="govuk-task-list__item govuk-task-list__item--with-link">
+    <div class="govuk-task-list__name-and-hint">
+      <a class="govuk-link govuk-task-list__link" href="{{ journey.basePath }}/commodity-type" aria-describedby="about-the-consignment-1-status">
+        {{ content.text.rowsCommoditiesTitle }}
+      </a>
+    </div>
+    <div class="govuk-task-list__status" id="about-the-consignment-1-status">
+      <strong class="govuk-tag govuk-tag--green">
+        {{ content.text.statusesCompleted }}
+      </strong>
+    </div>
+  </li>
+  <li class="govuk-task-list__item govuk-task-list__item--with-link">
+    <div class="govuk-task-list__name-and-hint">
+      <a class="govuk-link govuk-task-list__link" href="{{ journey.basePath }}/origin" aria-describedby="about-the-consignment-2-status">
+        {{ content.text.rowsOriginTitle }}
+      </a>
+    </div>
+    <div class="govuk-task-list__status" id="about-the-consignment-2-status">
+      <strong class="{{ data.snapshotView.statuses.status2.classes }}">{{ data.snapshotView.statuses.status2.text }}</strong>
+    </div>
+  </li>
+</ul>
+
+      </section>
+      <section aria-labelledby="arrival-and-destination-heading">
+        <h3 class="govuk-heading-m" id="arrival-and-destination-heading">{{ content.text.groupsArrivalAndDestination }}</h3>
+        
+<ul class="govuk-task-list govuk-!-margin-bottom-8">
+  <li class="govuk-task-list__item govuk-task-list__item--with-link">
+    <div class="govuk-task-list__name-and-hint">
+      <a class="govuk-link govuk-task-list__link" href="{{ journey.basePath }}/arrival-details" aria-describedby="arrival-and-destination-1-status">
+        {{ content.text.rowsArrivalTitle }}
+      </a>
+    </div>
+    <div class="govuk-task-list__status" id="arrival-and-destination-1-status">
+      <strong class="{{ data.snapshotView.statuses.status3.classes }}">{{ data.snapshotView.statuses.status3.text }}</strong>
+    </div>
+  </li>
+  <li class="govuk-task-list__item govuk-task-list__item--with-link">
+    <div class="govuk-task-list__name-and-hint">
+      <a class="govuk-link govuk-task-list__link" href="{{ journey.basePath }}/place-of-destination" aria-describedby="arrival-and-destination-2-status">
+        {{ content.text.rowsDestinationTitle }}
+      </a>
+    </div>
+    <div class="govuk-task-list__status" id="arrival-and-destination-2-status">
+      <strong class="govuk-tag govuk-tag--green">
+        {{ content.text.statusesCompleted }}
+      </strong>
+    </div>
+  </li>
+</ul>
+
+      </section>
+      <section aria-labelledby="consignment-parties-heading">
+        <h3 class="govuk-heading-m" id="consignment-parties-heading">{{ content.text.groupsConsignmentParties }}</h3>
+        
+<ul class="govuk-task-list govuk-!-margin-bottom-8">
+  <li class="govuk-task-list__item govuk-task-list__item--with-link">
+    <div class="govuk-task-list__name-and-hint">
+      <a class="govuk-link govuk-task-list__link" href="{{ journey.basePath }}/identification-numbers" aria-describedby="consignment-parties-1-status">
+        {{ content.text.rowsIdentificationNumbersTitle }}
+      </a>
+    </div>
+    <div class="govuk-task-list__status" id="consignment-parties-1-status">
+      <strong class="govuk-tag govuk-tag--blue">
+        {{ content.text.statusesNotYetStarted }}
+      </strong>
+    </div>
+  </li>
+  <li class="govuk-task-list__item govuk-task-list__item--with-link">
+    <div class="govuk-task-list__name-and-hint">
+      <a class="govuk-link govuk-task-list__link" href="{{ journey.basePath }}/consignment-contact-select" aria-describedby="consignment-parties-2-status">
+        {{ content.text.rowsContactTitle }}
+      </a>
+    </div>
+    <div class="govuk-task-list__status" id="consignment-parties-2-status">
+      <strong class="govuk-tag govuk-tag--blue">
+        {{ content.text.statusesNotYetStarted }}
+      </strong>
+    </div>
+  </li>
+</ul>
+
+      </section>
+      <section aria-labelledby="check-and-submit-heading">
+        <h3 class="govuk-heading-m" id="check-and-submit-heading">{{ content.text.groupsCheckAndSubmit }}</h3>
+        
+<ul class="govuk-task-list govuk-!-margin-bottom-8">
+  <li class="govuk-task-list__item">
+    <div class="govuk-task-list__name-and-hint">
+      <div>
+        {{ content.text.rowsReviewTitle }}
+      </div>
+    </div>
+    <div class="govuk-task-list__status govuk-task-list__status--cannot-start-yet" id="check-and-submit-1-status">
+      {{ content.text.statusesCannotStartYet }}
+    </div>
+  </li>
+</ul>
+
+      </section>
+  </section>
+
+  <a href="{{ journey.basePath }}/dashboard" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ content.text.returnToDashboard }}
+</a>
+    </div>
+  </div>
+        
+{% endblock %}

@@ -191,6 +191,22 @@ function writeSnapshotRecord(
 }
 
 /**
+ * A snapshot record taken from a frontend's set at a time, written under the
+ * snapshots folder as `writeSnapshotRecord` writes one.
+ */
+function writeTakenSnapshotRecord(
+  snapshotsDir,
+  journeyId,
+  { frontend, set, takenAt },
+  record = {}
+) {
+  return writeSnapshotRecord(snapshotsDir, journeyId, {
+    ...record,
+    source: { frontend, set, takenAt }
+  })
+}
+
+/**
  * Writes `content` as JSON at `relativePath` from `prototypeRoot`, as a
  * snapshot journey's data file is kept.
  */
@@ -214,6 +230,7 @@ module.exports = {
   journeyAroundPage,
   loadJourneyAroundPage,
   writeSnapshotRecord,
+  writeTakenSnapshotRecord,
   writeSnapshotDataFile,
   removeLoadedJourneys,
   brokenJourney

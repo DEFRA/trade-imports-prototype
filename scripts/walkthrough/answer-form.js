@@ -233,7 +233,7 @@ const answerForm = async (walk, answers) => {
 const primaryButton = async (page) => {
   const buttons = page.locator(
     [
-      '#main-content form[method="post"] button:not([type="button"]):not(.govuk-button--secondary):not(.govuk-button--warning)',
+      '#main-content form[method="post"] button:not([type="button"]):not([aria-hidden="true"]):not(.govuk-button--secondary):not(.govuk-button--warning)',
       '#main-content form[method="post"] input[type="submit"]',
       '#main-content a.govuk-button:not(.govuk-button--secondary)'
     ].join(', ')

@@ -6,6 +6,7 @@ import {
 import {
   copyAddressesOf,
   getEdges,
+  isExitPage,
   journeyScenarios,
   layoutLevels,
   mainChain,
@@ -86,6 +87,16 @@ describe('journey flow', () => {
       ])
 
       expect(mainChain(journey)).toEqual(['start', 'record', 'done'])
+    })
+  })
+
+  describe('the exit page test', () => {
+    it.each([
+      ['has no next', {}, true],
+      ['has an empty next', { next: [] }, true],
+      ['has a next rule', { next: [{ goto: 'done' }] }, false]
+    ])('a page that %s is an exit page: %s', (_title, page, expected) => {
+      expect(isExitPage(page)).toBe(expected)
     })
   })
 

@@ -2,13 +2,16 @@ const { execFileSync } = require('child_process')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { git } = require('./git-remote')
 
 const CACHE_ROOT = path.join(__dirname, '..', '..', '..', '.real-frontends')
 const READY_MARKER = '.ready'
 
-const bareRepoOf = (cacheRoot, frontendKey) =>
-  path.join(cacheRoot, 'git', `${frontendKey}.git`)
+const git = (args, options = {}) =>
+  execFileSync('git', args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    ...options
+  }).trim()
 
 const fetchPin = ({ bareRepo, cloneUrl, commit }) => {
   fs.mkdirSync(bareRepo, { recursive: true })
@@ -53,7 +56,6 @@ module.exports = {
   fetchPin,
   extractPin,
   atStep,
-  bareRepoOf,
   CACHE_ROOT,
   READY_MARKER
 }

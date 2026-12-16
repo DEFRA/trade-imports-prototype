@@ -1,4 +1,4 @@
-const SYNCED = 'synced'
+const SNAPSHOT = 'snapshot'
 const THROUGH = 'through'
 const HEROKU = 'heroku'
 
@@ -6,14 +6,14 @@ const DATA_MAP = [
   {
     subject: 'Transporters',
     from: 'app/data/transporters.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'transporters',
     reads: 'The live animals frontend transporters'
   },
   {
     subject: 'Consignment addresses (parties)',
     from: 'app/data/consignment-addresses.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'consignment-addresses',
     reads:
       "The live animals frontend address book, each record's roles as its types"
@@ -21,7 +21,7 @@ const DATA_MAP = [
   {
     subject: 'Countries',
     from: 'app/data/countries.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'countries',
     reads:
       'The live animals frontend origin countries, labelled as the frontend labels them. Member states stay as Heroku has them, because the address search lists them (address-book-lookup-addresses.js)'
@@ -29,14 +29,14 @@ const DATA_MAP = [
   {
     subject: 'Ports of entry (every airport, seaport and rail port)',
     from: 'app/data/uk-airports.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'ports-of-entry',
     reads: 'The live animals frontend ports of entry, each as a name and code'
   },
   {
     subject: 'Live animals commodities',
     from: 'app/data/commodities.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'live-animal-commodities',
     reads:
       "The live animals frontend commodity groups, merged into Heroku's rows: species are the real species, rows and curated fields stay Heroku's"
@@ -44,7 +44,7 @@ const DATA_MAP = [
   {
     subject: 'Germinal products commodities',
     from: 'app/data/commodities-germinal-products.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'germinal-commodities',
     reads:
       "The germinal products commodity groups, merged into Heroku's rows the same way"
@@ -52,24 +52,24 @@ const DATA_MAP = [
   {
     subject: 'Address book',
     from: 'app/data/address-book.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'address-book',
     reads:
-      "The synced parties and transporters, with Heroku's contact addresses and branch templates. The padding and mixed-type records are removed"
+      "The newest snapshot's parties and transporters, with Heroku's contact addresses and branch templates. The padding and mixed-type records are removed"
   },
   {
     subject:
       'Dashboard example notifications: parties, transporter and port of entry',
     from: 'app/data/dashboard-notification-snapshots.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'dashboard-snapshots',
     reads:
-      'The first synced party for each role, the first approved synced transporter and the first synced airport'
+      'The first party for each role, the first approved transporter and the first airport of the newest snapshot'
   },
   {
     subject: 'Dashboard example templates: horse and chicken species',
     from: 'app/data/dashboard-templates.js',
-    source: SYNCED,
+    source: SNAPSHOT,
     transform: 'dashboard-templates',
     reads:
       "The species ids as the real commodity stubs spell them, so a template's species still resolve"
@@ -79,13 +79,13 @@ const DATA_MAP = [
     from: 'app/data/address-book-lookup-addresses.js',
     source: THROUGH,
     reads:
-      "The synced parties through consignment addresses, among Heroku's generated search addresses, Northern Ireland addresses and extra seed addresses"
+      "The newest snapshot's parties through consignment addresses, among Heroku's generated search addresses, Northern Ireland addresses and extra seed addresses"
   },
   {
     subject: 'Places of origin',
     from: 'app/data/place-of-origin-addresses.js',
     source: THROUGH,
-    reads: 'The synced parties through consignment addresses'
+    reads: "The newest snapshot's parties through consignment addresses"
   },
   {
     subject: 'Postcode lookup',
@@ -105,7 +105,7 @@ const DATA_MAP = [
   {
     subject: 'Transporter contact details in the transporter redesign',
     source: HEROKU,
-    why: "Keyed by Heroku's transporter ids. A synced private transporter shows the phone and email its record carries"
+    why: "Keyed by Heroku's transporter ids. A private transporter in the newest snapshot shows the phone and email its record carries"
   },
   {
     subject: 'Exit border control posts',
@@ -132,7 +132,7 @@ const DATA_MAP = [
   {
     subject: 'Dashboard example notifications and templates',
     source: HEROKU,
-    why: "Status, reference and dates are not in the real example notifications, and the sync does not claim stored notifications. A template's port of entry may not be one the port of entry page offers, so using that template asks for the port again"
+    why: "Status, reference and dates are not in the real example notifications, and a snapshot does not claim stored notifications. A template's port of entry may not be one the port of entry page offers, so using that template asks for the port again"
   },
   {
     subject: 'Commodity identifiers and curated fields',
@@ -157,4 +157,11 @@ const entryOfFile = (from) => DATA_MAP.find((entry) => entry.from === from)
 const filesNeeded = () =>
   DATA_MAP.filter((entry) => entry.from).map((entry) => entry.from)
 
-module.exports = { DATA_MAP, SYNCED, THROUGH, HEROKU, entryOfFile, filesNeeded }
+module.exports = {
+  DATA_MAP,
+  SNAPSHOT,
+  THROUGH,
+  HEROKU,
+  entryOfFile,
+  filesNeeded
+}

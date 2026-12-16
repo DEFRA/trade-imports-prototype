@@ -3,7 +3,7 @@
 const multer = require('multer')
 const { evaluate, firstMatch, isTruthy } = require('./expressions')
 const { validatePage, previewErrors, message } = require('./validation')
-const { previewErrorKey, signedInPages } = require('./flow')
+const { isExitPage, previewErrorKey, signedInPages } = require('./flow')
 const { resolveBackLink, toPath, withDetourParams } = require('./back-link')
 const { createRenderer } = require('./markdown')
 const pageTypes = require('./page-types')
@@ -199,7 +199,7 @@ function withReturn(url, returnTo, journey) {
 
 function withChangeDetour(url, target, ctx) {
   const { journey } = ctx
-  const continuesFlow = target && target.next && target.next.length > 0
+  const continuesFlow = target && !isExitPage(target)
   if (
     url &&
     ctx.inPreview &&
@@ -512,9 +512,7 @@ function saveAndRedirect(req, res, url) {
 
 function hasPost(page) {
   return Boolean(
-    (page.next && page.next.length) ||
-    page.handler === 'custom' ||
-    isQuestionType(page.type)
+    !isExitPage(page) || page.handler === 'custom' || isQuestionType(page.type)
   )
 }
 

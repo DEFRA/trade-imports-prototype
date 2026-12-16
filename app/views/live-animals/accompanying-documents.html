@@ -1,0 +1,179 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <div id="js-error-summary-container" data-error-summary-title="There is a problem" data-error-prefix="Error:">
+
+      </div>
+
+      <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+      <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+
+      <p class="govuk-body">{{ content.text.guidanceIntro }}</p>
+      <p class="govuk-body">{{ content.text.guidanceOtherDocumentsLead }}</p>
+      <ul class="govuk-list govuk-list--bullet">
+          <li>{{ content.text.guidanceOtherDocuments0 }}</li>
+          <li>{{ content.text.guidanceOtherDocuments1 }}</li>
+      </ul>
+
+
+      <details class="govuk-details">
+  <summary class="govuk-details__summary">
+    <span class="govuk-details__summary-text">
+      {{ content.text.guidanceAdditionalSummary }}
+    </span>
+  </summary>
+  <div class="govuk-details__text">
+            <table class="govuk-table">
+  <caption class="govuk-table__caption govuk-visually-hidden">{{ content.text.guidanceAdditionalCaption }}</caption>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">{{ content.text.guidanceAdditionalConsignment }}</th>
+      <th scope="col" class="govuk-table__header">{{ content.text.guidanceAdditionalDocumentsNeeded }}</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">{{ content.text.guidanceAdditionalRows0Consignment }}</td>
+      <td class="govuk-table__cell">{{ content.text.guidanceAdditionalRows0Documents }}</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">{{ content.text.guidanceAdditionalRows1Consignment }}</td>
+      <td class="govuk-table__cell">{{ content.text.guidanceAdditionalRows1Documents }}</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">{{ content.text.guidanceAdditionalRows2Consignment }}</td>
+      <td class="govuk-table__cell">{{ content.text.guidanceAdditionalRows2Documents }}</td>
+    </tr>
+  </tbody>
+</table>
+
+        <p class="govuk-body">
+          <a href="#" class="govuk-link" rel="noreferrer noopener" target="_blank">{{ content.text.guidanceAdditionalLinkText }}</a>
+        </p>
+
+  </div>
+</details>
+
+    </div>
+  </div>
+
+  <form method="post" novalidate="" data-max-file-size="50000000" data-oversize-error="The selected file must be smaller than 50MB" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="7">
+      <input type="hidden" name="uploadSession" value="a5f116aa-f5e5-4758-8eca-2157046b34d6">
+
+    <section class="govuk-summary-card" aria-labelledby="file-upload-heading">
+      <div class="govuk-summary-card__title-wrapper">
+        <h2 class="govuk-summary-card__title" id="file-upload-heading">{{ content.text.fileUploadHeading }}</h2>
+      </div>
+      <div class="govuk-summary-card__content">
+        <div class="govuk-grid-row">
+          <div class="govuk-grid-column-two-thirds">
+            <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="accompanyingDocumentReference">
+    {{ content.text.referenceLabel }}
+  </label>
+  <input class="govuk-input govuk-input--width-20" id="accompanyingDocumentReference" name="accompanyingDocumentReference" type="text" value="">
+</div>
+
+
+            <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="accompanyingDocumentType">
+    {{ content.text.documentTypeLabel }}
+  </label>
+  <select class="govuk-select" id="accompanyingDocumentType" name="accompanyingDocumentType">
+    <option value="">{{ content.text.documentTypeSelectText }}</option>
+    <option value="ITAHC">{{ content.text.typesITAHC }}</option>
+    <option value="VETERINARY_HEALTH_CERTIFICATE">{{ content.text.typesVETERINARYHEALTHCERTIFICATE }}</option>
+    <option value="SELF_DECLARATION">{{ content.text.typesSELFDECLARATION }}</option>
+    <option value="JOURNEY_LOG">{{ content.text.typesJOURNEYLOG }}</option>
+    <option value="IMPORT_PERMIT">{{ content.text.typesIMPORTPERMIT }}</option>
+    <option value="CITES_PERMIT_OR_CERTIFICATE">{{ content.text.typesCITESPERMITORCERTIFICATE }}</option>
+    <option value="AIR_WAYBILL">{{ content.text.typesAIRWAYBILL }}</option>
+    <option value="SEA_WAYBILL">{{ content.text.typesSEAWAYBILL }}</option>
+    <option value="RAIL_WAYBILL">{{ content.text.typesRAILWAYBILL }}</option>
+    <option value="BILL_OF_LADING">{{ content.text.typesBILLOFLADING }}</option>
+    <option value="COMMERCIAL_INVOICE">{{ content.text.typesCOMMERCIALINVOICE }}</option>
+    <option value="PACKING_OR_SPECIES_LIST">{{ content.text.typesPACKINGORSPECIESLIST }}</option>
+    <option value="OTHER">{{ content.text.typesOTHER }}</option>
+  </select>
+</div>
+
+
+            
+
+
+
+<div class="moj-datepicker" data-module="moj-date-picker">
+    <div class="govuk-form-group app-date-picker">
+  <label class="govuk-label govuk-label--s" for="accompanyingDocumentDateOfIssue">
+    {{ content.text.dateOfIssueLabel }}
+  </label>
+  <div id="accompanyingDocumentDateOfIssue-hint" class="govuk-hint">
+    {{ content.text.dateOfIssueHint }}
+  </div>
+  <input class="govuk-input moj-js-datepicker-input  govuk-input--width-10" id="accompanyingDocumentDateOfIssue" name="accompanyingDocumentDateOfIssue" type="text" value="" aria-describedby="accompanyingDocumentDateOfIssue-hint" autocomplete="off">
+</div>
+
+</div>
+<div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="file">
+    {{ content.text.fileLabel }}
+  </label>
+  <div id="file-hint" class="govuk-hint">
+    <p class="govuk-!-font-weight-bold govuk-!-margin-bottom-1">{{ content.text.fileMustBe }}</p>
+                  <ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+                    <li>{{ data.snapshotView.value4 }}</li>
+                    <li>{{ data.snapshotView.value5 }}</li>
+                    <li>{{ data.snapshotView.value6 }}</li>
+                    <li>{{ content.text.fileNoZipFiles }}</li>
+                  </ul>
+  </div>
+  <div class="govuk-file-upload-wrapper" data-module="govuk-file-upload" data-i18n.choose-files-button="Choose file" data-i18n.no-file-chosen="No file chosen" data-i18n.drop-instruction="or drop file" data-i18n.entered-drop-zone="Entered drop zone" data-i18n.left-drop-zone="Left drop zone">
+  <input class="govuk-file-upload" id="file" name="file" type="file" aria-describedby="file-hint" accept=".pdf,.doc,.docx,.jpeg,.jpg,.png,.xls,.xlsx">
+  </div>
+</div>
+
+
+            <div class="govuk-form-group">
+
+              <button type="submit" value="add" name="action" class="govuk-button govuk-button--secondary" data-module="govuk-button" formenctype="multipart/form-data" id="add-document">
+  {{ content.text.addAnother }}
+</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+      <div class="govuk-button-group">
+    <button type="submit" value="continue" name="action" class="govuk-button" data-module="govuk-button" formenctype="multipart/form-data">
+  {{ data.snapshotView.value7 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button" formenctype="multipart/form-data">
+  {{ data.snapshotView.value8 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value9 }}</a>
+    </p>
+
+  </form>
+
+  <div id="js-scan-status-announcer" class="govuk-visually-hidden" aria-live="polite" aria-atomic="true" data-settled-href="/live-animals/notifications/GBN-AG-26-61BSM9/accompanying-documents?from=overview%2Cport-of-entry%2Ctransit-countries%2Ctransporters&amp;attempt=1&amp;uploadSession=a5f116aa-f5e5-4758-8eca-2157046b34d6" data-scan-copy="{&quot;COMPLETE&quot;:{&quot;text&quot;:&quot;Check completed&quot;,&quot;classes&quot;:&quot;govuk-tag--green&quot;,&quot;announcement&quot;:&quot;Document scan complete: the file is safe to use&quot;},&quot;REJECTED&quot;:{&quot;text&quot;:&quot;Rejected&quot;,&quot;classes&quot;:&quot;govuk-tag--red&quot;,&quot;announcement&quot;:&quot;Document check failed: the file cannot be used. Remove it and try again.&quot;},&quot;REJECTED_FILE_VIRUS&quot;:{&quot;text&quot;:&quot;Virus found&quot;,&quot;classes&quot;:&quot;govuk-tag--red&quot;,&quot;announcement&quot;:&quot;Document check failed: the file contains a virus. Remove it and try again.&quot;},&quot;REJECTED_FILE_UPLOAD_FAILED&quot;:{&quot;text&quot;:&quot;Upload failed&quot;,&quot;classes&quot;:&quot;govuk-tag--red&quot;,&quot;announcement&quot;:&quot;Document check failed: the file could not be uploaded. Remove it and try again.&quot;},&quot;REJECTED_FILE_DOWNLOAD_FAILED&quot;:{&quot;text&quot;:&quot;Download failed&quot;,&quot;classes&quot;:&quot;govuk-tag--red&quot;,&quot;announcement&quot;:&quot;Document check failed: the file could not be downloaded. Remove it and try again.&quot;},&quot;PENDING&quot;:{&quot;text&quot;:&quot;Scanning for virus&quot;,&quot;classes&quot;:&quot;govuk-tag--blue&quot;},&quot;UNKNOWN&quot;:{&quot;text&quot;:&quot;Unknown&quot;,&quot;classes&quot;:&quot;govuk-tag--grey&quot;}}"></div>
+    </div>
+  </div>
+        
+{% endblock %}

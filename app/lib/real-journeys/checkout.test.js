@@ -7,7 +7,7 @@ const {
   commitFiles,
   initStandInFrontend
 } = require('../../../test-support/git-repo')
-const { fetchPin, extractPin, atStep, bareRepoOf } = require('./checkout')
+const { fetchPin, extractPin, atStep } = require('./checkout')
 
 const { tempDir, removeAll } = trackTempDirs()
 
@@ -25,7 +25,7 @@ describe('#fetchPin and #extractPin', { timeout: 30000 }, () => {
     const checkoutDir = tempDir('extracted')
 
     const bareRepo = fetchPin({
-      bareRepo: bareRepoOf(tempDir('cache'), 'stand'),
+      bareRepo: path.join(tempDir('bare'), 'origin.git'),
       cloneUrl: repoDir,
       commit: pin
     })
@@ -65,17 +65,11 @@ describe('#atStep', { timeout: 30000 }, () => {
     await expect(
       atStep('fetch', `stand at ${missingPin}`, () =>
         fetchPin({
-          bareRepo: bareRepoOf(tempDir('cache'), 'stand'),
+          bareRepo: path.join(tempDir('bare'), 'origin.git'),
           cloneUrl: repoDir,
           commit: missingPin
         })
       )
     ).rejects.toThrow(`Preparing stand at ${missingPin} failed at fetch`)
-  })
-})
-
-describe('#bareRepoOf', () => {
-  it('keeps one bare repository for each frontend', () => {
-    expect(bareRepoOf('/cache', 'plants')).toBe('/cache/git/plants.git')
   })
 })

@@ -1,7 +1,6 @@
-const fs = require('fs')
-const path = require('path')
+const { newestSnapshotList } = require('../snapshot-journeys/snapshot-data')
 
-const ANIMALS_DATA_DIR = path.join(__dirname, '..', '..', 'data', 'animals')
+const ANIMALS_FRONTEND = 'animals'
 
 const HEROKU_TYPE_OF_ROLE = {
   CONSIGNOR: 'consignor',
@@ -14,17 +13,6 @@ const HEROKU_TYPE_OF_ROLE = {
 const TAG_CLASS_OF_STATUS = {
   Approved: 'govuk-tag--green',
   New: 'app-transporter-table__tag--new'
-}
-
-const readSynced = (file, { dataDir = ANIMALS_DATA_DIR } = {}) => {
-  const target = path.join(dataDir, file)
-  try {
-    return JSON.parse(fs.readFileSync(target, 'utf8'))
-  } catch (error) {
-    throw new Error(`Could not read the synced data file ${target}`, {
-      cause: error
-    })
-  }
 }
 
 const addressTextOf = (address, parts) =>
@@ -44,8 +32,16 @@ const transporterAddressText = (address) =>
     'country'
   ])
 
+const animalsList = ({ listName, set, options }) =>
+  newestSnapshotList({
+    frontend: ANIMALS_FRONTEND,
+    listName,
+    ...options,
+    set
+  })
+
 const transporters = (options) =>
-  readSynced('transporters.json', options).map((transporter) => ({
+  animalsList({ listName: 'transporters', options }).map((transporter) => ({
     id: transporter.id,
     name: transporter.name,
     address: transporterAddressText(transporter.address),
@@ -60,13 +56,13 @@ const transporters = (options) =>
 const herokuTypeOfRole = (role) => {
   const type = HEROKU_TYPE_OF_ROLE[role]
   if (!type) {
-    throw new Error(`The synced address book has the unknown role ${role}`)
+    throw new Error(`The snapshot's address book has the unknown role ${role}`)
   }
   return type
 }
 
 const parties = (options) =>
-  readSynced('address-book.json', options).map((record) => ({
+  animalsList({ listName: 'address-book', options }).map((record) => ({
     id: record.id,
     name: record.name,
     types: record.roles.map(herokuTypeOfRole),
@@ -85,7 +81,7 @@ const partyWithRole = (type, options) => {
     candidate.types.includes(type)
   )
   if (!party) {
-    throw new Error(`No synced address book record carries the role ${type}`)
+    throw new Error(`No snapshot address book record carries the role ${type}`)
   }
   return party
 }
@@ -95,30 +91,34 @@ const firstApprovedTransporter = (options) => {
     (candidate) => candidate.status === 'Approved'
   )
   if (!transporter) {
-    throw new Error('No synced transporter is approved')
+    throw new Error('No snapshot transporter is approved')
   }
   return transporter
 }
 
 const originCountryOptions = (options) =>
-  readSynced('origin-country-labels.json', options).map(({ name }) => ({
-    label: name,
-    value: name,
-    parent: null
-  }))
+  animalsList({ listName: 'origin-country-labels', options }).map(
+    ({ name }) => ({
+      label: name,
+      value: name,
+      parent: null
+    })
+  )
 
 const portsOfEntry = (options) =>
-  readSynced('ports-of-entry.json', options).map(({ name, code }) => ({
-    name,
-    code
-  }))
+  animalsList({ listName: 'ports-of-entry', options }).map(
+    ({ name, code }) => ({
+      name,
+      code
+    })
+  )
 
 const firstAirportName = (options) => {
-  const airport = readSynced('ports-of-entry.json', options).find(
+  const airport = animalsList({ listName: 'ports-of-entry', options }).find(
     ({ type }) => type === 'airport'
   )
   if (!airport) {
-    throw new Error('No synced port of entry is an airport')
+    throw new Error('No snapshot port of entry is an airport')
   }
   return airport.name
 }
@@ -141,9 +141,9 @@ const withoutRepeats = (terms) => {
   })
 }
 
-const herokuSpeciesOf = (commodityId, row, syncedSpecies) => {
+const herokuSpeciesOf = (commodityId, row, snapshotSpecies) => {
   const speciesByLatinName = new Map()
-  for (const species of syncedSpecies) {
+  for (const species of snapshotSpecies) {
     if (!speciesByLatinName.has(species.latinName)) {
       speciesByLatinName.set(species.latinName, species)
     }
@@ -208,14 +208,22 @@ const mergeCommodityGroups = ({ rows, groups, shapeAddedRow }) => {
 const liveAnimalCommodities = ({ rows, shapeAddedRow }, options) =>
   mergeCommodityGroups({
     rows,
-    groups: readSynced('live-animals/commodity-groups.json', options),
+    groups: animalsList({
+      listName: 'commodity-groups',
+      set: 'live-animals',
+      options
+    }),
     shapeAddedRow
   })
 
 const germinalCommodities = ({ rows, shapeAddedRow }, options) =>
   mergeCommodityGroups({
     rows,
-    groups: readSynced('germinal-products/commodity-groups.json', options),
+    groups: animalsList({
+      listName: 'commodity-groups',
+      set: 'germinal-products',
+      options
+    }),
     shapeAddedRow
   })
 

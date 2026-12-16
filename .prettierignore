@@ -15,5 +15,6 @@ app/assets/sass/heroku.scss
 app/assets/images/
 app/assets/data/
 app/data/*/
+snapshots/
 .walkthroughs/
 app/views/**/*.html

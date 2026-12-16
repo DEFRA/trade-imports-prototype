@@ -1,0 +1,251 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+
+
+
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="3">
+
+    <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-visually-hidden">
+    {{ content.text.legend }}
+  </legend>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="reasonForImport" name="reasonForImport" type="radio" value="internalMarket" data-aria-controls="conditional-reasonForImport" aria-describedby="reasonForImport-item-hint">
+      <label class="govuk-label govuk-radios__label" for="reasonForImport">
+        {{ data.snapshotView.value4 }}
+      </label>
+      <div id="reasonForImport-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.reasonHintsInternalMarket }}
+      </div>
+    </div>
+    <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-reasonForImport">
+      <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+    {{ content.text.purposeLegend }}
+  </legend>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="purposeInInternalMarket" name="purposeInInternalMarket" type="radio" value="transfer-of-ownership-sale-gift" aria-describedby="purposeInInternalMarket-item-hint">
+      <label class="govuk-label govuk-radios__label" for="purposeInInternalMarket">
+        {{ data.snapshotView.value5 }}
+      </label>
+      <div id="purposeInInternalMarket-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.purposeHintsTransferOfOwnershipSaleGift }}
+      </div>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="purposeInInternalMarket-2" name="purposeInInternalMarket" type="radio" value="breeding" aria-describedby="purposeInInternalMarket-2-item-hint">
+      <label class="govuk-label govuk-radios__label" for="purposeInInternalMarket-2">
+        {{ data.snapshotView.value6 }}
+      </label>
+      <div id="purposeInInternalMarket-2-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.purposeHintsBreeding }}
+      </div>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="purposeInInternalMarket-3" name="purposeInInternalMarket" type="radio" value="research" aria-describedby="purposeInInternalMarket-3-item-hint">
+      <label class="govuk-label govuk-radios__label" for="purposeInInternalMarket-3">
+        {{ data.snapshotView.value7 }}
+      </label>
+      <div id="purposeInInternalMarket-3-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.purposeHintsResearch }}
+      </div>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="purposeInInternalMarket-4" name="purposeInInternalMarket" type="radio" value="production" aria-describedby="purposeInInternalMarket-4-item-hint">
+      <label class="govuk-label govuk-radios__label" for="purposeInInternalMarket-4">
+        {{ data.snapshotView.value8 }}
+      </label>
+      <div id="purposeInInternalMarket-4-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.purposeHintsProduction }}
+      </div>
+    </div>
+  </div>
+</fieldset>
+</div>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="reasonForImport-2" name="reasonForImport" type="radio" value="transit" data-aria-controls="conditional-reasonForImport-2" aria-describedby="reasonForImport-2-item-hint">
+      <label class="govuk-label govuk-radios__label" for="reasonForImport-2">
+        {{ data.snapshotView.value9 }}
+      </label>
+      <div id="reasonForImport-2-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.reasonHintsTransit }}
+      </div>
+    </div>
+    <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-reasonForImport-2">
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="transitPortOfExit">
+    {{ content.text.portLabel }}
+  </label>
+  <select class="govuk-select" id="transitPortOfExit" name="transitPortOfExit" data-module="app-accessible-autocomplete" data-min-length="0" data-language="en" data-show-all-values="true" data-auto-select="false" data-default-value="" data-no-results="No ports found" data-placeholder="Select one">
+    <option value="">{{ content.text.countrySelectText }}</option>
+    <option value="GB DYC">{{ data.snapshotView.value10 }}</option>
+    <option value="GB BHM">{{ data.snapshotView.value11 }}</option>
+    <option value="GB CBG">{{ data.snapshotView.value12 }}</option>
+    <option value="GB CVT">{{ data.snapshotView.value13 }}</option>
+    <option value="GB EMA">{{ data.snapshotView.value14 }}</option>
+    <option value="GB EDI">{{ data.snapshotView.value15 }}</option>
+    <option value="GB FBO">{{ data.snapshotView.value16 }}</option>
+    <option value="GB LGW">{{ data.snapshotView.value17 }}</option>
+    <option value="GB GLW">{{ data.snapshotView.value18 }}</option>
+    <option value="GB PIK">{{ data.snapshotView.value19 }}</option>
+    <option value="GB LHR">{{ data.snapshotView.value20 }}</option>
+    <option value="GB HUY">{{ data.snapshotView.value21 }}</option>
+    <option value="GB LPL">{{ data.snapshotView.value22 }}</option>
+    <option value="GB LUT">{{ data.snapshotView.value23 }}</option>
+    <option value="GB MAN">{{ data.snapshotView.value24 }}</option>
+    <option value="GB NHP">{{ data.snapshotView.value25 }}</option>
+    <option value="GB STN">{{ data.snapshotView.value26 }}</option>
+    <option value="GB MME">{{ data.snapshotView.value27 }}</option>
+    <option value="GB ABD">{{ data.snapshotView.value28 }}</option>
+    <option value="GB AVO">{{ data.snapshotView.value29 }}</option>
+    <option value="GB AYR">{{ data.snapshotView.value30 }}</option>
+    <option value="GB BKG">{{ data.snapshotView.value31 }}</option>
+    <option value="GB CTM">{{ data.snapshotView.value32 }}</option>
+    <option value="GB DFD">{{ data.snapshotView.value33 }}</option>
+    <option value="GB DUN">{{ data.snapshotView.value34 }}</option>
+    <option value="GB FXT">{{ data.snapshotView.value35 }}</option>
+    <option value="GB FIS">{{ data.snapshotView.value36 }}</option>
+    <option value="GB FRB">{{ data.snapshotView.value37 }}</option>
+    <option value="GB GRG">{{ data.snapshotView.value38 }}</option>
+    <option value="GB GRK">{{ data.snapshotView.value39 }}</option>
+    <option value="GB IMM">{{ data.snapshotView.value40 }}</option>
+    <option value="GB HRW">{{ data.snapshotView.value41 }}</option>
+    <option value="GB HMR">{{ data.snapshotView.value42 }}</option>
+    <option value="GB HYM">{{ data.snapshotView.value43 }}</option>
+    <option value="GB HLY">{{ data.snapshotView.value44 }}</option>
+    <option value="GB HUL">{{ data.snapshotView.value45 }}</option>
+    <option value="GB HTH">{{ data.snapshotView.value46 }}</option>
+    <option value="GB IVG">{{ data.snapshotView.value47 }}</option>
+    <option value="GB KGH">{{ data.snapshotView.value48 }}</option>
+    <option value="GB LEI">{{ data.snapshotView.value49 }}</option>
+    <option value="GB LIV">{{ data.snapshotView.value50 }}</option>
+    <option value="GB LGP">{{ data.snapshotView.value51 }}</option>
+    <option value="GB THP">{{ data.snapshotView.value52 }}</option>
+    <option value="GB MTH">{{ data.snapshotView.value53 }}</option>
+    <option value="GB NHV">{{ data.snapshotView.value54 }}</option>
+    <option value="GB NTG">{{ data.snapshotView.value55 }}</option>
+    <option value="GB PED">{{ data.snapshotView.value56 }}</option>
+    <option value="GB PEM">{{ data.snapshotView.value57 }}</option>
+    <option value="GB PER">{{ data.snapshotView.value58 }}</option>
+    <option value="GB PHD">{{ data.snapshotView.value59 }}</option>
+    <option value="GB PLY">{{ data.snapshotView.value60 }}</option>
+    <option value="GB POO">{{ data.snapshotView.value61 }}</option>
+    <option value="GB BRK">{{ data.snapshotView.value62 }}</option>
+    <option value="GB BLY">{{ data.snapshotView.value63 }}</option>
+    <option value="GB BRS">{{ data.snapshotView.value64 }}</option>
+    <option value="GB CYN">{{ data.snapshotView.value65 }}</option>
+    <option value="GB DAG">{{ data.snapshotView.value66 }}</option>
+    <option value="GB DVR">{{ data.snapshotView.value67 }}</option>
+    <option value="GB DVRE">{{ data.snapshotView.value68 }}</option>
+    <option value="GB DVRW">{{ data.snapshotView.value69 }}</option>
+    <option value="GB GSY">{{ data.snapshotView.value70 }}</option>
+    <option value="GB IOG">{{ data.snapshotView.value71 }}</option>
+    <option value="GB MNC">{{ data.snapshotView.value72 }}</option>
+    <option value="GB MID">{{ data.snapshotView.value73 }}</option>
+    <option value="GB SHS">{{ data.snapshotView.value74 }}</option>
+    <option value="GBSHS">{{ data.snapshotView.value75 }}</option>
+    <option value="GB TYN">{{ data.snapshotView.value76 }}</option>
+    <option value="GB PME">{{ data.snapshotView.value77 }}</option>
+    <option value="GB PFT">{{ data.snapshotView.value78 }}</option>
+    <option value="GB PRU">{{ data.snapshotView.value79 }}</option>
+    <option value="GB SIL">{{ data.snapshotView.value80 }}</option>
+    <option value="GB SOU">{{ data.snapshotView.value81 }}</option>
+    <option value="GB STR">{{ data.snapshotView.value82 }}</option>
+    <option value="GB TEE">{{ data.snapshotView.value83 }}</option>
+    <option value="GB TIL">{{ data.snapshotView.value84 }}</option>
+    <option value="GB TILR">{{ data.snapshotView.value85 }}</option>
+    <option value="GB TILL">{{ data.snapshotView.value86 }}</option>
+    <option value="GB FOL">{{ data.snapshotView.value87 }}</option>
+  </select>
+</div>
+
+
+
+
+        <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="transitDestinationCountry">
+    {{ content.text.countryLabel }}
+  </label>
+  <select class="govuk-select" id="transitDestinationCountry" name="transitDestinationCountry" data-module="app-accessible-autocomplete" data-min-length="0" data-language="en" data-show-all-values="true" data-auto-select="false" data-default-value="" data-no-results="No countries found" data-placeholder="Select one">
+    <option value="">{{ content.text.countrySelectText }}</option>
+    {% for entry in journey.id | snapshotList('origin-country-labels') %}<option value="{{ entry.code }}">{{ entry.name }}</option>{% endfor %}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+  </select>
+</div>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value88 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value89 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value90 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

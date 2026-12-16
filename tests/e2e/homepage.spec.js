@@ -2,8 +2,11 @@ const fs = require('fs')
 const path = require('path')
 const yaml = require('js-yaml')
 const { test, expect } = require('@playwright/test')
-const { SECTIONS } = require('../../app/config/shared/journeys')
+const { SECTIONS, STATUSES } = require('../../app/config/shared/journeys')
 const { longDate } = require('../../app/lib/journey-engine/dates')
+const {
+  snapshotJourneyIds
+} = require('../../app/lib/journey-engine/snapshot-record')
 
 const SECTION_IDS_WITH_CARDS = ['latest-design', 'testing', 'experimental']
 
@@ -22,7 +25,37 @@ function herokuCard(page) {
   })
 }
 
+const snapshotHomepages = () =>
+  snapshotJourneyIds().map(
+    (journeyId) =>
+      yaml.load(
+        fs.readFileSync(
+          path.join(__dirname, '../../content', journeyId, 'journey.yaml'),
+          'utf8'
+        )
+      ).homepage
+  )
+
 test.describe('homepage', () => {
+  test('lists each snapshot journey under the section its status puts it in, with the title its journey gives it', async ({
+    page
+  }) => {
+    await page.goto('/')
+
+    const homepages = snapshotHomepages()
+    expect(homepages.length).toBeGreaterThan(0)
+    for (const { title, status } of homepages) {
+      const section = page.locator(`#${STATUSES[status].section}`)
+      await expect(
+        section.locator('.journey-card').filter({
+          has: page
+            .locator('h2')
+            .filter({ hasText: new RegExp(`${title}\\s*$`) })
+        })
+      ).toHaveCount(1)
+    }
+  })
+
   test('lists the sections that hold cards, in order, under their headings', async ({
     page
   }) => {

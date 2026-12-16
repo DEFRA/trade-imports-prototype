@@ -1,0 +1,80 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="0">
+
+
+    <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset" aria-describedby="commodityType-hint">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+    <h1 class="govuk-fieldset__heading">
+      {{ content.text.title }}
+    </h1>
+  </legend>
+  <div id="commodityType-hint" class="govuk-hint">
+    {{ content.text.hint }}
+  </div>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="commodityType" name="commodityType" type="radio" value="potatoes" aria-describedby="commodityType-item-hint">
+      <label class="govuk-label govuk-radios__label" for="commodityType">
+        {{ content.text.typeLabelsPotatoes }}
+      </label>
+      <div id="commodityType-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ data.snapshotView.value4 }}
+      </div>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="commodityType-2" name="commodityType" type="radio" value="plants-for-planting" aria-describedby="commodityType-2-item-hint">
+      <label class="govuk-label govuk-radios__label" for="commodityType-2">
+        {{ content.text.typeLabelsPlantsForPlanting }}
+      </label>
+      <div id="commodityType-2-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ data.snapshotView.value5 }}
+      </div>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="commodityType-3" name="commodityType" type="radio" value="wood-and-cut-trees" aria-describedby="commodityType-3-item-hint">
+      <label class="govuk-label govuk-radios__label" for="commodityType-3">
+        {{ content.text.typeLabelsWoodAndCutTrees }}
+      </label>
+      <div id="commodityType-3-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ data.snapshotView.value5 }}
+      </div>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value6 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value7 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/dashboard">{{ data.snapshotView.value8 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

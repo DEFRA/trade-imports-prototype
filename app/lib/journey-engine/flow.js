@@ -70,6 +70,16 @@ function isExitTarget(target, journey) {
   )
 }
 
+/**
+ * Whether a journey page is an exit: it has no next rule to continue to.
+ *
+ * @param {{next?: object[]}} page - A journey page
+ * @returns {boolean}
+ */
+function isExitPage(page) {
+  return !(page.next && page.next.length)
+}
+
 // A rule's edge label: its condition, or the label a collapsed group gave it
 function ruleLabel(rule) {
   if (rule.label !== undefined && rule.label !== '') {
@@ -706,11 +716,9 @@ function toMermaid(journey, options = {}) {
       `  click ${externalId.get(node.id)} "${node.path}${suffix}" _blank`
     )
   }
-  const exits = journey.pages
-    .filter((p) => !(p.next && p.next.length))
-    .map((p) => p.id)
+  const exits = journey.pages.filter(isExitPage).map((p) => p.id)
   const mains = journey.pages
-    .filter((p) => p.next && p.next.length && p.id !== journey.start)
+    .filter((p) => !isExitPage(p) && p.id !== journey.start)
     .map((p) => p.id)
   lines.push('  classDef exit fill:#f3f2f1,stroke:#505a5f,color:#0b0c0c')
   lines.push('  classDef start fill:#00703c,stroke:#00703c,color:#ffffff')
@@ -768,7 +776,6 @@ function toFlowGraph(journey) {
   const chain = mainChain(journey)
   const position = new Map(chain.map((id, index) => [id, index]))
   const nodeOf = (page) => {
-    const isExit = !(page.next && page.next.length)
     let kind = 'main'
     if (page.type === 'group') {
       kind = 'group'
@@ -776,7 +783,7 @@ function toFlowGraph(journey) {
       kind = 'start'
     } else if (page.type === 'confirmation') {
       kind = 'confirmation'
-    } else if (isExit) {
+    } else if (isExitPage(page)) {
       kind = 'exit'
     }
     return {
@@ -1178,6 +1185,7 @@ module.exports = {
   externalNodes,
   layoutLevels,
   mainChain,
+  isExitPage,
   exportScreens,
   toMermaid,
   toFlowJson,

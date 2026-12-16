@@ -1,20 +1,44 @@
-import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-const { trackTempDirs } = require('../../../test-support/content-folder')
+const { newestSnapshotList } = require('../snapshot-journeys/snapshot-data')
+const {
+  trackTempDirs,
+  writeSnapshotDataFile,
+  writeTakenSnapshotRecord
+} = require('../../../test-support/content-folder')
 const realData = require('./real-data')
 
 const { tempDir, removeAll } = trackTempDirs()
 
-const writeSynced = (files) => {
-  const dataDir = tempDir('synced')
-  for (const [file, value] of Object.entries(files)) {
-    const target = path.join(dataDir, file)
-    fs.mkdirSync(path.dirname(target), { recursive: true })
-    fs.writeFileSync(target, JSON.stringify(value))
+const writeSnapshots = (...snapshots) => {
+  const prototypeRoot = tempDir('prototype')
+  const snapshotsDir = path.join(prototypeRoot, 'snapshots')
+  for (const { journeyId, set, takenAt, lists } of snapshots) {
+    const dataFileOf = (listName) => `app/data/${journeyId}/${listName}.json`
+    writeTakenSnapshotRecord(
+      snapshotsDir,
+      journeyId,
+      { frontend: 'animals', set, takenAt },
+      {
+        referenceLists: Object.fromEntries(
+          Object.keys(lists).map((listName) => [listName, dataFileOf(listName)])
+        )
+      }
+    )
+    for (const [listName, content] of Object.entries(lists)) {
+      writeSnapshotDataFile(prototypeRoot, dataFileOf(listName), content)
+    }
   }
-  return { dataDir }
+  return { snapshotsDir }
 }
+
+const writeNewestSnapshot = (lists) =>
+  writeSnapshots({
+    journeyId: 'live-animals',
+    set: 'live-animals',
+    takenAt: '2026-12-16T10:00:00.000Z',
+    lists
+  })
 
 const record = (id, roles) => ({
   id,
@@ -81,9 +105,9 @@ const shapeAddedRow = (entry) => ({ ...entry, identifiers: [], added: true })
 afterEach(removeAll)
 
 describe('#transporters', () => {
-  it('gives one transporter per synced record, with the status tag class, address text and the contact details the record carries', () => {
-    const options = writeSynced({
-      'transporters.json': [commercialTransporter, privateTransporter]
+  it('gives one transporter per snapshot record, with the status tag class, address text and the contact details the record carries', () => {
+    const options = writeNewestSnapshot({
+      transporters: [commercialTransporter, privateTransporter]
     })
 
     expect(realData.transporters(options)).toEqual([
@@ -113,8 +137,8 @@ describe('#transporters', () => {
 
 describe('#parties', () => {
   it('gives each record the type of each of its roles, and no type to a record with no role', () => {
-    const options = writeSynced({
-      'address-book.json': [
+    const options = writeNewestSnapshot({
+      'address-book': [
         record('both', ['CONSIGNOR', 'PLACE_OF_ORIGIN']),
         record('importer', ['IMPORTER']),
         record('none', [])
@@ -131,8 +155,8 @@ describe('#parties', () => {
   })
 
   it('refuses a role it has no type for, naming the role', () => {
-    const options = writeSynced({
-      'address-book.json': [record('x', ['BRANCH_ADDRESS'])]
+    const options = writeNewestSnapshot({
+      'address-book': [record('x', ['BRANCH_ADDRESS'])]
     })
 
     expect(() => realData.parties(options)).toThrow(/BRANCH_ADDRESS/)
@@ -141,8 +165,8 @@ describe('#parties', () => {
 
 describe('#partyWithRole', () => {
   it('gives the first record carrying the role', () => {
-    const options = writeSynced({
-      'address-book.json': [
+    const options = writeNewestSnapshot({
+      'address-book': [
         record('first', ['CONSIGNEE']),
         record('second', ['CONSIGNEE'])
       ]
@@ -152,8 +176,8 @@ describe('#partyWithRole', () => {
   })
 
   it('throws, naming the role, when no record carries it', () => {
-    const options = writeSynced({
-      'address-book.json': [record('only', ['CONSIGNEE'])]
+    const options = writeNewestSnapshot({
+      'address-book': [record('only', ['CONSIGNEE'])]
     })
 
     expect(() => realData.partyWithRole('importer', options)).toThrow(
@@ -163,9 +187,9 @@ describe('#partyWithRole', () => {
 })
 
 describe('#portsOfEntry', () => {
-  it('gives every synced port as a name and code, seaports and rail included, in synced order', () => {
-    const options = writeSynced({
-      'ports-of-entry.json': [
+  it('gives every snapshot port as a name and code, seaports and rail included, in snapshot order', () => {
+    const options = writeNewestSnapshot({
+      'ports-of-entry': [
         { code: 'GB AAA', name: 'First Airport', type: 'airport' },
         { code: 'GB BBB', name: 'Second Port', type: 'seaport' },
         { code: 'GB CCC', name: 'Third Rail', type: 'rail' }
@@ -260,17 +284,87 @@ describe('#mergeCommodityGroups', () => {
   })
 })
 
-describe('reading the synced files', () => {
-  it('throws, naming the file, when a synced file is missing', () => {
-    const { dataDir } = writeSynced({})
+describe('reading the newest snapshot', () => {
+  const earlier = '2026-12-16T09:00:00.000Z'
+  const later = '2026-12-16T10:00:00.000Z'
+  const frontendLists = (suffix) => ({
+    transporters: [{ ...commercialTransporter, name: `Haulier ${suffix}` }],
+    'address-book': [record(`party-${suffix}`, ['CONSIGNOR'])],
+    'origin-country-labels': [{ name: `Country ${suffix}` }],
+    'ports-of-entry': [
+      { code: `GB ${suffix}`, name: `Airport ${suffix}`, type: 'airport' }
+    ]
+  })
+  const groupsOf = (code) => [group(code, ['Felis catus', 'Cat'])]
 
-    expect(() => realData.transporters({ dataDir })).toThrow(
-      path.join(dataDir, 'transporters.json')
+  it('takes the frontend lists from the latest take of the animals frontend and each set’s commodity groups from that set’s snapshot', () => {
+    const options = writeSnapshots(
+      {
+        journeyId: 'live-animals',
+        set: 'live-animals',
+        takenAt: later,
+        lists: {
+          ...frontendLists('later'),
+          'commodity-groups': groupsOf('0101')
+        }
+      },
+      {
+        journeyId: 'germinal-products',
+        set: 'germinal-products',
+        takenAt: earlier,
+        lists: {
+          ...frontendLists('earlier'),
+          'commodity-groups': groupsOf('0511')
+        }
+      }
+    )
+    const rows = [row('live', '0101', []), row('germinal', '0511', [])]
+
+    expect({
+      transporters: realData.transporters(options).map(({ name }) => name),
+      parties: realData.parties(options).map(({ id }) => id),
+      origins: realData.originCountryOptions(options).map(({ label }) => label),
+      ports: realData.portsOfEntry(options),
+      live: realData
+        .liveAnimalCommodities({ rows, shapeAddedRow }, options)
+        .map(({ code, species }) => [code, species.length]),
+      germinal: realData
+        .germinalCommodities({ rows, shapeAddedRow }, options)
+        .map(({ code, species }) => [code, species.length])
+    }).toEqual({
+      transporters: ['Haulier later'],
+      parties: ['party-later'],
+      origins: ['Country later'],
+      ports: [{ name: 'Airport later', code: 'GB later' }],
+      live: [
+        ['0101', 1],
+        ['0511', 0]
+      ],
+      germinal: [
+        ['0101', 0],
+        ['0511', 1]
+      ]
+    })
+  })
+
+  it('throws, naming the animals frontend, when no animals snapshot is taken', () => {
+    const { snapshotsDir } = writeSnapshots()
+
+    expect(() => realData.transporters({ snapshotsDir })).toThrow(
+      `No snapshot of the animals frontend in ${snapshotsDir}`
+    )
+  })
+
+  it('throws, naming the journey, the list and its file, when the newest snapshot holds no such list', () => {
+    const options = writeNewestSnapshot({})
+
+    expect(() => realData.transporters(options)).toThrow(
+      'Snapshot journey live-animals cannot read its reference list transporters: the record does not name the list'
     )
   })
 })
 
-describe('the lifted data on the committed synced files', () => {
+describe('the lifted data on the committed snapshots', () => {
   const liftedData = (name) => require(`./lifted/data/${name}`)
 
   it('keeps every species a dashboard template or example notification names', () => {
@@ -299,21 +393,13 @@ describe('the lifted data on the committed synced files', () => {
     expect(lost).toEqual([])
   })
 
-  it('lists every synced port of entry, seaports and rail included', () => {
-    const syncedPorts = JSON.parse(
-      fs.readFileSync(
-        path.join(
-          __dirname,
-          '..',
-          '..',
-          'data',
-          'animals',
-          'ports-of-entry.json'
-        ),
-        'utf8'
-      )
-    )
-    const firstOfType = (type) => syncedPorts.find((port) => port.type === type)
+  it('lists every snapshot port of entry, seaports and rail included', () => {
+    const snapshotPorts = newestSnapshotList({
+      frontend: 'animals',
+      listName: 'ports-of-entry'
+    })
+    const firstOfType = (type) =>
+      snapshotPorts.find((port) => port.type === type)
 
     for (const port of [firstOfType('seaport'), firstOfType('rail')]) {
       expect(liftedData('uk-airports')).toContainEqual({
@@ -323,7 +409,7 @@ describe('the lifted data on the committed synced files', () => {
     }
   })
 
-  it('gives each role in a dashboard example the first synced record carrying it, the first approved transporter and the first synced airport', () => {
+  it('gives each role in a dashboard example the first snapshot record carrying it, the first approved transporter and the first snapshot airport', () => {
     const snapshot = liftedData(
       'dashboard-notification-snapshots'
     ).buildDashboardNotificationSnapshot()
