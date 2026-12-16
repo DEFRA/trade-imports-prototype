@@ -1,6 +1,6 @@
 # End-to-end tests
 
-A snapshot journey is an ordinary content journey, so it is tested like one. Its record reader is tested in `app/lib/journey-engine/snapshot-record.test.js`, the tools page and the picture route in `app/routes/snapshot-tools.test.js`, and the page card's snapshot marks in `app/views/tools/includes/snapshot-marks.test.js`. The take itself, and the files it writes, are tested in the workspace's tim, in `tim/src/commands/prototype/snapshot.test.js` and `tim/src/prototype-page/snapshot/`. The sample view hook is tested in `app/lib/snapshot-journeys/sample-view-hook.test.js`.
+A snapshot journey is an ordinary content journey, so it is tested like one. Its record reader is tested in `app/lib/journey-engine/snapshot-record.test.js`, the tools page and the picture route in `app/routes/snapshot-tools.test.js`, and the page card's snapshot marks in `app/views/tools/includes/snapshot-marks.test.js`. The take itself, and the files it writes, are tested in the workspace's tim, in `tim/src/commands/prototype/snapshot.test.js` and `tim/src/prototype-page/snapshot/`. The snapshot view hook is tested in `app/lib/snapshot-journeys/snapshot-view-hook.test.js`.
 
 Playwright tests for the prototype: the app starts, every journey's first page loads, and the journey engine, the tools page, the design handoff and the research aids work.
 

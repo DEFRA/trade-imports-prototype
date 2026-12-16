@@ -3,10 +3,14 @@ import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  journeyStatusCellKeys,
   pageSnapshotMarks,
+  pageStatusCells,
   snapshotPictureFile,
   snapshotPictureUrl
 } from './snapshot-record'
+
+const { writeSnapshotRecord } = require('../../../test-support/content-folder')
 
 let snapshotsDir
 
@@ -15,17 +19,9 @@ beforeEach(() => {
 })
 afterEach(() => fs.rmSync(snapshotsDir, { recursive: true, force: true }))
 
-const writeRecord = (journeyId, record) => {
-  fs.mkdirSync(path.join(snapshotsDir, journeyId))
-  fs.writeFileSync(
-    path.join(snapshotsDir, journeyId, 'snapshot.json'),
-    JSON.stringify(record)
-  )
-}
-
 describe('the marks a snapshot record gives a page', () => {
   it('gives not seen rendered, the parts not read and each rule not modelled with its message', () => {
-    writeRecord('plants', {
+    writeSnapshotRecord(snapshotsDir, 'plants', {
       pages: {
         origin: {
           seenRendered: false,
@@ -51,7 +47,7 @@ describe('the marks a snapshot record gives a page', () => {
   })
 
   it('gives each error state with its messages and the address of its picture, and null for a state with none', () => {
-    writeRecord('plants', {
+    writeSnapshotRecord(snapshotsDir, 'plants', {
       pages: {
         origin: {
           seenRendered: true,
@@ -87,7 +83,7 @@ describe('the marks a snapshot record gives a page', () => {
   })
 
   it('gives no picture address to an error state whose picture is not a plain file name', () => {
-    writeRecord('plants', {
+    writeSnapshotRecord(snapshotsDir, 'plants', {
       pages: {
         origin: {
           seenRendered: true,
@@ -112,7 +108,9 @@ describe('the marks a snapshot record gives a page', () => {
   })
 
   it('gives a page seen rendered no not-seen mark', () => {
-    writeRecord('plants', { pages: { origin: { seenRendered: true } } })
+    writeSnapshotRecord(snapshotsDir, 'plants', {
+      pages: { origin: { seenRendered: true } }
+    })
 
     expect(pageSnapshotMarks('plants', 'origin', snapshotsDir)).toEqual({
       notSeenRendered: false,
@@ -127,7 +125,7 @@ describe('the marks a snapshot record gives a page', () => {
   })
 
   it('gives nothing for a page the record does not name', () => {
-    writeRecord('plants', { pages: { origin: {} } })
+    writeSnapshotRecord(snapshotsDir, 'plants', { pages: { origin: {} } })
 
     expect(pageSnapshotMarks('plants', 'elsewhere', snapshotsDir)).toBeNull()
   })
@@ -179,5 +177,65 @@ describe('the picture a request names', () => {
         { journeyId: 'plants/pictures', fileName: 'origin-1.jpeg' }
       ].map((request) => snapshotPictureFile({ ...request, snapshotsDir }))
     ).toEqual([null, null, null, null, null])
+  })
+})
+
+describe('the status cells a snapshot record gives a page', () => {
+  const cell = {
+    name: 'status1',
+    kind: 'hubRow',
+    keys: ['arrivalStatus'],
+    sampleState: 'complete',
+    states: {
+      complete: {
+        textName: 'statusComplete',
+        classes: 'govuk-tag govuk-tag--green'
+      }
+    }
+  }
+
+  it('gives exactly the cells the record holds for the page', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {
+      pages: { hub: { statusCells: [cell] } }
+    })
+
+    expect(pageStatusCells('plants', 'hub', snapshotsDir)).toEqual([cell])
+  })
+
+  it('gives none for a page with none, a page the record does not name and a journey with no record', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', { pages: { origin: {} } })
+
+    expect([
+      pageStatusCells('plants', 'origin', snapshotsDir),
+      pageStatusCells('plants', 'hub', snapshotsDir),
+      pageStatusCells('other', 'hub', snapshotsDir)
+    ]).toEqual([[], [], []])
+  })
+})
+
+describe('the status cell keys a snapshot record gives a journey', () => {
+  it('gives the keys of the cells of every page, each once', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {
+      pages: {
+        hub: {
+          statusCells: [
+            { keys: ['arrivalStatus', 'consignmentDone'] },
+            { keys: ['arrivalStatus'] }
+          ]
+        },
+        dashboard: { statusCells: [{ keys: ['originCountry'] }] },
+        origin: {}
+      }
+    })
+
+    expect(journeyStatusCellKeys('plants', snapshotsDir)).toEqual([
+      'arrivalStatus',
+      'consignmentDone',
+      'originCountry'
+    ])
+  })
+
+  it('gives none for a journey with no record', () => {
+    expect(journeyStatusCellKeys('other', snapshotsDir)).toEqual([])
   })
 })

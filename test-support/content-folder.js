@@ -167,6 +167,29 @@ function loadJourneyAroundPage(id, options) {
   return loadJourney(id, { contentDir })
 }
 
+/**
+ * Writes a snapshot record under `snapshotsDir/<journeyId>/` and returns that
+ * folder. `withPicturesFolder` also creates the folder the journey's pictures
+ * are kept in.
+ */
+function writeSnapshotRecord(
+  snapshotsDir,
+  journeyId,
+  record,
+  { withPicturesFolder = false } = {}
+) {
+  const journeyDir = path.join(snapshotsDir, journeyId)
+  fs.mkdirSync(journeyDir, { recursive: true })
+  if (withPicturesFolder) {
+    fs.mkdirSync(path.join(journeyDir, 'pictures'))
+  }
+  fs.writeFileSync(
+    path.join(journeyDir, 'snapshot.json'),
+    JSON.stringify(record)
+  )
+  return journeyDir
+}
+
 function removeLoadedJourneys() {
   loadedJourneyFolders.removeAll()
 }
@@ -180,6 +203,7 @@ module.exports = {
   loadableJourney,
   journeyAroundPage,
   loadJourneyAroundPage,
+  writeSnapshotRecord,
   removeLoadedJourneys,
   brokenJourney
 }

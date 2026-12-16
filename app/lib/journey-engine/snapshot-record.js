@@ -78,8 +78,36 @@ function pageSnapshotMarks(journeyId, pageId, snapshotsDir = SNAPSHOTS_DIR) {
   }
 }
 
+/**
+ * The status cells the record holds for a laid-out page: each cell's name, the
+ * session keys it counts, the state its page showed as sampled and, for each
+ * state with one word, the name of the page's `text:` entry (`textName`) and
+ * the classes it is drawn with. Empty for a journey with no record and a page
+ * with none.
+ *
+ * @returns {Array<{name: string, kind: string, keys: string[], sampleState: string, states: object}>}
+ */
+function pageStatusCells(journeyId, pageId, snapshotsDir = SNAPSHOTS_DIR) {
+  return readRecord(journeyId, snapshotsDir)?.pages?.[pageId]?.statusCells || []
+}
+
+/**
+ * The session keys the status cells of every page in the record count, each
+ * once. Empty for a journey with no record.
+ *
+ * @returns {string[]}
+ */
+function journeyStatusCellKeys(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
+  const keys = Object.values(
+    readRecord(journeyId, snapshotsDir)?.pages ?? {}
+  ).flatMap((page) => (page.statusCells ?? []).flatMap(({ keys }) => keys))
+  return [...new Set(keys)]
+}
+
 module.exports = {
+  journeyStatusCellKeys,
   pageSnapshotMarks,
+  pageStatusCells,
   snapshotPictureUrl,
   snapshotPictureFile,
   PICTURE_URL_PATTERN

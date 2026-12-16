@@ -5,7 +5,10 @@ import { load } from 'cheerio'
 
 const { express } = require('../../test-support/kit-dependencies')
 const { viewEngine } = require('../../test-support/view-engine')
-const { trackTempDirs } = require('../../test-support/content-folder')
+const {
+  trackTempDirs,
+  writeSnapshotRecord
+} = require('../../test-support/content-folder')
 const { cleanUp } = require('../../test-support/clean-up')
 const { createSnapshotToolsRouter } = require('./snapshot-tools')
 const { snapshotPictureUrl } = require('../lib/journey-engine/snapshot-record')
@@ -156,14 +159,18 @@ describe('the pictures of a snapshot journey', () => {
 
   const startAppHoldingPicture = () => {
     const snapshotsDir = tempDir('snapshots')
-    fs.mkdirSync(path.join(snapshotsDir, 'plants', 'pictures'), {
-      recursive: true
-    })
+    const journeyDir = writeSnapshotRecord(
+      snapshotsDir,
+      'plants',
+      {},
+      {
+        withPicturesFolder: true
+      }
+    )
     fs.writeFileSync(
-      path.join(snapshotsDir, 'plants', 'pictures', 'origin-1.jpeg'),
+      path.join(journeyDir, 'pictures', 'origin-1.jpeg'),
       PICTURE_BYTES
     )
-    fs.writeFileSync(path.join(snapshotsDir, 'plants', 'snapshot.json'), '{}')
     return startApp({ isOffered: () => false, snapshotsDir })
   }
 
