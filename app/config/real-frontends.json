@@ -9,7 +9,11 @@
           "pin": "5d8335270bd87ce0c76534c535f340c3576c7b2e",
           "fitScript": "test:fit:ci",
           "projects": ["journeys", "features"],
-          "pagePath": "/high-risk-plants/notifications/{journeyId}/{slug}"
+          "pagePath": "/high-risk-plants/notifications/{journeyId}/{slug}",
+          "pageAddresses": {
+            "dashboard": "/high-risk-plants",
+            "hub": "/high-risk-plants/notifications/{journeyId}"
+          }
         }
       }
     },
@@ -22,7 +26,11 @@
           "pin": "3761d465cd096e52b76434ef43eaff4d5aa5aaef",
           "fitScript": "test:fit:ci",
           "projects": ["journeys", "features"],
-          "pagePath": "/live-animals/notifications/{journeyId}/{slug}"
+          "pagePath": "/live-animals/notifications/{journeyId}/{slug}",
+          "pageAddresses": {
+            "dashboard": "/live-animals",
+            "hub": "/live-animals/notifications/{journeyId}"
+          }
         },
         "germinal-products": {
           "flow": "src/server/app/sets/germinal-products/journeys/linear/flow/flow.js",
@@ -31,7 +39,11 @@
           "pin": "81a43da1e5ed3c8d0988c8a8244d06e5b3efaf0a",
           "fitScript": "test:fit:ci",
           "projects": ["journeys", "features"],
-          "pagePath": "/germinal-products/notifications/{journeyId}/{slug}"
+          "pagePath": "/germinal-products/notifications/{journeyId}/{slug}",
+          "pageAddresses": {
+            "dashboard": "/germinal-products",
+            "hub": "/germinal-products/notifications/{journeyId}"
+          }
         }
       }
     }
