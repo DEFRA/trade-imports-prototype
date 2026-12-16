@@ -190,6 +190,16 @@ function writeSnapshotRecord(
   return journeyDir
 }
 
+/**
+ * Writes `content` as JSON at `relativePath` from `prototypeRoot`, as a
+ * snapshot journey's data file is kept.
+ */
+function writeSnapshotDataFile(prototypeRoot, relativePath, content) {
+  const file = path.join(prototypeRoot, relativePath)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, JSON.stringify(content))
+}
+
 function removeLoadedJourneys() {
   loadedJourneyFolders.removeAll()
 }
@@ -204,6 +214,7 @@ module.exports = {
   journeyAroundPage,
   loadJourneyAroundPage,
   writeSnapshotRecord,
+  writeSnapshotDataFile,
   removeLoadedJourneys,
   brokenJourney
 }

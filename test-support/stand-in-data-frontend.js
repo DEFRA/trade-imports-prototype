@@ -10,6 +10,14 @@ const FLOW_OF = {
   'high-risk-plants': `${SETS}/high-risk-plants/journeys/linear/flow/flow.js`
 }
 
+const STYLESHEET_FILES = {
+  'src/client/stylesheets/_settings.scss':
+    '@forward "pkg:govuk-frontend" with ($govuk-assets-path: "/assets/");\n',
+  'src/client/stylesheets/application.scss':
+    '@use "settings";\n@use "../../../node_modules/govuk-frontend" as *;\n@use "govuk-frontend";\n@use "@ministryofjustice/frontend/moj/components/search/search";\n@use "accessible-autocomplete/src/autocomplete.css";\n.app-banner { color: govuk-colour("red"); @include govuk-media-query($from: tablet) { margin: 0 } }\n',
+  'src/client/images/logo.svg': '<svg xmlns="http://www.w3.org/2000/svg"></svg>'
+}
+
 const HAPPY_PATH = { warePotatoes: { steps: [] } }
 
 const FLOW_TEXT = `export const sections = [{ id: 'only', pages: [{ id: 'first', slug: 'first' }] }]\n`
@@ -75,6 +83,7 @@ const animalsFiles = ({ nvmrc, portName, commodityCode, withHappyPath }) => ({
   [`${SETS}/live-animals/journeys/linear/features/documents/copy/copy.en.js`]:
     exportsOf({ copy: { types: { ITAHC: 'Health certificate' } } }),
   [`${SETS}/live-animals/services/commodities/stub.js`]: `import { commodityGroups } from '../../../../services/_capture/fixtures.js'\nexport const COMMODITY_GROUPS = commodityGroups\n`,
+  ...STYLESHEET_FILES,
   [FLOW_OF['live-animals']]: FLOW_TEXT,
   ...(withHappyPath && {
     [`${SETS}/live-animals/journeys/linear/flow/fixtures/happy-path.json`]: `${JSON.stringify(HAPPY_PATH, null, 2)}\n`
@@ -108,6 +117,7 @@ const plantsFiles = ({ nvmrc, portName, commodityCode, genusLabels }) => ({
       genusLabels
     }
   }),
+  ...STYLESHEET_FILES,
   [FLOW_OF['high-risk-plants']]: FLOW_TEXT,
   [`${SETS}/high-risk-plants/journeys/linear/flow/fixtures/happy-path.json`]: `${JSON.stringify(HAPPY_PATH, null, 2)}\n`
 })

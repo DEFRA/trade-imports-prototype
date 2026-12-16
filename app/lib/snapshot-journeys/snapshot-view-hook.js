@@ -2,10 +2,12 @@ const { createRenderer } = require('../journey-engine/markdown')
 const { answerLabels } = require('../journey-engine/loader')
 const { statusOf } = require('../journey-engine/page-types/task-list')
 const {
+  journeyListBackedFields,
   journeyStatusCellKeys,
   pageStatusCells
 } = require('../journey-engine/snapshot-record')
 const { isSet } = require('../journey-engine/expressions')
+const { listLabelOf } = require('./snapshot-data')
 
 const renderer = createRenderer({ labels: answerLabels })
 
@@ -29,6 +31,47 @@ const shownAnswersOf = ({ questionPages, data }) =>
     questionPages.map((page) => [
       page.sessionKey,
       shownAnswerOf({ page, data })
+    ])
+  )
+
+const shownListBackedAnswerOf = ({
+  field,
+  journeyId,
+  pageId,
+  data,
+  snapshotsDir
+}) => {
+  const value = data[field.field]
+  if (!isSet(value)) {
+    return ''
+  }
+  const label = listLabelOf({
+    journeyId,
+    listName: field.list,
+    valueProperty: field.valueProperty,
+    labelProperty: field.labelProperty,
+    value,
+    snapshotsDir
+  })
+  if (label === undefined) {
+    console.warn(
+      `Snapshot list-backed answer is not in its list: journey ${journeyId} page ${pageId} field ${field.field} value ${value}`
+    )
+  }
+  return label ?? value
+}
+
+const listBackedAnswersOf = ({
+  fields,
+  journeyId,
+  pageId,
+  data,
+  snapshotsDir
+}) =>
+  Object.fromEntries(
+    fields.map((field) => [
+      field.answerKey,
+      shownListBackedAnswerOf({ field, journeyId, pageId, data, snapshotsDir })
     ])
   )
 
@@ -74,9 +117,11 @@ const createContextHook = (snapshotsDir) =>
     const questionPages = questionPagesOf(journey)
     const cells = pageStatusCells(journey.id, page.id, snapshotsDir)
     const inPreview = Boolean(ctx.preview || ctx.inPreview)
+    const listBackedFields = journeyListBackedFields(journey.id, snapshotsDir)
     const hasGivenAnswer = hasAnyAnswer({
       keys: [
         ...questionPages.map(({ sessionKey }) => sessionKey),
+        ...listBackedFields.map(({ field }) => field),
         ...journeyStatusCellKeys(journey.id, snapshotsDir)
       ],
       data: ctx.data
@@ -87,7 +132,16 @@ const createContextHook = (snapshotsDir) =>
       ...ctx.data,
       snapshotView: {
         ...ctx.sample.sampleView,
-        answers: shownAnswersOf({ questionPages, data: answerData }),
+        answers: {
+          ...shownAnswersOf({ questionPages, data: answerData }),
+          ...listBackedAnswersOf({
+            fields: listBackedFields,
+            journeyId: journey.id,
+            pageId: page.id,
+            data: answerData,
+            snapshotsDir
+          })
+        },
         statuses: statusesOf({
           cells,
           page,

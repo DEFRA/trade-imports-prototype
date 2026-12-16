@@ -3,7 +3,10 @@ import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
+  journeyListBackedFields,
+  journeyReferenceLists,
   journeyStatusCellKeys,
+  journeyStylesheet,
   pageSnapshotMarks,
   pageStatusCells,
   snapshotPictureFile,
@@ -237,5 +240,44 @@ describe('the status cell keys a snapshot record gives a journey', () => {
 
   it('gives none for a journey with no record', () => {
     expect(journeyStatusCellKeys('other', snapshotsDir)).toEqual([])
+  })
+})
+
+describe('what a snapshot record says about reference data', () => {
+  const field = {
+    field: 'country',
+    answerKey: 'country',
+    list: 'countries',
+    valueProperty: 'code',
+    labelProperty: 'name'
+  }
+
+  it('gives the lists, the stylesheet and the list-backed fields of every page', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {
+      referenceLists: { countries: 'app/data/plants/countries.json' },
+      stylesheet: 'app/assets/plants/application.css',
+      pages: {
+        origin: { listBackedFields: [field] },
+        summary: {}
+      }
+    })
+
+    expect({
+      lists: journeyReferenceLists('plants', snapshotsDir),
+      stylesheet: journeyStylesheet('plants', snapshotsDir),
+      fields: journeyListBackedFields('plants', snapshotsDir)
+    }).toEqual({
+      lists: { countries: 'app/data/plants/countries.json' },
+      stylesheet: 'app/assets/plants/application.css',
+      fields: [field]
+    })
+  })
+
+  it('gives no list, no stylesheet and no field for a journey with no record', () => {
+    expect({
+      lists: journeyReferenceLists('none', snapshotsDir),
+      stylesheet: journeyStylesheet('none', snapshotsDir),
+      fields: journeyListBackedFields('none', snapshotsDir)
+    }).toEqual({ lists: {}, stylesheet: null, fields: [] })
   })
 })

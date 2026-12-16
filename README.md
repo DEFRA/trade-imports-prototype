@@ -83,6 +83,7 @@ npm run test:image        # builds the image and opens the prototype in it, on p
 npm run walkthrough       # walks every journey page by page and builds a demo page of pictures, videos and traces, served at /walkthroughs; see docs/walkthroughs.md
 npm run walkthroughs:prepare   # fetches the published demo page into .walkthroughs/site, which /walkthroughs serves
 npm run data:sync              # reads the real frontends' stub data into app/data/, at main (or a set's branch); --check lists drift, --push opens a pull request. A weekly workflow does the same
+npm run data:read-snapshot     # run by tim's take of a snapshot: reads one frontend tree's stub data and compiles its own styles
 ```
 
 Run `npm run heroku-data:prepare` once to fetch Heroku's postcode files (122 MB, at the commit `heroku.json` records). The command needs network access to github.com. The files are not in the repo. Without them the prototype still starts, and Heroku's postcode lookup shows an error. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
@@ -177,7 +178,7 @@ To view them in your command line run:
 npm run
 ```
 
-`lift:heroku` copies the Heroku prototype in, and `heroku-data:prepare` fetches Heroku's postcode files. `data:sync` reads the real frontends' stub data into `app/data/<frontend>/` and records the commits read.
+`lift:heroku` copies the Heroku prototype in, and `heroku-data:prepare` fetches Heroku's postcode files. `data:sync` reads the real frontends' stub data into `app/data/<frontend>/` and records the commits read. `data:read-snapshot` reads one frontend tree's stub data and compiles its own styles for a snapshot; only tim's take runs it.
 
 ## Updating dependencies
 

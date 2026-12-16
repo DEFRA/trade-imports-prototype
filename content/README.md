@@ -561,7 +561,7 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
 
 ## User research aids
 
-- **Participant details**: the footer link on every page (or `?participant` on any URL) opens a box where the facilitator types the participant's name and organisation. The journeys' hooks use them wherever the prototype would otherwise make a name up: the example pre-fills the name on "Your details", and the mock sign in uses it for the account. On a journey for staff, `participant: staff` in `journey.yaml` makes the box speak to the participant, who fills it in themselves, and the staff header shows their name and organisation.
+- **Participant details**: the footer link on every page (or `?participant` on any URL) opens a box where the facilitator types the participant's name and organisation. The journeys' hooks use them wherever the prototype would otherwise make a name up: the example pre-fills the name on "Your details", and the mock sign in uses it for the account. On a journey for staff, `participant: staff` in `journey.yaml` makes the box speak to the participant, who fills it in themselves, and the staff header shows their name and organisation. An embedded preview (`?preview=1&embed=1`, as in the screen wall's iframes, screenshots and the JPG export) does not show the box.
 - **Research links**: `research:` on a page in `journey.yaml` adds facilitator shortcuts to a "User research" section at the top of the footer (the email the service would have sent, say):
 
   ```yaml
@@ -571,7 +571,7 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
         href: confirmation-email
   ```
 
-  Each opens in a new tab unless `newTab: false`. An `href` is a page of this journey (a query string is fine), a path into another journey when it starts with `/`, or a full URL. `?research=false` on any page hides the section for the session (`?research=true` shows it again).
+  Each opens in a new tab unless `newTab: false`. An `href` is a page of this journey (a query string is fine), a path into another journey when it starts with `/`, or a full URL. `?research=false` on any page hides the section for the session (`?research=true` shows it again). An embedded preview (`?preview=1&embed=1`) never shows the section; a page opened from the screen wall (`?preview=1`) does.
 
 - **Journey-wide research links**: `research:` at the top of `journey.yaml` shows its links on every page, before the page's own.
 
@@ -616,6 +616,8 @@ Developers looking for what to build can search the content for `handoff:`.
 `snapshots/<journey>/snapshot.json` holds where it came from. The page cards on the journey's tools page show "Not seen rendered" for a page the real frontend's own tests never reach, and "Real rule not modelled" for a real rule the engine cannot say. The cards also list the error states the tests showed, each with its messages and a picture. "Not read from source" marks a field whose name, label or options the real template builds in code, and, when the tests never rendered it, its page is written as a custom page that shows what could be read.
 
 A page the tests rendered that is not a question the engine draws itself is laid out as the real page drew it: a custom page whose words are in its page file `text:` (keyed by their copy keys in the record), whose other text is sample view data in the page entry's `preview.data` (`sampleView`), and whose journey links are listed in `links:`. Its answers, and the status words of a hub row and of the participant's dashboard row, follow the participant: the take's `app/lib/<journey>/hooks.js` shows the sample in preview and before any answer, then the participant's answers and the statuses they give. A status word is changed in the page file's `text:`. A hub row's page that stores nothing, or that a branch rule skips, is counted as done through a `set:` of a done key the take writes on its entry and on the rule. A page the tests rendered that the real flow does not list, such as the hub or an address picker, is written the same way after the flow pages, with no `next:`. It shows on the flow diagram and the screen wall through its own `links:` and the `links:` of the pages that link to it.
+
+The take also writes the frontend's stub data at the commit into `app/data/<journey>/`, and its own stylesheet and images into `app/assets/<journey>/`, which every page of the journey links after the prototype's own styles. A laid-out page that shows a whole list, such as a picker of countries or a table of transporters, loops over the journey's own data, and a check answers page shows a laid-out picker's label for the answer. A page whose data file is missing fails with an error naming the journey, the list and the file.
 
 A snapshot journey's `journey.yaml` `preview.data` holds the last answer the frontend's own tests gave each question page, stored as the engine stores it. Where the tests showed that a page's answer decided the next page, the page gets one `next:` rule per answer, ahead of the flow order.
 

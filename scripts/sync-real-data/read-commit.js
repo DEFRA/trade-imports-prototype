@@ -18,20 +18,17 @@ const READER = path.join(__dirname, 'stub-reader.mjs')
 const subjectOf = ({ frontendKey, setId, commit }) =>
   `${frontendKey} ${setId ? `set ${setId}` : 'frontend-level data'} at ${commit}`
 
-const runStubReader = ({ nodeBin, treeDir, outDir, frontendKey, setId }) => {
+const readerArgumentsOf = ({ frontendKey, setId }) => [
+  frontendKey,
+  setId ? 'set' : 'frontend',
+  ...(setId ? [setId] : [])
+]
+
+const runStubReader = ({ nodeBin, treeDir, outDir, readerArguments }) => {
   try {
-    execFileSync(
-      nodeBin,
-      [
-        READER,
-        treeDir,
-        outDir,
-        frontendKey,
-        setId ? 'set' : 'frontend',
-        ...(setId ? [setId] : [])
-      ],
-      { stdio: 'pipe' }
-    )
+    execFileSync(nodeBin, [READER, treeDir, outDir, ...readerArguments], {
+      stdio: 'pipe'
+    })
   } catch (error) {
     throw new Error(`The stub reader stopped: ${error.stderr}`, {
       cause: error
@@ -53,6 +50,37 @@ const filesUnder = (folder) =>
       })
   )
 
+const resolveRuntimeOf = ({
+  treeDir,
+  subject,
+  cacheRoot = CACHE_ROOT,
+  distUrl
+}) =>
+  atStep('node runtime', subject, () =>
+    resolveNodeRuntime({
+      cacheDir: cacheRoot,
+      nvmrcText: fs.readFileSync(path.join(treeDir, '.nvmrc'), 'utf8'),
+      distUrl
+    })
+  )
+
+const readTree = async ({ runtime, treeDir, subject, readerArguments }) => {
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'real-data-out-'))
+  try {
+    await atStep('stub reader', subject, () =>
+      runStubReader({
+        nodeBin: path.join(runtime.binDir, 'node'),
+        treeDir,
+        outDir,
+        readerArguments
+      })
+    )
+    return filesUnder(outDir)
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true })
+  }
+}
+
 const readAtCommit = async ({
   frontendKey,
   cloneUrl,
@@ -64,7 +92,6 @@ const readAtCommit = async ({
   const subject = subjectOf({ frontendKey, setId, commit })
   const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'real-data-'))
   const treeDir = path.join(scratch, 'tree')
-  const outDir = path.join(scratch, 'out')
   try {
     const bareRepo = await atStep('fetch', subject, () =>
       fetchPin({
@@ -76,27 +103,28 @@ const readAtCommit = async ({
     await atStep('extract', subject, () =>
       extractPin({ bareRepo, pin: commit, checkoutDir: treeDir })
     )
-    const runtime = await atStep('node runtime', subject, () =>
-      resolveNodeRuntime({
-        cacheDir: cacheRoot,
-        nvmrcText: fs.readFileSync(path.join(treeDir, '.nvmrc'), 'utf8'),
-        distUrl
-      })
-    )
-    fs.mkdirSync(outDir)
-    await atStep('stub reader', subject, () =>
-      runStubReader({
-        nodeBin: path.join(runtime.binDir, 'node'),
-        treeDir,
-        outDir,
-        frontendKey,
-        setId
-      })
-    )
-    return filesUnder(outDir)
+    const runtime = await resolveRuntimeOf({
+      treeDir,
+      subject,
+      cacheRoot,
+      distUrl
+    })
+    return await readTree({
+      runtime,
+      treeDir,
+      subject,
+      readerArguments: readerArgumentsOf({ frontendKey, setId })
+    })
   } finally {
     fs.rmSync(scratch, { recursive: true, force: true })
   }
 }
 
-module.exports = { filesUnder, readAtCommit }
+module.exports = {
+  filesUnder,
+  readAtCommit,
+  readerArgumentsOf,
+  readTree,
+  resolveRuntimeOf,
+  subjectOf
+}

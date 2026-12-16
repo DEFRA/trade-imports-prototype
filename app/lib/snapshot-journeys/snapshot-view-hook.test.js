@@ -9,6 +9,7 @@ const { loadJourney } = require('../journey-engine/loader')
 const {
   trackTempDirs,
   writeContentFolder,
+  writeSnapshotDataFile,
   writeSnapshotRecord
 } = require('../../../test-support/content-folder')
 
@@ -313,5 +314,136 @@ describe('the snapshot view hook', () => {
     run(ctx)
 
     expect(ctx.data).toBe(session)
+  })
+})
+
+describe('the snapshot view hook for a laid-out picker', () => {
+  const PICKER_YAML = `id: ${JOURNEY_ID}
+name: ${JOURNEY_ID}
+start: pick
+summaryPage: summary
+preview:
+  data:
+    country: ES
+pages:
+  - id: pick
+    template: pick
+    next: summary
+  - id: summary
+    preview:
+      data:
+        sampleView:
+          value1: A sample summary text
+`
+  const PICKER_FILES = {
+    pick: '---\ntype: content\n---\n\n# Pick\n',
+    summary: '---\ntype: check-answers\n---\n\n# Check your answers\n'
+  }
+  const COUNTRIES = [
+    { code: 'FR', name: 'France' },
+    { code: 'ES', name: 'Spain' }
+  ]
+  const pickerField = {
+    field: 'country',
+    answerKey: 'country',
+    list: 'countries',
+    valueProperty: 'code',
+    labelProperty: 'name'
+  }
+
+  let pickerRoot
+  let pickerSnapshotsDir
+
+  const writePicker = ({ field, list }) => {
+    writeSnapshotRecord(pickerSnapshotsDir, JOURNEY_ID, {
+      referenceLists: {
+        countries: `app/data/${JOURNEY_ID}/countries.json`
+      },
+      pages: { pick: { listBackedFields: [field] } }
+    })
+    writeSnapshotDataFile(
+      pickerRoot,
+      `app/data/${JOURNEY_ID}/countries.json`,
+      list
+    )
+  }
+
+  beforeEach(() => {
+    pickerRoot = folders.tempDir('prototype')
+    pickerSnapshotsDir = path.join(pickerRoot, 'snapshots')
+    writePicker({ field: pickerField, list: COUNTRIES })
+  })
+
+  const summaryContextOf = (session) => {
+    const contentDir = writeContentFolder({
+      [JOURNEY_ID]: { yaml: PICKER_YAML, pages: PICKER_FILES }
+    })
+    folders.track(contentDir)
+    const journey = loadJourney(JOURNEY_ID, { contentDir })
+    const req = {
+      method: 'GET',
+      session: { data: session },
+      query: {},
+      body: {}
+    }
+    const ctx = buildContext(req, {}, journey, journey.byId.get('summary'), {
+      isPost: false
+    })
+    createContextHook(pickerSnapshotsDir)(ctx)
+    return ctx
+  }
+
+  it('shows the list label of the value the participant picked', () => {
+    const { data } = summaryContextOf({ country: 'FR' })
+
+    expect(data.snapshotView.answers).toEqual({ country: 'France' })
+  })
+
+  it('shows the list label of the sample value before any answer is given', () => {
+    const { data } = summaryContextOf({})
+
+    expect(data.snapshotView.answers).toEqual({ country: 'Spain' })
+  })
+
+  it('shows the nested label property of the entry holding the value', () => {
+    writePicker({
+      field: { ...pickerField, labelProperty: 'address.name' },
+      list: [
+        { code: 'FR', address: { name: 'Paris office' } },
+        { code: 'ES', address: { name: 'Madrid office' } }
+      ]
+    })
+
+    const { data } = summaryContextOf({ country: 'FR' })
+
+    expect(data.snapshotView.answers).toEqual({ country: 'Paris office' })
+  })
+
+  it('shows the label of an entry whose value is a number, for the stored text of it', () => {
+    writePicker({
+      field: { ...pickerField, valueProperty: 'id' },
+      list: [
+        { id: 1, name: 'France' },
+        { id: 2, name: 'Spain' }
+      ]
+    })
+
+    const { data } = summaryContextOf({ country: '1' })
+
+    expect(data.snapshotView.answers).toEqual({ country: 'France' })
+  })
+
+  it('shows the stored value, with one warning, when the list does not hold it', () => {
+    const warnings = []
+    vi.spyOn(console, 'warn').mockImplementation((message) =>
+      warnings.push(message)
+    )
+
+    const { data } = summaryContextOf({ country: 'XX' })
+
+    expect(data.snapshotView.answers).toEqual({ country: 'XX' })
+    expect(warnings).toEqual([
+      'Snapshot list-backed answer is not in its list: journey taken page summary field country value XX'
+    ])
   })
 })

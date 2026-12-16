@@ -7,6 +7,16 @@ const PICTURE_URL_PATTERN = '/snapshot-pictures/:journeyId/:fileName'
 const isPictureFileName = (fileName) =>
   /^[A-Za-z0-9][A-Za-z0-9_-]*\.[A-Za-z0-9]+$/.test(fileName)
 
+/**
+ * The file at a path the record gives from the prototype root, which holds
+ * the snapshots folder.
+ *
+ * @returns {string}
+ */
+function prototypeFileOf(snapshotsDir, relativePath) {
+  return path.join(snapshotsDir, '..', relativePath)
+}
+
 function readRecord(journeyId, snapshotsDir) {
   const file = path.join(snapshotsDir, journeyId, 'snapshot.json')
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null
@@ -104,7 +114,48 @@ function journeyStatusCellKeys(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
   return [...new Set(keys)]
 }
 
+/**
+ * The reference lists the record names for a snapshot journey, each as the
+ * list name and the path of its file from the prototype root. Empty for a
+ * journey with no record.
+ *
+ * @returns {Record<string, string>}
+ */
+function journeyReferenceLists(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
+  return readRecord(journeyId, snapshotsDir)?.referenceLists ?? {}
+}
+
+/**
+ * The path from the prototype root of the stylesheet the record names for a
+ * snapshot journey. Null for a journey with no record and for a record with
+ * none.
+ *
+ * @returns {string | null}
+ */
+function journeyStylesheet(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
+  return readRecord(journeyId, snapshotsDir)?.stylesheet ?? null
+}
+
+/**
+ * The fields of a snapshot journey whose choices come from a reference list,
+ * each with its form field name, the answer key its answer is shown under,
+ * its list and the properties of a list entry that hold the posted value and
+ * the shown label. Empty for a journey with no record.
+ *
+ * @returns {Array<{field: string, answerKey: string, list: string, valueProperty: string, labelProperty: string}>}
+ */
+function journeyListBackedFields(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
+  return Object.values(
+    readRecord(journeyId, snapshotsDir)?.pages ?? {}
+  ).flatMap((page) => page.listBackedFields ?? [])
+}
+
 module.exports = {
+  SNAPSHOTS_DIR,
+  journeyListBackedFields,
+  prototypeFileOf,
+  journeyReferenceLists,
+  journeyStylesheet,
   journeyStatusCellKeys,
   pageSnapshotMarks,
   pageStatusCells,

@@ -14,6 +14,6 @@ app/assets/javascripts/heroku/
 app/assets/sass/heroku.scss
 app/assets/images/
 app/assets/data/
-app/data/plants/
-app/data/animals/
+app/data/*/
 .walkthroughs/
+app/views/**/*.html
