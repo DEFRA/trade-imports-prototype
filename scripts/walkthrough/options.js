@@ -11,6 +11,11 @@ const USAGE = [
   '  --handoff <tag>        walk the journey as handed over at a tag, such as',
   '                         handoff/apply-juggling-licence/2026-10-23, through',
   '                         its frozen copy',
+  '  --compare              walk each lifted Heroku version and its converted',
+  '                         journey with the same answers, and compare the',
+  '                         text and picture of each page. It cannot go with',
+  '                         --handoff, --journey or --show. It exits 1 unless',
+  '                         every page passed or a person accepted it',
   '  --no-open              do not open the demo page when done (agents',
   '                         always use this: opening it waits for Ctrl+C)',
   '  --show                 open the last demo page again, without walking',
@@ -25,6 +30,7 @@ const HANDOFF_TAG = /^handoff\/([a-z0-9][a-z0-9-]*)\/(\d{4}-\d{2}-\d{2})$/
 
 const FLAGS = Object.freeze({
   '--show': 'show',
+  '--compare': 'compare',
   '--fast': 'fast',
   '--ci': 'ci',
   '--help': 'help',
@@ -51,6 +57,7 @@ const emptyOptions = () => ({
   handoff: null,
   open: true,
   show: false,
+  compare: false,
   fast: false,
   ci: false,
   help: false
@@ -93,6 +100,18 @@ const handoffProblems = (options) => {
   return problems
 }
 
+const compareProblems = (options) =>
+  [
+    { flag: '--handoff', given: Boolean(options.handoff) },
+    { flag: '--journey', given: options.journeys.length > 0 },
+    { flag: '--show', given: options.show }
+  ]
+    .filter(({ given }) => options.compare && given)
+    .map(
+      ({ flag }) =>
+        `--compare walks every pair in the conversion-check record, so it cannot go with ${flag}.`
+    )
+
 const parseWalkthroughArgs = (argv) => {
   const options = emptyOptions()
   const problems = []
@@ -123,7 +142,18 @@ const parseWalkthroughArgs = (argv) => {
   if (options.ci) {
     options.open = false
   }
-  return { options, problems: [...problems, ...handoffProblems(options)] }
+  if (options.compare) {
+    options.open = false
+    options.fast = true
+  }
+  return {
+    options,
+    problems: [
+      ...problems,
+      ...handoffProblems(options),
+      ...compareProblems(options)
+    ]
+  }
 }
 
 const handoffOf = (tag) => {

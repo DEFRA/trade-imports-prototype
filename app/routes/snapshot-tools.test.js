@@ -364,10 +364,12 @@ describe('the pictures of a snapshot journey', () => {
     expect([refused.status, missing.status]).toEqual([404, 404])
     expect(warned).toEqual([
       [
-        'Refused snapshot picture: journey plants, file ../snapshot.json, not a plain name or not there'
+        { journeyId: 'plants', fileName: '../snapshot.json' },
+        'Refused snapshot picture: not a plain name or not there'
       ],
       [
-        'Refused snapshot picture: journey plants, file origin-2.jpeg, not a plain name or not there'
+        { journeyId: 'plants', fileName: 'origin-2.jpeg' },
+        'Refused snapshot picture: not a plain name or not there'
       ]
     ])
   })
@@ -606,10 +608,20 @@ describe('the move page of a journey', () => {
     expect([refused.status, missing.status]).toEqual([404, 404])
     expect(warned).toEqual([
       [
-        `Refused move report picture: journey plants, report ${NEWER_REPORT_ID}, file ../report.json, not a plain name or not there`
+        {
+          journeyId: 'plants',
+          reportId: NEWER_REPORT_ID,
+          fileName: '../report.json'
+        },
+        'Refused move report picture: not a plain name or not there'
       ],
       [
-        `Refused move report picture: journey plants, report ${NEWER_REPORT_ID}, file old-other-page.jpeg, not a plain name or not there`
+        {
+          journeyId: 'plants',
+          reportId: NEWER_REPORT_ID,
+          fileName: 'old-other-page.jpeg'
+        },
+        'Refused move report picture: not a plain name or not there'
       ]
     ])
   })
@@ -817,7 +829,8 @@ describe('the real-changes page of a journey', () => {
     expect(refused.status).toBe(404)
     expect(warned).toEqual([
       [
-        'Refused real-changes picture: journey plants, file ../report.json, not a plain name or not there'
+        { journeyId: 'plants', fileName: '../report.json' },
+        'Refused real-changes picture: not a plain name or not there'
       ]
     ])
   })

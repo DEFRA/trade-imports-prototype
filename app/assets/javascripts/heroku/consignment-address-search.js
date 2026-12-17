@@ -21,6 +21,16 @@ function initConsignmentAddressSearch (root) {
   }
 
   const rows = Array.from(tableBody.querySelectorAll('[data-address-row]'))
+  // Experimental: the type filter that has been applied ("all" or a type)
+  const appliedType = root.dataset.appliedType || ''
+
+  function matchesAppliedType (row) {
+    if (!appliedType || appliedType === 'all' || row.dataset.types == null) {
+      return true
+    }
+
+    return row.dataset.types.split(' ').includes(appliedType)
+  }
 
   function updateVisibleCount () {
     const shown = rows.filter((row) => !row.hidden).length
@@ -33,12 +43,12 @@ function initConsignmentAddressSearch (root) {
 
     rows.forEach((row) => {
       if (!query || query.length < MIN_SEARCH_LENGTH) {
-        row.hidden = false
+        row.hidden = !matchesAppliedType(row)
         return
       }
 
       const searchText = normaliseSearchText(row.dataset.searchText)
-      row.hidden = !searchText.includes(query)
+      row.hidden = !matchesAppliedType(row) || !searchText.includes(query)
     })
 
     updateVisibleCount()

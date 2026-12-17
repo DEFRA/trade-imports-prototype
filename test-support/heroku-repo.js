@@ -191,7 +191,8 @@ module.exports = { buildBaseSnapshot, buildCattleSnapshot }
 `,
   'app/assets/javascripts/application.js': "import './search.js'\n",
   'app/assets/javascripts/search.js': 'export {}\n',
-  'app/assets/sass/application.scss': '.step { color: red; }\n',
+  'app/assets/sass/application.scss':
+    '// Experimental "address types added as you use them": the step colour,\n// in red\n.step { color: red; }\n',
   'app/assets/images/dashboard/icon.svg': '<svg/>',
   'app/assets/data/common-names-live.json': '[]'
 }

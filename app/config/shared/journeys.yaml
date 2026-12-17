@@ -41,7 +41,7 @@ journeys:
     family: other
     version: 1
     status: tested
-    lastUpdated: '2026-12-14'
+    lastUpdated: '2026-12-15'
     name: Heroku
     title: Live animals and germinal products, lifted from Heroku
     description: The live animals and germinal products prototype as it runs on Heroku, with every version on its index.

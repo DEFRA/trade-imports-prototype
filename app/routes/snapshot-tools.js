@@ -4,6 +4,7 @@ const realFrontends = require('../config/real-frontends.json')
 const {
   runTimPrototype
 } = require('../lib/snapshot-journeys/run-tim-prototype')
+const { servePicture } = require('./serve-picture')
 const { canMarkHandoffs } = require('../lib/journey-engine')
 const { previewAddressOf } = require('../lib/journey-engine/flow')
 const {
@@ -27,20 +28,6 @@ const realJourneyIds = (frontends) =>
     Object.keys(frontend.sets)
   )
 
-const servePicture =
-  ({ lookup, logLabel, fieldsOf }) =>
-  (req, res) => {
-    const file = lookup(req.params)
-    if (!file) {
-      console.warn(
-        `Refused ${logLabel}: ${fieldsOf(req.params)}, not a plain name or not there`
-      )
-      res.status(404).type('text/plain').send('Not found')
-      return
-    }
-    res.sendFile(file)
-  }
-
 const createSnapshotToolsRouter = ({
   runTim = runTimPrototype,
   isOffered = canMarkHandoffs,
@@ -55,9 +42,7 @@ const createSnapshotToolsRouter = ({
     PICTURE_URL_PATTERN,
     servePicture({
       lookup: (params) => snapshotPictureFile({ ...params, snapshotsDir }),
-      logLabel: 'snapshot picture',
-      fieldsOf: ({ journeyId, fileName }) =>
-        `journey ${journeyId}, file ${fileName}`
+      logLabel: 'snapshot picture'
     })
   )
 
@@ -65,9 +50,7 @@ const createSnapshotToolsRouter = ({
     REPORT_PICTURE_URL_PATTERN,
     servePicture({
       lookup: (params) => moveReportPictureFile({ ...params, snapshotsDir }),
-      logLabel: 'move report picture',
-      fieldsOf: ({ journeyId, reportId, fileName }) =>
-        `journey ${journeyId}, report ${reportId}, file ${fileName}`
+      logLabel: 'move report picture'
     })
   )
 
@@ -75,9 +58,7 @@ const createSnapshotToolsRouter = ({
     REAL_CHANGES_PICTURE_URL_PATTERN,
     servePicture({
       lookup: (params) => realChangesPictureFile({ ...params, snapshotsDir }),
-      logLabel: 'real-changes picture',
-      fieldsOf: ({ journeyId, fileName }) =>
-        `journey ${journeyId}, file ${fileName}`
+      logLabel: 'real-changes picture'
     })
   )
 

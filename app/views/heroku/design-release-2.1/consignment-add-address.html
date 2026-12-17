@@ -68,7 +68,13 @@
 
       {% set showSaveStep = (not showAddressLookup) or lookupStep == "details" %}
 
-      {% if showSaveStep %}
+      {% if showSaveStep and inferredAddressTypes and not isAddressBookAdd %}
+      {# Experimental: the type comes from the page the address is added on #}
+      <div class="app-consignment-add-address-page__usage">
+        <h2 class="govuk-heading-m app-consignment-add-address-page__usage-heading">Add to your address book</h2>
+        <p class="govuk-body">This address will be added to your address book as {{ defaultAddressUseArticle or "a" }} {{ defaultAddressUseLabel | lower }}.</p>
+      </div>
+      {% elif showSaveStep %}
       <div class="app-consignment-add-address-page__usage{% if data.errors and data.errors.addressUses %} govuk-form-group--error{% endif %}">
         <fieldset class="govuk-fieldset"{% if not isAddressBookAdd and defaultAddressUseLabel %} aria-describedby="address-uses-hint"{% endif %}>
           <legend class="govuk-fieldset__legend govuk-fieldset__legend--m app-consignment-add-address-page__usage-heading">

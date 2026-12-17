@@ -39,12 +39,22 @@
     {% include "heroku/partials/notification-status.html" %}
 
     {% if successMessage %}
+      {% if inferredAddressTypes %}
+        {# Experimental: a title that says what changed, and the message as the banner's heading #}
+        {{ govukNotificationBanner({
+          type: "success",
+          titleText: "Address book updated",
+          html: '<p class="govuk-notification-banner__heading">' + (successMessage | escape) + '</p>',
+          classes: "app-roles-and-addresses-page__success-banner"
+        }) }}
+      {% else %}
       {{ govukNotificationBanner({
         type: "success",
         titleText: "Success",
         text: successMessage,
         classes: "app-roles-and-addresses-page__success-banner"
       }) }}
+      {% endif %}
     {% endif %}
 
     <div class="app-roles-and-addresses-page__header">
@@ -146,6 +156,10 @@
             </p>
           {% endif %}
         </section>
+        {% if inferredAddressTypes %}
+          {# Experimental: a grey line under each address type, so they are easier to tell apart #}
+          <hr class="govuk-section-break govuk-section-break--visible app-roles-and-addresses-page__type-break">
+        {% endif %}
       {% endfor %}
 
       {% set journeyFormActionOptions = {

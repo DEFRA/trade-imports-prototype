@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/defra-design/GB-notification-service.git",
   "branch": "main",
-  "commit": "066f12b4355a6178b81be295325c50579b6d9162",
+  "commit": "da530d6e224f33abcaa2f0939b590b9ab9f2df34",
   "serviceName": "Import notification service",
   "serviceUrl": "/index",
   "latest": "design-release-2.1",

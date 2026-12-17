@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 const {
   buildPlan,
+  buildComparisonPlan,
   buildHandoffPlan,
   readContentJourneys,
   slugOf,
@@ -233,5 +234,108 @@ describe('slugOf', () => {
   it('lowercases, joins words with single hyphens and trims hyphens from both ends', () => {
     expect(slugOf(' --Odd Name!-- ')).toBe('odd-name')
     expect(slugOf('design-release-2.1')).toBe('design-release-2-1')
+  })
+})
+
+describe('the comparison plan', () => {
+  const pair = {
+    id: 'notification',
+    walks: [
+      {
+        name: 'Standard walk',
+        liftedStart: '/lifted/start',
+        convertedStart: '/converted/start',
+        answers: { 'import-reason': 'internal-market' }
+      },
+      {
+        name: 'Postcode lookup',
+        liftedStart: '/lifted/find-address',
+        convertedStart: '/converted/find-address',
+        answers: { 'address-type': 'business' },
+        postcodes: ['SW1A 2AA', 'BT1 1AA']
+      }
+    ]
+  }
+
+  it('gives one story for a walk and one for each postcode of a walk, in order', () => {
+    const [journey] = buildComparisonPlan([pair])
+
+    expect(journey.id).toBe('notification')
+    expect(journey.stories.map(({ slug }) => slug)).toEqual([
+      'standard-walk',
+      'postcode-lookup-postcode-sw1a-2aa',
+      'postcode-lookup-postcode-bt1-1aa'
+    ])
+  })
+
+  it('gives both sides their start paths and the same answers', () => {
+    const [journey] = buildComparisonPlan([pair])
+
+    expect(journey.stories[0]).toMatchObject({
+      kind: 'comparison',
+      walk: 'Standard walk',
+      postcode: null,
+      lifted: { start: '/lifted/start' },
+      converted: { start: '/converted/start' },
+      answers: { 'import-reason': 'internal-market' }
+    })
+  })
+
+  it('answers the postcode field with the walk postcode on both sides of each postcode story', () => {
+    const [journey] = buildComparisonPlan([pair])
+
+    expect(
+      journey.stories
+        .slice(1)
+        .map(({ postcode, answers }) => ({ postcode, answers }))
+    ).toEqual([
+      {
+        postcode: 'SW1A 2AA',
+        answers: { 'address-type': 'business', postcode: 'SW1A 2AA' }
+      },
+      {
+        postcode: 'BT1 1AA',
+        answers: { 'address-type': 'business', postcode: 'BT1 1AA' }
+      }
+    ])
+  })
+
+  it('answers the postcode under the field the walk names, and not under postcode', () => {
+    const [journey] = buildComparisonPlan([
+      {
+        id: 'notification',
+        walks: [
+          {
+            name: 'Importer lookup',
+            liftedStart: '/lifted/importer',
+            convertedStart: '/converted/importer',
+            postcodeField: 'importerPostcode',
+            postcodes: ['SW1A 1AA']
+          }
+        ]
+      }
+    ])
+
+    const [{ answers }] = journey.stories
+    expect(answers).toEqual({ importerPostcode: 'SW1A 1AA' })
+    expect(answers).not.toHaveProperty('postcode')
+  })
+
+  it('gives exactly one story with no postcode for a walk whose postcodes are an empty list', () => {
+    const [journey] = buildComparisonPlan([
+      {
+        id: 'notification',
+        walks: [
+          {
+            name: 'Standard walk',
+            liftedStart: '/lifted/start',
+            convertedStart: '/converted/start',
+            postcodes: []
+          }
+        ]
+      }
+    ])
+
+    expect(journey.stories.map(({ postcode }) => postcode)).toEqual([null])
   })
 })

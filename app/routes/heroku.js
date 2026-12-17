@@ -3702,11 +3702,17 @@ function renderRolesAndAddressesPage (req, res, locals = {}) {
     delete sessionData.consignmentAddressSuccessMessage
   }
 
+  // Experimental "address types added as you use them": hints end with a full stop
+  const addressSections = buildConsignmentAddressSections(sessionData)
+    .map((section) => (isInferredAddressTypesDesign(req, res) && typeof section.hint === 'string')
+      ? { ...section, hint: (INFERRED_ROLES_PAGE_HINTS[section.id] || section.hint).replace(/^This is (the|where) /, (match, word) => word === 'the' ? 'The ' : 'Where ').replace(/([^.])$/, '$1.') }
+      : section)
+
   return res.render('roles-and-addresses', {
     backLink: getJourneyBackLink(req, '/notification-hub'),
     fromTemplateReview,
     notificationReference: sessionData.notificationReference || PROTOTYPE_NOTIFICATION_REFERENCE,
-    addressSections: buildConsignmentAddressSections(sessionData),
+    addressSections,
     successMessage,
     data: sessionData,
     ...locals
@@ -4751,8 +4757,146 @@ function buildConsignmentAddressResults (searchQuery = '', sectionId = '', sessi
   }
 }
 
+// Experimental "address types added as you use them": the addresses this page
+// can offer are the address book's addresses of the same group (origin and
+// consignor, or destination, consignee and importer). Those not yet used for
+// this type appear only when they match a search.
+function getInferredConsignmentAddresses (section, sessionData) {
+  const sectionType = CONSIGNMENT_SECTION_ADDRESS_TYPE_MAP[section.id]
+  const group = getInferredAddressTypeGroup(sectionType)
+
+  if (!group) {
+    return []
+  }
+
+  return getAddressBookAddresses(sessionData)
+    .filter((address) => (address.types || []).some((type) => group.includes(type)))
+    .map((address) => {
+      const consignmentAddress = mapAddressBookEntryToConsignmentAddress(address)
+      const otherTypeLabels = (address.types || [])
+        .filter((type) => type !== sectionType)
+        .map((type) => addressBookData.typeLabels[type] || type)
+
+      return {
+        ...consignmentAddress,
+        hasSectionType: (address.types || []).includes(sectionType),
+        typeLabels: address.typeLabels || [],
+        otherTypeLabels
+      }
+    })
+}
+
+// The types this page's "Filter by type" offers: the types in its group
+function getInferredTypeFilterValues (section) {
+  return normaliseInferredAddressTypes(getInferredAddressTypeGroup(CONSIGNMENT_SECTION_ADDRESS_TYPE_MAP[section.id]) || [])
+}
+
+// The filter starts on the type of the page, for example Place of origin.
+// "all" shows every type in the group.
+function getInferredTypeFilter (section, value) {
+  const choice = String(value || '').trim()
+
+  if (choice === 'all' || getInferredTypeFilterValues(section).includes(choice)) {
+    return choice
+  }
+
+  return CONSIGNMENT_SECTION_ADDRESS_TYPE_MAP[section.id]
+}
+
+function buildInferredTypeFilterItems (section, typeFilter) {
+  return [{ value: 'all', text: 'All types', selected: typeFilter === 'all' }].concat(
+    getInferredTypeFilterValues(section).map((type) => ({
+      value: type,
+      text: addressBookData.typeLabels[type] || type,
+      selected: type === typeFilter
+    }))
+  )
+}
+
+function buildInferredConsignmentAddressResults (section, searchQuery, sessionData, typeFilter, addressBookBasePath) {
+  const addresses = getInferredConsignmentAddresses(section, sessionData)
+  const query = String(searchQuery || '').trim().toLowerCase()
+  const withSearchText = addresses.map((address) => ({
+    ...address,
+    typeValues: normaliseInferredAddressTypes(address.types || []),
+    searchText: `${formatConsignmentAddressForSearch(address)} ${address.typeLabels.join(' ')}`.toLowerCase(),
+    viewHref: buildAddressViewHref(address.id, section.path, addressBookBasePath || getAddressBookBasePathFromSession(sessionData))
+  }))
+  const inFilter = withSearchText.filter((address) => typeFilter === 'all' || address.typeValues.includes(typeFilter))
+  const visible = inFilter.filter((address) => !query || address.searchText.includes(query))
+
+  return {
+    addresses: withSearchText,
+    visibleCount: visible.length,
+    totalCount: inFilter.length,
+    visibleIds: visible.map((address) => address.id)
+  }
+}
+
+// Wording under the heading in the experimental version only: what the
+// address is, then what to do
+const INFERRED_SECTION_DEFINITIONS = {
+  'place-of-origin': {
+    animals: 'The place of origin is the address where the animals begin their journey to Great Britain.',
+    germinal: 'The place of origin is the address where the consignment begins its journey to Great Britain.'
+  },
+  'consignor-or-exporter': 'The consignor is the person or business sending the consignment.',
+  consignee: 'The consignee is the person or business receiving or buying the consignment.',
+  importer: 'The importer is usually the same as the consignee, but it can be a different person or business.',
+  'place-of-destination': {
+    animals: 'The place of destination is where the animals will be unloaded and accommodated for at least 48 hours. If a health certificate is required, it will show this address.',
+    germinal: 'The place of destination is where the consignment will be unloaded. If a health certificate is required, it will show this address.'
+  }
+}
+
+function getInferredIntroParagraphs (section, sessionData) {
+  const definition = INFERRED_SECTION_DEFINITIONS[section.id]
+
+  if (!definition) {
+    return null
+  }
+
+  const label = (getAddressBookAddressTypeLabel(CONSIGNMENT_SECTION_ADDRESS_TYPE_MAP[section.id] || '') || '').toLowerCase()
+  const article = /^[aeiou]/i.test(label) ? 'an' : 'a'
+  const text = typeof definition === 'string'
+    ? definition
+    : (getNotificationType(sessionData) === 'germinal-products' ? definition.germinal : definition.animals)
+
+  return [text, 'Choose from your address book or add a new address.']
+}
+
+// Headings in the experimental version, where they differ from Design release 2
+// (none at the moment: the plain headings, such as "Consignor", are used)
+const INFERRED_SECTION_HEADINGS = {}
+
+// The same, on the roles and addresses page
+const INFERRED_ROLES_PAGE_HINTS = {
+  'consignor-or-exporter': 'The person or business sending the consignment.',
+  consignee: 'The person or business receiving or buying the consignment.'
+}
+
+const INFERRED_SECTION_HINTS = {
+  'consignor-or-exporter': 'Choose a consignor or add a new one from your address book. The consignor is the person or business sending the consignment.'
+}
+
+// "consignor", or "consignee or importer": the other types in this page's group
+function getInferredOtherTypesText (section) {
+  const sectionType = CONSIGNMENT_SECTION_ADDRESS_TYPE_MAP[section.id]
+  const group = getInferredAddressTypeGroup(sectionType) || []
+  const labels = normaliseInferredAddressTypes(group)
+    .filter((type) => type !== sectionType)
+    .map((type) => (addressBookData.typeLabels[type] || type).toLowerCase())
+
+  return labels.length > 1
+    ? `${labels.slice(0, -1).join(', ')} or ${labels[labels.length - 1]}`
+    : (labels[0] || '')
+}
+
 function renderConsignmentAddressSelectPage (section, req, res, locals = {}) {
   const sessionData = req.session.data
+  const inferredAddressTypes = isInferredAddressTypesDesign(req, res)
+  const sectionTypeLabel = (getAddressBookAddressTypeLabel(CONSIGNMENT_SECTION_ADDRESS_TYPE_MAP[section.id] || '') || '').toLowerCase()
+  const inferredTypeFilter = inferredAddressTypes ? getInferredTypeFilter(section, req.query && req.query.type) : ''
   const searchQuery = locals.searchQuery != null ? locals.searchQuery : ''
   const successMessage = sessionData.consignmentAddressSuccessMessage || null
 
@@ -4767,14 +4911,26 @@ function renderConsignmentAddressSelectPage (section, req, res, locals = {}) {
     hubCancelHref: versionBasePath ? `${versionBasePath}/notification-hub` : '/notification-hub',
     notificationReference: sessionData.notificationReference || PROTOTYPE_NOTIFICATION_REFERENCE,
     sectionId: section.id,
-    heading: section.heading,
-    intro: getConsignmentAddressSectionHint(section, sessionData),
+    heading: (inferredAddressTypes && INFERRED_SECTION_HEADINGS[section.id]) || section.heading,
+    introParagraphs: inferredAddressTypes ? getInferredIntroParagraphs(section, sessionData) : null,
+    intro: inferredAddressTypes
+      // Experimental version: its own wording where set, and a full stop at the end
+      ? (INFERRED_SECTION_HINTS[section.id] || getConsignmentAddressSectionHint(section, sessionData).replace(/([^.])$/, '$1.'))
+      : getConsignmentAddressSectionHint(section, sessionData),
     introList: section.hintList || null,
     formAction: section.path,
     formFieldName: section.formFieldName,
     inputIdPrefix: section.inputIdPrefix,
     searchInputId: section.searchInputId,
-    addressResults: buildConsignmentAddressResults(searchQuery, section.id, sessionData, section.path),
+    addressResults: inferredAddressTypes
+      ? buildInferredConsignmentAddressResults(section, searchQuery, sessionData, inferredTypeFilter)
+      : buildConsignmentAddressResults(searchQuery, section.id, sessionData, section.path),
+    inferredAddressTypes,
+    inferredSectionTypeLabel: sectionTypeLabel,
+    inferredSectionTypeArticle: /^[aeiou]/i.test(sectionTypeLabel) ? 'an' : 'a',
+    inferredOtherTypesText: inferredAddressTypes ? getInferredOtherTypesText(section) : '',
+    inferredTypeFilter,
+    inferredTypeFilterItems: inferredAddressTypes ? buildInferredTypeFilterItems(section, inferredTypeFilter) : [],
     selectedAddressId: locals.selectedAddressId != null
       ? locals.selectedAddressId
       : sessionData[section.sessionAddressIdKey] || '',
@@ -4985,6 +5141,7 @@ function getAddAddressLookupStep (req, showAddressLookup, showManualAddress, loc
 
 function renderConsignmentAddAddressPage (section, req, res, locals = {}) {
   const sessionData = req.session.data
+  const inferredAddressTypes = isInferredAddressTypesDesign(req, res)
   const showAddressLookup = consignmentAddAddressUsesLookup(section.id)
   const manualAddress = locals.manualAddress || {
     nameOrOrganisation: '',
@@ -5049,7 +5206,8 @@ function renderConsignmentAddAddressPage (section, req, res, locals = {}) {
     selectedLookupAddressId: locals.selectedLookupAddressId != null
       ? locals.selectedLookupAddressId
       : '',
-    addressUseGroups: getConsignmentAddressUseGroupsForSection(section.id),
+    addressUseGroups: inferredAddressTypes ? [] : getConsignmentAddressUseGroupsForSection(section.id),
+    inferredAddressTypes,
     selectedAddressUses: locals.selectedAddressUses != null
       ? locals.selectedAddressUses
       : getDefaultConsignmentAddressUses(section.id),
@@ -5144,7 +5302,9 @@ function handleConsignmentAddAddressPost (section, req, res) {
     req.body,
     showAddressLookup ? { country: 'United Kingdom' } : {}
   )
-  const selectedAddressUses = parseConsignmentAddressUses(req.body.addressUses, section.id)
+  const selectedAddressUses = isInferredAddressTypesDesign(req, res)
+    ? []
+    : parseConsignmentAddressUses(req.body.addressUses, section.id)
 
   setAddressBookConsignmentReturn(req.session.data, section.id)
 
@@ -5233,7 +5393,20 @@ function handleConsignmentAddressSelectPost (req, res) {
 
   const addressId = (req.body[section.formFieldName] || '').trim()
   const searchQuery = (req.body.search || '').trim()
-  const address = getConsignmentAddressById(addressId, section.id, req.session.data)
+  const inferredAddressTypes = isInferredAddressTypesDesign(req, res)
+  const address = inferredAddressTypes
+    ? getInferredConsignmentAddresses(section, req.session.data).find((item) => item.id === addressId)
+    : getConsignmentAddressById(addressId, section.id, req.session.data)
+
+  if (inferredAddressTypes && address && !address.hasSectionType) {
+    const sectionType = CONSIGNMENT_SECTION_ADDRESS_TYPE_MAP[section.id]
+    const tags = req.session.data.inferredAddressTypeTags || {}
+    const label = (getAddressBookAddressTypeLabel(sectionType) || '').toLowerCase()
+
+    tags[address.id] = [...new Set([...(tags[address.id] || []), sectionType])]
+    req.session.data.inferredAddressTypeTags = tags
+    req.session.data.consignmentAddressSuccessMessage = `${address.name} can now also be used as ${/^[aeiou]/i.test(label) ? 'an' : 'a'} ${label} in your address book`
+  }
 
   if (!address) {
     req.session.data.errorList = null
@@ -11197,6 +11370,76 @@ function buildAddressBookAddressTypeSelectItems (selectedValue) {
 }
 
 function getAddressBookAddresses (sessionData = {}) {
+  const addresses = getAddressBookAddressesBeforeInferredTypes(sessionData)
+
+  return sessionData.inferredAddressTypes
+    ? applyInferredAddressTypes(addresses, sessionData)
+    : addresses
+}
+
+const INFERRED_ADDRESS_TYPE_GROUPS = [
+  ['place-of-origin', 'consignor', 'consignor-or-exporter', 'exporter'],
+  ['place-of-destination', 'consignee', 'importer']
+]
+
+function getInferredAddressTypeGroup (type) {
+  return INFERRED_ADDRESS_TYPE_GROUPS.find((group) => group.includes(type)) || null
+}
+
+function normaliseInferredAddressTypes (types) {
+  // "Consignor or exporter" and "Exporter" are the consignor type
+  return [...new Set(types.map((type) => (type === 'consignor-or-exporter' || type === 'exporter') ? 'consignor' : type))]
+}
+
+// Experimental "address types added as you use them": the example data holds
+// the same name and address once per use. Show each as one entry with all of
+// its types, then add any types it has been given by being chosen in the journey.
+function applyInferredAddressTypes (addresses, sessionData) {
+  const tags = sessionData.inferredAddressTypeTags || {}
+  const merged = []
+  const byKey = {}
+
+  addresses.forEach((address) => {
+    const group = getInferredAddressTypeGroup((address.types || [])[0])
+    const lines = Array.isArray(address.addressLines) && address.addressLines.length
+      ? address.addressLines.join(',')
+      : (address.address || '')
+    const key = group
+      ? [group[0], address.name, lines, address.country].map((part) => String(part || '').trim().toLowerCase()).join('|')
+      : null
+
+    if (key && byKey[key]) {
+      byKey[key].types = [...byKey[key].types, ...(address.types || [])]
+      return
+    }
+
+    const copy = { ...address, types: [...(address.types || [])] }
+
+    if (key) {
+      byKey[key] = copy
+    }
+
+    merged.push(copy)
+  })
+
+  return merged.map((address) => {
+    const types = normaliseInferredAddressTypes([...address.types, ...(tags[address.id] || [])])
+    const typeLabels = types.map((type) => addressBookData.typeLabels[type] || type)
+
+    return {
+      ...address,
+      type: types[0],
+      types,
+      typeLabels,
+      typeLabel: typeLabels.join(', '),
+      category: addressBookData.getAddressCategoryId(types[0]),
+      categoryIds: addressBookData.getAddressCategoryIds({ types, type: types[0] }),
+      searchText: `${address.searchText || ''} ${typeLabels.join(' ')}`.toLowerCase()
+    }
+  })
+}
+
+function getAddressBookAddressesBeforeInferredTypes (sessionData = {}) {
   const deletedIds = new Set(sessionData.addressBookDeletedAddressIds || [])
   const updatedEntries = sessionData.addressBookUpdatedEntries || {}
 
@@ -12019,7 +12262,45 @@ const ADDRESS_BOOK_DESIGN_COOKIE = 'address-book-design'
 const ADDRESS_BOOK_EXPERIMENTAL_DESIGNS = ['combined', 'transporters-tab']
 const ADDRESS_BOOK_COMBINED_PAGE_SIZE = 10
 
+// Experimental: address types added as you use them. In the Design release 2
+// journey, a new address takes its type from the page it was added on, and
+// choosing an address on another type's page adds that type to it.
+// ?address-types=inferred turns it on and ?address-types=original turns it off.
+const ADDRESS_TYPES_DESIGN_COOKIE = 'address-types-design'
+
+function isInferredAddressTypesDesign (req, res) {
+  const inVersion = Boolean(res && res.locals && res.locals.journeyBasePath === TRANSPORTER_TYPE_FLOW_BASE)
+  let on = false
+
+  if (inVersion) {
+    const choice = String((req.query && req.query['address-types']) || '').trim().toLowerCase()
+    const cookieOptions = { path: TRANSPORTER_TYPE_FLOW_BASE, sameSite: 'lax' }
+
+    if (choice === 'inferred') {
+      res.cookie(ADDRESS_TYPES_DESIGN_COOKIE, 'inferred', cookieOptions)
+      on = true
+    } else if (choice === 'original') {
+      res.clearCookie(ADDRESS_TYPES_DESIGN_COOKIE, { path: TRANSPORTER_TYPE_FLOW_BASE })
+    } else {
+      on = readCookie(req, ADDRESS_TYPES_DESIGN_COOKIE) === 'inferred'
+    }
+  }
+
+  // getAddressBookAddresses only has the session, so the choice is noted there
+  if (req.session && req.session.data) {
+    req.session.data.inferredAddressTypes = on
+  }
+
+  if (res && res.locals) {
+    res.locals.inferredAddressTypes = on
+  }
+
+  return on
+}
+
 function getAddressBookDesign (req, res) {
+  isInferredAddressTypesDesign(req, res)
+
   if (!res || !res.locals || res.locals.journeyBasePath !== TRANSPORTER_TYPE_FLOW_BASE) {
     return 'original'
   }
@@ -15253,6 +15534,8 @@ router.post('/address-book/:addressId/delete', (req, res) => {
 })
 
 router.get('/address-book/:addressId', (req, res) => {
+  isInferredAddressTypesDesign(req, res)
+
   return renderAddressBookViewPage(req, res)
 })
 

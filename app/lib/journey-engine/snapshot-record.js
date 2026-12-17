@@ -462,6 +462,8 @@ function journeyListBackedFields(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
 
 module.exports = {
   SNAPSHOTS_DIR,
+  isPlainName,
+  pictureFileIn,
   journeyListBackedFields,
   journeyNotBuiltYet,
   journeySource,

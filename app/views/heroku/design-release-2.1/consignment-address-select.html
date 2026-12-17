@@ -5,6 +5,7 @@
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
 {% set pageName = heading %}
@@ -25,17 +26,27 @@
 
 {% block content %}
 <div class="govuk-grid-row">
-  <div class="govuk-grid-column-full app-consignment-address-select-page app-consignment-address-select-page--dr21">
+  <div class="govuk-grid-column-full app-consignment-address-select-page app-consignment-address-select-page--dr21{% if inferredAddressTypes %} app-consignment-address-select-page--heading-l{% endif %}">
 
     {% include "heroku/partials/notification-status.html" %}
 
     {% if successMessage %}
+      {% if inferredAddressTypes %}
+        {# Experimental: a title that says what changed, and the message as the banner's heading #}
+        {{ govukNotificationBanner({
+          type: "success",
+          titleText: "Address book updated",
+          html: '<p class="govuk-notification-banner__heading">' + (successMessage | escape) + '</p>',
+          classes: "app-consignment-address-select-page__success-banner"
+        }) }}
+      {% else %}
       {{ govukNotificationBanner({
         type: "success",
         titleText: "Success",
         text: successMessage,
         classes: "app-consignment-address-select-page__success-banner"
       }) }}
+      {% endif %}
     {% endif %}
 
     <div class="app-consignment-address-select-page__title-row">
@@ -51,9 +62,14 @@
       }) }}
     </div>
 
-    <p class="app-consignment-address-select-page__intro">
+    {% if introParagraphs %}
+      <p class="govuk-body govuk-!-width-two-thirds">{{ introParagraphs[0] }}</p>
+      <p class="govuk-body govuk-!-width-two-thirds">{{ introParagraphs[1] }}{% if inferredOtherTypesText %} If you choose {{ "an" if inferredOtherTypesText[0] in "aeiou" else "a" }} {{ inferredOtherTypesText }} address, it will also be saved as {{ inferredSectionTypeArticle }} {{ inferredSectionTypeLabel }} in your address book.{% endif %}</p>
+    {% else %}
+    <p class="app-consignment-address-select-page__intro{% if inferredAddressTypes %} govuk-!-width-two-thirds{% endif %}">
       {{ intro }}
     </p>
+    {% endif %}
     {% if sectionId == "place-of-destination" %}
       {{ govukWarningText({
         text: "Providing a false address is an act of fraud",
@@ -67,6 +83,8 @@
         {% endfor %}
       </ul>
     {% endif %}
+
+
 
     <form method="post" action="{{ formAction }}" novalidate class="app-consignment-address-select-form">
 
@@ -83,7 +101,7 @@
         }) }}
       {% endif %}
 
-      <div class="app-consignment-address-select-page__search" data-module="app-consignment-address-search">
+      <div class="app-consignment-address-select-page__search" data-module="app-consignment-address-search"{% if inferredAddressTypes %} data-applied-type="{{ inferredTypeFilter }}"{% endif %}>
         <label class="govuk-label app-eu-heading-m app-consignment-address-select-page__search-label" for="{{ searchInputId }}">
           Search address book
         </label>
@@ -105,6 +123,32 @@
           </button>
         </div>
       </div>
+
+      {% if inferredAddressTypes %}
+        {# Experimental: filter by type. It starts on this page's type and
+           takes effect when "Apply filter" is pressed. #}
+        <div class="app-consignment-address-select-page__type-filter">
+          {{ govukSelect({
+            id: "address-type-filter",
+            name: "type",
+            label: {
+              text: "Filter by type",
+              classes: "govuk-!-font-weight-bold"
+            },
+            items: inferredTypeFilterItems
+          }) }}
+          {{ govukButton({
+            text: "Apply filter",
+            classes: "govuk-button--secondary",
+            preventDoubleClick: true,
+            attributes: {
+              formmethod: "get",
+              formaction: formAction,
+              formnovalidate: "formnovalidate"
+            }
+          }) }}
+        </div>
+      {% endif %}
 
       <div class="app-consignment-address-select-page__results">
         <h2 class="app-consignment-address-select-page__results-heading">Select an address</h2>
@@ -132,6 +176,9 @@
                 <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">Name</th>
                 <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">Address</th>
                 <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">Country</th>
+                {% if inferredAddressTypes %}
+                  <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">Type</th>
+                {% endif %}
                 <th scope="col" class="govuk-table__header app-consignment-address-select-table__header app-consignment-address-select-table__header--action">
                   <span class="govuk-visually-hidden">Action</span>
                 </th>
@@ -139,7 +186,7 @@
             </thead>
             <tbody class="govuk-table__body" data-address-results>
               {% for address in addressResults.addresses %}
-                <tr class="govuk-table__row app-consignment-address-select-table__row" data-address-row data-search-text="{{ address.searchText }}">
+                <tr class="govuk-table__row app-consignment-address-select-table__row" data-address-row data-search-text="{{ address.searchText }}"{% if inferredAddressTypes %} data-types="{{ address.typeValues | join(' ') }}"{% endif %}{% if inferredAddressTypes and not (address.id in addressResults.visibleIds) %} hidden{% endif %}>
                   <td class="govuk-table__cell app-consignment-address-select-table__cell app-consignment-address-select-table__cell--select">
                     <div class="govuk-radios app-consignment-address-select-table__radio">
                       <div class="govuk-radios__item">
@@ -164,6 +211,9 @@
                     {% endfor %}
                   </td>
                   <td class="govuk-table__cell app-consignment-address-select-table__cell">{{ address.country }}</td>
+                  {% if inferredAddressTypes %}
+                    <td class="govuk-table__cell app-consignment-address-select-table__cell">{{ address.typeLabels | join(", ") }}</td>
+                  {% endif %}
                   <td class="govuk-table__cell app-consignment-address-select-table__cell app-consignment-address-select-table__cell--action">
                     <a class="govuk-link" href="{{ address.viewHref }}">View</a>
                   </td>

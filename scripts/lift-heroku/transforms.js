@@ -174,6 +174,31 @@ const vendorAutocomplete = (text) =>
 const importGovukFrontendBase = (text) =>
   `@import "node_modules/govuk-frontend/dist/govuk/base";\n${text}`
 
+const EXPERIMENT_COMMENT_BLOCK =
+  /^\/\/ Experimental "address types added as you use them":.*\n(?:\/\/.*\n)*/gm
+
+const dropExperimentCommentsFromSass = (text, file) => {
+  const blocks = text.match(EXPERIMENT_COMMENT_BLOCK)
+  if (!blocks) {
+    throw new MissingAnchor(
+      'drop-experiment-comments',
+      file,
+      '"address types added as you use them" comment'
+    )
+  }
+  return [...new Set(blocks)].reduce(
+    (current, block) =>
+      replaceEvery({
+        transform: 'drop-experiment-comments',
+        file,
+        text: current,
+        anchor: block,
+        replacement: ''
+      }),
+    text
+  )
+}
+
 const refuseCdn = (text, file) => {
   const found = text.match(CDN_PATTERN)
   if (found) {
@@ -220,7 +245,7 @@ const textTransformsFor = ({ kind, from }) => {
     ]
   }
   if (kind === 'sass') {
-    return [importGovukFrontendBase]
+    return [dropExperimentCommentsFromSass, importGovukFrontendBase]
   }
   return []
 }

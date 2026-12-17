@@ -4,9 +4,28 @@ const {
   PAGE_CAP,
   PageCapReached,
   WalkFailure,
+  captureName,
   countPage,
+  parseCaptureName,
   runWalk
 } = require('./steps')
+
+describe('the name of a capture', () => {
+  it('reads back the side, number, kind and path it was written with', () => {
+    const capture = {
+      side: 'converted',
+      number: '03',
+      kind: 'picture',
+      pathname: '/address/select page'
+    }
+
+    expect(parseCaptureName(captureName(capture))).toEqual(capture)
+  })
+
+  it('reads no capture from a name that is not one', () => {
+    expect(parseCaptureName('03 Address')).toBeNull()
+  })
+})
 
 const newWalk = () => ({
   count: 0,

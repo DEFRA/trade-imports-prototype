@@ -7,6 +7,7 @@ const { trackTempDirs } = require('../../test-support/content-folder')
 const { FIDELITY_FILE } = require('../lift-heroku/fidelity')
 const {
   citeHerokuWalk,
+  playwrightEnv,
   removeOutputsOfThisRun,
   serverFor,
   walkthrough
@@ -182,5 +183,55 @@ describe('the Heroku walk cited in the fidelity table', () => {
     expect(outsideWalkthroughMarkers(after)).toBe(
       outsideWalkthroughMarkers(before)
     )
+  })
+})
+
+describe('npm run walkthrough -- --compare', () => {
+  const recordFileHolding = (record) => {
+    const file = path.join(tempDir('record'), 'conversion-check.json')
+    fs.writeFileSync(file, JSON.stringify(record))
+    return file
+  }
+
+  it('says there is nothing to compare and exits 0 without walking when the record has no pairs', async () => {
+    const recordFile = recordFileHolding({ pairs: [], decisions: [] })
+
+    const { status, lines } = await quietly(() =>
+      walkthrough(['--compare'], { recordFile })
+    )
+
+    expect({ status, lines }).toEqual({
+      status: 0,
+      lines: [
+        'The conversion-check record has no pairs, so there is nothing to compare.'
+      ]
+    })
+  })
+
+  it('refuses a pair with no walks, naming it, and exits 1 without walking', async () => {
+    const recordFile = recordFileHolding({
+      pairs: [{ id: 'notification', walks: [] }],
+      decisions: []
+    })
+
+    const { status, lines } = await quietly(() =>
+      walkthrough(['--compare'], { recordFile })
+    )
+
+    expect({ status, lines }).toEqual({
+      status: 1,
+      lines: ['Pair "notification" has no walks.']
+    })
+  })
+
+  it('tells the walkthrough spec it is comparing, and tells it nothing otherwise', () => {
+    const server = { port: 3999 }
+
+    expect([
+      playwrightEnv({ journeys: [], compare: true, server })
+        .WALKTHROUGH_COMPARE,
+      playwrightEnv({ journeys: [], compare: false, server })
+        .WALKTHROUGH_COMPARE
+    ]).toEqual(['yes', ''])
   })
 })

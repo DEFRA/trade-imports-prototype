@@ -29,6 +29,7 @@ Import notification service
   serviceUpdates: "9 December 2026",
   addressBookWithoutTabs: "9 December 2026",
   addressBookTransportersTab: "9 December 2026",
+  addressTypesAsYouUseThem: "15 December 2026",
   transporterRedesign: "7 December 2026",
   crossJourneyDashboard: "9 December 2026",
   round1LiveAnimals: "17 November 2026",
@@ -58,7 +59,7 @@ Import notification service
         {
           title: { text: "Design release 2" },
           hint: { html: versionHint("The current design for live animals and germinal products, with a dashboard, templates and an address book.", lastUpdated.designRelease2) },
-          href: "/design-release-2.1?transporter-design=original&address-book-design=original",
+          href: "/design-release-2.1?transporter-design=original&address-book-design=original&address-types=original",
           status: inDesignStatus
         }
       ]
@@ -151,13 +152,19 @@ Import notification service
         {
           title: { text: "Address book without tabs" },
           hint: { html: versionHint("Design release 2's address book as one list instead of four tabs, with a column for the type of each address and a column for the approval number.", lastUpdated.addressBookWithoutTabs) },
-          href: "/design-release-2.1/address-book?address-book-design=combined",
+          href: "/design-release-2.1/address-book?address-book-design=combined&address-types=original",
           status: experimentalStatus
         },
         {
           title: { text: "Address book with a transporters tab" },
           hint: { html: versionHint("The address book without tabs, but with transporters in a tab of their own. Two tabs: Addresses and Transporters.", lastUpdated.addressBookTransportersTab) },
-          href: "/design-release-2.1/address-book?address-book-design=transporters-tab",
+          href: "/design-release-2.1/address-book?address-book-design=transporters-tab&address-types=original",
+          status: experimentalStatus
+        },
+        {
+          title: { text: "Address types added as you use them" },
+          hint: { html: versionHint("Design release 2 where a new address added in a notification takes its type from the page it was added on, with no checkboxes. Choosing an address on another type's page, for example a consignor as the place of origin, adds that type to it in the address book.", lastUpdated.addressTypesAsYouUseThem) },
+          href: "/design-release-2.1?transporter-design=original&address-book-design=original&address-types=inferred",
           status: experimentalStatus
         },
         {

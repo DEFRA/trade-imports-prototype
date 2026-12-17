@@ -1,6 +1,6 @@
 # Heroku lift: fidelity table
 
-The Heroku prototype (`defra-design/GB-notification-service`) runs in this prototype as one hand-coded journey. `npm run lift:heroku` copies it, and `heroku.json` records the Heroku commit it copied.
+The Heroku prototype (`defra-design/GB-notification-service`) runs in this prototype as one hand-coded journey. `npm run lift:heroku` copies it in, and `heroku.json` records the Heroku commit it copies. That commit is the one every converted journey comes from,.
 
 The tables between the `lift:` markers are written by the lift, and the one between the `walkthrough:` markers by `npm run walkthrough`. Do not edit them by hand.
 
@@ -109,6 +109,9 @@ A content journey that converts a Heroku version wins a clash on the paths it an
 | Path                                                      | Also answered by                          | Who wins            |
 | --------------------------------------------------------- | ----------------------------------------- | ------------------- |
 | `/`                                                       | a prototype page                          | the prototype       |
+| `/high-risk-plants`                                       | the content journey at /high-risk-plants  | Heroku              |
+| `/live-animals`                                           | the content journey at /live-animals      | Heroku              |
+| `/germinal-products`                                      | the content journey at /germinal-products | Heroku              |
 | `/entry/{*splat}`                                         | the content journey at /entry             | Heroku              |
 | `/entry/create-notification`                              | the content journey at /entry             | Heroku              |
 | `/entry/notification-type`                                | the content journey at /entry             | Heroku              |
@@ -311,9 +314,6 @@ A content journey that converts a Heroku version wins a clash on the paths it an
 | `/cross-journey/mark-service-update-unread`               | the content journey at /cross-journey     | Heroku              |
 | `/cross-journey/upload-documents/virus-check/:documentId` | the content journey at /cross-journey     | Heroku              |
 | `/cross-journey/intro/sign-in`                            | the content journey at /cross-journey     | Heroku              |
-| `/high-risk-plants`                                       | the content journey at /high-risk-plants  | Heroku              |
-| `/germinal-products`                                      | the content journey at /germinal-products | Heroku              |
-| `/live-animals`                                           | the content journey at /live-animals      | Heroku              |
 
 <!-- lift:clashes:end -->
 
@@ -413,12 +413,30 @@ How the two journeys split the behaviour:
 
 ## Lifting again
 
+Heroku is frozen at the commit `heroku.json` records. The lift is not run again to follow Heroku. It is re-run only from a clone checked out at the recorded commit, to bring back a lifted original that a conversion is checked against.
+
 ```bash
-npm run lift:heroku -- --dry-run
-npm run lift:heroku
-npm run lift:heroku -- --heroku <path to a Heroku clone> --latest <version>
+npm run lift:heroku -- --heroku <path to a Heroku clone at the commit heroku.json records> --dry-run
+npm run lift:heroku -- --heroku <path to a Heroku clone at the commit heroku.json records>
 ```
 
-`--heroku` lifts from a clone you already have. `--latest` names the version designers work in, and a first lift needs it: a later lift keeps the one `heroku.json` records. A later lift also keeps each version's `demoStartPaths` entry, and drops the entry of a version Heroku no longer has.
+`--heroku` reads the given clone. `--latest` names the version designers work in. The lift keeps the `latest` and each version's `demoStartPaths` that `heroku.json` records.
 
-The lift clones Heroku's `main`, copies every lifted path that is not a converted page, removes a lifted file Heroku has deleted, and records the new commit. It never writes a page listed under `converted` in `heroku.json`, and removes one it finds on disk. Whoever lifts sets the Heroku card's `lastUpdated` in `app/config/shared/journeys.yaml` to the date of the recorded commit. It adds a row above for each converted page Heroku changed since the recorded commit. A transform whose anchor is missing stops the lift and names itself and the file.
+The lift copies every lifted path that is not a converted page. It never writes a page listed under `converted` in `heroku.json`, and removes one it finds on disk. It never moves `commit` in `heroku.json` past the recorded commit. Whoever lifts sets the Heroku card's `lastUpdated` in `app/config/shared/journeys.yaml` to the date of the recorded commit. A transform whose anchor is missing stops the lift and names itself and the file.
+
+## How a conversion is checked
+
+`npm run walkthrough -- --compare` walks each lifted Heroku version and its converted journey with the same answers and compares every page they reach.
+
+`conversion-check.json` at the repo root holds:
+
+- `pairs`, set by hand by the row that converts a journey. A pair has an `id` and `walks`. A walk has a `name`, a `liftedStart` and a `convertedStart` path, the `answers` given on both sides keyed by field name, and optionally `postcodes`. A walk with postcodes is walked once for each postcode, with that postcode as the answer to its `postcodeField` (default `postcode`) on both sides.
+- `decisions`, written only by the wall.
+
+The lifted version has to be served whole at its own base path, so a conversion takes a base path of its own. Sign-in to dashboard and Cross-journey dashboard share their lifted base paths, so they register no pair until the rows that redo them move each onto a base path of its own and lift again from a clone at the recorded commit.
+
+Pages are paired by the order the two walks reach them. A page passes when the text of `#main-content`, with whitespace collapsed, is identical and its full-page PNG differs by less than 1% of its pixels. Pictures of different sizes are compared on the larger canvas, and the area one lacks counts as differing. A page one side did not reach is missing, which fails.
+
+The run writes its result and the pictures of each failing page to `.walkthroughs/conversion-check/`. The wall at `/tools/conversion-check` is offered where the handoff marks are, which is locally and never on the hosted prototype. It lists each failing page with the lifted, converted and difference pictures and both texts, and a person accepts or sends it back. A kept decision applies to a later failure of the same page while both texts are unchanged and the difference has not grown by more than 1%. Otherwise the page is undecided again.
+
+The command exits 0 only when every compared page passed or was accepted. With no pairs it says so and exits 0.

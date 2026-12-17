@@ -10,6 +10,10 @@ const {
   journeyScenarios
 } = require('../../app/lib/journey-engine')
 
+const {
+  readConversionRecord
+} = require('../../app/lib/heroku/conversion-check')
+
 const HEROKU_RECORD = path.join(__dirname, '..', '..', 'heroku.json')
 const HEROKU_JOURNEY_ID = 'heroku'
 const STANDARD_STORY_NAME = 'Standard walk through'
@@ -134,6 +138,31 @@ const readHandoffPlan = ({ journeyId, date }) =>
     frozen: loadFrozenJourney(journeyId, date)
   })
 
+const comparisonStoriesOf = (walk) => {
+  const postcodeField = walk.postcodeField ?? 'postcode'
+  return (walk.postcodes?.length ? walk.postcodes : [null]).map((postcode) => ({
+    kind: 'comparison',
+    name: postcode ? `${walk.name}, postcode ${postcode}` : walk.name,
+    walk: walk.name,
+    postcode,
+    lifted: { start: walk.liftedStart },
+    converted: { start: walk.convertedStart },
+    answers: postcode
+      ? { ...walk.answers, [postcodeField]: postcode }
+      : (walk.answers ?? {})
+  }))
+}
+
+const buildComparisonPlan = (pairs) =>
+  pairs.map((pair) => ({
+    id: pair.id,
+    title: pair.title ?? pair.id,
+    stories: withUniqueSlugs(pair.walks.flatMap(comparisonStoriesOf))
+  }))
+
+const readComparisonPlan = () =>
+  buildComparisonPlan(readConversionRecord().pairs)
+
 const unknownJourneys = (plan, only) =>
   only.filter((id) => !plan.some((journey) => journey.id === id))
 
@@ -200,6 +229,8 @@ module.exports = {
   buildPlan,
   buildHandoffPlan,
   readHandoffPlan,
+  buildComparisonPlan,
+  readComparisonPlan,
   unknownJourneys,
   readContentJourneys,
   readPlan,

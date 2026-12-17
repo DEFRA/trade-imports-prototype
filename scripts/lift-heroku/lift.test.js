@@ -218,6 +218,48 @@ describe('lift:heroku', () => {
     )
   })
 
+  it('drops each experiment comment block from the Sass and keeps the rule below it', () => {
+    const text = [
+      '.before { margin: 0; }',
+      '',
+      '// Experimental "address types added as you use them": filter by type',
+      '// on the address pages',
+      '.filter { display: flex; }',
+      '',
+      '// An ordinary comment',
+      '// Experimental "address types added as you use them": the heading',
+      '.heading { font-size: 18px; }',
+      ''
+    ].join('\n')
+
+    expect(
+      transformText({ text, kind: 'sass', from: 'app/assets/sass/x.scss' })
+    ).toBe(
+      [
+        '@import "node_modules/govuk-frontend/dist/govuk/base";',
+        '.before { margin: 0; }',
+        '',
+        '.filter { display: flex; }',
+        '',
+        '// An ordinary comment',
+        '.heading { font-size: 18px; }',
+        ''
+      ].join('\n')
+    )
+  })
+
+  it('stops, naming the transform and the file, when the Sass holds no experiment comment', () => {
+    expect(() =>
+      transformText({
+        text: '.step { color: red; }\n',
+        kind: 'sass',
+        from: 'app/assets/sass/x.scss'
+      })
+    ).toThrow(
+      'Transform drop-experiment-comments found no "address types added as you use them" comment in app/assets/sass/x.scss'
+    )
+  })
+
   it('stops, naming the transform and the file, when an anchor is missing', () => {
     commitFiles(herokuDir, { 'app/routes.js': 'const router = {}\n' })
 

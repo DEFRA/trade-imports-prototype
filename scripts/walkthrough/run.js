@@ -3,7 +3,14 @@ const fs = require('fs')
 const path = require('path')
 const { parseWalkthroughArgs, handoffOf, USAGE } = require('./options')
 const {
+  RECORD_FILE,
+  readConversionRecord,
+  recordProblems
+} = require('../../app/lib/heroku/conversion-check')
+const { finishComparison } = require('./comparison-run')
+const {
   HEROKU_JOURNEY_ID,
+  buildComparisonPlan,
   readHandoffPlan,
   readPlan,
   unknownJourneys
@@ -23,6 +30,7 @@ const { buildDemoModel } = require('./demo/model')
 const { renderDemoPage } = require('./demo/render')
 const { pickFreePort } = require('./port-probe')
 const {
+  CONVERSION_CHECK_DIR,
   WALKTHROUGHS_DIR,
   SITE_DIR
 } = require('../../app/lib/walkthroughs/site')
@@ -64,10 +72,11 @@ const journeysToWalk = (plan, only) =>
 
 const serverFor = async () => ({ port: await pickFreePort() })
 
-const playwrightEnv = ({ journeys, handoff, fast, server }) => ({
+const playwrightEnv = ({ journeys, handoff, compare, fast, server }) => ({
   ...process.env,
   WALKTHROUGH_ONLY: journeys.join(','),
   WALKTHROUGH_HANDOFF: handoff ?? '',
+  WALKTHROUGH_COMPARE: compare ? 'yes' : '',
   WALKTHROUGH_PACE: fast
     ? 'fast'
     : paceFromEnv(process.env.WALKTHROUGH_PACE).name,
@@ -231,11 +240,39 @@ const walkHandoff = async (options) => {
   return exitCodeOf(verdict)
 }
 
-const walkthrough = async (argv) => {
+const walkComparisons = async (options, recordFile) => {
+  const record = readConversionRecord(recordFile)
+  const recordProblemLines = recordProblems(record)
+  if (recordProblemLines.length > 0) {
+    console.info(recordProblemLines.join('\n'))
+    return 1
+  }
+  if (record.pairs.length === 0) {
+    console.info(
+      'The conversion-check record has no pairs, so there is nothing to compare.'
+    )
+    return 0
+  }
+  runPlaywright({
+    options,
+    plan: buildComparisonPlan(record.pairs),
+    server: await serverFor()
+  })
+  return finishComparison({
+    report: readReport(),
+    recordFile,
+    resultDir: CONVERSION_CHECK_DIR
+  })
+}
+
+const walkthrough = async (argv, { recordFile = RECORD_FILE } = {}) => {
   const { options, problems } = parseWalkthroughArgs(argv)
   if (options.help || problems.length > 0) {
     console.info(problems.concat(USAGE).join('\n'))
     return problems.length > 0 ? 1 : 0
+  }
+  if (options.compare) {
+    return walkComparisons(options, recordFile)
   }
   if (options.handoff) {
     return walkHandoff(options)

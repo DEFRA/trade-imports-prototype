@@ -10,6 +10,7 @@ describe('walkthrough options', () => {
         handoff: null,
         open: true,
         show: false,
+        compare: false,
         fast: false,
         ci: false,
         help: false
@@ -17,6 +18,34 @@ describe('walkthrough options', () => {
       problems: []
     })
   })
+
+  it('reads --compare as a fast walk that opens no demo page', () => {
+    const { options, problems } = parseWalkthroughArgs(['--compare'])
+
+    expect({
+      compare: options.compare,
+      fast: options.fast,
+      open: options.open,
+      problems
+    }).toEqual({ compare: true, fast: true, open: false, problems: [] })
+  })
+
+  it.each(['--handoff', '--journey', '--show'])(
+    'refuses --compare given with %s, naming that flag',
+    (flag) => {
+      const withValue = {
+        '--handoff': ['--handoff', 'handoff/apply-juggling-licence/2026-10-23'],
+        '--journey': ['--journey', 'heroku'],
+        '--show': ['--show']
+      }[flag]
+
+      const { problems } = parseWalkthroughArgs(['--compare', ...withValue])
+
+      expect(problems).toContain(
+        `--compare walks every pair in the conversion-check record, so it cannot go with ${flag}.`
+      )
+    }
+  )
 
   it('takes journey ids from repeated and comma separated values, once each', () => {
     const { options } = parseWalkthroughArgs([

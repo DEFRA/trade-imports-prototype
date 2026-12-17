@@ -114,12 +114,14 @@ where the two disagree, and lists the paths it left alone. It then records the n
 
 ## Lifting the Heroku prototype
 
-The Heroku prototype runs here as one hand-coded journey, opened from its card on the homepage at `/heroku`. `npm run lift:heroku` copies it from its repository, and [docs/heroku-lift.md](./docs/heroku-lift.md) says what differs from Heroku.
+The Heroku prototype runs here as one hand-coded journey, opened from its card on the homepage at `/heroku`. `npm run lift:heroku` copies it in from a clone at the commit `heroku.json` records (`-- --heroku <path>`). [docs/heroku-lift.md](./docs/heroku-lift.md) says what differs from Heroku.
 
 ```bash
-npm run lift:heroku -- --dry-run   # what would change
-npm run lift:heroku                # copy Heroku's main, and record its commit in heroku.json
+npm run lift:heroku -- --heroku <path to a clone at the recorded commit> --dry-run   # what would change
+npm run lift:heroku -- --heroku <path to a clone at the recorded commit>             # lift again
 ```
+
+Heroku is frozen at the commit `heroku.json` records. It is re-run only from a clone at the recorded commit, to bring back a lifted original a conversion is checked against. `npm run walkthrough -- --compare` walks each lifted version and its converted journey with the same answers and compares the text and picture of each page, and the wall at `/tools/conversion-check` is where a person accepts or sends back a page that fails.
 
 ## Credits
 
@@ -177,7 +179,7 @@ To view them in your command line run:
 npm run
 ```
 
-`lift:heroku` copies the Heroku prototype in, and `heroku-data:prepare` fetches Heroku's postcode files. `data:read-snapshot` reads one frontend tree's stub data and compiles its own styles for a snapshot; only tim's take runs it.
+`lift:heroku` copies the Heroku prototype in from a clone at the recorded commit and is not run to follow Heroku, `walkthrough -- --compare` checks a converted journey against its lifted version, and `heroku-data:prepare` fetches Heroku's postcode files. `data:read-snapshot` reads one frontend tree's stub data and compiles its own styles for a snapshot; only tim's take runs it.
 
 ## Updating dependencies
 

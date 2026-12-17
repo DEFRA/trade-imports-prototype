@@ -10440,3 +10440,50 @@ body.app-dr2-amend-modal-open {
 .app-address-book-combined__approval {
   overflow-wrap: anywhere;
 }
+
+.app-consignment-address-select-page__type-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 20px;
+  padding: 15px 20px;
+  background: #f3f2f1;
+
+  .govuk-form-group {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 0;
+  }
+
+  .govuk-label {
+    margin-bottom: 0;
+  }
+
+  .govuk-button {
+    margin-bottom: 0;
+  }
+}
+
+.app-consignment-address-select-page--dr21.app-consignment-address-select-page--heading-l {
+  .app-consignment-address-select-page__caption {
+    font-size: 18px;
+    line-height: 20px;
+
+    @media (min-width: 40.0625em) {
+      font-size: 24px;
+      line-height: 30px;
+    }
+  }
+
+  .app-consignment-address-select-page__heading {
+    font-size: 27px;
+    line-height: 30px;
+
+    @media (min-width: 40.0625em) {
+      font-size: 36px;
+      line-height: 40px;
+    }
+  }
+}
