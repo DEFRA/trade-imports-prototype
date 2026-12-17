@@ -917,7 +917,8 @@ function pageTitle(page) {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
-const previewAddressOf = (page) => `${page.path}?${PREVIEW_PARAM}=1`
+const previewAddressOf = (page, { embed = false } = {}) =>
+  `${page.path}?${PREVIEW_PARAM}=1${embed ? '&embed=1' : ''}`
 
 const sampleAddressOf = (page, sample) =>
   sample.live

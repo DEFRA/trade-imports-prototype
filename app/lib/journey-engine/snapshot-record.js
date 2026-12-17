@@ -4,8 +4,15 @@ const path = require('path')
 const SNAPSHOTS_DIR = path.join(__dirname, '../../../snapshots')
 const PICTURE_URL_PATTERN = '/snapshot-pictures/:journeyId/:fileName'
 
+const REPORT_PICTURE_URL_PATTERN =
+  '/snapshot-pictures/:journeyId/moves/:reportId/:fileName'
+
+const PLAIN_NAME = '[A-Za-z0-9][A-Za-z0-9_-]*'
+
+const isPlainName = (name) => new RegExp(`^${PLAIN_NAME}$`).test(name)
+
 const isPictureFileName = (fileName) =>
-  /^[A-Za-z0-9][A-Za-z0-9_-]*\.[A-Za-z0-9]+$/.test(fileName)
+  new RegExp(`^${PLAIN_NAME}\\.[A-Za-z0-9]+$`).test(fileName)
 
 /**
  * The file at a path the record gives from the prototype root, which holds
@@ -39,6 +46,8 @@ const snapshotJourneyIds = (snapshotsDir = SNAPSHOTS_DIR) =>
 
 const SHORT_COMMIT_LENGTH = 7
 
+const shortCommitOf = (commit) => commit.slice(0, SHORT_COMMIT_LENGTH)
+
 /**
  * Where the record says a journey was taken from: the frontend, the short and
  * full commit, and for a copy the journey it was copied from. Null for a
@@ -54,7 +63,7 @@ function journeySource(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
   return {
     frontend: record.source.frontend,
     commit: record.source.commit,
-    shortCommit: record.source.commit.slice(0, SHORT_COMMIT_LENGTH),
+    shortCommit: shortCommitOf(record.source.commit),
     copiedFrom: record.copiedFrom?.journey ?? null
   }
 }
@@ -78,15 +87,9 @@ function journeyNotBuiltYet(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
   return {
     workedOutAt,
     commit,
-    shortCommit: commit.slice(0, SHORT_COMMIT_LENGTH),
+    shortCommit: shortCommitOf(commit),
     items,
-    lastMove: lastMove
-      ? {
-          ...lastMove,
-          shortFrom: lastMove.from.slice(0, SHORT_COMMIT_LENGTH),
-          shortTo: lastMove.to.slice(0, SHORT_COMMIT_LENGTH)
-        }
-      : null
+    lastMove: lastMove ? { ...lastMove, ...movedCommitsOf(lastMove) } : null
   }
 }
 
@@ -153,12 +156,139 @@ function snapshotPictureFile({
   fileName,
   snapshotsDir = SNAPSHOTS_DIR
 }) {
-  const plainName = /^[A-Za-z0-9][A-Za-z0-9_-]*$/
-  if (!plainName.test(journeyId) || !isPictureFileName(fileName)) {
+  if (!isPlainName(journeyId) || !isPictureFileName(fileName)) {
     return null
   }
   const file = path.join(snapshotsDir, journeyId, 'pictures', fileName)
   return fs.existsSync(file) ? file : null
+}
+
+/**
+ * The address a picture kept in a move report is served at.
+ *
+ * @returns {string}
+ */
+function moveReportPictureUrl({ journeyId, reportId, fileName }) {
+  return REPORT_PICTURE_URL_PATTERN.replace(':journeyId', journeyId)
+    .replace(':reportId', reportId)
+    .replace(':fileName', fileName)
+}
+
+/**
+ * The picture file a request names under snapshots/<journey>/moves/<report>/.
+ * Null when the journey id, report id or file name is not a plain name, and
+ * when the file is not there.
+ *
+ * @returns {string | null}
+ */
+function moveReportPictureFile({
+  journeyId,
+  reportId,
+  fileName,
+  snapshotsDir = SNAPSHOTS_DIR
+}) {
+  if (
+    !isPlainName(journeyId) ||
+    !isPlainName(reportId) ||
+    !isPictureFileName(fileName)
+  ) {
+    return null
+  }
+  const file = path.join(
+    moveReportDirOf(snapshotsDir, journeyId, reportId),
+    fileName
+  )
+  return fs.existsSync(file) ? file : null
+}
+
+function moveReportDataOf(journeyId, reportId, snapshotsDir) {
+  if (!isPlainName(journeyId) || !isPlainName(reportId)) {
+    return null
+  }
+  const file = path.join(
+    moveReportDirOf(snapshotsDir, journeyId, reportId),
+    'report.json'
+  )
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null
+}
+
+function movedCommitsOf(report) {
+  return {
+    shortFrom: shortCommitOf(report.from),
+    shortTo: shortCommitOf(report.to)
+  }
+}
+
+const movesDirOf = (snapshotsDir, journeyId) =>
+  path.join(snapshotsDir, journeyId, 'moves')
+
+const moveReportDirOf = (snapshotsDir, journeyId, reportId) =>
+  path.join(movesDirOf(snapshotsDir, journeyId), reportId)
+
+/**
+ * The reports of the moves a journey has kept, the move made last first, by
+ * the time each report records and not by its id. Empty for a journey with no
+ * record and for one never moved.
+ *
+ * @returns {Array<{ id: string, from: string, to: string, shortFrom: string, shortTo: string, movedAt: string }>}
+ */
+function journeyMoveReports(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
+  const movesDir = movesDirOf(snapshotsDir, journeyId)
+  if (!readRecord(journeyId, snapshotsDir) || !fs.existsSync(movesDir)) {
+    return []
+  }
+  return fs
+    .readdirSync(movesDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => ({
+      id: entry.name,
+      report: moveReportDataOf(journeyId, entry.name, snapshotsDir)
+    }))
+    .filter(({ report }) => report)
+    .map(({ id, report }) => ({
+      id,
+      from: report.from,
+      to: report.to,
+      ...movedCommitsOf(report),
+      movedAt: report.movedAt
+    }))
+    .sort((first, second) => second.movedAt.localeCompare(first.movedAt))
+}
+
+function reportedPageOf(journeyId, reportId, entry) {
+  const pictureUrlOf = (fileName) =>
+    fileName ? moveReportPictureUrl({ journeyId, reportId, fileName }) : null
+  return {
+    ...entry,
+    oldPictureUrl: pictureUrlOf(entry.oldPicture),
+    newPictureUrl: pictureUrlOf(entry.newPicture)
+  }
+}
+
+/**
+ * One move report of a journey: when it moved, the commits, the counts, the
+ * clashes on journey.yaml and each reported page with its outcome, its
+ * clashes and the addresses of its old and new picture (null where it has
+ * none). Null for a journey with no record, a report id that is not a plain
+ * name and a report that is not there.
+ *
+ * @returns {object | null}
+ */
+function journeyMoveReport(journeyId, reportId, snapshotsDir = SNAPSHOTS_DIR) {
+  const report = readRecord(journeyId, snapshotsDir)
+    ? moveReportDataOf(journeyId, reportId, snapshotsDir)
+    : null
+  if (!report) {
+    return null
+  }
+  return {
+    id: reportId,
+    ...report,
+    ...movedCommitsOf(report),
+    pageEntries: report.pageEntries.map((entry) =>
+      reportedPageOf(journeyId, reportId, entry)
+    )
+  }
 }
 
 function pictureUrlOf(journeyId, fileName) {
@@ -278,5 +408,10 @@ module.exports = {
   pageStatusCells,
   snapshotPictureUrl,
   snapshotPictureFile,
-  PICTURE_URL_PATTERN
+  journeyMoveReport,
+  journeyMoveReports,
+  moveReportPictureFile,
+  moveReportPictureUrl,
+  PICTURE_URL_PATTERN,
+  REPORT_PICTURE_URL_PATTERN
 }

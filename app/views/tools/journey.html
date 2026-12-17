@@ -349,6 +349,7 @@
   {% if snapshotSource %}
   {% from "tools/includes/snapshot-source.html" import snapshotSourceText %}
   <p class="govuk-body" id="snapshot-source">{{ snapshotSourceText(snapshotSource) }}</p>
+  <p class="govuk-body"><a class="govuk-link" id="move-page-link" href="/tools/journeys/{{ journey.id }}/move">Moves of this journey</a></p>
   {% if canMarkHandoffs %}
   <form method="post" action="/tools/journeys/{{ journey.id }}/copy" novalidate class="govuk-!-margin-bottom-4">
     {{ govukInput({

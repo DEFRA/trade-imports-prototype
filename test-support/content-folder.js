@@ -191,6 +191,75 @@ function writeSnapshotRecord(
 }
 
 /**
+ * The data of a move report as tim writes it: the commits, when it moved, the
+ * counts, the clashes on journey.yaml and the reported pages.
+ */
+function moveReportData({
+  from = 'a'.repeat(40),
+  to = 'b'.repeat(40),
+  movedAt = '2026-12-16T12:00:00.000Z',
+  journeyClashes = [],
+  pageEntries = [],
+  pagesSummary = '0 took the new page, 0 stayed as you left them, 0 merged, 0 added, 0 removed, 0 unchanged.',
+  notBuiltYetSummary = '0 not built yet, 0 built, 0 built differently.'
+} = {}) {
+  return {
+    journey: 'plants',
+    from,
+    to,
+    movedAt,
+    pages: {
+      unchanged: 0,
+      takenNew: pageEntries.length,
+      keptDesigner: 0,
+      merged: 0,
+      added: 0,
+      removed: 0
+    },
+    pagesSummary,
+    list: { notBuiltYet: 0, built: 0, builtDifferently: 0 },
+    notBuiltYetSummary,
+    journeyClashes,
+    pageEntries
+  }
+}
+
+function reportedPage(
+  pageId,
+  { oldPicture = null, newPicture = null, clashes = [] } = {}
+) {
+  return {
+    pageId,
+    outcome: 'takenNew',
+    outcomeWords: 'Took the new page',
+    followedPageId: null,
+    clashes,
+    oldPicture,
+    newPicture
+  }
+}
+
+/**
+ * Writes a move report under `snapshotsDir/<journeyId>/moves/<reportId>/` as
+ * tim writes one, with the picture files given by name, and returns that
+ * folder.
+ */
+function writeMoveReport(
+  snapshotsDir,
+  journeyId,
+  reportId,
+  { report = moveReportData(), pictures = {} } = {}
+) {
+  const reportDir = path.join(snapshotsDir, journeyId, 'moves', reportId)
+  fs.mkdirSync(reportDir, { recursive: true })
+  fs.writeFileSync(path.join(reportDir, 'report.json'), JSON.stringify(report))
+  Object.entries(pictures).forEach(([fileName, bytes]) =>
+    fs.writeFileSync(path.join(reportDir, fileName), bytes)
+  )
+  return reportDir
+}
+
+/**
  * A snapshot record taken from a frontend's set at a time, written under the
  * snapshots folder as `writeSnapshotRecord` writes one.
  */
@@ -230,6 +299,9 @@ module.exports = {
   journeyAroundPage,
   loadJourneyAroundPage,
   writeSnapshotRecord,
+  moveReportData,
+  reportedPage,
+  writeMoveReport,
   writeTakenSnapshotRecord,
   writeSnapshotDataFile,
   removeLoadedJourneys,

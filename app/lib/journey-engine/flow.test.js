@@ -197,6 +197,12 @@ pages:
       expect(previewAddressOf(page)).toBe('/flow/question?preview=1')
     })
 
+    it('opens a page as an embedded preview when asked', () => {
+      expect(previewAddressOf(page, { embed: true })).toBe(
+        '/flow/question?preview=1&embed=1'
+      )
+    })
+
     it('opens a live sample at its scenario and any other sample as a preview with its variant', () => {
       expect(sampleAddressOf(page, { id: 'lived', live: true })).toBe(
         '/flow/question?_scenario=lived'

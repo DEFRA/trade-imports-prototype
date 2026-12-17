@@ -5,10 +5,18 @@ const {
   runTimPrototype
 } = require('../lib/snapshot-journeys/run-tim-prototype')
 const { canMarkHandoffs } = require('../lib/journey-engine')
+const { previewAddressOf } = require('../lib/journey-engine/flow')
 const {
+  loadJourneyForToolsPage
+} = require('../lib/load-journey-for-tools-page')
+const {
+  journeyMoveReport,
+  journeyMoveReports,
+  moveReportPictureFile,
   snapshotJourneyIds,
   snapshotPictureFile,
-  PICTURE_URL_PATTERN
+  PICTURE_URL_PATTERN,
+  REPORT_PICTURE_URL_PATTERN
 } = require('../lib/journey-engine/snapshot-record')
 
 const realJourneyIds = (frontends) =>
@@ -20,7 +28,8 @@ const createSnapshotToolsRouter = ({
   runTim = runTimPrototype,
   isOffered = canMarkHandoffs,
   journeyIds = realJourneyIds(realFrontends),
-  snapshotsDir
+  snapshotsDir,
+  contentDir
 } = {}) => {
   const router = govukPrototypeKit.requests.setupRouter()
   const readForm = requireFromKit('express').urlencoded({ extended: false })
@@ -30,6 +39,18 @@ const createSnapshotToolsRouter = ({
     if (!file) {
       console.warn(
         `Refused snapshot picture: journey ${req.params.journeyId}, file ${req.params.fileName}, not a plain name or not there`
+      )
+      res.status(404).type('text/plain').send('Not found')
+      return
+    }
+    res.sendFile(file)
+  })
+
+  router.get(REPORT_PICTURE_URL_PATTERN, (req, res) => {
+    const file = moveReportPictureFile({ ...req.params, snapshotsDir })
+    if (!file) {
+      console.warn(
+        `Refused move report picture: journey ${req.params.journeyId}, report ${req.params.reportId}, file ${req.params.fileName}, not a plain name or not there`
       )
       res.status(404).type('text/plain').send('Not found')
       return
@@ -81,12 +102,60 @@ const createSnapshotToolsRouter = ({
       )
       res.status(404).render('tools/journey-action', {
         journeyId: req.params.journey,
-        refusal: `${req.params.journey} has no record of a real source, so it cannot be copied or compared.`
+        refusal: `${req.params.journey} has no record of a real source.`
       })
       return
     }
     next()
   }
+
+  const designerPageAddressOf = (journey, pageId) => {
+    const page = journey.byId.get(pageId)
+    return page ? previewAddressOf(page, { embed: true }) : null
+  }
+
+  const showMovePage = (req, res) => {
+    const journeyId = req.params.journey
+    const journey = loadJourneyForToolsPage(req, res, { contentDir })
+    if (!journey) {
+      return
+    }
+    const reports = journeyMoveReports(journeyId, snapshotsDir)
+    const reportId = req.params.report ?? reports[0]?.id
+    const report = reportId
+      ? journeyMoveReport(journeyId, reportId, snapshotsDir)
+      : null
+    if (reportId && !report) {
+      console.warn(
+        `Refused a request on ${req.path}: journey ${journeyId} has no move report ${reportId}`
+      )
+      res.status(404).type('text/plain').send('Not found')
+      return
+    }
+    res.render('tools/journey-move', {
+      journey,
+      report,
+      otherReports: reports.filter(({ id }) => id !== reportId),
+      designerPageAddresses: Object.fromEntries(
+        (report?.pageEntries ?? []).map(({ pageId }) => [
+          pageId,
+          designerPageAddressOf(journey, pageId)
+        ])
+      )
+    })
+  }
+
+  router.get(
+    '/tools/journeys/:journey/move',
+    requireRecordedJourney,
+    showMovePage
+  )
+
+  router.get(
+    '/tools/journeys/:journey/move/:report',
+    requireRecordedJourney,
+    showMovePage
+  )
 
   router.post(
     '/tools/journeys/:journey/copy',

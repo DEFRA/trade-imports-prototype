@@ -3,45 +3,41 @@ import path from 'path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { load } from 'cheerio'
 
-const { express } = require('../../test-support/kit-dependencies')
-const { viewEngine } = require('../../test-support/view-engine')
-const {
+import {
+  brokenJourney,
+  loadableJourney,
+  moveReportData,
+  reportedPage,
   trackTempDirs,
+  writeContentFolder,
+  writeMoveReport,
   writeSnapshotRecord
-} = require('../../test-support/content-folder')
-const { cleanUp } = require('../../test-support/clean-up')
-const { standInTim } = require('../../test-support/stand-in-tim')
-const { createSnapshotToolsRouter } = require('./snapshot-tools')
-const { snapshotPictureUrl } = require('../lib/journey-engine/snapshot-record')
+} from '../../test-support/content-folder'
+import { cleanUp } from '../../test-support/clean-up'
+import { standInTim } from '../../test-support/stand-in-tim'
+import {
+  expectJourneyLoadRefused,
+  recordWarnings,
+  startToolsApp
+} from '../../test-support/tools-app'
+import { loadJourney } from '../lib/journey-engine'
+import { previewAddressOf } from '../lib/journey-engine/flow'
+import { createSnapshotToolsRouter } from './snapshot-tools'
+import {
+  moveReportPictureUrl,
+  snapshotPictureUrl
+} from '../lib/journey-engine/snapshot-record'
 
-const { tempDir, removeAll } = trackTempDirs()
+const { tempDir, track, removeAll } = trackTempDirs()
 const servers = []
 const restorePaths = []
 
-const startApp = async (options) => {
-  const environment = viewEngine({
+const startApp = (options) =>
+  startToolsApp({
+    router: createSnapshotToolsRouter(options),
     layoutDir: tempDir('layout'),
-    govukMacros: {
-      govukNotificationBanner: 'notification-banner',
-      govukErrorSummary: 'error-summary',
-      govukInput: 'input',
-      govukButton: 'button',
-      govukBackLink: 'back-link'
-    }
+    servers
   })
-  const app = express()
-  app.use((req, res, next) => {
-    res.render = (view, context) =>
-      res.type('html').send(environment.render(`${view}.html`, context))
-    next()
-  })
-  app.use(createSnapshotToolsRouter(options))
-  const server = await new Promise((resolve) => {
-    const listening = app.listen(0, '127.0.0.1', () => resolve(listening))
-  })
-  servers.push(server)
-  return `http://127.0.0.1:${server.address().port}`
-}
 
 const timAnswering = ({ argv, result }) =>
   [
@@ -57,14 +53,6 @@ const timRefusing = (message) =>
   `echo '${JSON.stringify({ ok: false, errors: [{ message }] })}'\nexit 2`
 
 const putTim = (script) => restorePaths.push(standInTim({ tempDir, script }))
-
-const silenceWarnings = () => {
-  const warned = []
-  vi.spyOn(console, 'warn').mockImplementation((message) =>
-    warned.push(message)
-  )
-  return warned
-}
 
 const post = (origin, fields) =>
   fetch(`${origin}/tools/snapshot`, {
@@ -119,7 +107,7 @@ describe('the snapshot tools page', () => {
 
     it('is not there in production', async () => {
       process.env.NODE_ENV = 'production'
-      silenceWarnings()
+      recordWarnings(vi)
       const origin = await startApp({ journeyIds: ['plants'] })
 
       const shown = await fetch(`${origin}/tools/snapshot`)
@@ -162,7 +150,7 @@ describe('the snapshot tools page', () => {
 
   it('shows what tim said when the snapshot is refused', async () => {
     putTim(timRefusing('plants already exists.'))
-    silenceWarnings()
+    recordWarnings(vi)
     const origin = await startApp({
       isOffered: () => true,
       journeyIds: ['plants']
@@ -225,7 +213,7 @@ describe('copying a journey and working out what is not built yet', () => {
 
   it('shows what tim said when the copy is refused', async () => {
     putTim(timRefusing('plants-trial already exists.'))
-    silenceWarnings()
+    recordWarnings(vi)
     const origin = await startAppHoldingRecord()
 
     const response = await postForm(`${origin}/tools/journeys/plants/copy`, {
@@ -246,7 +234,7 @@ describe('copying a journey and working out what is not built yet', () => {
         }
       })
     )
-    const warned = silenceWarnings()
+    const warned = recordWarnings(vi)
     const origin = await startAppHoldingRecord()
 
     const response = await postForm(`${origin}/tools/journeys/juggling/copy`, {
@@ -255,10 +243,12 @@ describe('copying a journey and working out what is not built yet', () => {
 
     expect(response.status).toBe(404)
     expect(await response.text()).toContain(
-      'juggling has no record of a real source, so it cannot be copied or compared.'
+      'juggling has no record of a real source.'
     )
     expect(warned).toEqual([
-      'Refused a request on /tools/journeys/juggling/copy: journey juggling has no record'
+      [
+        'Refused a request on /tools/journeys/juggling/copy: journey juggling has no record'
+      ]
     ])
   })
 
@@ -278,7 +268,7 @@ describe('copying a journey and working out what is not built yet', () => {
 
   it('shows what tim said when working out the list is refused, with no redirect', async () => {
     putTim(timRefusing('The recorded commit is not in the clone.'))
-    silenceWarnings()
+    recordWarnings(vi)
     const origin = await startAppHoldingRecord()
 
     const response = await postForm(
@@ -295,7 +285,7 @@ describe('copying a journey and working out what is not built yet', () => {
   it('is not there where the tools are not offered, and logs the path', async () => {
     const snapshotsDir = tempDir('snapshots')
     writeSnapshotRecord(snapshotsDir, 'plants', {})
-    const warned = silenceWarnings()
+    const warned = recordWarnings(vi)
     const origin = await startApp({ isOffered: () => false, snapshotsDir })
 
     const response = await postForm(`${origin}/tools/journeys/plants/copy`, {
@@ -304,7 +294,9 @@ describe('copying a journey and working out what is not built yet', () => {
 
     expect(response.status).toBe(404)
     expect(warned).toEqual([
-      'Refused a request on /tools/journeys/plants/copy: the snapshot tools are not offered here'
+      [
+        'Refused a request on /tools/journeys/plants/copy: the snapshot tools are not offered here'
+      ]
     ])
   })
 })
@@ -356,26 +348,265 @@ describe('the pictures of a snapshot journey', () => {
 
   it('logs one line naming the journey and file for a picture it refuses, and answers 404', async () => {
     const origin = await startAppHoldingPicture()
-    const warned = []
-    const warn = vi
-      .spyOn(console, 'warn')
-      .mockImplementation((message) => warned.push(message))
+    const warned = recordWarnings(vi)
 
-    try {
-      const refused = await fetch(
-        `${origin}/snapshot-pictures/plants/..%2Fsnapshot.json`
-      )
-      const missing = await fetch(
-        `${origin}/snapshot-pictures/plants/origin-2.jpeg`
-      )
+    const refused = await fetch(
+      `${origin}/snapshot-pictures/plants/..%2Fsnapshot.json`
+    )
+    const missing = await fetch(
+      `${origin}/snapshot-pictures/plants/origin-2.jpeg`
+    )
 
-      expect([refused.status, missing.status]).toEqual([404, 404])
-    } finally {
-      warn.mockRestore()
-    }
+    expect([refused.status, missing.status]).toEqual([404, 404])
     expect(warned).toEqual([
-      'Refused snapshot picture: journey plants, file ../snapshot.json, not a plain name or not there',
-      'Refused snapshot picture: journey plants, file origin-2.jpeg, not a plain name or not there'
+      [
+        'Refused snapshot picture: journey plants, file ../snapshot.json, not a plain name or not there'
+      ],
+      [
+        'Refused snapshot picture: journey plants, file origin-2.jpeg, not a plain name or not there'
+      ]
+    ])
+  })
+})
+
+describe('the move page of a journey', () => {
+  const OLD_PICTURE_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x01])
+  const NEW_PICTURE_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x02])
+  const NEWER_REPORT_ID = '2026-12-16-0000000-1111111'
+  const OLDER_REPORT_ID = '2026-12-16-2222222-3333333'
+  const clash = {
+    where: 'heading',
+    kind: 'bothChanged',
+    words: 'Both of you changed the heading of choice.',
+    takeTheirsCommand: 'tim prototype take-theirs plants heading --page choice'
+  }
+
+  let contentDir
+
+  const designerPageAddressOf = (pageId) =>
+    previewAddressOf(loadJourney('plants', { contentDir }).byId.get(pageId), {
+      embed: true
+    })
+
+  const startMoveApp = ({
+    isOffered = () => true,
+    withReports = true
+  } = {}) => {
+    const snapshotsDir = tempDir('snapshots')
+    contentDir = writeContentFolder({
+      plants: loadableJourney('plants'),
+      broken: brokenJourney('broken')
+    })
+    track(contentDir)
+    ;['plants', 'broken'].forEach((journeyId) =>
+      writeSnapshotRecord(snapshotsDir, journeyId, {
+        source: { frontend: 'plants', commit: 'a'.repeat(40) }
+      })
+    )
+    if (withReports) {
+      writeMoveReport(snapshotsDir, 'plants', NEWER_REPORT_ID, {
+        report: moveReportData({
+          from: '0'.repeat(40),
+          to: '1'.repeat(40),
+          movedAt: '2026-12-16T18:00:00.000Z',
+          pagesSummary:
+            '2 took the new page, 0 stayed as you left them, 0 merged, 0 added, 0 removed, 3 unchanged.',
+          notBuiltYetSummary: '1 not built yet, 4 built, 0 built differently.',
+          journeyClashes: [clash],
+          pageEntries: [
+            reportedPage('choice', {
+              oldPicture: 'old-choice-page.jpeg',
+              newPicture: 'new-choice-page.jpeg',
+              clashes: [clash]
+            }),
+            reportedPage('removed-page')
+          ]
+        }),
+        pictures: {
+          'old-choice-page.jpeg': OLD_PICTURE_BYTES,
+          'new-choice-page.jpeg': NEW_PICTURE_BYTES
+        }
+      })
+      writeMoveReport(snapshotsDir, 'plants', OLDER_REPORT_ID, {
+        report: moveReportData({
+          from: '2'.repeat(40),
+          to: '3'.repeat(40),
+          movedAt: '2026-12-16T09:00:00.000Z'
+        })
+      })
+    }
+    return startApp({ isOffered, snapshotsDir, contentDir })
+  }
+
+  const pageOf = async (url) => load(await (await fetch(url)).text())
+
+  it('shows the newest report with the old, new and designer pictures of each page, and lists the earlier move', async () => {
+    const origin = await startMoveApp()
+
+    const response = await fetch(`${origin}/tools/journeys/plants/move`)
+    const $ = load(await response.text())
+
+    expect(response.status).toBe(200)
+    expect($('h1').text()).toBe('Move from 0000000 to 1111111')
+    expect($('#move-summary').text()).toBe(
+      'Moved 2026-12-16T18:00:00.000Z. 2 took the new page, 0 stayed as you left them, 0 merged, 0 added, 0 removed, 3 unchanged. Not built yet: 1 not built yet, 4 built, 0 built differently.'
+    )
+    expect(
+      $('#journey-clashes li')
+        .map((_, item) => $(item).text())
+        .get()
+    ).toEqual([`${clash.words} Take theirs: ${clash.takeTheirsCommand}`])
+    expect($('#other-moves').prev('h2').text()).toBe('Other moves')
+    const choicePage = $('#page-choice')
+    expect(
+      choicePage
+        .find('img')
+        .map((_, img) => $(img).attr('src'))
+        .get()
+    ).toEqual([
+      moveReportPictureUrl({
+        journeyId: 'plants',
+        reportId: NEWER_REPORT_ID,
+        fileName: 'old-choice-page.jpeg'
+      }),
+      moveReportPictureUrl({
+        journeyId: 'plants',
+        reportId: NEWER_REPORT_ID,
+        fileName: 'new-choice-page.jpeg'
+      })
+    ])
+    expect(
+      choicePage
+        .find('iframe')
+        .map((_, frame) => $(frame).attr('src'))
+        .get()
+    ).toEqual([designerPageAddressOf('choice')])
+    expect(choicePage.text()).toContain('Took the new page.')
+    expect(choicePage.text()).toContain(clash.words)
+    expect(choicePage.text()).toContain(clash.takeTheirsCommand)
+    expect($('#page-removed-page').text()).toContain(
+      'plants has no page removed-page.'
+    )
+    expect($('#page-removed-page iframe')).toHaveLength(0)
+    expect(
+      $('#other-moves a')
+        .map((_, link) => $(link).attr('href'))
+        .get()
+    ).toEqual([`/tools/journeys/plants/move/${OLDER_REPORT_ID}`])
+  })
+
+  it('shows the report a link names and lists the other moves', async () => {
+    const origin = await startMoveApp()
+
+    const $ = await pageOf(
+      `${origin}/tools/journeys/plants/move/${OLDER_REPORT_ID}`
+    )
+
+    expect($('h1').text()).toBe('Move from 2222222 to 3333333')
+    expect(
+      $('#other-moves a')
+        .map((_, link) => $(link).attr('href'))
+        .get()
+    ).toEqual([`/tools/journeys/plants/move/${NEWER_REPORT_ID}`])
+  })
+
+  it('says a journey that has a record and no move has not been moved', async () => {
+    const origin = await startMoveApp({ withReports: false })
+
+    const response = await fetch(`${origin}/tools/journeys/plants/move`)
+    const $ = load(await response.text())
+
+    expect(response.status).toBe(200)
+    expect($('#no-move').text()).toBe(
+      'plants has not been moved onto a newer commit of its real frontend.'
+    )
+  })
+
+  it('answers 404 and logs the journey and the id for a report that is not there or not a plain name', async () => {
+    const warned = recordWarnings(vi)
+    const origin = await startMoveApp()
+
+    const missing = await fetch(
+      `${origin}/tools/journeys/plants/move/2026-12-16-9999999-8888888`
+    )
+    const notAPlainName = await fetch(
+      `${origin}/tools/journeys/plants/move/..%2Fsnapshot.json`
+    )
+
+    expect([missing.status, notAPlainName.status]).toEqual([404, 404])
+    expect(warned).toEqual([
+      [
+        'Refused a request on /tools/journeys/plants/move/2026-12-16-9999999-8888888: journey plants has no move report 2026-12-16-9999999-8888888'
+      ],
+      [
+        'Refused a request on /tools/journeys/plants/move/..%2Fsnapshot.json: journey plants has no move report ../snapshot.json'
+      ]
+    ])
+  })
+
+  it('refuses a journey with no record with the record refusal and logs it', async () => {
+    const warned = recordWarnings(vi)
+    const origin = await startMoveApp()
+
+    const response = await fetch(`${origin}/tools/journeys/juggling/move`)
+
+    expect(response.status).toBe(404)
+    expect(await response.text()).toContain(
+      'juggling has no record of a real source.'
+    )
+    expect(warned).toEqual([
+      [
+        'Refused a request on /tools/journeys/juggling/move: journey juggling has no record'
+      ]
+    ])
+  })
+
+  it('answers the journey error page, logging the load error and then its own refusal, when the journey does not load', async () => {
+    const warned = recordWarnings(vi)
+    const origin = await startMoveApp()
+
+    const response = await fetch(`${origin}/tools/journeys/broken/move`)
+    const $ = load(await response.text())
+
+    expectJourneyLoadRefused({
+      response,
+      $,
+      warned,
+      path: '/tools/journeys/broken/move',
+      journeyId: 'broken'
+    })
+  })
+
+  it('serves a report picture where the snapshot tools are not offered', async () => {
+    const origin = await startMoveApp({ isOffered: () => false })
+
+    const response = await fetch(
+      `${origin}${moveReportPictureUrl({ journeyId: 'plants', reportId: NEWER_REPORT_ID, fileName: 'new-choice-page.jpeg' })}`
+    )
+
+    expect(response.status).toBe(200)
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(NEW_PICTURE_BYTES)
+  })
+
+  it('answers 404 and logs the journey, report and file for a report picture it refuses', async () => {
+    const warned = recordWarnings(vi)
+    const origin = await startMoveApp()
+
+    const refused = await fetch(
+      `${origin}/snapshot-pictures/plants/moves/${NEWER_REPORT_ID}/..%2Freport.json`
+    )
+    const missing = await fetch(
+      `${origin}/snapshot-pictures/plants/moves/${NEWER_REPORT_ID}/old-other-page.jpeg`
+    )
+
+    expect([refused.status, missing.status]).toEqual([404, 404])
+    expect(warned).toEqual([
+      [
+        `Refused move report picture: journey plants, report ${NEWER_REPORT_ID}, file ../report.json, not a plain name or not there`
+      ],
+      [
+        `Refused move report picture: journey plants, report ${NEWER_REPORT_ID}, file old-other-page.jpeg, not a plain name or not there`
+      ]
     ])
   })
 })

@@ -107,4 +107,17 @@ test.describe('snapshot journeys', () => {
       })
     })
   }
+
+  test('the tools page of High-risk plants links to its move page, which says it has not been moved', async ({
+    page
+  }) => {
+    await page.goto('/tools/journeys/high-risk-plants')
+
+    await page.locator('#move-page-link').click()
+
+    await expect(page).toHaveURL('/tools/journeys/high-risk-plants/move')
+    await expect(page.locator('#no-move')).toHaveText(
+      'High-risk plants has not been moved onto a newer commit of its real frontend.'
+    )
+  })
 })

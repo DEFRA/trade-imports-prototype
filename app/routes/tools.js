@@ -6,7 +6,6 @@ const router = govukPrototypeKit.requests.setupRouter()
 const { LAYOUT_LIBRARY_PATH } = require('./vendor')
 const {
   loadJourney,
-  getJourneyIds,
   getEdges,
   journeySections,
   exportSections,
@@ -32,6 +31,9 @@ const {
   againNote,
   pageSnapshotMarks
 } = require('../lib/journey-engine')
+const {
+  loadJourneyForToolsPage
+} = require('../lib/load-journey-for-tools-page')
 const {
   journeySource,
   journeyNotBuiltYet
@@ -146,19 +148,6 @@ function scenarioViews(journey) {
   })
 }
 
-function loadOr404(req, res) {
-  try {
-    return loadJourney(req.params.journey)
-  } catch (error) {
-    res.status(404).render('tools/journey-error', {
-      journeyId: req.params.journey,
-      known: getJourneyIds().includes(req.params.journey),
-      loadError: error.message
-    })
-    return null
-  }
-}
-
 function ticked(value) {
   return [].concat(value).includes('1')
 }
@@ -174,7 +163,7 @@ router.get('/tools/journeys', (req, res) => {
 })
 
 router.get('/tools/journeys/:journey', (req, res) => {
-  const journey = loadOr404(req, res)
+  const journey = loadJourneyForToolsPage(req, res)
   if (!journey) {
     return
   }
@@ -242,7 +231,7 @@ router.get('/tools/journeys/:journey', (req, res) => {
 })
 
 router.get('/tools/journeys/:journey/flow.json', (req, res) => {
-  const journey = loadOr404(req, res)
+  const journey = loadJourneyForToolsPage(req, res)
   if (!journey) {
     return
   }
@@ -250,7 +239,7 @@ router.get('/tools/journeys/:journey/flow.json', (req, res) => {
 })
 
 router.get('/tools/journeys/:journey/flow.mmd', (req, res) => {
-  const journey = loadOr404(req, res)
+  const journey = loadJourneyForToolsPage(req, res)
   if (!journey) {
     return
   }
@@ -258,7 +247,7 @@ router.get('/tools/journeys/:journey/flow.mmd', (req, res) => {
 })
 
 router.get('/tools/journeys/:journey/screens.zip', async (req, res) => {
-  const journey = loadOr404(req, res)
+  const journey = loadJourneyForToolsPage(req, res)
   if (!journey) {
     return
   }
@@ -325,7 +314,7 @@ router.get('/tools/journeys/:journey/screens.zip', async (req, res) => {
 })
 
 router.get('/tools/journeys/:journey/compare/:page', (req, res) => {
-  const journey = loadOr404(req, res)
+  const journey = loadJourneyForToolsPage(req, res)
   if (!journey) {
     return
   }
@@ -412,7 +401,7 @@ router.post(
 )
 
 router.get('/tools/journeys/:journey/screens/:page.jpg', async (req, res) => {
-  const journey = loadOr404(req, res)
+  const journey = loadJourneyForToolsPage(req, res)
   if (!journey) {
     return
   }

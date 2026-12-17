@@ -4,11 +4,15 @@ import path from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   journeyListBackedFields,
+  journeyMoveReport,
+  journeyMoveReports,
   journeyNotBuiltYet,
   journeyReferenceLists,
   journeySource,
   journeyStatusCellKeys,
   journeyStylesheet,
+  moveReportPictureFile,
+  moveReportPictureUrl,
   newestSnapshotJourney,
   pageSnapshotMarks,
   pageStatusCells,
@@ -18,6 +22,9 @@ import {
 } from './snapshot-record'
 
 const {
+  moveReportData,
+  reportedPage,
+  writeMoveReport,
   writeSnapshotRecord,
   writeTakenSnapshotRecord
 } = require('../../../test-support/content-folder')
@@ -474,5 +481,179 @@ describe('the journeys that have a snapshot record', () => {
 
   it('lists none when there is no snapshots folder', () => {
     expect(snapshotJourneyIds(path.join(snapshotsDir, 'missing'))).toEqual([])
+  })
+})
+
+describe('the move reports a journey has kept', () => {
+  const LATER_REPORT_ID = '2026-12-16-0000000-1111111'
+  const EARLIER_REPORT_ID = '2026-12-16-2222222-3333333'
+
+  const writeTwoReportsOnOneDay = () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {})
+    writeMoveReport(snapshotsDir, 'plants', EARLIER_REPORT_ID, {
+      report: moveReportData({
+        from: '2'.repeat(40),
+        to: '3'.repeat(40),
+        movedAt: '2026-12-16T09:00:00.000Z'
+      })
+    })
+    writeMoveReport(snapshotsDir, 'plants', LATER_REPORT_ID, {
+      report: moveReportData({
+        from: '0'.repeat(40),
+        to: '1'.repeat(40),
+        movedAt: '2026-12-16T18:00:00.000Z',
+        pageEntries: [
+          reportedPage('origin', {
+            oldPicture: 'old-origin-page.jpeg',
+            newPicture: null
+          })
+        ]
+      }),
+      pictures: { 'old-origin-page.jpeg': 'before' }
+    })
+  }
+
+  it('lists the reports with the one recorded last first, even where its id sorts after the other', () => {
+    writeTwoReportsOnOneDay()
+
+    expect(journeyMoveReports('plants', snapshotsDir)).toEqual([
+      {
+        id: LATER_REPORT_ID,
+        from: '0'.repeat(40),
+        to: '1'.repeat(40),
+        shortFrom: '0000000',
+        shortTo: '1111111',
+        movedAt: '2026-12-16T18:00:00.000Z'
+      },
+      {
+        id: EARLIER_REPORT_ID,
+        from: '2'.repeat(40),
+        to: '3'.repeat(40),
+        shortFrom: '2222222',
+        shortTo: '3333333',
+        movedAt: '2026-12-16T09:00:00.000Z'
+      }
+    ])
+  })
+
+  it('lists nothing for a journey with no record and for one never moved', () => {
+    writeSnapshotRecord(snapshotsDir, 'plants', {})
+
+    expect(journeyMoveReports('plants', snapshotsDir)).toEqual([])
+    expect(journeyMoveReports('juggling', snapshotsDir)).toEqual([])
+  })
+
+  it('gives a report with the address of each picture it kept and null where it kept none', () => {
+    writeTwoReportsOnOneDay()
+
+    const report = journeyMoveReport('plants', LATER_REPORT_ID, snapshotsDir)
+
+    expect(report.pageEntries).toEqual([
+      expect.objectContaining({
+        pageId: 'origin',
+        oldPictureUrl: moveReportPictureUrl({
+          journeyId: 'plants',
+          reportId: LATER_REPORT_ID,
+          fileName: 'old-origin-page.jpeg'
+        }),
+        newPictureUrl: null
+      })
+    ])
+    expect([report.shortFrom, report.shortTo]).toEqual(['0000000', '1111111'])
+  })
+
+  it('gives null for a journey with no record, an id that is not a plain name and a report that is not there', () => {
+    writeTwoReportsOnOneDay()
+
+    expect([
+      journeyMoveReport('juggling', LATER_REPORT_ID, snapshotsDir),
+      journeyMoveReport('plants', '../plants', snapshotsDir),
+      journeyMoveReport('plants', '2026-12-16-9999999-8888888', snapshotsDir)
+    ]).toEqual([null, null, null])
+  })
+
+  it('gives the picture file a request names, and null for a name that leaves the folder and a file that is not there', () => {
+    writeTwoReportsOnOneDay()
+    const request = (fileName) =>
+      moveReportPictureFile({
+        journeyId: 'plants',
+        reportId: LATER_REPORT_ID,
+        fileName,
+        snapshotsDir
+      })
+
+    expect(request('old-origin-page.jpeg')).toBe(
+      path.join(
+        snapshotsDir,
+        'plants',
+        'moves',
+        LATER_REPORT_ID,
+        'old-origin-page.jpeg'
+      )
+    )
+    expect([
+      request('../report.json'),
+      request('new-origin-page.jpeg')
+    ]).toEqual([null, null])
+  })
+
+  it('lists only the folders that hold a report', () => {
+    writeTwoReportsOnOneDay()
+    fs.mkdirSync(path.join(snapshotsDir, 'plants', 'moves', 'empty-folder'))
+
+    expect(
+      journeyMoveReports('plants', snapshotsDir).map(({ id }) => id)
+    ).toEqual([LATER_REPORT_ID, EARLIER_REPORT_ID])
+  })
+
+  describe('with a journey and a report outside the snapshots folder', () => {
+    let nestedSnapshotsDir
+
+    beforeEach(() => {
+      nestedSnapshotsDir = path.join(snapshotsDir, 'inner')
+      fs.mkdirSync(nestedSnapshotsDir)
+      writeSnapshotRecord(snapshotsDir, 'outside', {})
+      writeMoveReport(snapshotsDir, 'outside', LATER_REPORT_ID, {
+        pictures: { 'old-origin-page.jpeg': 'outside' }
+      })
+    })
+
+    it('lists no reports for a journey id that is not a plain name', () => {
+      expect(journeyMoveReports('../outside', nestedSnapshotsDir)).toEqual([])
+    })
+
+    it('gives no picture file for a journey id that is not a plain name', () => {
+      expect(
+        moveReportPictureFile({
+          journeyId: '../outside',
+          reportId: LATER_REPORT_ID,
+          fileName: 'old-origin-page.jpeg',
+          snapshotsDir: nestedSnapshotsDir
+        })
+      ).toBeNull()
+    })
+
+    it('gives no picture file for a report id that is not a plain name', () => {
+      writeMoveReport(nestedSnapshotsDir, 'plants', LATER_REPORT_ID)
+      fs.mkdirSync(path.join(nestedSnapshotsDir, 'plants', 'stray'))
+      fs.writeFileSync(
+        path.join(
+          nestedSnapshotsDir,
+          'plants',
+          'stray',
+          'old-origin-page.jpeg'
+        ),
+        'stray'
+      )
+
+      expect(
+        moveReportPictureFile({
+          journeyId: 'plants',
+          reportId: '../stray',
+          fileName: 'old-origin-page.jpeg',
+          snapshotsDir: nestedSnapshotsDir
+        })
+      ).toBeNull()
+    })
   })
 })

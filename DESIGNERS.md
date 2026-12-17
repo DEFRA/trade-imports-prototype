@@ -59,7 +59,8 @@ The prototype runs no real frontend. A real journey comes in as a snapshot: `tim
 - A page you added is kept, and joins the new flow after the page it followed.
 - The move is one commit. Straight after the move, before you make another commit, `git revert -m 1 HEAD` undoes it.
 - The move works the Not built yet list out again, in the same commit. Items the real service now has move to Built, and the clashes are listed as Built differently.
-- Each copy of a journey is moved on its own, and has its own list.
+- The move keeps a report in `snapshots/<journey>/moves/`, in the same commit. The journey's page under tools links to its move page, which shows the latest move with the old page, the new page and your page side by side, and links to earlier moves. Your page there is as it is now, not as it was at the move.
+- Each copy of a journey is moved on its own, and has its own list and its own moves.
 
 ## Before you ask for a review
 
