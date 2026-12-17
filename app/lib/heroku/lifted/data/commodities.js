@@ -1,4 +1,4 @@
-const realData = require('../../real-data')
+const realData = require('../../../converted-heroku/real-data')
 const generatedCommodities = require('./generated/commodities-live.json')
 const curatedFieldsById = require('./commodity-curated')
 

@@ -90,17 +90,17 @@ const DATA_MAP = [
   {
     subject: 'Postcode lookup',
     source: HEROKU,
-    why: 'Neither real frontend has a postcode lookup'
+    why: "Neither real frontend has a postcode lookup. The lifted lookup is Heroku's; converted journeys use the prototype's own app/lib/postcode-lookup/ with app/data/postcode-addresses/"
   },
   {
     subject: 'Contact addresses',
     source: HEROKU,
-    why: 'Neither real frontend has contact addresses'
+    why: "Neither real frontend has contact addresses. Converted journeys read the prototype's own committed copy in app/data/converted-heroku/"
   },
   {
     subject: 'Branch addresses',
     source: HEROKU,
-    why: 'The live animals address book holds no branch role'
+    why: "The live animals address book holds no branch role. Converted journeys read the prototype's own committed copy in app/data/converted-heroku/"
   },
   {
     subject: 'Transporter contact details in the transporter redesign',

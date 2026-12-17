@@ -1,4 +1,4 @@
-const realData = require('../../real-data')
+const realData = require('../../../converted-heroku/real-data')
 
 const memberStates = [
   'Austria',

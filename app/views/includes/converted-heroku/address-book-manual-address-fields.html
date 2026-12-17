@@ -1,0 +1,62 @@
+{#
+  Model: manualAddress, countryItems, errors, text { addressHeading,
+  nameOrOrganisation, addressLine1, addressLine2, townOrCity, county,
+  postcode, country, contactDetailsHeading, email, phone, phoneHint }
+#}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% set addressFields = [
+  { key: "nameOrOrganisation", id: "address-book-manual-name", name: "addressBookManualName", width: "full" },
+  { key: "addressLine1", id: "address-book-manual-address-line-1", name: "addressBookManualAddressLine1", width: "full" },
+  { key: "addressLine2", id: "address-book-manual-address-line-2", name: "addressBookManualAddressLine2", width: "full" },
+  { key: "townOrCity", id: "address-book-manual-town-or-city", name: "addressBookManualTownOrCity", width: "one-half" },
+  { key: "county", id: "address-book-manual-county", name: "addressBookManualCounty", width: "one-half" },
+  { key: "postcode", id: "address-book-manual-postcode", name: "addressBookManualPostcode", width: "one-half" }
+] %}
+
+<div class="app-address-book-manual-address-fields">
+  <h2 class="app-address-book-lookup-page__section-heading">{{ text.addressHeading }}</h2>
+
+  {% for field in addressFields %}
+  {{ govukInput({
+    label: { text: text[field.key] },
+    id: field.id,
+    name: field.name,
+    value: manualAddress[field.key],
+    classes: "app-address-book-manual-address-fields__input app-address-book-manual-address-fields__input--" + field.width,
+    errorMessage: errors[field.name] if errors and errors[field.name]
+  }) }}
+  {% endfor %}
+
+  {{ govukSelect({
+    id: "address-book-manual-country",
+    name: "addressBookManualCountry",
+    label: { text: text.country },
+    classes: "app-address-book-manual-address-fields__select",
+    formGroup: { classes: "app-address-book-manual-address-fields__country" },
+    items: countryItems,
+    errorMessage: errors.addressBookManualCountry if errors and errors.addressBookManualCountry
+  }) }}
+
+  <h2 class="app-address-book-lookup-page__section-heading">{{ text.contactDetailsHeading }}</h2>
+
+  {{ govukInput({
+    label: { text: text.email },
+    id: "address-book-manual-email",
+    name: "addressBookManualEmail",
+    value: manualAddress.email,
+    classes: "app-address-book-manual-address-fields__input app-address-book-manual-address-fields__input--full",
+    errorMessage: errors.addressBookManualEmail if errors and errors.addressBookManualEmail
+  }) }}
+
+  {{ govukInput({
+    label: { text: text.phone },
+    hint: { text: text.phoneHint },
+    id: "address-book-manual-phone",
+    name: "addressBookManualPhone",
+    value: manualAddress.phone,
+    classes: "app-address-book-manual-address-fields__input app-address-book-manual-address-fields__input--two-thirds",
+    errorMessage: errors.addressBookManualPhone if errors and errors.addressBookManualPhone
+  }) }}
+</div>

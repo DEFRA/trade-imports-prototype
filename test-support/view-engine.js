@@ -10,6 +10,9 @@ const GOVUK_DIST = path.join(
   path.dirname(require.resolve('govuk-frontend/package.json')),
   'dist'
 )
+const MOJ_FRONTEND_DIR = path.dirname(
+  require.resolve('@ministryofjustice/frontend/package.json')
+)
 const KIT_VIEWS_DIR = path.join(
   path.dirname(require.resolve('govuk-prototype-kit/package.json')),
   'lib',
@@ -70,8 +73,8 @@ function viewEngine({
     writeStubLayout(layoutDir)
   }
   const searchPaths = withRealLayout
-    ? [VIEWS_DIR, KIT_VIEWS_DIR, GOVUK_DIST]
-    : [layoutDir, VIEWS_DIR, GOVUK_DIST]
+    ? [VIEWS_DIR, KIT_VIEWS_DIR, GOVUK_DIST, MOJ_FRONTEND_DIR]
+    : [layoutDir, VIEWS_DIR, GOVUK_DIST, MOJ_FRONTEND_DIR]
   const environment = new nunjucks.Environment(
     new nunjucks.FileSystemLoader(searchPaths),
     { autoescape: true }

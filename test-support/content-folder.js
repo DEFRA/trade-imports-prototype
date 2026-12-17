@@ -337,6 +337,57 @@ function writeSnapshotDataFile(prototypeRoot, relativePath, content) {
   fs.writeFileSync(file, JSON.stringify(content))
 }
 
+const snapshotsDirOf = (prototypeRoot) => path.join(prototypeRoot, 'snapshots')
+
+function writeTakenSnapshots(prototypeRoot, ...snapshots) {
+  const snapshotsDir = snapshotsDirOf(prototypeRoot)
+  for (const {
+    journeyId,
+    frontend = 'animals',
+    set,
+    takenAt,
+    lists
+  } of snapshots) {
+    const dataFileOf = (listName) => `app/data/${journeyId}/${listName}.json`
+    writeTakenSnapshotRecord(
+      snapshotsDir,
+      journeyId,
+      { frontend, set, takenAt },
+      {
+        referenceLists: Object.fromEntries(
+          Object.keys(lists).map((listName) => [listName, dataFileOf(listName)])
+        )
+      }
+    )
+    for (const [listName, content] of Object.entries(lists)) {
+      writeSnapshotDataFile(prototypeRoot, dataFileOf(listName), content)
+    }
+  }
+}
+
+function writeRepoFile(repoRoot, relativePath, text) {
+  const file = path.join(repoRoot, relativePath)
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.writeFileSync(file, text)
+}
+
+function writeJourneyFiles(repoRoot, id, { layout, hook, hookTest, template }) {
+  writeRepoFile(
+    repoRoot,
+    `content/${id}/journey.yaml`,
+    `id: ${id}\nlayout: ${layout}\n`
+  )
+  if (hook) {
+    writeRepoFile(repoRoot, `app/lib/${id}/hooks.js`, hook)
+  }
+  if (hookTest) {
+    writeRepoFile(repoRoot, `app/lib/${id}/hooks.test.js`, hookTest)
+  }
+  if (template) {
+    writeRepoFile(repoRoot, `app/views/${id}/page.html`, template)
+  }
+}
+
 function removeLoadedJourneys() {
   loadedJourneyFolders.removeAll()
 }
@@ -359,6 +410,10 @@ module.exports = {
   writeMoveReport,
   writeTakenSnapshotRecord,
   writeSnapshotDataFile,
+  snapshotsDirOf,
+  writeTakenSnapshots,
+  writeRepoFile,
+  writeJourneyFiles,
   removeLoadedJourneys,
   brokenJourney
 }

@@ -22,7 +22,11 @@ const realLayoutEnvironmentOf = (snapshotsDir) =>
   viewEngine({
     snapshotsDir,
     withRealLayout: true,
-    govukMacros: { govukPhaseBanner: 'phase-banner' }
+    govukMacros: {
+      govukPhaseBanner: 'phase-banner',
+      govukHeader: 'header',
+      govukServiceNavigation: 'service-navigation'
+    }
   })
 
 const stylesheetLinksOf = ({ snapshotsDir, journeyId }) =>
@@ -66,5 +70,73 @@ describe('the main layout stylesheets', () => {
     expect(stylesheetHrefsOf(html)).toEqual([
       '/public/stylesheets/application.css'
     ])
+  })
+})
+
+describe('the converted Heroku layout', () => {
+  const AN_UNLISTED_PATH = '/x'
+  const convertedPage = (path) => ({
+    layout: 'converted-heroku',
+    path
+  })
+  const convertedJourney = {
+    id: 'a-journey',
+    serviceName: 'A service name',
+    basePath: '/a-journey',
+    header: {
+      menu: {
+        links: [
+          { text: 'First link', href: '/a-journey/first' },
+          { text: 'Second link', href: '/a-journey/second' }
+        ]
+      }
+    }
+  }
+  const renderConverted = (page) =>
+    realLayoutEnvironmentOf(snapshotsDirOfNewPrototype()).renderString(
+      '{% extends "journey-engine/_page.html" %}',
+      {
+        journey: convertedJourney,
+        page,
+        content: { title: 'A page' }
+      }
+    )
+
+  it('links the kit stylesheet then the converted stylesheet, and nothing else', () => {
+    expect(
+      stylesheetHrefsOf(renderConverted(convertedPage(AN_UNLISTED_PATH)))
+    ).toEqual([
+      '/public/stylesheets/application.css',
+      '/public/stylesheets/converted-heroku.css'
+    ])
+  })
+
+  it('shows the journey’s service name and one navigation item for each header link, with the current page’s marked active', () => {
+    const page = load(renderConverted(convertedPage('/a-journey/second')))
+
+    expect(page('.govuk-service-navigation__service-name').text().trim()).toBe(
+      'A service name'
+    )
+    expect(
+      page('.govuk-service-navigation__item')
+        .map((_, item) => [
+          [
+            page(item).text().trim(),
+            page(item).hasClass('govuk-service-navigation__item--active')
+          ]
+        ])
+        .get()
+    ).toEqual([
+      ['First link', false],
+      ['Second link', true]
+    ])
+  })
+
+  it('links no converted stylesheet for a page on another layout', () => {
+    expect(
+      stylesheetHrefsOf(
+        renderConverted({ layout: 'default', path: AN_UNLISTED_PATH })
+      )
+    ).toEqual(['/public/stylesheets/application.css'])
   })
 })

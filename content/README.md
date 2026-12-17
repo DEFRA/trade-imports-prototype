@@ -194,6 +194,7 @@ Every page can also set `layout` to change its chrome:
 - `document`: bare crown header, full width, no banner or back link; `type: document` pages get this automatically
 - `email`: the same bare header at the usual reading width, for the emails the service sends, so they do not look like a page of the service
 - `staff`: an internal service for the people who run it: a blue GOV.UK header with the service name and the signed-in user's account, a dropdown holding the menu and account links, the Prototype banner, and a page up to 1440px wide so tables have room
+- `converted-heroku`: a converted Heroku journey: the crown header with the service name and a service navigation of the journey's `header.menu.links`, the Prototype banner, and the converted pages' own stylesheet
 
 `layout:` at the top of `journey.yaml` sets the layout for every page of that journey that does not name its own; the shared sign-in pages keep theirs.
 
@@ -673,7 +674,7 @@ pages:
       - goto: juggling-objects
 ```
 
-Journey keys beside `pages`: `id`, `name`, `serviceName`, `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` layout:
+Journey keys beside `pages`: `id`, `name`, `serviceName`, `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` and `converted-heroku` layouts (the second reads only `menu.links`, as the items of its service navigation):
 
 ```yaml
 header:

@@ -1,0 +1,78 @@
+{#
+  The postcode and results steps of a transporter's address lookup.
+  Model: lookupStep, lookupPostcode, lookupResultItems, errors, text
+  { postcodeLabel, postcodeHint, lookedUpPostcode, changePostcode, addressFound,
+  addressesFound, selectAnAddress, continue, findAddress, enterManually }
+#}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% if lookupStep == "results" %}
+  <input type="hidden" name="addressPostcode" value="{{ lookupPostcode }}">
+
+  <p class="govuk-body govuk-!-margin-bottom-0">
+    {{ text.lookedUpPostcode }}<br>
+    <strong>{{ lookupPostcode }}</strong>
+    <button type="submit" name="action" value="change" class="govuk-link app-govuk-body-link">{{ text.changePostcode }}</button>
+  </p>
+
+  {% set addressSelectItems = [{
+    value: "",
+    text: (lookupResultItems | length) + (" " + text.addressFound if (lookupResultItems | length) == 1 else " " + text.addressesFound)
+  }] %}
+  {% for item in lookupResultItems %}
+    {% set addressSelectItems = (addressSelectItems.push({ value: item.value, text: item.text, selected: item.checked }), addressSelectItems) %}
+  {% endfor %}
+
+  {{ govukSelect({
+    id: "address-result",
+    name: "addressBookLookupAddressId",
+    label: {
+      text: text.selectAnAddress
+    },
+    errorMessage: errors.addressBookLookupAddressId if errors and errors.addressBookLookupAddressId,
+    items: addressSelectItems
+  }) }}
+
+  <div>
+    {{ govukButton({
+      text: text.continue,
+      name: "action",
+      value: "choose",
+      classes: "govuk-!-margin-bottom-0"
+    }) }}
+  </div>
+
+  <p class="govuk-body govuk-!-margin-bottom-0">
+    <button type="submit" name="action" value="manual" class="govuk-link app-govuk-body-link">{{ text.enterManually }}</button>
+  </p>
+{% elif lookupStep == "postcode" %}
+  {{ govukInput({
+    label: {
+      text: text.postcodeLabel
+    },
+    hint: {
+      text: text.postcodeHint
+    },
+    classes: "govuk-input--width-10",
+    id: "address-postcode",
+    name: "addressPostcode",
+    value: lookupPostcode,
+    autocomplete: "postal-code",
+    errorMessage: errors.addressPostcode if errors and errors.addressPostcode
+  }) }}
+
+  <div>
+    {{ govukButton({
+      text: text.findAddress,
+      name: "action",
+      value: "find",
+      classes: "govuk-!-margin-bottom-0"
+    }) }}
+  </div>
+
+  <p class="govuk-body govuk-!-margin-bottom-0">
+    <button type="submit" name="action" value="manual" class="govuk-link app-govuk-body-link">{{ text.enterManually }}</button>
+  </p>
+{% endif %}

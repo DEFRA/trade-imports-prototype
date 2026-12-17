@@ -132,7 +132,7 @@ const NOT_LIFTED = [
   {
     path: `${POSTCODE_FOLDER_IN_HEROKU}/`,
     reason:
-      '122 MB of postcode files. They are fetched at the recorded commit (npm run heroku-data:prepare) and never committed.'
+      '122 MB of postcode files. The lifted lookup fetches them at the recorded commit (npm run heroku-data:prepare).'
   }
 ]
 

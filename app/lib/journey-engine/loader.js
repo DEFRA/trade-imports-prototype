@@ -75,7 +75,8 @@ const LAYOUTS = [
   'defra-id',
   'defra-account',
   'document',
-  'email'
+  'email',
+  'converted-heroku'
 ]
 
 const { SUMMARY_TARGET, findReferrer } = require('./back-link')

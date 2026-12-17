@@ -1,0 +1,27 @@
+id: heroku-pages
+name: Heroku pages outside a version
+serviceName: Import notification service
+basePath: /heroku-pages
+start: postcode-lookup
+layout: converted-heroku
+
+header:
+  homePage: postcode-lookup
+
+homepage:
+  family: other
+  status: experimental
+  title: Heroku pages outside a version
+  description: >-
+    Heroku's pages that belong to no version, on the prototype's own layout,
+    starting with the page that finds the registered office addresses at a
+    postcode.
+  changesTitle: Design changes
+  changes:
+    - Find an address by postcode, on the prototype's own postcode files
+    - Nothing else changed from Heroku
+
+pages:
+  - id: postcode-lookup
+    type: custom
+    template: heroku-pages/postcode-lookup

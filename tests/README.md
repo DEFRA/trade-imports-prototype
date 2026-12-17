@@ -6,7 +6,7 @@ Playwright tests for the prototype: the app starts, every journey's first page l
 
 ## The image
 
-`npm run test:image` builds the Docker image and runs it (port 3058). It needs network access, because the build fetches Heroku's postcode files. The table under [What the specs cover](#what-the-specs-cover) says what the spec checks.
+`npm run test:image` builds the Docker image and runs it (port 3058). It needs network access, because the build fetches Heroku's postcode files for the lifted lookup. The table under [What the specs cover](#what-the-specs-cover) says what the spec checks.
 
 ## Running the tests
 
@@ -27,6 +27,7 @@ The first time, install the browser with `npx playwright install chromium`.
 | Spec                                   | What it checks                                                                                                                                                                                                                                                                           |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `heroku-routes.spec.js`                | Every GET route Heroku registers, in every mounted version, answers without a server error, every POST route under a converted version's base answers an empty form without one, and the Heroku index loads its stylesheet and script                                                    |
+| `postcode-lookup.spec.js`              | The converted postcode lookup page: its layout and stylesheets, the addresses its committed file holds for a postcode, no addresses, and the missing and invalid errors                                                                                                                  |
 | `real-data.spec.js`                    | The Heroku pages list the newest snapshot's data: the address book, transporters, origin countries and a commodity group's species                                                                                                                                                       |
 | `sign-in-to-dashboard.spec.js`         | The Sign-in to dashboard pages: start, sign in (One Login, Government Gateway, Defra ID registration), the six import type layouts, dashboards, service updates, sign out                                                                                                                |
 | `cross-journey-dashboard.spec.js`      | The Cross-journey dashboard pages: the cross-type home, the type dashboards, actions, changes, inspection and templates                                                                                                                                                                  |
@@ -56,9 +57,9 @@ The first time, install the browser with `npx playwright install chromium`.
 
 The image spec runs with `npm run test:image` (`tests/image/`, port 3058):
 
-| Spec                  | What it checks                                                                                                                                                                                                                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `image/image.spec.js` | The built image, built with `WALKTHROUGHS=none`, asks for the password, opens a content journey, shows the no-walkthroughs page at `/walkthroughs`, looks up a postcode, searches commodities and shows the lifted Heroku journey's service name |
+| Spec                  | What it checks                                                                                                                                                                                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `image/image.spec.js` | The built image, built with `WALKTHROUGHS=none`, asks for the password, opens a content journey, shows the no-walkthroughs page at `/walkthroughs`, looks up a postcode on the lifted page and on the converted page, searches commodities and shows the lifted Heroku journey's service name |
 
 The comparison's pass rule is tested in `scripts/walkthrough/compare-pages.test.js`, its decisions in `app/lib/heroku/conversion-check.test.js`, its run result and exit status in `scripts/walkthrough/comparison-run.test.js`, and the wall in `app/routes/conversion-check.test.js`.
 

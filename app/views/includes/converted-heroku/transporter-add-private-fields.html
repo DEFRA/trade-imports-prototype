@@ -1,0 +1,94 @@
+{#
+  Model: formValues, errors, countryItems, showAddressLookup, lookupStep
+  ('postcode', 'results' or 'details').
+  text { nameOrOrganisation,
+  addressLine1, addressLine2, townOrCity, county, postcode, country,
+  contactHeading, email, phone, phoneHint }
+#}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% set showAddressLookup = showAddressLookup if showAddressLookup is defined else false %}
+{% set lookupStep = (lookupStep or "postcode") if showAddressLookup else "details" %}
+{% set addressFields = [
+  { key: "addressLine1", id: "address-line-1", fieldName: "transporterPrivateAddressLine1", width: "full" },
+  { key: "addressLine2", id: "address-line-2", fieldName: "transporterPrivateAddressLine2", width: "full" },
+  { key: "townOrCity", id: "town-or-city", fieldName: "transporterPrivateTownOrCity", width: "one-half" },
+  { key: "county", id: "county", fieldName: "transporterPrivateCounty", width: "one-half" },
+  { key: "postcode", id: "postcode", fieldName: "transporterPrivatePostcode", width: "one-half" }
+] %}
+
+<div class="app-transporter-add-private-fields">
+  {% if lookupStep != "results" %}
+  {{ govukInput({
+    label: {
+      text: text.nameOrOrganisation
+    },
+    id: "transporter-private-name",
+    name: "transporterPrivateName",
+    value: formValues.name,
+    classes: "app-transporter-add-private-fields__input app-transporter-add-private-fields__input--full",
+    errorMessage: errors.transporterPrivateName if errors and errors.transporterPrivateName
+  }) }}
+  {% else %}
+    <input type="hidden" name="transporterPrivateName" value="{{ formValues.name }}">
+  {% endif %}
+
+  {% include "includes/converted-heroku/transporter-address-lookup-steps.html" %}
+
+  {% if lookupStep == "details" %}
+  {% for field in addressFields %}
+  {{ govukInput({
+    label: {
+      text: text[field.key]
+    },
+    id: "transporter-private-" + field.id,
+    name: field.fieldName,
+    value: formValues[field.key],
+    classes: "app-transporter-add-private-fields__input app-transporter-add-private-fields__input--" + field.width,
+    errorMessage: errors[field.fieldName] if errors and errors[field.fieldName]
+  }) }}
+
+  {% endfor %}
+  {{ govukSelect({
+    id: "transporter-private-country",
+    name: "transporterPrivateCountry",
+    label: {
+      text: text.country
+    },
+    classes: "app-transporter-add-private-fields__select",
+    formGroup: {
+      classes: "app-transporter-add-private-fields__country"
+    },
+    items: countryItems,
+    errorMessage: errors.transporterPrivateCountry if errors and errors.transporterPrivateCountry
+  }) }}
+
+  <h2 class="app-transporter-add-private-fields__section-heading">{{ text.contactHeading }}</h2>
+
+  {{ govukInput({
+    label: {
+      text: text.email
+    },
+    id: "transporter-private-email",
+    name: "transporterPrivateEmail",
+    value: formValues.email,
+    classes: "app-transporter-add-private-fields__input app-transporter-add-private-fields__input--full",
+    errorMessage: errors.transporterPrivateEmail if errors and errors.transporterPrivateEmail
+  }) }}
+
+  {{ govukInput({
+    label: {
+      text: text.phone
+    },
+    hint: {
+      text: text.phoneHint
+    },
+    id: "transporter-private-phone",
+    name: "transporterPrivatePhone",
+    value: formValues.phone,
+    classes: "app-transporter-add-private-fields__input app-transporter-add-private-fields__input--two-thirds",
+    errorMessage: errors.transporterPrivatePhone if errors and errors.transporterPrivatePhone
+  }) }}
+  {% endif %}
+</div>

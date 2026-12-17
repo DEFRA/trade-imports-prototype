@@ -331,7 +331,7 @@ describe('lift:heroku', () => {
       const snapshots = dataModule('dashboard-notification-snapshots')
 
       expect(snapshots).toContain(
-        "const { partyWithRole, firstApprovedTransporter, firstAirportName } = require('../../real-data')\n\nfunction buildBaseSnapshot"
+        "const { partyWithRole, firstApprovedTransporter, firstAirportName } = require('../../../converted-heroku/real-data')\n\nfunction buildBaseSnapshot"
       )
       expect(snapshots).toContain(
         "const placeOfOrigin = partyWithRole('place-of-origin')"

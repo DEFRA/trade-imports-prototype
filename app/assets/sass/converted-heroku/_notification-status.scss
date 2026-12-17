@@ -1,0 +1,54 @@
+.app-notification-status {
+  display: flex;
+  gap: 30px;
+  align-items: center;
+  margin-bottom: 60px;
+}
+.app-notification-status--compact {
+  gap: 20px;
+  margin-bottom: 30px;
+}
+.app-notification-status__reference {
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 24px;
+  color: govuk-colour('black');
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.app-notification-status__cancel-link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('blue');
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.app-reason-for-import-page .app-notification-status,
+.app-roles-and-addresses-page .app-notification-status,
+.app-cph-number-page .app-notification-status,
+.app-permanent-address-page .app-notification-status,
+.app-consignment-address-select-page .app-notification-status,
+.app-place-of-origin-page .app-notification-status,
+.app-transporter-page .app-notification-status,
+.app-contact-address-page .app-notification-status,
+.app-upload-documents-page .app-notification-status {
+  margin-bottom: 0;
+}
+
+.app-consignment-details-page .app-notification-status,
+.app-animal-identification-page .app-notification-status,
+.app-transit-countries-page .app-notification-status {
+  margin-bottom: 30px;
+}
+
+.app-consignment-details-page--dr21 .app-notification-status {
+  margin-bottom: 40px;
+}

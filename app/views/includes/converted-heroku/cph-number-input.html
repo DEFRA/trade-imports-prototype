@@ -1,0 +1,48 @@
+{#
+  Model: cphNumberParts { county, parish, holding }, error,
+  text { legend, hint, county, parish, holding }
+#}
+{% from "govuk/components/date-input/macro.njk" import govukDateInput %}
+
+{% set cphParts = [
+  { name: "county", width: "2", value: cphNumberParts.county },
+  { name: "parish", width: "3", value: cphNumberParts.parish },
+  { name: "holding", width: "4", value: cphNumberParts.holding }
+] %}
+{% set cphItems = [] %}
+{% for part in cphParts %}
+  {% set cphItems = (cphItems.push({
+    name: part.name,
+    label: text[part.name],
+    classes: "govuk-input--width-" + part.width,
+    value: part.value,
+    attributes: {
+      maxlength: part.width,
+      inputmode: "numeric",
+      pattern: "[0-9]*",
+      autocomplete: "off"
+    }
+  }), cphItems) %}
+{% endfor %}
+
+<div class="app-cph-number-page__cph-input" data-module="app-cph-number-input">
+  {{ govukDateInput({
+    id: "cph-number",
+    namePrefix: "cphNumber",
+    fieldset: {
+      legend: {
+        text: text.legend,
+        classes: "govuk-fieldset__legend--m app-cph-number-page__field-label"
+      }
+    },
+    hint: {
+      text: text.hint,
+      classes: "app-cph-number-page__field-hint"
+    },
+    items: cphItems,
+    errorMessage: error,
+    formGroup: {
+      classes: "app-cph-number-page__field"
+    }
+  }) }}
+</div>

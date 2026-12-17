@@ -1,0 +1,141 @@
+{#
+  Model: formValues, errors, countryItems, commercialTransporterCountry,
+  showAddressLookup, lookupStep ('transporter', 'postcode',
+  'results' or 'details'), selectedLookupAddressId.
+  text { authorisationNumber, continue,
+  nameOrOrganisation, addressLine1, addressLine2, townOrCity, county,
+  postcode, country, contactHeading, email, phone, phoneHint }
+#}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% set showAddressLookup = showAddressLookup if showAddressLookup is defined else false %}
+{% set lookupStep = (lookupStep or "transporter") if showAddressLookup else "details" %}
+{% set addressFields = [
+  { key: "addressLine1", id: "address-line-1", fieldName: "transporterCommercialAddressLine1", width: "full" },
+  { key: "addressLine2", id: "address-line-2", fieldName: "transporterCommercialAddressLine2", width: "full" },
+  { key: "townOrCity", id: "town-or-city", fieldName: "transporterCommercialTownOrCity", width: "one-half" },
+  { key: "county", id: "county", fieldName: "transporterCommercialCounty", width: "one-half" },
+  { key: "postcode", id: "postcode", fieldName: "transporterCommercialPostcode", width: "one-half" }
+] %}
+
+<div class="app-transporter-add-commercial-fields">
+  {% if lookupStep == "transporter" or not showAddressLookup %}
+  {{ govukInput({
+    label: {
+      text: text.authorisationNumber
+    },
+    id: "transporter-commercial-authorisation-number",
+    name: "transporterCommercialAuthorisationNumber",
+    value: formValues.authorisationNumber,
+    classes: "app-transporter-add-commercial-fields__input app-transporter-add-commercial-fields__input--two-thirds",
+    errorMessage: errors.transporterCommercialAuthorisationNumber if errors and errors.transporterCommercialAuthorisationNumber
+  }) }}
+  {% else %}
+    <input type="hidden" name="transporterCommercialAuthorisationNumber" value="{{ formValues.authorisationNumber }}">
+  {% endif %}
+
+  {% if lookupStep != "details" %}
+    <input type="hidden" name="transporterCommercialName" value="{{ formValues.name }}">
+  {% endif %}
+
+  {% if lookupStep == "transporter" %}
+    <div>
+      {{ govukButton({
+        text: text.continue,
+        name: "action",
+        value: "transporter-continue",
+        classes: "govuk-!-margin-bottom-0"
+      }) }}
+    </div>
+  {% endif %}
+
+  {% include "includes/converted-heroku/transporter-address-lookup-steps.html" %}
+
+  {% if showAddressLookup and lookupStep == "details" %}
+    <input type="hidden" name="manualAddressEntry" value="true">
+    <input type="hidden" name="addressBookLookupAddressId" value="{{ selectedLookupAddressId or '' }}">
+  {% endif %}
+
+  {% if lookupStep == "details" %}
+  {{ govukInput({
+    label: {
+      text: text.nameOrOrganisation
+    },
+    id: "transporter-commercial-name",
+    name: "transporterCommercialName",
+    value: formValues.name,
+    classes: "app-transporter-add-commercial-fields__input app-transporter-add-commercial-fields__input--full",
+    errorMessage: errors.transporterCommercialName if errors and errors.transporterCommercialName
+  }) }}
+
+  <div
+    class="app-transporter-add-commercial-fields__manual"
+    id="transporter-commercial-manual-address"
+  >
+    {% for field in addressFields %}
+    {{ govukInput({
+      label: {
+        text: text[field.key]
+      },
+      id: "transporter-commercial-" + field.id,
+      name: field.fieldName,
+      value: formValues[field.key],
+      classes: "app-transporter-add-commercial-fields__input app-transporter-add-commercial-fields__input--" + field.width,
+      errorMessage: errors[field.fieldName] if errors and errors[field.fieldName]
+    }) }}
+
+    {% endfor %}
+    {{ govukSelect({
+      id: "transporter-commercial-country",
+      name: "transporterCommercialCountryDisplay",
+      label: {
+        text: text.country
+      },
+      disabled: true,
+      classes: "app-transporter-add-commercial-fields__select",
+      formGroup: {
+        classes: "app-transporter-add-commercial-fields__country",
+        beforeInput: {
+          html: '<input type="hidden" name="transporterCommercialCountry" value="' + commercialTransporterCountry + '">'
+        }
+      },
+      items: countryItems,
+      errorMessage: errors.transporterCommercialCountry if errors and errors.transporterCommercialCountry
+    }) }}
+  </div>
+
+  <div
+    id="transporter-commercial-contact-details"
+    class="app-transporter-add-commercial-fields__contact"
+  >
+    <h2 class="app-transporter-add-commercial-fields__section-heading">{{ text.contactHeading }}</h2>
+
+    {{ govukInput({
+      label: {
+        text: text.email
+      },
+      id: "transporter-commercial-email",
+      name: "transporterCommercialEmail",
+      value: formValues.email,
+      classes: "app-transporter-add-commercial-fields__input app-transporter-add-commercial-fields__input--full",
+      errorMessage: errors.transporterCommercialEmail if errors and errors.transporterCommercialEmail
+    }) }}
+
+    {{ govukInput({
+      label: {
+        text: text.phone
+      },
+      hint: {
+        text: text.phoneHint
+      },
+      id: "transporter-commercial-phone",
+      name: "transporterCommercialPhone",
+      value: formValues.phone,
+      classes: "app-transporter-add-commercial-fields__input app-transporter-add-commercial-fields__input--two-thirds",
+      errorMessage: errors.transporterCommercialPhone if errors and errors.transporterCommercialPhone
+    }) }}
+  </div>
+  {% endif %}
+</div>

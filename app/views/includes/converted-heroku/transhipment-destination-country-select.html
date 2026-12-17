@@ -1,0 +1,16 @@
+{#
+  Model: destinationCountryItems, error, text { destinationCountry }
+#}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+<div class="app-transhipment-destination-reveal">
+  {{ govukSelect({
+    id: "transhipment-destination-country",
+    name: "transhipmentDestinationCountry",
+    label: {
+      text: text.destinationCountry
+    },
+    items: destinationCountryItems,
+    errorMessage: error
+  }) }}
+</div>

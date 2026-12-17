@@ -1,0 +1,32 @@
+{#
+  Model: isCreatingTemplate, notificationStatus, statusReference,
+  statusStyle ('standard' or 'release-2'), cancelAmendAs ('link' or 'modal'),
+  cancelAmendHref, text { template, draft, amend, cancelAmend }
+#}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+
+{% set statusText = text.template if isCreatingTemplate else (notificationStatus if notificationStatus else text.draft) %}
+{% set isAmendStatus = statusText == text.amend %}
+
+{% if statusStyle == "release-2" %}
+  {% set statusModifier = statusText | lower | replace(" ", "-") %}
+  <div class="app-notification-status app-notification-status--compact{% if isAmendStatus %} app-notification-status--amend{% endif %}">
+    <strong class="govuk-tag app-dr2-review-status__tag app-dr2-review-status__tag--{{ statusModifier }}">{{ statusText }}</strong>
+    <span class="app-notification-status__reference">{{ statusReference }}</span>
+    {% if isAmendStatus and cancelAmendAs == "link" %}
+      <a class="govuk-link app-notification-status__cancel-link" href="{{ cancelAmendHref }}">{{ text.cancelAmend }}</a>
+    {% elif isAmendStatus %}
+      <button class="govuk-link app-notification-status__cancel-link" type="button" data-modal-open="cancel-amend-modal">
+        {{ text.cancelAmend }}
+      </button>
+    {% endif %}
+  </div>
+{% else %}
+  <div class="app-notification-status">
+    {{ govukTag({
+      text: statusText,
+      classes: "govuk-tag--grey" if isCreatingTemplate else ("govuk-tag--blue" if statusText == text.draft else "govuk-tag--purple")
+    }) }}
+    <span class="app-notification-status__reference">{{ statusReference }}</span>
+  </div>
+{% endif %}

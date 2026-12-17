@@ -1,0 +1,38 @@
+{#
+  Model: temporaryAdmissionExitDate, exitDateError, portOfExitError,
+  exitBorderControlPostItems, text { exitDateLabel, exitDateHint, portOfExit }
+#}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+<div class="app-temporary-admission-horses-reveal">
+  <div class="app-arrival-details-page__date">
+    {{ mojDatePicker({
+      id: "temporary-admission-exit-date",
+      name: "temporaryAdmissionExitDate",
+      value: temporaryAdmissionExitDate or "",
+      label: {
+        text: text.exitDateLabel,
+        classes: "app-arrival-details-page__field-label"
+      },
+      hint: {
+        text: text.exitDateHint,
+        classes: "app-arrival-details-page__field-hint"
+      },
+      errorMessage: exitDateError,
+      formGroup: {
+        classes: "govuk-form-group" + (" govuk-form-group--error" if exitDateError else "")
+      }
+    }) }}
+  </div>
+
+  {{ govukSelect({
+    id: "temporary-admission-port-of-exit",
+    name: "temporaryAdmissionPortOfExit",
+    label: {
+      text: text.portOfExit
+    },
+    items: exitBorderControlPostItems,
+    errorMessage: portOfExitError
+  }) }}
+</div>

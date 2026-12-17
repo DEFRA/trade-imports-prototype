@@ -1,7 +1,7 @@
 'use strict'
 
 const contactAddresses = require('./contact-addresses')
-const { partyWithRole, firstApprovedTransporter, firstAirportName } = require('../../real-data')
+const { partyWithRole, firstApprovedTransporter, firstAirportName } = require('../../../converted-heroku/real-data')
 
 const DESIGN_RELEASE_REFERENCE = 'GBN-AG-26-7K8M2P'
 

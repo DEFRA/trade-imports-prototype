@@ -1,3 +1,3 @@
-const realData = require('../../real-data')
+const realData = require('../../../converted-heroku/real-data')
 
 module.exports = realData.portsOfEntry()

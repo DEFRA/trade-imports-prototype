@@ -6,6 +6,10 @@
   {% if journeyStylesheet %}
     <link rel="stylesheet" href="{{ journeyStylesheet }}" />
   {% endif %}
+  {% set layoutStylesheet = (page.layout | layoutStylesheet) if page else null %}
+  {% if layoutStylesheet %}
+    <link rel="stylesheet" href="{{ layoutStylesheet }}" />
+  {% endif %}
 {% endblock %}
 
 {% block govukFooter %}

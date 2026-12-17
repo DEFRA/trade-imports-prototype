@@ -107,7 +107,12 @@ function stylesheetAddressOf({ journeyId, snapshotsDir = SNAPSHOTS_DIR }) {
   return stylesheet ? `/public${stylesheet.slice(ASSETS_FOLDER.length)}` : null
 }
 
+const LAYOUT_STYLESHEETS = {
+  'converted-heroku': '/public/stylesheets/converted-heroku.css'
+}
+
 const snapshotFiltersOver = (snapshotsDir) => ({
+  layoutStylesheet: (layout) => LAYOUT_STYLESHEETS[layout] ?? null,
   snapshotList: (journeyId, listName) =>
     referenceListOf({ journeyId, listName, snapshotsDir }),
   snapshotStylesheet: (journeyId) =>

@@ -1,4 +1,18 @@
 {
-  "pairs": [],
+  "pairs": [
+    {
+      "id": "postcode-lookup",
+      "title": "Find an address by postcode",
+      "walks": [
+        {
+          "name": "Find addresses at a postcode",
+          "liftedStart": "/postcode-lookup",
+          "convertedStart": "/heroku-pages/postcode-lookup",
+          "answers": {},
+          "postcodes": ["BB4 4AF", "BB4 4AQ", "BB4 0LH", "BB4 4AA"]
+        }
+      ]
+    }
+  ],
   "decisions": []
 }

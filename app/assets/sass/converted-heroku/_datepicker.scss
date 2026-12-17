@@ -1,0 +1,122 @@
+.app-arrival-details-page__date {
+  width: 100%;
+  margin-bottom: 0;
+}
+.app-arrival-details-page__date .moj-datepicker .govuk-form-group {
+  margin-bottom: 0;
+}
+.app-arrival-details-page__date .govuk-error-message {
+  margin-bottom: 15px;
+}
+.app-arrival-details-page__date .moj-datepicker__wrapper {
+  width: 100%;
+}
+.app-arrival-details-page__date .moj-datepicker__dialog {
+  position: static;
+  z-index: auto;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 2px;
+}
+.app-arrival-details-page__date .moj-datepicker__toggle {
+  background-color: govuk-colour('blue');
+  box-shadow: inset 0 -1px 0 govuk-colour('dark-blue');
+  color: govuk-colour('white');
+  border: 0;
+  border-bottom: 0;
+  outline-offset: 0;
+}
+.app-arrival-details-page__date .moj-datepicker__toggle:hover,
+.app-arrival-details-page__date .moj-datepicker__toggle:focus:hover,
+.app-arrival-details-page__date .moj-datepicker__toggle:focus-visible,
+.app-arrival-details-page__date .moj-datepicker__toggle:focus-visible:hover {
+  border: 0;
+  border-bottom: 0;
+  color: govuk-colour('white');
+}
+.app-arrival-details-page__date .moj-datepicker__toggle:hover,
+.app-arrival-details-page__date .moj-datepicker__toggle:focus-visible:hover {
+  background-color: govuk-colour('dark-blue');
+  box-shadow: inset 0 -1px 0 govuk-colour('dark-blue');
+}
+.app-arrival-details-page__date .moj-datepicker__toggle:focus {
+  outline: none;
+  background-color: govuk-colour('blue');
+  box-shadow: inset 0 -1px 0 govuk-colour('dark-blue');
+}
+.app-arrival-details-page__date .moj-datepicker__toggle:focus-visible {
+  outline: 3px solid govuk-colour('yellow');
+  outline-offset: 0;
+  background-color: govuk-colour('blue');
+  box-shadow: inset 0 -1px 0 govuk-colour('dark-blue');
+}
+.app-arrival-details-page__date
+  .moj-js-datepicker-input:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+.app-arrival-details-page__date
+  .moj-datepicker__toggle:focus:not(:focus-visible) {
+  border: 0;
+  border-bottom: 0;
+  outline: none;
+  color: govuk-colour('white');
+  background-color: govuk-colour('blue');
+  box-shadow: inset 0 -1px 0 govuk-colour('dark-blue');
+}
+.app-arrival-details-page__date
+  .moj-datepicker__button:focus:not(:focus-visible) {
+  outline-color: transparent;
+  color: govuk-colour('black');
+  background-color: transparent;
+}
+.app-arrival-details-page__date
+  .moj-datepicker__button:focus:not(:focus-visible)::after {
+  background-color: transparent;
+}
+.app-arrival-details-page__date
+  .moj-datepicker__button--selected:focus:not(:focus-visible) {
+  color: govuk-colour('white');
+  background-color: govuk-colour('blue');
+}
+.app-arrival-details-page__date
+  .moj-datepicker__button--selected:focus:not(:focus-visible)::after {
+  background-color: govuk-colour('blue');
+}
+.app-arrival-details-page__date
+  .moj-datepicker__button--current:focus:not(:focus-visible):not(
+    .moj-datepicker__button--selected
+  ) {
+  outline-color: govuk-colour('blue');
+  color: govuk-colour('white');
+  background-color: govuk-colour('blue');
+}
+.app-arrival-details-page__date
+  .moj-datepicker__button--current:focus:not(:focus-visible):not(
+    .moj-datepicker__button--selected
+  )::after {
+  background-color: govuk-colour('blue');
+}
+.app-arrival-details-page__date .moj-datepicker__calendar tbody:focus-within {
+  outline: none;
+}
+.app-arrival-details-page__date
+  .moj-datepicker__calendar
+  tbody:has(:focus-visible) {
+  outline: 2px solid #fd0;
+}
+.app-arrival-details-page__date
+  .moj-datepicker__dialog
+  .govuk-button:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: 0 2px 0 #002d18;
+  background-color: govuk-colour('green');
+  border-color: transparent;
+}
+.app-arrival-details-page__date
+  .moj-datepicker__dialog
+  .govuk-button--secondary:focus:not(:focus-visible) {
+  box-shadow: 0 2px 0 #929793;
+  background-color: govuk-colour('light-grey');
+  border-color: transparent;
+}

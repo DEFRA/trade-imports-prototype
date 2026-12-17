@@ -18,3 +18,4 @@ app/data/*/
 snapshots/
 .walkthroughs/
 app/views/**/*.html
+app/assets/converted-heroku/

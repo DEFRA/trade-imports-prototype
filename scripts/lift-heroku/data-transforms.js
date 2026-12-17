@@ -1,6 +1,6 @@
 const { replaceBetween, replaceEvery, replaceOnce } = require('./anchors')
 
-const REAL_DATA = "require('../../real-data')"
+const REAL_DATA = "require('../../../converted-heroku/real-data')"
 
 const exportRealData = (call) => () =>
   `const realData = ${REAL_DATA}\n\nmodule.exports = realData.${call}\n`

@@ -85,7 +85,7 @@ npm run walkthroughs:prepare   # fetches the published demo page into .walkthrou
 npm run data:read-snapshot     # run by tim's take of a snapshot: reads one frontend tree's stub data and compiles its own styles
 ```
 
-Run `npm run heroku-data:prepare` once to fetch Heroku's postcode files (122 MB, at the commit `heroku.json` records). The command needs network access to github.com. The files are not in the repo. Without them the prototype still starts, and Heroku's postcode lookup shows an error. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
+Run `npm run heroku-data:prepare` once to fetch Heroku's postcode files (122 MB, at the commit `heroku.json` records). The command needs network access to github.com. [docs/heroku-lift.md](./docs/heroku-lift.md#shared-pieces-for-converted-journeys) says who owns which postcode files. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
 says what each spec covers.
 
 The demo page is at `/walkthroughs`, locally and on the hosted prototype. Videos are made only when a push to `main` carries `[video]` in its message, or when the walkthroughs workflow is run by hand. Such a push publishes twice: its own Publish run, then the one the workflow starts. The published demo page and its videos and pictures are a public release asset.
@@ -265,11 +265,11 @@ Run:
 docker run -e PORT=3000 -p 3000:3000 trade-imports-prototype:development
 ```
 
-The image holds the Kit, the lifted Heroku journey with its lift record (`heroku.json`) and Heroku's postcode files, fetched at build time. It is reachable only through the prototype's password.
+The image holds the Kit, the lifted Heroku journey with its lift record (`heroku.json`). It is reachable only through the prototype's password.
 
 ### Production image
 
-The image holds the lifted Heroku journey with its lift record and Heroku's postcode files. It is reachable only through the prototype's password.
+The image holds the lifted Heroku journey with its lift record. It is reachable only through the prototype's password.
 
 Build:
 

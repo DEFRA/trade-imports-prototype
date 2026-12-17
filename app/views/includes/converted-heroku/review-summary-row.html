@@ -1,0 +1,28 @@
+{#
+  Macros: reviewRow(row, text) with text { missing }
+#}
+{% macro reviewValue(value) %}
+  {% if value.isAddress %}
+    {% if value.name %}
+      <p class="app-review-card__address-name">{{ value.name }}</p>
+    {% endif %}
+    {% for line in value.lines %}
+      <p class="app-review-card__address-line">{{ line }}</p>
+    {% endfor %}
+  {% else %}
+    {{ value }}
+  {% endif %}
+{% endmacro %}
+
+{% macro reviewRow(row, text) %}
+  <div class="app-review-card__row{% if row.isMissing %} app-review-card__row--missing{% endif %}">
+    <dt class="app-review-card__key">{{ row.key }}</dt>
+    <dd class="app-review-card__value{% if row.isMissing %} app-review-card__value--missing{% endif %}">
+      {% if row.isMissing %}
+        <span class="govuk-visually-hidden">{{ text.missing }}</span>
+      {% else %}
+        {{ reviewValue(row.value) }}
+      {% endif %}
+    </dd>
+  </div>
+{% endmacro %}

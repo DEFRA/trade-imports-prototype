@@ -3,6 +3,10 @@ const commonNames = require('../../app/assets/data/common-names-live.json')
 const commodities = require('../../app/lib/heroku/lifted/data/generated/commodities-live.json')
 const herokuRecord = require('../../heroku.json')
 const { copyOf } = require('../e2e/helpers/journey')
+const {
+  POSTCODE_WITH_ADDRESSES,
+  ADDRESSES_AT_POSTCODE
+} = require('../e2e/helpers/postcode-lookup')
 
 const JOURNEY_ID = 'apply-juggling-licence'
 const { journey, expectHeading } = copyOf(JOURNEY_ID)
@@ -61,6 +65,18 @@ test.describe('Heroku journey', () => {
     await expect(
       page.getByTestId('postcode-addresses').getByRole('listitem')
     ).toHaveCount(2)
+  })
+
+  test('serves the converted postcode lookup', async ({ page }) => {
+    await enterPassword(page)
+
+    await page.goto(
+      `/heroku-pages/postcode-lookup?postcode=${POSTCODE_WITH_ADDRESSES}`
+    )
+
+    await expect(
+      page.getByText(`${ADDRESSES_AT_POSTCODE[0]}, ${POSTCODE_WITH_ADDRESSES}`)
+    ).toBeVisible()
   })
 
   test('offers a species when its everyday name is searched', async ({
