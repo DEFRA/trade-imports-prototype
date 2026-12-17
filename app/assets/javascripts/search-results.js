@@ -89,6 +89,163 @@ window.appSearchResults = (() => {
     results.innerHTML = ''
   }
 
+  function optionMatchesQuery(option, query) {
+    const parentMatches = Boolean(
+      option.parent && option.parent.toLowerCase().includes(query)
+    )
+    return option.label.toLowerCase().includes(query) || parentMatches
+  }
+
+  function sortKeyOf(option, query) {
+    if (!option.parent) {
+      return { tier: 0, group: '', label: option.label }
+    }
+    const parentMatches = option.parent.toLowerCase().includes(query)
+    return {
+      tier: parentMatches ? 1 : 2,
+      group: option.parent,
+      label: option.label
+    }
+  }
+
+  function sortResults(options, query) {
+    return [...options].sort((left, right) => {
+      const leftKey = sortKeyOf(left, query)
+      const rightKey = sortKeyOf(right, query)
+      if (leftKey.tier !== rightKey.tier) {
+        return leftKey.tier - rightKey.tier
+      }
+      if (leftKey.group !== rightKey.group) {
+        return leftKey.group.localeCompare(rightKey.group)
+      }
+      return leftKey.label.localeCompare(rightKey.label)
+    })
+  }
+
+  const rankedMatches = (options, query) => {
+    const normalised = query.trim().toLowerCase()
+    return sortResults(
+      options.filter((option) => optionMatchesQuery(option, normalised)),
+      normalised
+    )
+  }
+
+  const noAction = () => {}
+  const neverLocked = () => false
+  const neverSelected = () => false
+
+  function wireSearchBox({
+    input,
+    button,
+    resultsList,
+    searchBox,
+    status,
+    matchesFor,
+    onChoose,
+    rowText,
+    texts,
+    isSelected = neverSelected,
+    isLocked = neverLocked,
+    onLocked = noAction,
+    onInput = noAction,
+    onBlur = noAction
+  }) {
+    const setExpanded = (isExpanded) =>
+      searchBox.classList.toggle('app-search--open', isExpanded)
+
+    function closeResults() {
+      hideResults(resultsList)
+      setExpanded(false)
+    }
+
+    function resultRowHtml(match, index, query) {
+      const selectedClass = isSelected(match)
+        ? ' app-country-search__option--selected'
+        : ''
+      return `
+      <li class="app-search__row${rowClassesOf(index)}">
+        <button type="button" class="app-country-search__option${selectedClass}">
+          ${highlightMatch(rowText(match), query)}
+        </button>
+      </li>`
+    }
+
+    function showMatches(matches, query) {
+      resultsList.innerHTML = matches
+        .map((match, index) => resultRowHtml(match, index, query))
+        .join('')
+      resultsList
+        .querySelectorAll('.app-country-search__option')
+        .forEach((option, index) => {
+          option.addEventListener('click', () => onChoose(matches[index]))
+        })
+      const announcement =
+        matches.length === 1 ? texts.resultsOne : texts.resultsMany
+      status.textContent = announcement.replace('{count}', matches.length)
+    }
+
+    function showNoResults() {
+      resultsList.innerHTML = noResultsRowHtml(texts.noResults)
+      status.textContent = texts.noResults
+    }
+
+    function renderResults(query) {
+      const trimmed = query.trim()
+      if (isLocked() || trimmed.length < MIN_SEARCH_LENGTH) {
+        closeResults()
+        return
+      }
+      const matches = matchesFor(trimmed)
+      if (matches.length === 0) {
+        showNoResults()
+      } else {
+        showMatches(matches, trimmed)
+      }
+      resultsList.hidden = false
+      setExpanded(true)
+    }
+
+    resultsList.addEventListener('mousedown', (event) => event.preventDefault())
+
+    input.addEventListener('input', () => {
+      onInput()
+      renderResults(input.value)
+    })
+
+    input.addEventListener('focus', () => {
+      if (isLocked()) {
+        onLocked()
+      } else if (input.value.trim().length >= MIN_SEARCH_LENGTH) {
+        renderResults(input.value)
+      }
+    })
+
+    input.addEventListener('blur', () => {
+      window.setTimeout(() => {
+        closeResults()
+        onBlur()
+      }, 200)
+    })
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        closeResults()
+      }
+    })
+
+    button.addEventListener('click', (event) => {
+      event.preventDefault()
+      if (isLocked()) {
+        onLocked()
+        return
+      }
+      renderResults(input.value)
+      input.focus()
+    })
+
+    return { closeResults }
+  }
+
   return {
     MIN_SEARCH_LENGTH,
     wordsOf,
@@ -97,6 +254,8 @@ window.appSearchResults = (() => {
     highlightMatch,
     rowClassesOf,
     noResultsRowHtml,
-    hideResults
+    hideResults,
+    rankedMatches,
+    wireSearchBox
   }
 })()

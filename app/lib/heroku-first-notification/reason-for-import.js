@@ -191,13 +191,11 @@ const reasonForImportPage = {
     const followUps = followUpsOf(reason, words)
     const value = { answers, reason, followUps }
     if (answers.importReason && !reason) {
-      console.warn(
-        'Journey %s page %s notification %s: %s is not a listed reason for import, nothing stored',
-        ctx.journey.id,
-        ctx.page.id,
-        ctx.data.notificationReference,
-        answers.importReason
-      )
+      console.warn('Unlisted reason for import ignored, nothing stored', {
+        journeyId: ctx.journey.id,
+        pageId: ctx.page.id,
+        notificationReference: ctx.data.notificationReference
+      })
       if (!isSaveAndReturn(ctx)) {
         return refusal({
           values: answers,

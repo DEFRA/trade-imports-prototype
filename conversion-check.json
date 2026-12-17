@@ -222,6 +222,19 @@
           "liftedEnd": "/consignment-details",
           "convertedEnd": "/heroku-first-notification/consignment-details",
           "answers": {}
+        },
+        {
+          "name": "From the additional animal details to the transporter",
+          "liftedStart": "/additional-animal-details",
+          "convertedStart": "/heroku-first-notification/additional-animal-details",
+          "liftedEnd": "/transporter",
+          "convertedEnd": "/heroku-first-notification/transporter",
+          "answers": {
+            "certificationPurpose": "Further keeping",
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471"
+          }
         }
       ]
     },

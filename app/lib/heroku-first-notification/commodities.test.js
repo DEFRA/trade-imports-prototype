@@ -1,16 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const commodities = require('./commodities')
+import {
+  contextWith,
+  speciesIdOf
+} from '../../../test-support/heroku-first-notification-context'
 
 const CATTLE = 'cattle-bos-taurus'
 const BISON = 'cattle-bison-bison'
-
-const contextWith = ({ body = {}, data = {} } = {}) => ({
-  body,
-  data,
-  journey: { id: 'journey-id', basePath: '/journey-base' },
-  page: { id: 'page-id', path: '/journey-base/page-id' }
-})
 
 const dataWithCattle = (speciesIds = [CATTLE]) => {
   const data = { numberOfAnimals: {}, numberOfPackages: {} }
@@ -123,6 +120,62 @@ describe('the commodities on consignment details', () => {
   })
 })
 
+describe('the fields that identify an animal', () => {
+  const commodityOf = (commodityId) =>
+    commodities.liveCommodities().find(({ id }) => id === commodityId)
+
+  it('are the fields of the commodity code, else the fields of the commodity itself', () => {
+    expect(commodities.identifierFieldIdsOf(commodityOf('cattle'))).toEqual([
+      'ear-tag',
+      'passport'
+    ])
+    expect(commodities.identifierFieldIdsOf(commodityOf('sheep'))).toEqual([
+      'ear-tag'
+    ])
+    expect(commodities.identifierFieldIdsOf(commodityOf('bees'))).toEqual([])
+  })
+
+  it('make the journey need identification exactly while a chosen commodity has some', () => {
+    const data = {}
+
+    commodities.chooseSpecies(data, [speciesIdOf('cattle')])
+    expect(data.needsAnimalIdentification).toBe(true)
+
+    commodities.chooseSpecies(data, [
+      speciesIdOf('cattle'),
+      speciesIdOf('bees')
+    ])
+    expect(data.needsAnimalIdentification).toBe(true)
+
+    commodities.chooseSpecies(data, [speciesIdOf('bees')])
+    expect(data.needsAnimalIdentification).toBe(false)
+  })
+
+  it('stop being needed when the last commodity with fields is removed', () => {
+    const data = dataWithCattle([CATTLE])
+    const ctx = contextWith({ data, body: { removeCommodity: 'cattle' } })
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    commodities.applyRemoval(ctx, commodities.requestedRemoval(ctx))
+
+    expect(data.needsAnimalIdentification).toBe(false)
+  })
+})
+
+describe('the unweaned animals question', () => {
+  it('is asked for cattle and pigs and not for sheep', () => {
+    const asked = (commodityId) => {
+      const data = {}
+      commodities.chooseSpecies(data, [speciesIdOf(commodityId)])
+      return commodities.asksAboutUnweanedAnimals(data)
+    }
+
+    expect(asked('cattle')).toBe(true)
+    expect(asked('pig')).toBe(true)
+    expect(asked('sheep')).toBe(false)
+  })
+})
+
 describe('removing a commodity', () => {
   it('drops its species and their answers and stays on the page while others remain', () => {
     const data = dataWithCattle([CATTLE])
@@ -159,11 +212,10 @@ describe('removing a commodity', () => {
       redirect: '/journey-base/what-are-you-importing'
     })
     expect(warn).toHaveBeenCalledTimes(1)
-    expect(warn.mock.calls[0].slice(1)).toEqual([
-      'journey-id',
-      'page-id',
-      'cattle'
-    ])
+    expect(warn).toHaveBeenCalledWith(
+      'Last commodity removed, back to what are you importing',
+      { journeyId: 'journey-id', pageId: 'page-id', removedId: 'cattle' }
+    )
   })
 
   it('ignores a commodity it does not have and warns once with the id asked for', () => {
@@ -175,11 +227,10 @@ describe('removing a commodity', () => {
 
     expect(commodities.requestedRemoval(ctx)).toBeUndefined()
     expect(warn).toHaveBeenCalledTimes(1)
-    expect(warn.mock.calls[0].slice(1)).toEqual([
-      'journey-id',
-      'page-id',
-      'unicorn'
-    ])
+    expect(warn).toHaveBeenCalledWith(
+      'Unknown removal ignored, carried on as save and continue',
+      { journeyId: 'journey-id', pageId: 'page-id', removalId: 'unicorn' }
+    )
   })
 
   it('removes a chosen species by its own id', () => {

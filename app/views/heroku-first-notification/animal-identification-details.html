@@ -1,0 +1,112 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <div class="app-animal-identification-shell">
+      <div class="app-animal-identification-page">
+        {% include "heroku-first-notification/_notification-status.html" %}
+
+        <form method="post" action="{{ page.path }}" novalidate class="app-animal-identification-form">
+          <div class="app-animal-identification-page__intro">
+            <div class="app-animal-identification-page__header">
+              <p class="app-animal-identification-page__caption">{{ words.caption }}</p>
+              <h1 class="app-animal-identification-page__heading">{{ content.heading }}</h1>
+            </div>
+
+            {{ govukInsetText({ text: words.inset, classes: "app-animal-identification-page__inset" }) }}
+
+            {% if selectedCommodityRows.length %}
+              <h2 class="app-animal-identification-page__selected-commodities-heading" id="selected-commodities-heading">{{ words.selectedCommodities }}</h2>
+
+              <div class="app-animal-identification-page__summary" aria-labelledby="selected-commodities-heading">
+                <div class="app-animal-identification-page__summary-row app-animal-identification-page__summary-row--header">
+                  <div class="app-animal-identification-page__summary-key">{{ words.commodityCode }}</div>
+                  <div class="app-animal-identification-page__summary-value">{{ words.commonName }}</div>
+                  <div class="app-animal-identification-page__summary-animals">{{ words.numberOfAnimals }}</div>
+                  <div class="app-animal-identification-page__summary-action"></div>
+                </div>
+
+                {% for row in selectedCommodityRows %}
+                  <div class="app-animal-identification-page__summary-row">
+                    <div class="app-animal-identification-page__summary-key">{{ row.code }}</div>
+                    <div class="app-animal-identification-page__summary-value">{{ row.name }}</div>
+                    <div class="app-animal-identification-page__summary-animals">{{ row.numberOfAnimals }}</div>
+                    <div class="app-animal-identification-page__summary-action">
+                      <a class="govuk-link" href="{{ journey.basePath }}/what-are-you-importing">{{ words.change }}</a>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <p class="app-animal-identification-page__add-commodity">
+                <a class="govuk-link" href="{{ journey.basePath }}/what-are-you-importing">{{ words.addAnotherCommodity }}</a>
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="app-animal-identification-page__groups" id="animal-identification-panels">
+            {% for group in commodityGroups %}
+              <section class="app-animal-identification-commodity" aria-labelledby="commodity-group-{{ group.commodityId }}">
+                <h2 class="app-animal-identification-commodity__heading" id="commodity-group-{{ group.commodityId }}">{{ group.heading }}</h2>
+
+                {% for panel in group.speciesPanels %}
+                  <div class="app-animal-identification-panel">
+                    <div class="app-animal-identification-panel__header">
+                      <p class="app-animal-identification-panel__species-name">{{ panel.speciesLabel }}</p>
+                      <a class="govuk-link app-animal-identification-panel__change-count" href="{{ journey.basePath }}/consignment-details">{{ words.changeNumberOfAnimals }}</a>
+                    </div>
+
+                    <div class="app-animal-identification-panel__body">
+                      {% if not panel.isComplete %}
+                        <h3 class="app-animal-identification-panel__entry-heading">{{ panel.activeAnimal.headingText }}</h3>
+
+                        {% for field in panel.identifierFields %}
+                          {{ govukInput({
+                            label: { text: field.label },
+                            id: "identifier-" + panel.speciesId + "-" + field.id,
+                            name: "identifiers[" + panel.speciesId + "][" + field.id + "]",
+                            value: panel.activeAnimal.identifierValues[field.id] or "",
+                            classes: "govuk-input--width-20 app-animal-identification-page__input"
+                          }) }}
+                        {% endfor %}
+
+                        {% if panel.showSaveButton %}
+                          {{ govukButton({
+                            text: panel.saveButtonText,
+                            name: "action",
+                            value: "save:" + panel.speciesId
+                          }) }}
+                        {% endif %}
+                      {% endif %}
+
+                      {% if panel.savedAnimals.length %}
+                        {% set text = words.savedAnimals %}
+                        {% include "includes/converted-heroku/animal-identification-saved-animals.html" %}
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </section>
+            {% endfor %}
+          </div>
+
+          <div class="app-animal-identification-page__form-actions">
+            {% include "heroku-first-notification/_form-actions.html" %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/animal-identification-scroll.js"></script>
+{% endblock %}

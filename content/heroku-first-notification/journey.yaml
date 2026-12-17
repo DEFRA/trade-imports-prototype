@@ -19,10 +19,10 @@ homepage:
   title: Heroku first notification journey
   description: >-
     The first notification for live animals, from the origin of the import to
-    the consignment details.
+    the transporter.
   changesTitle: Design changes
   changes:
-    - The start of the notification, from the origin of the import to the consignment details, as content pages
+    - The notification, from the origin of the import to the transporter, as content pages
 
 session:
   - notificationReference
@@ -39,9 +39,12 @@ session:
   - commodityId
   - commodityCode
   - commodityName
+  - needsAnimalIdentification
   - unweanedAnimals
   - numberOfAnimals
   - numberOfPackages
+  - animalIdentifiers
+  - certificationPurpose
   - importReason
   - internalMarketPurpose
   - transhipmentDestinationCountry
@@ -49,11 +52,40 @@ session:
   - transitDestinationCountry
   - temporaryAdmissionExitDate
   - temporaryAdmissionPortOfExit
+  - arrivalDateAtPort
+  - portOfEntry
+  - meansOfTransport
+  - transportIdentification
+  - transportDocumentReference
+  - needsTransitCountries
+  - transitCountries
+  - transporterId
+  - transporter
 
 preview:
   data:
     countryOfOrigin: France
     regionOfOriginRequired: 'No'
+    selectedSpecies:
+      - cattle-bos-taurus
+    needsAnimalIdentification: true
+    numberOfAnimals:
+      cattle-bos-taurus: '2'
+    animalIdentifiers:
+      cattle-bos-taurus:
+        - ear-tag: UK123456789012
+          passport: PP-0001
+    certificationPurpose: Further keeping
+    unweanedAnimals: 'No'
+    arrivalDateAtPort: 10/1/2027
+    portOfEntry: Aberdeen Airport - GB DYC
+    meansOfTransport: Road
+    transportIdentification: AB12 CDE
+    transportDocumentReference: CMR-4471
+    needsTransitCountries: true
+    transitCountries:
+      - Belgium
+    transporterId: garcia-livestock-transport
 
 pages:
   - id: origin-of-the-import
@@ -87,7 +119,65 @@ pages:
     handler: custom
     back: what-are-you-importing
     next:
-      - goto: /animal-identification-details
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
     links:
       - what-are-you-importing
       - { goto: /notification-hub, text: Notification overview }
+
+  - id: animal-identification-details
+    type: custom
+    template: heroku-first-notification/animal-identification-details
+    handler: custom
+    back: consignment-details
+    next: additional-animal-details
+    links:
+      - what-are-you-importing
+      - consignment-details
+      - { goto: /notification-hub, text: Notification overview }
+
+  - id: additional-animal-details
+    type: custom
+    template: heroku-first-notification/additional-animal-details
+    handler: custom
+    back:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: consignment-details
+    next: arrival-details
+    links:
+      - { goto: /notification-hub, text: Notification overview }
+
+  - id: arrival-details
+    type: custom
+    template: heroku-first-notification/arrival-details
+    handler: custom
+    back: /notification-hub
+    next:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: transporter
+    links:
+      - { goto: /notification-hub, text: Notification overview }
+
+  - id: transit-countries
+    type: custom
+    template: heroku-first-notification/transit-countries
+    handler: custom
+    back: arrival-details
+    next: transporter
+    links:
+      - { goto: /notification-hub, text: Notification overview }
+
+  - id: transporter
+    type: custom
+    template: heroku-first-notification/transporter
+    handler: custom
+    back: /notification-hub
+    next:
+      - goto: /upload-documents
+    links:
+      - { goto: /notification-hub, text: Notification overview }
+      - { goto: /transporter/add, text: Add a transporter }
+      - { goto: '/address-book/:transporterId', text: View details }

@@ -1,5 +1,6 @@
 const commodities = require('./commodities')
 const { errorListOf, refusal } = require('./page-errors')
+const { listOf } = require('./posted-values')
 const {
   OVERVIEW_ADDRESS,
   isSaveAndReturn,
@@ -23,7 +24,7 @@ const whatAreYouImportingPage = {
 
   validate(ctx) {
     const speciesIds = commodities.knownSpeciesIdsOf(
-      commodities.speciesIdsOf(ctx.body.selectedSpecies)
+      listOf(ctx.body.selectedSpecies)
     )
     if (isSaveAndReturn(ctx) || speciesIds.length > 0) {
       return { ok: true, value: { speciesIds } }

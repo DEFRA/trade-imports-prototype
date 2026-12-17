@@ -10,6 +10,11 @@ const {
   readHerokuOnlyData
 } = require('../../app/lib/converted-heroku/heroku-only-data')
 
+const realData = require('../../app/lib/converted-heroku/real-data')
+const {
+  liveCommodities
+} = require('../../app/lib/heroku-first-notification/commodities')
+
 const JOURNEY_ID = 'heroku-first-notification'
 const copy = copyOf(JOURNEY_ID)
 
@@ -104,6 +109,8 @@ test.describe('the origin of the import page', () => {
 })
 
 const CATTLE_SPECIES_ID = 'cattle-bos-taurus'
+const BEES_SPECIES_ID = liveCommodities().find(({ id }) => id === 'bees')
+  .species[0].id
 
 async function reachWhatAreYouImporting(page) {
   const {
@@ -119,21 +126,63 @@ async function reachWhatAreYouImporting(page) {
   await page.getByRole('button', { name: continueText }).click()
 }
 
-async function chooseCattle(page) {
-  await page.locator('#commodity-search').fill('cattle')
-  await page.locator(`#commodity-species-${CATTLE_SPECIES_ID}`).check()
+async function chooseCommodity(page, { search, speciesId }) {
+  await page.locator('#commodity-search').fill(search)
+  await page.locator(`#commodity-species-${speciesId}`).check()
   await page
     .getByRole('button', { name: textOf('what-are-you-importing').continue })
     .click()
   await copy.expectHeading(page, 'reason-for-import')
 }
 
-test.describe('the flow from the origin to the consignment details', () => {
-  test('a chosen commodity, a reason with a follow-up and the number of animals reach the lifted animal identification page', async ({
+const chooseCattle = (page) =>
+  chooseCommodity(page, { search: 'cattle', speciesId: CATTLE_SPECIES_ID })
+
+async function reachConsignmentDetails(page, commodity) {
+  await reachWhatAreYouImporting(page)
+  await chooseCommodity(page, commodity)
+  await page
+    .getByRole('button', { name: textOf('reason-for-import').continue })
+    .click()
+  await copy.expectHeading(page, 'consignment-details')
+}
+
+async function continueFromConsignmentDetails(page, numberOfAnimals) {
+  const consignment = textOf('consignment-details')
+  await page.waitForLoadState('networkidle')
+  await page.locator('input[name^="numberOfAnimals"]').fill(numberOfAnimals)
+  await page.getByRole('button', { name: consignment.continue }).click()
+}
+
+async function saveAnimal(page, { button, earTag, passport, savedCount }) {
+  const identification = textOf('animal-identification-details')
+  await page.waitForLoadState('networkidle')
+  await page
+    .getByLabel(identification.identifierFields['ear-tag'], { exact: true })
+    .fill(earTag)
+  await page
+    .getByLabel(identification.identifierFields.passport, { exact: true })
+    .fill(passport)
+  await page.getByRole('button', { name: button }).click()
+  await expect(
+    page.getByRole('button', { name: identification.savedAnimals.remove })
+  ).toHaveCount(savedCount)
+}
+
+test.describe('the flow from the origin of the import through the converted pages to the lifted upload documents page', () => {
+  test('a chosen commodity, a reason, the animals and their identification, the arrival, the transit countries and a transporter reach the lifted upload documents page', async ({
     page
   }) => {
     const reason = textOf('reason-for-import')
     const consignment = textOf('consignment-details')
+    const identification = textOf('animal-identification-details')
+    const additional = textOf('additional-animal-details')
+    const arrival = textOf('arrival-details')
+    const transit = textOf('transit-countries')
+    const transporter = textOf('transporter')
+    const [port] = realData.portsOfEntry()
+    const portLabel = `${port.name} - ${port.code}`
+    const [listedTransporter] = realData.transporters()
     await reachWhatAreYouImporting(page)
     await copy.expectHeading(page, 'what-are-you-importing')
 
@@ -152,17 +201,107 @@ test.describe('the flow from the origin to the consignment details', () => {
     await expect(
       page.getByLabel(consignment.numberOfPackages.label)
     ).toBeVisible()
-    await page.locator(`#number-of-animals-${CATTLE_SPECIES_ID}`).fill('3')
-    await page.getByRole('button', { name: consignment.continue }).click()
+    await continueFromConsignmentDetails(page, '2')
 
-    await expect(page).toHaveURL(/\/animal-identification-details$/)
+    await copy.expectHeading(page, 'animal-identification-details')
     await expect(
       page.getByRole('heading', {
         name: `${CATTLE_COMMODITY.name} (${CATTLE_COMMODITY.code})`
       })
     ).toBeVisible()
+    await saveAnimal(page, {
+      button: identification.saveAndAddAnother,
+      earTag: 'UK1',
+      passport: 'P1',
+      savedCount: 1
+    })
+    await saveAnimal(page, {
+      button: identification.saveAndFinish,
+      earTag: 'UK2',
+      passport: 'P2',
+      savedCount: 2
+    })
+    await expect(
+      page.getByRole('button', { name: identification.savedAnimals.remove })
+    ).toHaveCount(2)
+    await page.getByRole('button', { name: identification.continue }).click()
+
+    await copy.expectHeading(page, 'additional-animal-details')
+    await page
+      .getByRole('radio', {
+        name: additional.certificationPurpose.options[0].text
+      })
+      .check()
+    await page
+      .getByRole('radio', {
+        name: additional.unweanedAnimals.options[1].text,
+        exact: true
+      })
+      .check()
+    await page.getByRole('button', { name: additional.continue }).click()
+
+    await copy.expectHeading(page, 'arrival-details')
+    await page.waitForLoadState('load')
+    await page.locator('#port-of-entry').fill(port.name)
+    await page.getByRole('button', { name: portLabel, exact: true }).click()
+    await page.getByLabel(arrival.meansOfTransport.label).selectOption('Road')
+    await page.getByRole('button', { name: arrival.continue }).click()
+
+    await copy.expectHeading(page, 'transit-countries')
+    await page.waitForLoadState('load')
+    await page.locator('#transit-country-search').fill('Belgium')
+    await page.getByRole('button', { name: 'Belgium', exact: true }).click()
+    await expect(page.locator('[data-transit-country="Belgium"]')).toBeVisible()
+    await page.getByRole('button', { name: transit.continue }).click()
+
+    await copy.expectHeading(page, 'transporter')
+    await page
+      .getByRole('radio', {
+        name: transporter.table.selectRow.replace(
+          '{name}',
+          listedTransporter.name
+        )
+      })
+      .check()
+    await page.getByRole('button', { name: transporter.continue }).click()
+
+    await expect(page).toHaveURL(/\/upload-documents$/)
+  })
+})
+
+test.describe('the branches from the consignment details and the arrival details', () => {
+  test('a commodity with no identification fields goes from the consignment details to the additional details, which go back to the consignment details', async ({
+    page
+  }) => {
+    await reachConsignmentDetails(page, {
+      search: 'bees',
+      speciesId: BEES_SPECIES_ID
+    })
+
+    await continueFromConsignmentDetails(page, '5')
+
+    await copy.expectHeading(page, 'additional-animal-details')
+    await expect(page.locator('nav[aria-label="Back"] a')).toHaveAttribute(
+      'href',
+      `${copy.base}/consignment-details`
+    )
   })
 
+  test('air goes from the arrival details straight to the transporter', async ({
+    page
+  }) => {
+    const arrival = textOf('arrival-details')
+    await reachWhatAreYouImporting(page)
+    await page.goto(`${copy.base}/arrival-details`)
+
+    await page.getByLabel(arrival.meansOfTransport.label).selectOption('Air')
+    await page.getByRole('button', { name: arrival.continue }).click()
+
+    await copy.expectHeading(page, 'transporter')
+  })
+})
+
+test.describe('the pages from what are you importing to the consignment details', () => {
   test('a reason chosen without its follow-up shows the error from the page file', async ({
     page
   }) => {
@@ -236,7 +375,12 @@ test.describe('save and return to overview', () => {
   for (const id of [
     'what-are-you-importing',
     'reason-for-import',
-    'consignment-details'
+    'consignment-details',
+    'animal-identification-details',
+    'additional-animal-details',
+    'arrival-details',
+    'transit-countries',
+    'transporter'
   ]) {
     test(`${id} offers the button and the cancel link from its page file`, async ({
       page

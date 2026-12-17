@@ -1,5 +1,6 @@
 const realData = require('../converted-heroku/real-data')
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
+const { listOf } = require('./posted-values')
 
 const OTHER_LIVE_MAMMALS_CODE = '01061900'
 const COMMON_NAMES_URL = '/public/converted-heroku/common-names-live.json'
@@ -29,18 +30,6 @@ function liveCommodities() {
     shapeAddedRow: withPackagingFlag
   })
   return mergedCommodities
-}
-
-const speciesIdsOf = (value) => {
-  if (Array.isArray(value)) {
-    return value.filter(Boolean)
-  }
-  try {
-    const parsed = JSON.parse(String(value ?? ''))
-    return Array.isArray(parsed) ? parsed.filter(Boolean) : []
-  } catch {
-    return []
-  }
 }
 
 const commodityById = (commodityId) =>
@@ -92,7 +81,7 @@ function commoditySearchData() {
     }))
 }
 
-const chosenSpeciesIds = (data) => speciesIdsOf(data.selectedSpecies)
+const chosenSpeciesIds = (data) => listOf(data.selectedSpecies)
 
 const commoditiesOfChosenSpecies = (data) => {
   const commodities = []
@@ -140,15 +129,42 @@ const knownSpeciesIdsOf = (speciesIds) =>
   speciesIds.filter((speciesId) => speciesMatchOf(speciesId))
 
 /**
- * Stores the chosen species in the session, with the commodity selections
- * and the primary commodity they give. Species the commodities do not have
- * are left out.
+ * The ids of the fields that identify one animal of the commodity: the fields
+ * of its commodity code, else the fields of the commodity itself.
+ */
+const identifierFieldIdsOf = (commodity) =>
+  readHerokuOnlyData('identifier-fields-by-commodity-code')[commodity.code] ??
+  readHerokuOnlyData('identifier-fields-by-commodity')[commodity.id] ??
+  []
+
+const needsIdentification = (commodity) =>
+  identifierFieldIdsOf(commodity).length > 0
+
+const needsAnimalIdentification = (data) =>
+  commoditiesOfChosenSpecies(data).some(needsIdentification)
+
+/**
+ * Whether a chosen commodity asks whether the consignment holds unweaned
+ * animals.
+ */
+const asksAboutUnweanedAnimals = (data) =>
+  commoditiesOfChosenSpecies(data).some((commodity) =>
+    readHerokuOnlyData('commodities-asking-about-unweaned-animals').includes(
+      commodity.id
+    )
+  )
+
+/**
+ * Stores the chosen species in the session, with the commodity selections,
+ * the primary commodity they give and whether a chosen commodity needs animal
+ * identification details. Species the commodities do not have are left out.
  */
 function chooseSpecies(data, speciesIds) {
   const validSpeciesIds = knownSpeciesIdsOf(speciesIds)
   data.selectedSpecies = validSpeciesIds
   data.commoditySelections = validSpeciesIds.map(selectionRecordOf)
   storePrimaryCommodity(data)
+  data.needsAnimalIdentification = needsAnimalIdentification(data)
 }
 
 const speciesRowOf = (commodity, speciesId) => {
@@ -186,6 +202,29 @@ function consignmentRows(data) {
   })
 }
 
+const commodityGroupHeadingOf = (commodity) =>
+  `${commodity.name} (${commodity.code})`
+
+const numberOfAnimalsOfSpecies = (data, speciesId) =>
+  Number(data.numberOfAnimals?.[speciesId]) || 0
+
+/**
+ * The number of animals a consignment row stands for: its species' number, or
+ * the sum over its commodity's chosen species.
+ */
+function numberOfAnimalsOf(data, row) {
+  const speciesIds = row.speciesId
+    ? [row.speciesId]
+    : chosenSpeciesIds(data).filter(
+        (speciesId) =>
+          speciesMatchOf(speciesId)?.commodity.id === row.commodityId
+      )
+  return speciesIds.reduce(
+    (total, speciesId) => total + numberOfAnimalsOfSpecies(data, speciesId),
+    0
+  )
+}
+
 const answerOf = (answersBySpecies, speciesId) =>
   answersBySpecies?.[speciesId] == null
     ? ''
@@ -199,7 +238,7 @@ const answerOf = (answersBySpecies, speciesId) =>
 function consignmentGroups(data, answers = data) {
   return commoditiesOfChosenSpecies(data).map((commodity) => ({
     commodityId: commodity.id,
-    heading: `${commodity.name} (${commodity.code})`,
+    heading: commodityGroupHeadingOf(commodity),
     speciesEntries: chosenSpeciesIds(data)
       .filter((speciesId) => speciesMatchOf(speciesId)?.commodity === commodity)
       .map((speciesId) => ({
@@ -219,12 +258,11 @@ function requestedRemoval(ctx) {
     (commodityId && !commodityById(commodityId) && commodityId) ||
     (speciesId && !chosenSpeciesIds(ctx.data).includes(speciesId) && speciesId)
   if (unknownId) {
-    console.warn(
-      'Journey %s page %s: nothing chosen matches %s to remove, carrying on as save and continue',
-      ctx.journey.id,
-      ctx.page.id,
-      unknownId
-    )
+    console.warn('Unknown removal ignored, carried on as save and continue', {
+      journeyId: ctx.journey.id,
+      pageId: ctx.page.id,
+      removalId: unknownId
+    })
     return undefined
   }
   if (commodityId) {
@@ -271,25 +309,30 @@ function applyRemoval(ctx, removal) {
   if (hasChosenCommodity(data)) {
     return { redirect: page.path }
   }
-  console.warn(
-    'Journey %s page %s: %s was the last commodity removed, back to what are you importing',
-    journey.id,
-    page.id,
+  console.warn('Last commodity removed, back to what are you importing', {
+    journeyId: journey.id,
+    pageId: page.id,
     removedId
-  )
+  })
   return { redirect: `${journey.basePath}/what-are-you-importing` }
 }
 
 module.exports = {
   COMMON_NAMES_URL,
   liveCommodities,
-  speciesIdsOf,
   knownSpeciesIdsOf,
   commoditySearchData,
   searchSelectionsOf,
   chooseSpecies,
   hasChosenCommodity,
   chosenSpeciesIds,
+  speciesMatchOf,
+  identifierFieldIdsOf,
+  needsIdentification,
+  numberOfAnimalsOfSpecies,
+  asksAboutUnweanedAnimals,
+  commodityGroupHeadingOf,
+  numberOfAnimalsOf,
   consignmentRows,
   consignmentGroups,
   requestedRemoval,

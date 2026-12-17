@@ -25,6 +25,17 @@ test.describe('links a custom page lists', () => {
   })
 })
 
+function addressMatches(listedAddress, address) {
+  const listedSegments = listedAddress.split('/')
+  const segments = address.split('/')
+  return (
+    listedSegments.length === segments.length &&
+    listedSegments.every(
+      (segment, index) => segment.startsWith(':') || segment === segments[index]
+    )
+  )
+}
+
 const CONVERTED_JOURNEYS = [
   'sign-in-to-dashboard',
   'cross-journey-dashboard',
@@ -79,7 +90,7 @@ for (const convertedId of CONVERTED_JOURNEYS) {
 
         expect(
           [...new Set(liftedAddresses)].filter(
-            (address) => !listed.includes(address)
+            (address) => !listed.some((goto) => addressMatches(goto, address))
           )
         ).toEqual([])
       })

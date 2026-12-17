@@ -43,6 +43,49 @@ describe('the committed Heroku-only data against the lifted data modules it was 
     )
   })
 
+  it('lists the identifier field ids of each live commodity code as the lifted identifiers do', () => {
+    const { commodityIdentifiersByCode } = liftedData('commodity-identifiers')
+    const liveCodes = readHerokuOnlyData('live-commodity-rows').map(
+      ({ code }) => code
+    )
+    const idsByLiveCode = Object.fromEntries(
+      Object.entries(commodityIdentifiersByCode)
+        .filter(([code]) => liveCodes.includes(code))
+        .map(([code, fields]) => [code, fields.map(({ id }) => id)])
+    )
+
+    expect(readHerokuOnlyData('identifier-fields-by-commodity-code')).toEqual(
+      idsByLiveCode
+    )
+  })
+
+  it('lists the identifier field ids of each live commodity that has fields of its own as the lifted curated fields do', () => {
+    const idsByCommodity = Object.fromEntries(
+      Object.entries(liftedData('commodity-curated'))
+        .filter(([, curated]) => curated.identifiers?.length)
+        .map(([commodityId, curated]) => [
+          commodityId,
+          curated.identifiers.map(({ id }) => id)
+        ])
+    )
+
+    expect(readHerokuOnlyData('identifier-fields-by-commodity')).toEqual(
+      idsByCommodity
+    )
+  })
+
+  it('lists the commodities whose lifted curated fields ask about unweaned animals', () => {
+    const askingAboutUnweanedAnimals = Object.entries(
+      liftedData('commodity-curated')
+    )
+      .filter(([, curated]) => curated.unweanedOptions?.length)
+      .map(([commodityId]) => commodityId)
+
+    expect(
+      readHerokuOnlyData('commodities-asking-about-unweaned-animals')
+    ).toEqual(askingAboutUnweanedAnimals)
+  })
+
   it('merges the live commodities as the lifted export does, leaving out the curated fields the first notification journey does not copy', () => {
     const projectionOf = ({
       identifiers,
