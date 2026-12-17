@@ -1,0 +1,90 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "heroku-first-notification/_search-macros.njk" import searchBox %}
+
+{% block pageBody %}
+{% set words = content.text %}
+{% include "heroku-first-notification/_notification-status.html" %}
+{% include "heroku-first-notification/_error-summary.html" %}
+
+<div class="app-what-importing-page__header">
+  <p class="app-what-importing-page__caption">{{ words.caption }}</p>
+  <h1 class="app-what-importing-page__heading">{{ content.heading }}</h1>
+</div>
+
+{{ govukInsetText({ text: words.inset, classes: "app-what-importing-page__inset" }) }}
+
+<form method="post" action="{{ page.path }}" novalidate class="app-what-importing-form">
+  <div class="govuk-form-group{% if errors.commoditySearch %} govuk-form-group--error{% endif %}">
+    <label class="govuk-label app-eu-heading-m" for="commodity-search">{{ words.search.label }}</label>
+    {% if errors.commoditySearch %}
+      <p id="commodity-search-error" class="govuk-error-message">
+        <span class="govuk-visually-hidden">{{ words.search.errorPrefix }}</span>
+        {{ errors.commoditySearch.text }}
+      </p>
+    {% endif %}
+    <div id="commodity-search-hint" class="govuk-hint">{{ words.search.hint }}</div>
+    <div
+      class="app-search-wrapper"
+      data-module="app-commodity-search"
+      data-common-names-url="{{ commonNamesUrl }}"
+      data-no-results="{{ words.search.noResults }}"
+      data-results-available="{{ words.search.resultsAvailable }}"
+      data-option-selected="{{ words.search.optionSelected }}"
+      data-options-selected="{{ words.search.optionsSelected }}"
+      data-selected-count="{{ words.search.selectedCount }}"
+      data-remove="{{ words.search.remove }}"
+    >
+      <script type="application/json" class="app-search__data">{{ commoditiesSearchJson | safe }}</script>
+      {{ searchBox({
+        id: "commodity-search",
+        name: "commoditySearch",
+        resultsId: "commodity-search-results",
+        buttonText: words.search.button,
+        resultsLabel: words.search.resultsLabel,
+        describedBy: "commodity-search-hint commodity-search-status" + (" commodity-search-error" if errors.commoditySearch else "")
+      }) }}
+
+      <div class="app-search__selected" id="commodity-search-selected" hidden>
+        <div class="app-search__selected-header">
+          <p class="app-search__selected-heading" id="commodity-search-selected-heading"></p>
+          <button class="app-search__selected-clear" type="button">{{ words.search.clearAll }}</button>
+        </div>
+        <ul class="app-search__selected-list" id="commodity-search-selected-list" role="list"></ul>
+      </div>
+
+      <script type="application/json" class="app-search__initial">{{ commoditySelectionsJson | safe }}</script>
+      <input type="hidden" name="commodityId" class="app-search__commodity-id">
+      <input type="hidden" name="commodityCode" class="app-search__commodity-code">
+      <input type="hidden" name="selectedSpecies" class="app-search__species-value">
+      <input type="hidden" name="commoditySelections" class="app-search__selections-value">
+      <div id="commodity-search-status" class="app-search__status govuk-visually-hidden" aria-live="polite"></div>
+    </div>
+  </div>
+
+  {% set commodityCodesHelpHtml %}
+    <p class="govuk-body app-what-importing-page__details-paragraph">{{ words.help.codesAre }}</p>
+    <p class="govuk-body app-what-importing-page__details-paragraph">{{ words.help.codeDescribes }}</p>
+    <p class="govuk-body app-what-importing-page__details-paragraph">
+      {{ words.help.lookUpBefore }} <a class="govuk-link" href="https://www.gov.uk/trade-tariff" rel="noreferrer noopener" target="_blank">{{ words.help.lookUpLink }}</a>
+      {{ words.help.lookUpAfter }}
+    </p>
+  {% endset %}
+
+  {{ govukDetails({
+    summaryText: words.help.summary,
+    classes: "app-what-importing-page__details",
+    html: commodityCodesHelpHtml
+  }) }}
+
+  {% include "heroku-first-notification/_form-actions.html" %}
+</form>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/search-results.js"></script>
+<script src="/public/javascripts/commodity-search.js"></script>
+{% endblock %}

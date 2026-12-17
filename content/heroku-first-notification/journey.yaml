@@ -1,0 +1,93 @@
+id: heroku-first-notification
+name: Heroku first notification journey
+serviceName: Import notification service
+basePath: /heroku-first-notification
+start: origin-of-the-import
+layout: converted-heroku
+
+header:
+  menu:
+    links:
+      - { text: Dashboard, href: / }
+      - { text: Address book, href: /address-book }
+      - { text: Manage account, href: '#' }
+      - { text: Log out, href: '#' }
+
+homepage:
+  family: other
+  status: experimental
+  title: Heroku first notification journey
+  description: >-
+    The first notification for live animals, from the origin of the import to
+    the consignment details.
+  changesTitle: Design changes
+  changes:
+    - The start of the notification, from the origin of the import to the consignment details, as content pages
+
+session:
+  - notificationReference
+  - notificationStatus
+  - notificationType
+  - countryOfOrigin
+  - regionOfOriginRequired
+  - regionOfOriginCodeSuffix
+  - regionOfOriginCode
+  - internalReference
+  - startedFromCategoryDashboard
+  - selectedSpecies
+  - commoditySelections
+  - commodityId
+  - commodityCode
+  - commodityName
+  - unweanedAnimals
+  - numberOfAnimals
+  - numberOfPackages
+  - importReason
+  - internalMarketPurpose
+  - transhipmentDestinationCountry
+  - transitExitBorderControlPost
+  - transitDestinationCountry
+  - temporaryAdmissionExitDate
+  - temporaryAdmissionPortOfExit
+
+preview:
+  data:
+    countryOfOrigin: France
+    regionOfOriginRequired: 'No'
+
+pages:
+  - id: origin-of-the-import
+    type: custom
+    template: heroku-first-notification/origin-of-the-import
+    handler: custom
+    back: /
+    next: what-are-you-importing
+
+  - id: what-are-you-importing
+    type: custom
+    template: heroku-first-notification/what-are-you-importing
+    handler: custom
+    back: origin-of-the-import
+    next: reason-for-import
+    links:
+      - { goto: /notification-hub, text: Notification overview }
+
+  - id: reason-for-import
+    type: custom
+    template: heroku-first-notification/reason-for-import
+    handler: custom
+    back: what-are-you-importing
+    next: consignment-details
+    links:
+      - { goto: /notification-hub, text: Notification overview }
+
+  - id: consignment-details
+    type: custom
+    template: heroku-first-notification/consignment-details
+    handler: custom
+    back: what-are-you-importing
+    next:
+      - goto: /animal-identification-details
+    links:
+      - what-are-you-importing
+      - { goto: /notification-hub, text: Notification overview }

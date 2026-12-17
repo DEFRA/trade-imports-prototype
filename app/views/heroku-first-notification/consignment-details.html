@@ -1,0 +1,93 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <div class="app-consignment-details-shell">
+      <div class="app-consignment-details-page">
+        {% include "heroku-first-notification/_notification-status.html" %}
+        {% include "heroku-first-notification/_error-summary.html" %}
+
+        <form method="post" action="{{ page.path }}" novalidate class="app-consignment-details-form">
+          <div class="app-consignment-details-page__intro">
+            <div class="app-consignment-details-page__header">
+              <p class="app-consignment-details-page__caption">{{ words.caption }}</p>
+              <h1 class="app-consignment-details-page__heading">{{ content.heading }}</h1>
+            </div>
+
+            {% if selectedCommodityRows.length %}
+              <h2 class="app-consignment-details-page__selected-commodities-heading" id="selected-commodities-heading">{{ words.selectedCommodities }}</h2>
+
+              <div class="app-consignment-details-page__summary" aria-labelledby="selected-commodities-heading">
+                <div class="app-consignment-details-page__summary-row app-consignment-details-page__summary-row--header">
+                  <div class="app-consignment-details-page__summary-key">{{ words.commodityCode }}</div>
+                  <div class="app-consignment-details-page__summary-value">{{ words.commonName }}</div>
+                </div>
+
+                {% for row in selectedCommodityRows %}
+                  <div class="app-consignment-details-page__summary-row">
+                    <div class="app-consignment-details-page__summary-key">{{ row.code }}</div>
+                    <div class="app-consignment-details-page__summary-value">{{ row.name }}</div>
+                    <div class="app-consignment-details-page__summary-action">
+                      <button
+                        class="app-consignment-details-page__summary-remove"
+                        type="submit"
+                        {% if row.removeBy == 'species' %}name="removeSpecies" value="{{ row.speciesId }}"{% else %}name="removeCommodity" value="{{ row.commodityId }}"{% endif %}
+                      >{{ words.remove }}</button>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <p class="app-consignment-details-page__add-commodity">
+                <a class="govuk-link" href="{{ journey.basePath }}/what-are-you-importing">{{ words.addAnotherCommodity }}</a>
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="app-consignment-details-page__details">
+            {% for group in commodityGroups %}
+              {% if not loop.first %}
+                <hr class="app-consignment-details-page__section-break">
+              {% endif %}
+
+              <h2 class="app-consignment-details-page__commodity-heading" id="commodity-group-{{ group.commodityId }}">{{ group.heading }}</h2>
+
+              {% for species in group.speciesEntries %}
+                <div class="app-consignment-details-page__species-heading">
+                  <h3 class="app-consignment-details-page__species-name">{{ species.speciesName }}</h3>
+                </div>
+
+                {{ govukInput({
+                  label: { text: words.numberOfAnimals },
+                  id: "number-of-animals-" + species.speciesId,
+                  name: "numberOfAnimals[" + species.speciesId + "]",
+                  value: species.numberOfAnimals,
+                  classes: "govuk-input--width-10 app-consignment-details-page__input",
+                  errorMessage: errors["numberOfAnimals-" + species.speciesId]
+                }) }}
+
+                {% if species.asksForPackages %}
+                  {{ govukInput({
+                    label: { text: words.numberOfPackages.label },
+                    hint: { text: words.numberOfPackages.hint },
+                    id: "number-of-packages-" + species.speciesId,
+                    name: "numberOfPackages[" + species.speciesId + "]",
+                    value: species.numberOfPackages,
+                    classes: "govuk-input--width-10 app-consignment-details-page__input"
+                  }) }}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+
+            {% include "heroku-first-notification/_form-actions.html" %}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

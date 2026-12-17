@@ -7,6 +7,8 @@ const {
   dashboardNotificationExample
 } = require('../converted-heroku/heroku-only-data')
 
+const { liveCommodities } = require('../heroku-first-notification/commodities')
+
 const liftedData = (name) => require(`./lifted/data/${name}`)
 
 const ASSETS = path.join(__dirname, '..', '..', 'assets')
@@ -18,11 +20,46 @@ describe('the committed Heroku-only data against the lifted data modules it was 
     'dashboard-notifications-testing3',
     'dashboard-templates',
     'dashboard-templates-germinal',
-    'dashboard-templates-testing3'
+    'dashboard-templates-testing3',
+    'country-region-prefixes',
+    'exit-border-control-posts'
   ])('holds exactly the values of the lifted %s', (name) => {
     expect(readHerokuOnlyData(name)).toEqual(liftedData(name))
   })
 
+  it('holds the live commodity rows the lifted generated file holds', () => {
+    expect(readHerokuOnlyData('live-commodity-rows')).toEqual(
+      liftedData('generated/commodities-live.json')
+    )
+  })
+
+  it('lists the commodities whose lifted curated fields ask for packages', () => {
+    const askingForPackages = Object.entries(liftedData('commodity-curated'))
+      .filter(([, curated]) => curated.packagingFields?.length)
+      .map(([commodityId]) => commodityId)
+
+    expect(readHerokuOnlyData('commodities-asking-for-packages')).toEqual(
+      askingForPackages
+    )
+  })
+
+  it('merges the live commodities as the lifted export does, leaving out the curated fields the first notification journey does not copy', () => {
+    const projectionOf = ({
+      identifiers,
+      certificationPurposeOptions,
+      unweanedOptions,
+      requiresPermanentAddress,
+      packagingFields,
+      ...copiedFields
+    }) => ({
+      ...copiedFields,
+      asksForPackages: Boolean(packagingFields?.length)
+    })
+
+    expect(liveCommodities()).toEqual(
+      liftedData('commodities').map(projectionOf)
+    )
+  })
   it('holds the branch addresses the lifted address book lists, with their contact details', () => {
     const liftedBranches = liftedData('address-book').addresses.filter(
       ({ type }) => type === 'branch-address'

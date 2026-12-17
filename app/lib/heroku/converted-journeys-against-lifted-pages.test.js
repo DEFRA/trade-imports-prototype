@@ -15,7 +15,7 @@ const htmlIdsIn = (folder) =>
 const pageIdsOf = (journeyId) =>
   loadJourney(journeyId).pages.map(({ id }) => id)
 
-describe('the lifted pages outside a version, against the converted journeys that own them', () => {
+describe('the lifted pages of every converted Heroku journey, against the journeys that own them', () => {
   it('holds every lifted intro and checker page in the heroku-intro journey', () => {
     expect(pageIdsOf('heroku-intro').sort()).toEqual(
       htmlIdsIn(path.join(VIEWS, 'intro')).sort()
@@ -30,7 +30,13 @@ describe('the lifted pages outside a version, against the converted journeys tha
     )
   })
 
-  it.each(['heroku-intro', 'heroku-pages'])(
+  it('has a lifted page for each page of heroku-first-notification', () => {
+    expect(htmlIdsIn(VIEWS)).toEqual(
+      expect.arrayContaining(pageIdsOf('heroku-first-notification'))
+    )
+  })
+
+  it.each(['heroku-intro', 'heroku-pages', 'heroku-first-notification'])(
     'sets the converted layout for every page of %s',
     (journeyId) => {
       const { pages } = loadJourney(journeyId)

@@ -204,6 +204,28 @@
       ]
     },
     {
+      "id": "heroku-first-notification",
+      "title": "Heroku first notification journey",
+      "walks": [
+        {
+          "name": "From the start to what are you importing",
+          "liftedStart": "/create-notification",
+          "convertedStart": "/heroku-first-notification/start",
+          "liftedEnd": "/what-are-you-importing",
+          "convertedEnd": "/heroku-first-notification/what-are-you-importing",
+          "answers": {}
+        },
+        {
+          "name": "From the reason for import to the consignment details",
+          "liftedStart": "/reason-for-import",
+          "convertedStart": "/heroku-first-notification/reason-for-import",
+          "liftedEnd": "/consignment-details",
+          "convertedEnd": "/heroku-first-notification/consignment-details",
+          "answers": {}
+        }
+      ]
+    },
+    {
       "id": "heroku-index",
       "title": "Heroku index of versions",
       "walks": [

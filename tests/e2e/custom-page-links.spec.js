@@ -29,7 +29,8 @@ const CONVERTED_JOURNEYS = [
   'sign-in-to-dashboard',
   'cross-journey-dashboard',
   'heroku-pages',
-  'heroku-intro'
+  'heroku-intro',
+  'heroku-first-notification'
 ]
 
 for (const convertedId of CONVERTED_JOURNEYS) {
@@ -58,6 +59,28 @@ for (const convertedId of CONVERTED_JOURNEYS) {
 
         expect(
           [...new Set(linkedPages)].filter((id) => !listed.includes(id))
+        ).toEqual([])
+      })
+
+      test(`${item.id} lists each lifted address its template links to`, async ({
+        page
+      }) => {
+        await page.goto(item.path)
+
+        const hrefs = await page
+          .locator('main a[href^="/"]')
+          .evaluateAll((anchors) =>
+            anchors.map((anchor) => anchor.getAttribute('href'))
+          )
+        const liftedAddresses = hrefs
+          .filter((href) => !href.startsWith(`${journey.basePath}/`))
+          .map((href) => href.split(/[?#]/)[0])
+        const listed = item.links.map((link) => link.goto)
+
+        expect(
+          [...new Set(liftedAddresses)].filter(
+            (address) => !listed.includes(address)
+          )
         ).toEqual([])
       })
     }

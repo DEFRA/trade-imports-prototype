@@ -1,0 +1,105 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "heroku-first-notification/_search-macros.njk" import searchBox %}
+
+{% block pageBody %}
+{% set words = content.text %}
+{% include "heroku-first-notification/_notification-status.html" %}
+{% include "heroku-first-notification/_error-summary.html" %}
+
+<div class="app-origin-page__header">
+  <p class="app-origin-page__caption">{{ words.caption }}</p>
+  <h1 class="app-origin-page__heading">{{ content.heading }}</h1>
+</div>
+
+<form method="post" action="{{ page.path }}" novalidate class="app-origin-form">
+  <div class="govuk-form-group app-origin-country">
+    <h2 class="app-eu-heading-m app-origin-country__label">{{ words.country.label }}</h2>
+    <div
+      class="app-search-wrapper app-origin-country__search"
+      data-module="app-country-search"
+      data-no-results="{{ words.country.noResults }}"
+      data-selected="{{ words.country.selected }}"
+      data-results-one="{{ words.country.resultsOne }}"
+      data-results-many="{{ words.country.resultsMany }}"
+    >
+      <script type="application/json" class="app-country-search__data">{{ countriesJson | safe }}</script>
+      <script type="application/json" class="app-country-search__prefixes">{{ countryPrefixesJson | safe }}</script>
+      {{ searchBox({
+        id: "country-of-origin",
+        resultsId: "country-search-results",
+        placeholder: words.country.searchPlaceholder,
+        buttonText: words.country.searchButton,
+        resultsLabel: words.country.resultsLabel,
+        value: answers.countryOfOrigin
+      }) }}
+      <input type="hidden" name="countryOfOrigin" class="app-country-search__value" value="{{ answers.countryOfOrigin or '' }}">
+      <div class="app-country-search__status govuk-visually-hidden" aria-live="polite"></div>
+    </div>
+  </div>
+
+  {% set regionOfOriginCodeConditional %}
+    {% set error = errors.regionOfOriginCodeSuffix %}
+    {% set text = {
+      label: words.regionOfOrigin.codeLabel,
+      hint: words.regionOfOrigin.codeHint,
+      errorPrefix: words.regionOfOrigin.codeErrorPrefix
+    } %}
+    {% set regionOfOriginCodeSuffix = answers.regionOfOriginCodeSuffix %}
+    {% include "includes/converted-heroku/region-of-origin-code-input.html" %}
+  {% endset %}
+
+  <div class="govuk-form-group app-origin-radios-block">
+    <fieldset class="govuk-fieldset" aria-describedby="region-of-origin-hint">
+      <legend class="govuk-fieldset__legend govuk-fieldset__legend--m app-eu-heading-m">{{ words.regionOfOrigin.legend }}</legend>
+      <p id="region-of-origin-hint" class="govuk-hint app-origin-radios-block__hint">{{ words.regionOfOrigin.hint }}</p>
+      {{ govukRadios({
+        idPrefix: "region-of-origin",
+        name: "regionOfOriginRequired",
+        formGroup: { classes: "app-origin-radios-nested" },
+        classes: "app-origin-radios",
+        items: [
+          {
+            value: "Yes",
+            text: words.regionOfOrigin.yes,
+            checked: answers.regionOfOriginRequired == "Yes",
+            conditional: { html: regionOfOriginCodeConditional }
+          },
+          {
+            value: "No",
+            text: words.regionOfOrigin.no,
+            checked: answers.regionOfOriginRequired == "No"
+          }
+        ]
+      }) }}
+    </fieldset>
+  </div>
+
+  <div class="app-origin-reference">
+    {{ govukInput({
+      label: { text: words.internalReference.label, classes: "govuk-label--m app-eu-heading-m" },
+      hint: { text: words.internalReference.hint },
+      id: "internal-reference",
+      name: "internalReference",
+      value: answers.internalReference,
+      classes: "app-origin-reference__input"
+    }) }}
+  </div>
+
+  <div class="app-origin-form-actions">
+    <div class="app-origin-actions">
+      {{ govukButton({ text: words.continue, name: "action", value: "continue" }) }}
+    </div>
+  </div>
+</form>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/search-results.js"></script>
+<script src="/public/javascripts/country-search.js"></script>
+<script src="/public/javascripts/radios-without-aria-expanded.js"></script>
+{% endblock %}

@@ -1,46 +1,15 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
-const { loadJourney } = require('../../app/lib/journey-engine')
+const {
+  everyPageIsOnTheConvertedLayout
+} = require('./helpers/converted-layout')
 const {
   readCannedYaml
 } = require('../../app/lib/converted-heroku/read-canned-yaml')
 
-const JOURNEY_IDS = ['heroku-intro', 'heroku-pages']
+const introCopy = hasJourney('heroku-intro') ? copyOf('heroku-intro') : null
 
-function loadedIfPresent(journeyId, load, absent) {
-  return hasJourney(journeyId) ? load(journeyId) : absent
-}
-
-const introCopy = loadedIfPresent('heroku-intro', copyOf, null)
-
-for (const journeyId of JOURNEY_IDS) {
-  test.describe(`every page of ${journeyId}`, () => {
-    test.skip(!hasJourney(journeyId), `${journeyId} is not present`)
-
-    const pages = loadedIfPresent(journeyId, (id) => loadJourney(id).pages, [])
-    for (const item of pages) {
-      test(`${item.id} answers on the converted layout with no lifted stylesheet or script`, async ({
-        page
-      }) => {
-        const response = await page.goto(item.path)
-
-        expect(response.status()).toBe(200)
-        const stylesheets = await page
-          .locator('link[rel="stylesheet"]')
-          .evaluateAll((links) => links.map((link) => link.href))
-        expect(
-          stylesheets.some((href) => href.includes('converted-heroku'))
-        ).toBe(true)
-        expect(stylesheets.some((href) => /\/heroku\.css/.test(href))).toBe(
-          false
-        )
-        await expect(
-          page.locator('script[src*="/javascripts/heroku/"]')
-        ).toHaveCount(0)
-      })
-    }
-  })
-}
+everyPageIsOnTheConvertedLayout(['heroku-intro', 'heroku-pages'])
 
 test.describe('the dashboard pages that do not render on Heroku', () => {
   test.skip(!introCopy, 'heroku-intro is not present')

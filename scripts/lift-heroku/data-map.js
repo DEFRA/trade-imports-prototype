@@ -110,7 +110,12 @@ const DATA_MAP = [
   {
     subject: 'Exit border control posts',
     source: HEROKU,
-    why: 'The real frontends do not stub them'
+    why: "The real frontends do not stub them. Converted journeys read the prototype's own committed copy in app/data/converted-heroku/exit-border-control-posts.json"
+  },
+  {
+    subject: 'Country region prefixes',
+    source: HEROKU,
+    why: "The real frontends hold no region-of-origin prefixes. Converted journeys read the prototype's own committed copy in app/data/converted-heroku/country-region-prefixes.json, copied from Heroku's data"
   },
   {
     subject:
@@ -137,7 +142,7 @@ const DATA_MAP = [
   {
     subject: 'Commodity identifiers and curated fields',
     source: HEROKU,
-    why: 'The real commodity stubs hold a code and species only'
+    why: "The real commodity stubs hold a code and species only. Converted journeys read the prototype's own committed copies in app/data/converted-heroku/live-commodity-rows.json and commodities-asking-for-packages.json, the lifted merge of Heroku's curated rows with the real species"
   },
   {
     subject:

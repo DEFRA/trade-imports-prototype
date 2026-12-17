@@ -362,10 +362,14 @@ describe('the comparison plan', () => {
   })
 })
 
-describe('the converted Heroku intro and index journeys', () => {
+describe('the converted Heroku journeys that start at a content page', () => {
   it.each([
     ['heroku-intro', '/heroku-intro/index'],
-    ['heroku-pages', '/heroku-pages/index']
+    ['heroku-pages', '/heroku-pages/index'],
+    [
+      'heroku-first-notification',
+      '/heroku-first-notification/origin-of-the-import'
+    ]
   ])(
     'are walked from their start page as content journeys: %s',
     (journeyId, startAddress) => {

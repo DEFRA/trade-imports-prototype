@@ -13,7 +13,7 @@ sections:
       - title: Design release 1 (as designed)
         description: The first notification journey for live animals, as it was designed. The later versions are built on this one.
         updated: 25 November 2026
-        href: /create-notification
+        href: /heroku-first-notification/start
         status: In production
         statusColour: turquoise
       - title: Design release 1 (as built)
