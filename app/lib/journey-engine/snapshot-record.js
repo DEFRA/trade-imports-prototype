@@ -61,24 +61,32 @@ function journeySource(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
 
 /**
  * The "Not built yet" list tim wrote beside a journey's record: when it was
- * worked out and each item. Null for a journey with no record and for one
- * whose list has not been worked out.
+ * worked out and each item, with the last move's `built` and
+ * `builtDifferently` entries when a move worked the list out. Null for a
+ * journey with no record and for one whose list has not been worked out.
  *
- * @returns {{ workedOutAt: string, commit: string, shortCommit: string, items: object[] } | null}
+ * @returns {{ workedOutAt: string, commit: string, shortCommit: string, items: object[], lastMove: { from: string, to: string, shortFrom: string, shortTo: string, built: object[], builtDifferently: object[] } | null } | null}
  */
 function journeyNotBuiltYet(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
   const file = path.join(snapshotsDir, journeyId, 'not-built-yet.json')
   if (!readRecord(journeyId, snapshotsDir) || !fs.existsSync(file)) {
     return null
   }
-  const { workedOutAt, commit, items } = JSON.parse(
+  const { workedOutAt, commit, items, lastMove } = JSON.parse(
     fs.readFileSync(file, 'utf8')
   )
   return {
     workedOutAt,
     commit,
     shortCommit: commit.slice(0, SHORT_COMMIT_LENGTH),
-    items
+    items,
+    lastMove: lastMove
+      ? {
+          ...lastMove,
+          shortFrom: lastMove.from.slice(0, SHORT_COMMIT_LENGTH),
+          shortTo: lastMove.to.slice(0, SHORT_COMMIT_LENGTH)
+        }
+      : null
   }
 }
 

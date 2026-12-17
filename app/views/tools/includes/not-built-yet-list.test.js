@@ -20,6 +20,21 @@ const worked = (items) => ({
 
 const originRequirements = [{ id: 'REQ-1', title: 'Origin' }]
 
+const afterMove = ({ built, builtDifferently }) => ({
+  ...worked([{ kind: 'new-page', page: 'origin', requirements: [] }]),
+  lastMove: {
+    shortFrom: '1111111',
+    shortTo: '2222222',
+    built,
+    builtDifferently
+  }
+})
+
+const textsOf = ($, selector) =>
+  $(selector)
+    .toArray()
+    .map((element) => $(element).text().replace(/\s+/g, ' ').trim())
+
 describe('the Not built yet list on a journey page', () => {
   it('says the list is not worked out for a journey with none', () => {
     expect(render(null).text().trim()).toBe('Not worked out yet.')
@@ -93,5 +108,66 @@ describe('the Not built yet list on a journey page', () => {
       'changed-string, heading: Where from to Where is it from',
       'removed-field, field region (a person should check this)'
     ])
+  })
+
+  it("lists the last move's built items and built differently entries, each on one line with its page", () => {
+    const $ = render(
+      afterMove({
+        built: [
+          {
+            kind: 'changed-string',
+            page: 'origin',
+            where: 'heading',
+            from: 'Where from',
+            to: 'Where is it from',
+            requirements: originRequirements
+          }
+        ],
+        builtDifferently: [
+          {
+            page: 'crossing',
+            where: 'heading',
+            kind: 'bothChanged',
+            requirements: originRequirements
+          },
+          { where: 'pages', kind: 'designerRemoved', requirements: [] },
+          {
+            page: 'arrival',
+            where: 'page',
+            kind: 'gone',
+            requirements: originRequirements
+          }
+        ]
+      })
+    )
+
+    expect(textsOf($, 'h3')).toEqual([
+      'origin',
+      'Built, moved from 1111111 to 2222222',
+      'Built differently, moved from 1111111 to 2222222'
+    ])
+    expect(textsOf($, 'h3:contains("Built,") + ul li')).toEqual([
+      'origin: changed-string, heading: Where from to Where is it from [REQ-1: Origin]'
+    ])
+    expect(textsOf($, 'h3:contains("Built differently") + ul li')).toEqual([
+      'crossing, heading: you and engineering both changed it [REQ-1: Origin]',
+      'journey.yaml, pages: you removed it and engineering changed it',
+      'arrival, page: engineering removed it and you changed it [REQ-1: Origin]'
+    ])
+  })
+
+  it('says so in one line when a move built nothing and built nothing differently', () => {
+    const $ = render(afterMove({ built: [], builtDifferently: [] }))
+
+    expect(textsOf($, 'h3 + p')).toEqual([
+      'Nothing became built in that move.',
+      'Nothing was built differently in that move.'
+    ])
+  })
+
+  it('shows no Built or Built differently heading for a list no move worked out', () => {
+    const $ = render(worked([{ kind: 'new-page', page: 'origin' }]))
+
+    expect(textsOf($, 'h3')).toEqual(['origin'])
   })
 })

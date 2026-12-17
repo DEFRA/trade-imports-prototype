@@ -58,7 +58,8 @@ The prototype runs no real frontend. A real journey comes in as a snapshot: `tim
 - A page you deleted that engineering changed stays deleted, and is listed with no take theirs.
 - A page you added is kept, and joins the new flow after the page it followed.
 - The move is one commit. Straight after the move, before you make another commit, `git revert -m 1 HEAD` undoes it.
-- After a move, the Not built yet list still names the old commit until you run `tim prototype not-built-yet` again.
+- The move works the Not built yet list out again, in the same commit. Items the real service now has move to Built, and the clashes are listed as Built differently.
+- Each copy of a journey is moved on its own, and has its own list.
 
 ## Before you ask for a review
 

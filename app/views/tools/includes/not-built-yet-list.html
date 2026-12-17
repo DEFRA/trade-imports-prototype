@@ -1,3 +1,44 @@
+{% macro requirementsHint(requirements) %}
+{% if requirements | length %}
+<span class="govuk-hint govuk-!-display-inline">[{% for requirement in requirements %}{{ requirement.id }}: {{ requirement.title }}{{ ", " if not loop.last }}{% endfor %}]</span>
+{% endif %}
+{% endmacro %}
+
+{% macro itemLine(item) %}
+{{ item.kind }}{% if item.field %}, field <code>{{ item.field }}</code>{% endif %}{% if item.option %}, option <code>{{ item.option }}</code>{% endif %}{% if item.where %}, <code>{{ item.where }}</code>{% endif %}{% if item.from %}: {{ item.from }} to {{ item.to }}{% elif item.to %}: {{ item.to }}{% endif %}{% if item.needsCheck %} (a person should check this){% endif %}
+{{ requirementsHint(item.requirements) }}
+{% endmacro %}
+
+{% macro clashKindInWords(kind) %}
+{%- if kind == "bothChanged" -%}you and engineering both changed it
+{%- elif kind == "gone" -%}engineering removed it and you changed it
+{%- else -%}you removed it and engineering changed it
+{%- endif -%}
+{% endmacro %}
+
+{% macro lastMoveLists(lastMove) %}
+<h3 class="govuk-heading-s">Built, moved from {{ lastMove.shortFrom }} to {{ lastMove.shortTo }}</h3>
+{% if lastMove.built | length %}
+<ul class="govuk-list govuk-list--bullet">
+  {% for item in lastMove.built %}
+  <li>{{ item.page }}: {{ itemLine(item) }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="govuk-body-s">Nothing became built in that move.</p>
+{% endif %}
+<h3 class="govuk-heading-s">Built differently, moved from {{ lastMove.shortFrom }} to {{ lastMove.shortTo }}</h3>
+{% if lastMove.builtDifferently | length %}
+<ul class="govuk-list govuk-list--bullet">
+  {% for entry in lastMove.builtDifferently %}
+  <li>{{ entry.page or "journey.yaml" }}, <code>{{ entry.where }}</code>: {{ clashKindInWords(entry.kind) }}{{ requirementsHint(entry.requirements) }}</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="govuk-body-s">Nothing was built differently in that move.</p>
+{% endif %}
+{% endmacro %}
+
 {% macro notBuiltYetList(notBuiltYet) %}
 {% if notBuiltYet %}
 <p class="govuk-body-s">Worked out {{ notBuiltYet.workedOutAt }} against commit <code>{{ notBuiltYet.shortCommit }}</code>. {{ notBuiltYet.items | length }} {{ "item" if notBuiltYet.items | length == 1 else "items" }}.</p>
@@ -5,15 +46,13 @@
 <h3 class="govuk-heading-s">{{ page }}</h3>
 <ul class="govuk-list govuk-list--bullet">
   {% for item in pageItems %}
-  <li>
-    {{ item.kind }}{% if item.field %}, field <code>{{ item.field }}</code>{% endif %}{% if item.option %}, option <code>{{ item.option }}</code>{% endif %}{% if item.where %}, <code>{{ item.where }}</code>{% endif %}{% if item.from %}: {{ item.from }} to {{ item.to }}{% elif item.to %}: {{ item.to }}{% endif %}{% if item.needsCheck %} (a person should check this){% endif %}
-    {% if item.requirements | length %}
-    <span class="govuk-hint govuk-!-display-inline">[{% for requirement in item.requirements %}{{ requirement.id }}: {{ requirement.title }}{{ ", " if not loop.last }}{% endfor %}]</span>
-    {% endif %}
-  </li>
+  <li>{{ itemLine(item) }}</li>
   {% endfor %}
 </ul>
 {% endfor %}
+{% if notBuiltYet.lastMove %}
+{{ lastMoveLists(notBuiltYet.lastMove) }}
+{% endif %}
 {% else %}
 <p class="govuk-body-s">Not worked out yet.</p>
 {% endif %}

@@ -420,7 +420,36 @@ describe('the Not built yet list beside a record', () => {
       workedOutAt: '2026-12-16T10:00:00.000Z',
       commit: 'abcdef0123456789',
       shortCommit: 'abcdef0',
-      items: [{ kind: 'new-page', page: 'origin', requirements: ['r-1'] }]
+      items: [{ kind: 'new-page', page: 'origin', requirements: ['r-1'] }],
+      lastMove: null
+    })
+  })
+
+  it('gives the last move with the short form of both commits', () => {
+    const journeyDir = writeSnapshotRecord(snapshotsDir, 'plants', {})
+    const lastMove = {
+      from: '1111111aaaaaaaa',
+      to: 'abcdef0123456789',
+      built: [{ kind: 'new-page', page: 'origin', requirements: [] }],
+      builtDifferently: [
+        { page: 'crossing', where: 'heading', kind: 'gone', requirements: [] }
+      ]
+    }
+    fs.writeFileSync(
+      path.join(journeyDir, 'not-built-yet.json'),
+      JSON.stringify({
+        journey: 'plants',
+        workedOutAt: '2026-12-16T10:00:00.000Z',
+        commit: 'abcdef0123456789',
+        items: [],
+        lastMove
+      })
+    )
+
+    expect(journeyNotBuiltYet('plants', snapshotsDir).lastMove).toEqual({
+      ...lastMove,
+      shortFrom: '1111111',
+      shortTo: 'abcdef0'
     })
   })
 
