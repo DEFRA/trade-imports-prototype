@@ -1,0 +1,74 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "heroku-intro/_dashboard-macros.njk" import itemsFromStrings, notificationCard %}
+
+{% block pageBody %}
+{% set text = content.text %}
+{% include "heroku-intro/page-header.html" %}
+
+{% for button in text.buttons %}
+  {{ govukButton({ text: button.text, href: journey.basePath + "/check-notification-type", classes: "govuk-!-margin-top-0 govuk-!-margin-bottom-6" }) }}
+{% endfor %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-one-third">
+    <h2 class="govuk-heading-m">{{ text.filters.heading }}</h2>
+    <form method="get" novalidate>
+      {% for field in text.filters.fields %}
+        {% if field.kind == "select" %}
+          {% call(items) itemsFromStrings(field.items) %}
+          {{ govukSelect({
+            id: field.name,
+            name: field.name,
+            label: { text: field.label, classes: "govuk-!-font-size-16" },
+            items: items
+          }) }}
+          {% endcall %}
+        {% else %}
+          {{ govukInput({
+            id: field.name,
+            name: field.name,
+            type: field.kind if field.kind == "date",
+            classes: "govuk-input--width-10" if field.kind == "date",
+            label: { text: field.label, classes: "govuk-!-font-size-16" }
+          }) }}
+        {% endif %}
+      {% endfor %}
+      {{ govukButton({ text: text.filters.submitText, classes: "govuk-!-margin-bottom-2" }) }}
+      <p class="govuk-body govuk-!-margin-top-4 govuk-!-margin-bottom-0">
+        <a href="#" class="govuk-link govuk-link--no-visited-state">{{ text.filters.clearText }}</a>
+      </p>
+    </form>
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible govuk-!-margin-top-6 govuk-!-margin-bottom-4">
+    <section aria-labelledby="notification-created-filters-label">
+      <h3 class="govuk-heading-s" id="notification-created-filters-label">{{ text.createdFilters.heading }}</h3>
+      <p class="govuk-body-s govuk-!-margin-bottom-1 govuk-!-margin-top-1">{{ text.createdFilters.presetsLabel }}</p>
+      <ul class="govuk-list govuk-list--spaced">
+        {% for preset in text.createdFilters.presets %}
+        <li><a href="{{ page.path }}" class="govuk-link govuk-link--no-visited-state govuk-!-font-size-16">{{ preset }}</a></li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <div class="govuk-grid-column-two-thirds">
+    <p class="govuk-body"><strong>{{ text.resultsSummary }}</strong></p>
+    {% call(sortItems) itemsFromStrings(text.sort.options) %}
+    {{ govukSelect({
+      id: "sort",
+      name: "sort",
+      label: { text: text.sort.label },
+      classes: "govuk-!-width-auto",
+      items: sortItems
+    }) }}
+    {% endcall %}
+
+    {% for card in text.cards %}
+    {{ notificationCard(card, journey.basePath + "/notification-details", "one-third") }}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

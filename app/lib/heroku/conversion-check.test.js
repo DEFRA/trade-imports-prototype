@@ -113,6 +113,22 @@ describe('the pairs in the record', () => {
     ])
   })
 
+  it('refuses a walk whose end path does not start with a slash', () => {
+    expect(
+      recordProblems({
+        pairs: [
+          {
+            id: 'notification',
+            walks: [{ ...walk, convertedEnd: 'answers' }]
+          }
+        ],
+        decisions: []
+      })
+    ).toEqual([
+      'Pair "notification" walk "Standard walk" needs convertedEnd to be a path that starts with "/".'
+    ])
+  })
+
   it('accepts a pair whose walks name both start paths', () => {
     expect(
       recordProblems({

@@ -19,7 +19,7 @@
     idPrefix: page.field,
     fieldset: {
       legend: {
-        text: content.heading,
+        text: content.legend or content.heading,
         classes: "govuk-visually-hidden"
       } if content.bodyFirst else {
         html: ('<span class="govuk-caption-l">' + (content.caption | escape) + '</span> ' if content.caption else '') + (content.heading | escape),

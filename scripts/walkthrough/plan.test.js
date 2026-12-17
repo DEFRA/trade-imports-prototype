@@ -281,6 +281,28 @@ describe('the comparison plan', () => {
     })
   })
 
+  it('gives each side the path its walk ends at, when the walk names one', () => {
+    const [journey] = buildComparisonPlan([
+      {
+        id: 'notification',
+        walks: [
+          {
+            name: 'Dead end',
+            liftedStart: '/lifted/questions',
+            convertedStart: '/converted/questions',
+            liftedEnd: '/lifted/answers',
+            convertedEnd: '/converted/answers'
+          }
+        ]
+      }
+    ])
+
+    expect(journey.stories[0]).toMatchObject({
+      lifted: { start: '/lifted/questions', end: '/lifted/answers' },
+      converted: { start: '/converted/questions', end: '/converted/answers' }
+    })
+  })
+
   it('answers the postcode field with the walk postcode on both sides of each postcode story', () => {
     const [journey] = buildComparisonPlan([pair])
 
@@ -338,4 +360,21 @@ describe('the comparison plan', () => {
 
     expect(journey.stories.map(({ postcode }) => postcode)).toEqual([null])
   })
+})
+
+describe('the converted Heroku intro and index journeys', () => {
+  it.each([
+    ['heroku-intro', '/heroku-intro/index'],
+    ['heroku-pages', '/heroku-pages/index']
+  ])(
+    'are walked from their start page as content journeys: %s',
+    (journeyId, startAddress) => {
+      const journey = readContentJourneys().find(({ id }) => id === journeyId)
+
+      expect(journey.startAddress).toBe(startAddress)
+      expect(planOf({ journeys: [journey] })[0].stories[0].start).toBe(
+        startAddress
+      )
+    }
+  )
 })

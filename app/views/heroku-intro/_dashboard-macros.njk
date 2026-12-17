@@ -1,0 +1,54 @@
+{% macro itemsFromStrings(list, selected) %}
+  {% set items = [] %}
+  {% for text in list %}
+    {% set items = (items.push({
+      value: loop.index,
+      text: text,
+      selected: loop.index == selected,
+      checked: loop.index == selected
+    }), items) %}
+  {% endfor %}
+  {{ caller(items) }}
+{% endmacro %}
+
+{% macro notificationCard(n, viewHref, columns) %}
+<div class="govuk-summary-card govuk-!-margin-bottom-4">
+  <div class="govuk-summary-card__title-wrapper">
+    {% if n.typeLabel %}
+    <div>
+      <p class="govuk-body-s govuk-!-margin-bottom-1 govuk-!-margin-top-0">{{ n.typeLabel }}</p>
+      <h3 class="govuk-summary-card__title">{{ n.reference }}</h3>
+    </div>
+    {% else %}
+    <h3 class="govuk-summary-card__title">{{ n.reference }}</h3>
+    {% endif %}
+    <ul class="govuk-summary-card__actions">
+      <li>
+        {% for link in n.links %}
+        <a class="govuk-link govuk-!-font-weight-regular" href="{{ viewHref if loop.last else '#' }}">{{ link }}</a>{% if not loop.last %} <span aria-hidden="true">|</span> {% endif %}
+        {% endfor %}
+      </li>
+    </ul>
+  </div>
+  <div class="govuk-summary-card__content">
+    {% if n.error %}
+    <p class="govuk-error-message">{{ n.error }}</p>
+    {% endif %}
+    {% for row in n.rows %}
+    <div class="govuk-grid-row">
+      {% for item in row %}
+      <div class="govuk-grid-column-{{ columns }} govuk-!-margin-bottom-4">
+        <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-1">{{ item.label }}</p>
+        <p class="govuk-body govuk-!-margin-0">
+          {% if item.tag %}<span class="govuk-tag govuk-tag--{{ item.tag }}">{{ item.value }}</span>{% else %}{{ item.value }}{% endif %}
+        </p>
+      </div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+    {% if n.created %}
+    <p class="govuk-body govuk-!-margin-top-4 govuk-!-margin-bottom-0">{{ n.created }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}

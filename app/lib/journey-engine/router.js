@@ -337,6 +337,17 @@ function destinationUrl(destination, ctx, rule = {}, query) {
   return withReturn(url, rule.return, journey)
 }
 
+function withDividers(items, dividers = [], plain) {
+  return dividers.reduceRight(
+    (withDivider, divider) => [
+      ...withDivider.slice(0, divider.beforeOption),
+      { divider: plain(divider.text) },
+      ...withDivider.slice(divider.beforeOption)
+    ],
+    items
+  )
+}
+
 function renderContent(page, ctx) {
   const { data, journey } = ctx
   const c = page.content
@@ -358,6 +369,7 @@ function renderContent(page, ctx) {
     headingInBody: c.headingInBody,
     caption: c.caption ? plain(c.caption) : undefined,
     bodyFirst: c.bodyFirst,
+    legend: c.legend ? plain(c.legend) : undefined,
     hint: c.hint ? plain(c.hint) : undefined,
     label: c.label ? plain(c.label) : undefined,
     placeholder: c.placeholder ? plain(c.placeholder) : undefined,
@@ -373,18 +385,22 @@ function renderContent(page, ctx) {
     errors: c.errors,
     text: c.text || {},
     ...typeContent,
-    items: (c.options || []).map((option, i) => {
-      const item = {
-        text: plain(option.label),
-        value: option.value,
-        checked: revealed[i]?.checkedByPost ?? isChecked(page, option, data),
-        revealedFields: revealed[i]?.fields
-      }
-      if (option.hint) {
-        item.hint = { text: plain(option.hint) }
-      }
-      return item
-    }),
+    items: withDividers(
+      (c.options || []).map((option, i) => {
+        const item = {
+          text: plain(option.label),
+          value: option.value,
+          checked: revealed[i]?.checkedByPost ?? isChecked(page, option, data),
+          revealedFields: revealed[i]?.fields
+        }
+        if (option.hint) {
+          item.hint = { text: plain(option.hint) }
+        }
+        return item
+      }),
+      c.dividers,
+      plain
+    ),
     fields: (c.fields || []).map((field) => ({
       ...field,
       label: plain(field.label),

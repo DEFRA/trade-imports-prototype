@@ -145,8 +145,8 @@ const comparisonStoriesOf = (walk) => {
     name: postcode ? `${walk.name}, postcode ${postcode}` : walk.name,
     walk: walk.name,
     postcode,
-    lifted: { start: walk.liftedStart },
-    converted: { start: walk.convertedStart },
+    lifted: { start: walk.liftedStart, end: walk.liftedEnd },
+    converted: { start: walk.convertedStart, end: walk.convertedEnd },
     answers: postcode
       ? { ...walk.answers, [postcodeField]: postcode }
       : (walk.answers ?? {})

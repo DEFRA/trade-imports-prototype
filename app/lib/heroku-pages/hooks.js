@@ -1,4 +1,5 @@
 const { lookupPostcode } = require('../postcode-lookup/lookup-postcode')
+const { readCannedYaml } = require('../converted-heroku/read-canned-yaml')
 
 const postcodeLookup = {
   async get(ctx, model) {
@@ -19,4 +20,17 @@ const postcodeLookup = {
   }
 }
 
-module.exports = { 'postcode-lookup': postcodeLookup }
+const index = {
+  get(ctx, model) {
+    Object.assign(
+      model,
+      readCannedYaml({
+        journeyId: 'heroku-pages',
+        pageId: 'index',
+        fileName: 'versions.yaml'
+      })
+    )
+  }
+}
+
+module.exports = { index, 'postcode-lookup': postcodeLookup }

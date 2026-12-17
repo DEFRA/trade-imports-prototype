@@ -25,7 +25,12 @@ test.describe('links a custom page lists', () => {
   })
 })
 
-const CONVERTED_JOURNEYS = ['sign-in-to-dashboard', 'cross-journey-dashboard']
+const CONVERTED_JOURNEYS = [
+  'sign-in-to-dashboard',
+  'cross-journey-dashboard',
+  'heroku-pages',
+  'heroku-intro'
+]
 
 for (const convertedId of CONVERTED_JOURNEYS) {
   test.describe(`links the ${convertedId} custom pages make`, () => {

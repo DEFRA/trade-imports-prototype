@@ -93,6 +93,10 @@ function upperSnake(value) {
     .toUpperCase()
 }
 
+function isDivider(option) {
+  return typeof option === 'object' && option.divider !== undefined
+}
+
 function isQuestionType(type) {
   return QUESTION_TYPES.includes(type)
 }
@@ -420,21 +424,37 @@ function buildPage(entry, journey, problems, from = {}) {
   }
 
   const errors = frontmatter.errors || {}
-  const options = (frontmatter.options || []).map((option, i) => {
-    if (typeof option === 'string') {
-      return { label: option, value: option }
-    }
-    const { reveal, ...settings } = option
-    return {
-      ...settings,
-      value: option.value !== undefined ? option.value : option.label,
-      revealedFields: revealType.revealedFieldsOf(
-        option,
-        `${where}.options[${i}]`,
-        { buildFields, problems }
-      )
-    }
-  })
+  const optionEntries = frontmatter.options || []
+  const options = optionEntries
+    .map((option, i) => ({ option, i }))
+    .filter(({ option }) => !isDivider(option))
+    .map(({ option, i }) => {
+      if (typeof option === 'string') {
+        return { label: option, value: option }
+      }
+      const { reveal, ...settings } = option
+      return {
+        ...settings,
+        value: option.value !== undefined ? option.value : option.label,
+        revealedFields: revealType.revealedFieldsOf(
+          option,
+          `${where}.options[${i}]`,
+          { buildFields, problems }
+        )
+      }
+    })
+  const dividers = optionEntries.flatMap((option, i) =>
+    isDivider(option)
+      ? [
+          {
+            text: String(option.divider),
+            beforeOption: optionEntries
+              .slice(0, i)
+              .filter((earlier) => !isDivider(earlier)).length
+          }
+        ]
+      : []
+  )
   const typeSettings = pageTypes.pageSettings(type, {
     entry,
     frontmatter,
@@ -489,10 +509,12 @@ function buildPage(entry, journey, problems, from = {}) {
       headingInBody: heading === null && Boolean(bodyHeading),
       caption: frontmatter.caption,
       bodyFirst: Boolean(frontmatter.bodyFirst),
+      legend: frontmatter.legend,
       hint: frontmatter.hint,
       label: frontmatter.label,
       placeholder: frontmatter.placeholder,
       options,
+      dividers,
       errors,
       button: frontmatter.button || 'Continue',
       inputType: frontmatter.inputType,

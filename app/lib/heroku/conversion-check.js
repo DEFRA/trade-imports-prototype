@@ -26,6 +26,11 @@ const walkProblems = (pair, walk) => {
     ...(walk.convertedStart?.startsWith('/')
       ? []
       : [`${named} needs a convertedStart path that starts with "/".`]),
+    ...['liftedEnd', 'convertedEnd'].flatMap((key) =>
+      walk[key] === undefined || walk[key].startsWith('/')
+        ? []
+        : [`${named} needs ${key} to be a path that starts with "/".`]
+    ),
     ...(walk.postcodes === undefined || Array.isArray(walk.postcodes)
       ? []
       : [`${named} needs postcodes to be a list.`])

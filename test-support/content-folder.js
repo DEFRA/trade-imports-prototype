@@ -1,7 +1,8 @@
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { loadJourney } = require('../app/lib/journey-engine/loader')
+const yaml = require('js-yaml')
+const { loadJourney, CONTENT_DIR } = require('../app/lib/journey-engine/loader')
 
 function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), `${prefix}-`))
@@ -151,6 +152,15 @@ pages:
 `,
     pages: { start: '---\ntype: start\n---\n\n# Start\n' }
   }
+}
+
+function readHerokuPagesVersions() {
+  return yaml.load(
+    fs.readFileSync(
+      path.join(CONTENT_DIR, 'heroku-pages', 'versions.yaml'),
+      'utf8'
+    )
+  )
 }
 
 const loadedJourneyFolders = trackTempDirs()
@@ -415,5 +425,6 @@ module.exports = {
   writeRepoFile,
   writeJourneyFiles,
   removeLoadedJourneys,
-  brokenJourney
+  brokenJourney,
+  readHerokuPagesVersions
 }

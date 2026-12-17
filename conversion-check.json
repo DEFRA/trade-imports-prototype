@@ -12,6 +12,208 @@
           "postcodes": ["BB4 4AF", "BB4 4AQ", "BB4 0LH", "BB4 4AA"]
         }
       ]
+    },
+    {
+      "id": "heroku-intro",
+      "title": "Heroku intro and checker pages",
+      "walks": [
+        {
+          "name": "index",
+          "liftedStart": "/intro/index",
+          "convertedStart": "/heroku-intro/index",
+          "answers": {}
+        },
+        {
+          "name": "import-goods-into-uk",
+          "liftedStart": "/intro/import-goods-into-uk",
+          "convertedStart": "/heroku-intro/import-goods-into-uk",
+          "answers": {}
+        },
+        {
+          "name": "animals-and-animal-products",
+          "liftedStart": "/intro/animals-and-animal-products",
+          "convertedStart": "/heroku-intro/animals-and-animal-products",
+          "answers": {}
+        },
+        {
+          "name": "animals-and-animal-product-old",
+          "liftedStart": "/intro/animals-and-animal-product-old",
+          "convertedStart": "/heroku-intro/animals-and-animal-product-old",
+          "answers": {}
+        },
+        {
+          "name": "plants-and-plant-products",
+          "liftedStart": "/intro/plants-and-plant-products",
+          "convertedStart": "/heroku-intro/plants-and-plant-products",
+          "answers": {}
+        },
+        {
+          "name": "plants-and-plant-products-old",
+          "liftedStart": "/intro/plants-and-plant-products-old",
+          "convertedStart": "/heroku-intro/plants-and-plant-products-old",
+          "answers": {}
+        },
+        {
+          "name": "high-risk-food",
+          "liftedStart": "/intro/high-risk-food",
+          "convertedStart": "/heroku-intro/high-risk-food",
+          "answers": {}
+        },
+        {
+          "name": "high-risk-food-old",
+          "liftedStart": "/intro/high-risk-food-old",
+          "convertedStart": "/heroku-intro/high-risk-food-old",
+          "answers": {}
+        },
+        {
+          "name": "veterinary-medicines",
+          "liftedStart": "/intro/veterinary-medicines",
+          "convertedStart": "/heroku-intro/veterinary-medicines",
+          "answers": {}
+        },
+        {
+          "name": "human-medicine",
+          "liftedStart": "/intro/human-medicine",
+          "convertedStart": "/heroku-intro/human-medicine",
+          "answers": {}
+        },
+        {
+          "name": "controlled-drugs",
+          "liftedStart": "/intro/controlled-drugs",
+          "convertedStart": "/heroku-intro/controlled-drugs",
+          "answers": {}
+        },
+        {
+          "name": "tissues-and-cells-for-human-application",
+          "liftedStart": "/intro/tissues-and-cells-for-human-application",
+          "convertedStart": "/heroku-intro/tissues-and-cells-for-human-application",
+          "answers": {}
+        },
+        {
+          "name": "waste-shipments",
+          "liftedStart": "/intro/waste-shipments",
+          "convertedStart": "/heroku-intro/waste-shipments",
+          "answers": {}
+        },
+        {
+          "name": "products-containing-f-gas",
+          "liftedStart": "/intro/products-containing-f-gas",
+          "convertedStart": "/heroku-intro/products-containing-f-gas",
+          "answers": {}
+        },
+        {
+          "name": "precursor-chemicals",
+          "liftedStart": "/intro/precursor-chemicals",
+          "convertedStart": "/heroku-intro/precursor-chemicals",
+          "answers": {}
+        },
+        {
+          "name": "hazardous-chemicals",
+          "liftedStart": "/intro/hazardous-chemicals",
+          "convertedStart": "/heroku-intro/hazardous-chemicals",
+          "answers": {}
+        },
+        {
+          "name": "nuclear-material",
+          "liftedStart": "/intro/nuclear-material",
+          "convertedStart": "/heroku-intro/nuclear-material",
+          "answers": {}
+        },
+        {
+          "name": "guns-knives-swords-and-other-weapons",
+          "liftedStart": "/intro/guns-knives-swords-and-other-weapons",
+          "convertedStart": "/heroku-intro/guns-knives-swords-and-other-weapons",
+          "answers": {}
+        },
+        {
+          "name": "weapons-and-goods-for-torture-or-capital-punishment",
+          "liftedStart": "/intro/weapons-and-goods-for-torture-or-capital-punishment",
+          "convertedStart": "/heroku-intro/weapons-and-goods-for-torture-or-capital-punishment",
+          "answers": {}
+        },
+        {
+          "name": "checker-questions",
+          "liftedStart": "/intro/checker-questions",
+          "convertedStart": "/heroku-intro/checker-questions",
+          "answers": {}
+        },
+        {
+          "name": "checker-stop",
+          "liftedStart": "/intro/checker-stop",
+          "convertedStart": "/heroku-intro/checker-stop",
+          "answers": {}
+        },
+        {
+          "name": "ipaffs",
+          "liftedStart": "/intro/ipaffs",
+          "convertedStart": "/heroku-intro/ipaffs",
+          "answers": {}
+        },
+        {
+          "name": "ipaffs-closed",
+          "liftedStart": "/intro/ipaffs-closed",
+          "convertedStart": "/heroku-intro/ipaffs-closed",
+          "answers": {}
+        },
+        {
+          "name": "import-notification-start-old",
+          "liftedStart": "/intro/import-notification-start-old",
+          "convertedStart": "/heroku-intro/import-notification-start-old",
+          "answers": {}
+        },
+        {
+          "name": "checker-questions2",
+          "liftedStart": "/intro/checker-questions2",
+          "convertedStart": "/heroku-intro/checker-questions2",
+          "liftedEnd": "/intro/checker-answers2",
+          "convertedEnd": "/heroku-intro/checker-answers2",
+          "answers": {}
+        },
+        {
+          "name": "checker-answers2",
+          "liftedStart": "/intro/checker-answers2",
+          "convertedStart": "/heroku-intro/checker-answers2",
+          "liftedEnd": "/intro/checker-answers2",
+          "convertedEnd": "/heroku-intro/checker-answers2",
+          "answers": {}
+        },
+        {
+          "name": "ipaffs-old",
+          "liftedStart": "/intro/ipaffs-old",
+          "convertedStart": "/heroku-intro/ipaffs-old",
+          "liftedEnd": "/intro/ipaffs-old",
+          "convertedEnd": "/heroku-intro/ipaffs-old",
+          "answers": {}
+        },
+        {
+          "name": "check-notification-type",
+          "liftedStart": "/intro/check-notification-type",
+          "convertedStart": "/heroku-intro/check-notification-type",
+          "liftedEnd": "/intro/check-notification-type",
+          "convertedEnd": "/heroku-intro/check-notification-type",
+          "answers": {}
+        },
+        {
+          "name": "check-notification-type-marketing-standards",
+          "liftedStart": "/intro/check-notification-type-marketing-standards",
+          "convertedStart": "/heroku-intro/check-notification-type-marketing-standards",
+          "liftedEnd": "/intro/check-notification-type-marketing-standards",
+          "convertedEnd": "/heroku-intro/check-notification-type-marketing-standards",
+          "answers": {}
+        }
+      ]
+    },
+    {
+      "id": "heroku-index",
+      "title": "Heroku index of versions",
+      "walks": [
+        {
+          "name": "The index of versions",
+          "liftedStart": "/heroku",
+          "convertedStart": "/heroku-pages/index",
+          "answers": {}
+        }
+      ]
     }
   ],
   "decisions": []
