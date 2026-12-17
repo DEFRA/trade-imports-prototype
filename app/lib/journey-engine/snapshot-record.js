@@ -7,9 +7,15 @@ const PICTURE_URL_PATTERN = '/snapshot-pictures/:journeyId/:fileName'
 const REPORT_PICTURE_URL_PATTERN =
   '/snapshot-pictures/:journeyId/moves/:reportId/:fileName'
 
+const REAL_CHANGES_PICTURE_URL_PATTERN =
+  '/snapshot-pictures/:journeyId/real-changes/:fileName'
+
 const PLAIN_NAME = '[A-Za-z0-9][A-Za-z0-9_-]*'
 
 const isPlainName = (name) => new RegExp(`^${PLAIN_NAME}$`).test(name)
+
+const NOT_WORKED_OUT_BEHIND =
+  'How far behind the frontend it is has not been worked out yet.'
 
 const isPictureFileName = (fileName) =>
   new RegExp(`^${PLAIN_NAME}\\.[A-Za-z0-9]+$`).test(fileName)
@@ -156,11 +162,10 @@ function snapshotPictureFile({
   fileName,
   snapshotsDir = SNAPSHOTS_DIR
 }) {
-  if (!isPlainName(journeyId) || !isPictureFileName(fileName)) {
+  if (!isPlainName(journeyId)) {
     return null
   }
-  const file = path.join(snapshotsDir, journeyId, 'pictures', fileName)
-  return fs.existsSync(file) ? file : null
+  return pictureFileIn(path.join(snapshotsDir, journeyId, 'pictures'), fileName)
 }
 
 /**
@@ -187,18 +192,54 @@ function moveReportPictureFile({
   fileName,
   snapshotsDir = SNAPSHOTS_DIR
 }) {
-  if (
-    !isPlainName(journeyId) ||
-    !isPlainName(reportId) ||
-    !isPictureFileName(fileName)
-  ) {
+  if (!isPlainName(journeyId) || !isPlainName(reportId)) {
     return null
   }
-  const file = path.join(
+  return pictureFileIn(
     moveReportDirOf(snapshotsDir, journeyId, reportId),
     fileName
   )
+}
+
+function pictureFileIn(folder, fileName) {
+  if (!isPictureFileName(fileName)) {
+    return null
+  }
+  const file = path.join(folder, fileName)
   return fs.existsSync(file) ? file : null
+}
+
+/**
+ * The address a picture kept in a journey's real-changes report is served at.
+ *
+ * @returns {string}
+ */
+function realChangesPictureUrl({ journeyId, fileName }) {
+  return REAL_CHANGES_PICTURE_URL_PATTERN.replace(
+    ':journeyId',
+    journeyId
+  ).replace(':fileName', fileName)
+}
+
+const realChangesDirOf = (snapshotsDir, journeyId) =>
+  path.join(snapshotsDir, journeyId, 'real-changes')
+
+/**
+ * The picture file a request names under snapshots/<journey>/real-changes/.
+ * Null when the journey id or file name is not a plain name, and when the
+ * file is not there.
+ *
+ * @returns {string | null}
+ */
+function realChangesPictureFile({
+  journeyId,
+  fileName,
+  snapshotsDir = SNAPSHOTS_DIR
+}) {
+  if (!isPlainName(journeyId)) {
+    return null
+  }
+  return pictureFileIn(realChangesDirOf(snapshotsDir, journeyId), fileName)
 }
 
 function moveReportDataOf(journeyId, reportId, snapshotsDir) {
@@ -255,9 +296,9 @@ function journeyMoveReports(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
     .sort((first, second) => second.movedAt.localeCompare(first.movedAt))
 }
 
-function reportedPageOf(journeyId, reportId, entry) {
+function reportedPageOf(pictureUrlOfFile, entry) {
   const pictureUrlOf = (fileName) =>
-    fileName ? moveReportPictureUrl({ journeyId, reportId, fileName }) : null
+    fileName ? pictureUrlOfFile(fileName) : null
   return {
     ...entry,
     oldPictureUrl: pictureUrlOf(entry.oldPicture),
@@ -286,7 +327,33 @@ function journeyMoveReport(journeyId, reportId, snapshotsDir = SNAPSHOTS_DIR) {
     ...report,
     ...movedCommitsOf(report),
     pageEntries: report.pageEntries.map((entry) =>
-      reportedPageOf(journeyId, reportId, entry)
+      reportedPageOf(
+        (fileName) => moveReportPictureUrl({ journeyId, reportId, fileName }),
+        entry
+      )
+    )
+  }
+}
+
+/** Returns the real-changes report kept for a journey, or null when there is none. */
+function journeyRealChanges(journeyId, snapshotsDir = SNAPSHOTS_DIR) {
+  const file = path.join(
+    realChangesDirOf(snapshotsDir, journeyId),
+    'report.json'
+  )
+  if (!readRecord(journeyId, snapshotsDir) || !fs.existsSync(file)) {
+    return null
+  }
+  const report = JSON.parse(fs.readFileSync(file, 'utf8'))
+  return {
+    ...report,
+    shortRecordedCommit: shortCommitOf(report.recordedCommit),
+    shortTipCommit: shortCommitOf(report.tipCommit),
+    pages: report.pages.map((entry) =>
+      reportedPageOf(
+        (fileName) => realChangesPictureUrl({ journeyId, fileName }),
+        entry
+      )
     )
   }
 }
@@ -412,6 +479,11 @@ module.exports = {
   journeyMoveReports,
   moveReportPictureFile,
   moveReportPictureUrl,
+  journeyRealChanges,
+  realChangesPictureFile,
+  realChangesPictureUrl,
+  NOT_WORKED_OUT_BEHIND,
   PICTURE_URL_PATTERN,
-  REPORT_PICTURE_URL_PATTERN
+  REPORT_PICTURE_URL_PATTERN,
+  REAL_CHANGES_PICTURE_URL_PATTERN
 }

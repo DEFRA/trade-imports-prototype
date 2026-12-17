@@ -259,6 +259,58 @@ function writeMoveReport(
   return reportDir
 }
 
+/** Returns real-changes report data for a journey. */
+function realChangesData({
+  behind = 2,
+  branch = 'main',
+  recordedCommit = 'a'.repeat(40),
+  tipCommit = 'b'.repeat(40),
+  workedOutAt = '2026-12-16T12:00:00.000Z',
+  flowChanged = false,
+  unchangedPages = 0,
+  pages = []
+} = {}) {
+  return {
+    journey: 'plants',
+    branch,
+    recordedCommit,
+    tipCommit,
+    behind,
+    workedOutAt,
+    flowChanged,
+    unchangedPages,
+    pages
+  }
+}
+
+function realChangesPage(
+  pageId,
+  {
+    change = 'changed',
+    items = [],
+    requirements = [],
+    oldPicture = null,
+    newPicture = null
+  } = {}
+) {
+  return { pageId, change, requirements, items, oldPicture, newPicture }
+}
+
+/** Writes a real-changes report and its pictures, and returns its folder. */
+function writeRealChangesReport(
+  snapshotsDir,
+  journeyId,
+  { report = realChangesData(), pictures = {} } = {}
+) {
+  const reportDir = path.join(snapshotsDir, journeyId, 'real-changes')
+  fs.mkdirSync(reportDir, { recursive: true })
+  fs.writeFileSync(path.join(reportDir, 'report.json'), JSON.stringify(report))
+  Object.entries(pictures).forEach(([fileName, bytes]) =>
+    fs.writeFileSync(path.join(reportDir, fileName), bytes)
+  )
+  return reportDir
+}
+
 /**
  * A snapshot record taken from a frontend's set at a time, written under the
  * snapshots folder as `writeSnapshotRecord` writes one.
@@ -300,6 +352,9 @@ module.exports = {
   loadJourneyAroundPage,
   writeSnapshotRecord,
   moveReportData,
+  realChangesData,
+  realChangesPage,
+  writeRealChangesReport,
   reportedPage,
   writeMoveReport,
   writeTakenSnapshotRecord,

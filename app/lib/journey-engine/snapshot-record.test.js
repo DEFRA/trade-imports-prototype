@@ -7,6 +7,9 @@ import {
   journeyMoveReport,
   journeyMoveReports,
   journeyNotBuiltYet,
+  journeyRealChanges,
+  realChangesPictureFile,
+  realChangesPictureUrl,
   journeyReferenceLists,
   journeySource,
   journeyStatusCellKeys,
@@ -23,8 +26,11 @@ import {
 
 const {
   moveReportData,
+  realChangesData,
+  realChangesPage,
   reportedPage,
   writeMoveReport,
+  writeRealChangesReport,
   writeSnapshotRecord,
   writeTakenSnapshotRecord
 } = require('../../../test-support/content-folder')
@@ -655,5 +661,118 @@ describe('the move reports a journey has kept', () => {
         })
       ).toBeNull()
     })
+  })
+})
+
+describe('the real-changes report beside a record', () => {
+  const recordedBy = 'a'.repeat(40)
+  const tip = 'b'.repeat(40)
+
+  beforeEach(() => writeSnapshotRecord(snapshotsDir, 'plants', {}))
+
+  it('gives nothing for a journey with no record', () => {
+    expect(journeyRealChanges('missing', snapshotsDir)).toBeNull()
+  })
+
+  it('gives nothing for a journey whose real changes have not been worked out', () => {
+    expect(journeyRealChanges('plants', snapshotsDir)).toBeNull()
+  })
+
+  it('gives the count, the branch, the short commits, the flow flag and each page with the addresses of its pictures', () => {
+    const origin = realChangesPage('origin', {
+      items: [{ kind: 'changed-string', page: 'origin', where: 'heading' }],
+      oldPicture: 'old-origin-page.jpeg',
+      newPicture: 'new-origin-page.jpeg'
+    })
+    const extra = realChangesPage('extra', { change: 'added' })
+    writeRealChangesReport(snapshotsDir, 'plants', {
+      report: realChangesData({
+        behind: 3,
+        recordedCommit: recordedBy,
+        tipCommit: tip,
+        flowChanged: true,
+        unchangedPages: 4,
+        pages: [origin, extra]
+      })
+    })
+
+    expect(journeyRealChanges('plants', snapshotsDir)).toEqual({
+      journey: 'plants',
+      branch: 'main',
+      recordedCommit: recordedBy,
+      tipCommit: tip,
+      shortRecordedCommit: 'aaaaaaa',
+      shortTipCommit: 'bbbbbbb',
+      behind: 3,
+      workedOutAt: '2026-12-16T12:00:00.000Z',
+      flowChanged: true,
+      unchangedPages: 4,
+      pages: [
+        {
+          ...origin,
+          oldPictureUrl: realChangesPictureUrl({
+            journeyId: 'plants',
+            fileName: 'old-origin-page.jpeg'
+          }),
+          newPictureUrl: realChangesPictureUrl({
+            journeyId: 'plants',
+            fileName: 'new-origin-page.jpeg'
+          })
+        },
+        { ...extra, oldPictureUrl: null, newPictureUrl: null }
+      ]
+    })
+  })
+
+  it('addresses a real-changes picture under the journey and not under a move report', () => {
+    expect(
+      realChangesPictureUrl({ journeyId: 'plants', fileName: 'new-a.jpeg' })
+    ).toBe('/snapshot-pictures/plants/real-changes/new-a.jpeg')
+  })
+
+  it('gives the path of a kept picture file and nothing for a file that is not there', () => {
+    const folder = writeRealChangesReport(snapshotsDir, 'plants', {
+      pictures: { 'new-origin-page.jpeg': 'bytes' }
+    })
+    const request = (fileName) =>
+      realChangesPictureFile({ journeyId: 'plants', fileName, snapshotsDir })
+
+    expect([
+      request('new-origin-page.jpeg'),
+      request('old-origin-page.jpeg')
+    ]).toEqual([path.join(folder, 'new-origin-page.jpeg'), null])
+  })
+
+  it('refuses a file name that leaves the folder and a journey id that is not a plain name', () => {
+    writeRealChangesReport(snapshotsDir, 'plants')
+    const request = (journeyId, fileName) =>
+      realChangesPictureFile({ journeyId, fileName, snapshotsDir })
+
+    expect([
+      request('plants', '../report.json'),
+      request('plants', 'a/new-origin-page.jpeg'),
+      request('../plants', 'new-origin-page.jpeg')
+    ]).toEqual([null, null, null])
+  })
+
+  it('keeps each move report picture address under its report', () => {
+    writeMoveReport(snapshotsDir, 'plants', '2026-12-16-aaaaaaa-bbbbbbb', {
+      report: moveReportData({
+        pageEntries: [
+          reportedPage('origin', { oldPicture: 'old-origin-page.jpeg' })
+        ]
+      })
+    })
+
+    expect(
+      journeyMoveReport('plants', '2026-12-16-aaaaaaa-bbbbbbb', snapshotsDir)
+        .pageEntries[0].oldPictureUrl
+    ).toBe(
+      moveReportPictureUrl({
+        journeyId: 'plants',
+        reportId: '2026-12-16-aaaaaaa-bbbbbbb',
+        fileName: 'old-origin-page.jpeg'
+      })
+    )
   })
 })

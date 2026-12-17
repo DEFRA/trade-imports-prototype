@@ -5,6 +5,7 @@ const {
   previewData
 } = require('../../app/lib/journey-engine')
 const {
+  NOT_WORKED_OUT_BEHIND,
   snapshotJourneyIds
 } = require('../../app/lib/journey-engine/snapshot-record')
 const { readPlan } = require('../../scripts/walkthrough/plan')
@@ -90,6 +91,30 @@ test.describe('snapshot journeys', () => {
           /Source: .+ frontend at commit [0-9a-f]{7}\./
         )
         await expect(page.locator('#not-built-yet h2')).toHaveCount(1)
+      })
+      test(`the tools page of ${journeyId} says how far behind the frontend it has not been worked out yet and links to its real-changes page`, async ({
+        page
+      }) => {
+        await page.goto(`/tools/journeys/${journeyId}`)
+
+        await expect(page.locator('#snapshot-behind')).toHaveText(
+          NOT_WORKED_OUT_BEHIND
+        )
+        await expect(page.locator('#real-changes-page-link')).toHaveAttribute(
+          'href',
+          `/tools/journeys/${journeyId}/real-changes`
+        )
+      })
+
+      test(`the real-changes page of ${journeyId} answers 200 and says its real changes have not been worked out`, async ({
+        page
+      }) => {
+        const response = await page.goto(
+          `/tools/journeys/${journeyId}/real-changes`
+        )
+
+        expect(response.status()).toBe(200)
+        await expect(page.locator('#no-real-changes')).toBeVisible()
       })
 
       test('every page opens at its preview address and shows a heading', async ({

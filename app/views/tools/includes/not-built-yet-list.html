@@ -57,3 +57,10 @@
 <p class="govuk-body-s">Not worked out yet.</p>
 {% endif %}
 {% endmacro %}
+
+{% macro changeWords(change) -%}
+{%- if change == "added" -%}Added by engineering.
+{%- elif change == "removed" -%}Removed by engineering.
+{%- else -%}Changed by engineering.
+{%- endif -%}
+{% endmacro %}

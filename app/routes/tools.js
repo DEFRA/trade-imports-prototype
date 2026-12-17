@@ -2,7 +2,6 @@
 
 const archiver = require('archiver')
 const govukPrototypeKit = require('govuk-prototype-kit')
-const router = govukPrototypeKit.requests.setupRouter()
 const { LAYOUT_LIBRARY_PATH } = require('./vendor')
 const {
   loadJourney,
@@ -36,7 +35,9 @@ const {
 } = require('../lib/load-journey-for-tools-page')
 const {
   journeySource,
-  journeyNotBuiltYet
+  journeyNotBuiltYet,
+  journeyRealChanges,
+  NOT_WORKED_OUT_BEHIND
 } = require('../lib/journey-engine/snapshot-record')
 const { withHandoffState } = require('../lib/journey-engine/handoff-state')
 const { getFamilies } = require('../config/shared/journeys')
@@ -158,281 +159,299 @@ function homeUrl(journey) {
   return `/#${known ? family : 'other'}`
 }
 
-router.get('/tools/journeys', (req, res) => {
-  res.redirect('/')
-})
+const createToolsRouter = ({ snapshotsDir, contentDir } = {}) => {
+  const router = govukPrototypeKit.requests.setupRouter()
 
-router.get('/tools/journeys/:journey', (req, res) => {
-  const journey = loadJourneyForToolsPage(req, res)
-  if (!journey) {
-    return
-  }
-  const sections = journeySections(journey)
-  const collapsed = { byId: new Map(), source: journey }
-  for (const row of sections.main.levels) {
-    for (const entry of row.pages) {
-      if (!entry.external && !collapsed.byId.has(entry.id)) {
-        collapsed.byId.set(entry.id, journey.byId.get(entry.id))
+  router.get('/tools/journeys', (req, res) => {
+    res.redirect('/')
+  })
+
+  router.get('/tools/journeys/:journey', (req, res) => {
+    const journey = loadJourneyForToolsPage(req, res, { contentDir })
+    if (!journey) {
+      return
+    }
+    const sections = journeySections(journey)
+    const collapsed = { byId: new Map(), source: journey }
+    for (const row of sections.main.levels) {
+      for (const entry of row.pages) {
+        if (!entry.external && !collapsed.byId.has(entry.id)) {
+          collapsed.byId.set(entry.id, journey.byId.get(entry.id))
+        }
       }
     }
-  }
-  for (const page of sections.main.graph.nodes) {
-    if (page.kind === 'group') {
-      collapsed.byId.set(page.id, {
-        id: page.id,
-        path: page.path,
-        type: 'group',
-        groupTitle: sections.groups.find((g) => `group:${g.id}` === page.id)
-          .title,
-        groupCount: sections.groups.find((g) => `group:${g.id}` === page.id)
-          .count
-      })
+    for (const page of sections.main.graph.nodes) {
+      if (page.kind === 'group') {
+        collapsed.byId.set(page.id, {
+          id: page.id,
+          path: page.path,
+          type: 'group',
+          groupTitle: sections.groups.find((g) => `group:${g.id}` === page.id)
+            .title,
+          groupCount: sections.groups.find((g) => `group:${g.id}` === page.id)
+            .count
+        })
+      }
     }
-  }
-  const levels = levelViews(sections.main.levels, collapsed)
-  const groups = sections.groups.map((group) => ({
-    id: group.id,
-    title: group.title,
-    anchor: group.anchor.slice(1),
-    count: group.count,
-    levels: levelViews(group.levels, journey)
-  }))
-  const graphs = {
-    main: sections.main.graph,
-    groups: sections.groups.map((group) => ({
+    const levels = levelViews(sections.main.levels, collapsed)
+    const groups = sections.groups.map((group) => ({
       id: group.id,
+      title: group.title,
       anchor: group.anchor.slice(1),
-      graph: group.graph
+      count: group.count,
+      levels: levelViews(group.levels, journey)
     }))
-  }
-  res.render('tools/journey', {
-    exportSections: exportSections(journey),
-    journey: {
-      id: journey.id,
-      name: journey.name,
-      basePath: journey.basePath,
-      start: journey.start,
-      pageCount: journey.pages.length
-    },
-    homeUrl: homeUrl(journey),
-    layoutLibraryPath: LAYOUT_LIBRARY_PATH,
-    publicBaseUrl: publicBaseUrl(req),
-    canExportScreens: canExportScreens(),
-    canMarkHandoffs: canMarkHandoffs(),
-    snapshotSource: journeySource(journey.id),
-    notBuiltYet: journeyNotBuiltYet(journey.id),
-    handoffs: withHandoffState(journeyHandoffs(journey), journey.id),
-    scenarios: scenarioViews(journey),
-    levels,
-    groups,
-    edges: getEdges(journey),
-    graphJson: JSON.stringify(graphs).replace(/</g, '\\u003c')
-  })
-})
-
-router.get('/tools/journeys/:journey/flow.json', (req, res) => {
-  const journey = loadJourneyForToolsPage(req, res)
-  if (!journey) {
-    return
-  }
-  res.json(toFlowJson(journey))
-})
-
-router.get('/tools/journeys/:journey/flow.mmd', (req, res) => {
-  const journey = loadJourneyForToolsPage(req, res)
-  if (!journey) {
-    return
-  }
-  res.type('text/plain').send(toMermaid(journey))
-})
-
-router.get('/tools/journeys/:journey/screens.zip', async (req, res) => {
-  const journey = loadJourneyForToolsPage(req, res)
-  if (!journey) {
-    return
-  }
-  const viewport = VIEWPORTS[req.query.viewport]
-    ? req.query.viewport
-    : 'desktop'
-  const includeErrors = ticked(req.query.errors)
-  const available = exportSections(journey).map((section) => section.id)
-  const chosen = []
-    .concat(req.query.section === undefined ? available : req.query.section)
-    .filter((id) => available.includes(id))
-  if (!chosen.length) {
-    res
-      .status(400)
-      .type('text/plain')
-      .send('Tick at least one section to export')
-    return
-  }
-  const handoff = req.query.screens === 'handoff'
-  const partial = chosen.length < available.length
-  const folder = [
-    journey.id,
-    handoff ? 'handoff' : '',
-    viewport === 'desktop' ? '' : viewport,
-    partial ? chosen.join('+') : ''
-  ]
-    .filter(Boolean)
-    .join('-')
-  let screens
-  try {
-    screens = await captureScreens(journey, {
-      baseUrl: `${req.protocol}://${req.get('host')}`,
-      viewport,
-      includeErrors,
-      sections: chosen,
-      handoff,
-      stamp: ticked(req.query.stamp)
-    })
-  } catch (error) {
-    res.status(500).type('text/plain').send(error.message)
-    return
-  }
-  if (!screens.length) {
-    res
-      .status(404)
-      .type('text/plain')
-      .send('No page of this journey has a frozen copy to export yet')
-    return
-  }
-  res.setHeader('Content-Type', 'application/zip')
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="${folder}-screens.zip"`
-  )
-  const archive = archiver('zip', { zlib: { level: 6 } })
-  archive.on('error', (error) => {
-    res.destroy(error)
-  })
-  archive.pipe(res)
-  for (const { file, buffer } of screens) {
-    archive.append(buffer, { name: `${folder}/${file}` })
-  }
-  archive.finalize()
-})
-
-router.get('/tools/journeys/:journey/compare/:page', (req, res) => {
-  const journey = loadJourneyForToolsPage(req, res)
-  if (!journey) {
-    return
-  }
-  const page = journey.byId.get(req.params.page)
-  if (!page) {
-    res.status(404).type('text/plain').send('No such page to compare')
-    return
-  }
-  const showsErrors = isQuestionType(page.type) || page.type === 'custom'
-  const errorStates = showsErrors ? previewErrorStates(page) : []
-  const fileOf = (contentFile) => contentFile.split('/').pop()
-  res.render('tools/compare', {
-    journey: { id: journey.id, name: journey.name, basePath: journey.basePath },
-    page: {
-      id: page.id,
-      path: page.path,
-      type: page.type,
-      heading: page.content.heading,
-      isCustom: page.type === 'custom',
-      file: fileOf(page.contentFile),
-      folder: page.contentFile.replace(/\/[^/]+$/, '')
-    },
-    copies: [
-      { id: null, label: 'Default', file: fileOf(page.contentFile), query: '' },
-      ...copyVariants(page).map((copy) => ({
-        id: copy.id,
-        label: copy.label,
-        file: fileOf(copy.contentFile),
-        query: `&${PREVIEW_COPY_PARAM}=${copy.id}`
+    const graphs = {
+      main: sections.main.graph,
+      groups: sections.groups.map((group) => ({
+        id: group.id,
+        anchor: group.anchor.slice(1),
+        graph: group.graph
       }))
-    ],
-    errorQuery: errorStates.length ? errorStates[0].query : null,
-    samples: ((page.preview && page.preview.variants) || []).map((item) => ({
-      id: item.id,
-      label: item.label || item.id,
-      selected: item.id === String(req.query[VARIANT_PARAM] || '')
-    })),
-    wallUrl: `/tools/journeys/${journey.id}#screen-${page.id}`,
-    publicBaseUrl: publicBaseUrl(req)
-  })
-})
-
-router.post(
-  '/tools/journeys/:journey/pages/:page/handoff/:action',
-  async (req, res) => {
-    if (!canMarkHandoffs()) {
-      res.status(404).type('text/plain').send('Not available here')
-      return
     }
-    let journey
-    try {
-      journey = loadJourney(req.params.journey)
-    } catch (error) {
-      res.status(404).type('text/plain').send(error.message)
-      return
-    }
-    const page = journey.byId.get(req.params.page)
-    if (!page) {
-      res.status(404).type('text/plain').send('No such page')
-      return
-    }
-    const lines = {
-      mark: () => {
-        const on = today()
-        const again = committedHandoff(journey.id, page.id).on === on
-        return { on, note: again ? againNote() : null }
+    res.render('tools/journey', {
+      exportSections: exportSections(journey),
+      journey: {
+        id: journey.id,
+        name: journey.name,
+        basePath: journey.basePath,
+        start: journey.start,
+        pageCount: journey.pages.length
       },
-      remove: () => ({ on: null, note: null }),
-      undo: () => committedHandoff(journey.id, page.id)
-    }
-    if (!lines[req.params.action]) {
-      res.status(400).type('text/plain').send('Unknown action')
+      homeUrl: homeUrl(journey),
+      layoutLibraryPath: LAYOUT_LIBRARY_PATH,
+      publicBaseUrl: publicBaseUrl(req),
+      canExportScreens: canExportScreens(),
+      canMarkHandoffs: canMarkHandoffs(),
+      snapshotSource: journeySource(journey.id, snapshotsDir),
+      notBuiltYet: journeyNotBuiltYet(journey.id, snapshotsDir),
+      realChanges: journeyRealChanges(journey.id, snapshotsDir),
+      notWorkedOutBehind: NOT_WORKED_OUT_BEHIND,
+      handoffs: withHandoffState(journeyHandoffs(journey), journey.id),
+      scenarios: scenarioViews(journey),
+      levels,
+      groups,
+      edges: getEdges(journey),
+      graphJson: JSON.stringify(graphs).replace(/</g, '\\u003c')
+    })
+  })
+
+  router.get('/tools/journeys/:journey/flow.json', (req, res) => {
+    const journey = loadJourneyForToolsPage(req, res, { contentDir })
+    if (!journey) {
       return
     }
-    const { on, note } = lines[req.params.action]()
+    res.json(toFlowJson(journey))
+  })
+
+  router.get('/tools/journeys/:journey/flow.mmd', (req, res) => {
+    const journey = loadJourneyForToolsPage(req, res, { contentDir })
+    if (!journey) {
+      return
+    }
+    res.type('text/plain').send(toMermaid(journey))
+  })
+
+  router.get('/tools/journeys/:journey/screens.zip', async (req, res) => {
+    const journey = loadJourneyForToolsPage(req, res, { contentDir })
+    if (!journey) {
+      return
+    }
+    const viewport = VIEWPORTS[req.query.viewport]
+      ? req.query.viewport
+      : 'desktop'
+    const includeErrors = ticked(req.query.errors)
+    const available = exportSections(journey).map((section) => section.id)
+    const chosen = []
+      .concat(req.query.section === undefined ? available : req.query.section)
+      .filter((id) => available.includes(id))
+    if (!chosen.length) {
+      res
+        .status(400)
+        .type('text/plain')
+        .send('Tick at least one section to export')
+      return
+    }
+    const handoff = req.query.screens === 'handoff'
+    const partial = chosen.length < available.length
+    const folder = [
+      journey.id,
+      handoff ? 'handoff' : '',
+      viewport === 'desktop' ? '' : viewport,
+      partial ? chosen.join('+') : ''
+    ]
+      .filter(Boolean)
+      .join('-')
+    let screens
     try {
-      await setHandoff(journey.id, page.id, on, note)
+      screens = await captureScreens(journey, {
+        baseUrl: `${req.protocol}://${req.get('host')}`,
+        viewport,
+        includeErrors,
+        sections: chosen,
+        handoff,
+        stamp: ticked(req.query.stamp)
+      })
     } catch (error) {
       res.status(500).type('text/plain').send(error.message)
       return
     }
-    res.json({ page: page.id, handoff: on })
-  }
-)
-
-router.get('/tools/journeys/:journey/screens/:page.jpg', async (req, res) => {
-  const journey = loadJourneyForToolsPage(req, res)
-  if (!journey) {
-    return
-  }
-  let screen
-  try {
-    screen = await captureScreen(journey, {
-      baseUrl: `${req.protocol}://${req.get('host')}`,
-      viewport: 'desktop',
-      pageId: req.params.page,
-      error: req.query.error ? String(req.query.error) : null,
-      variant: req.query[VARIANT_PARAM]
-        ? String(req.query[VARIANT_PARAM])
-        : null,
-      copy: req.query[COPY_PARAM] ? String(req.query[COPY_PARAM]) : null,
-      handoff: req.query.handoff === '1',
-      stamp: ticked(req.query.stamp)
+    if (!screens.length) {
+      res
+        .status(404)
+        .type('text/plain')
+        .send('No page of this journey has a frozen copy to export yet')
+      return
+    }
+    res.setHeader('Content-Type', 'application/zip')
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${folder}-screens.zip"`
+    )
+    const archive = archiver('zip', { zlib: { level: 6 } })
+    archive.on('error', (error) => {
+      res.destroy(error)
     })
-  } catch (error) {
-    res.status(500).type('text/plain').send(error.message)
-    return
-  }
-  if (!screen) {
-    res.status(404).type('text/plain').send('No such screen to export')
-    return
-  }
-  res.setHeader('Content-Type', 'image/jpeg')
-  res.setHeader(
-    'Content-Disposition',
-    `attachment; filename="${journey.id}-${screen.file}"`
-  )
-  res.send(screen.buffer)
-})
+    archive.pipe(res)
+    for (const { file, buffer } of screens) {
+      archive.append(buffer, { name: `${folder}/${file}` })
+    }
+    archive.finalize()
+  })
 
-module.exports = router
+  router.get('/tools/journeys/:journey/compare/:page', (req, res) => {
+    const journey = loadJourneyForToolsPage(req, res, { contentDir })
+    if (!journey) {
+      return
+    }
+    const page = journey.byId.get(req.params.page)
+    if (!page) {
+      res.status(404).type('text/plain').send('No such page to compare')
+      return
+    }
+    const showsErrors = isQuestionType(page.type) || page.type === 'custom'
+    const errorStates = showsErrors ? previewErrorStates(page) : []
+    const fileOf = (contentFile) => contentFile.split('/').pop()
+    res.render('tools/compare', {
+      journey: {
+        id: journey.id,
+        name: journey.name,
+        basePath: journey.basePath
+      },
+      page: {
+        id: page.id,
+        path: page.path,
+        type: page.type,
+        heading: page.content.heading,
+        isCustom: page.type === 'custom',
+        file: fileOf(page.contentFile),
+        folder: page.contentFile.replace(/\/[^/]+$/, '')
+      },
+      copies: [
+        {
+          id: null,
+          label: 'Default',
+          file: fileOf(page.contentFile),
+          query: ''
+        },
+        ...copyVariants(page).map((copy) => ({
+          id: copy.id,
+          label: copy.label,
+          file: fileOf(copy.contentFile),
+          query: `&${PREVIEW_COPY_PARAM}=${copy.id}`
+        }))
+      ],
+      errorQuery: errorStates.length ? errorStates[0].query : null,
+      samples: ((page.preview && page.preview.variants) || []).map((item) => ({
+        id: item.id,
+        label: item.label || item.id,
+        selected: item.id === String(req.query[VARIANT_PARAM] || '')
+      })),
+      wallUrl: `/tools/journeys/${journey.id}#screen-${page.id}`,
+      publicBaseUrl: publicBaseUrl(req)
+    })
+  })
+
+  router.post(
+    '/tools/journeys/:journey/pages/:page/handoff/:action',
+    async (req, res) => {
+      if (!canMarkHandoffs()) {
+        res.status(404).type('text/plain').send('Not available here')
+        return
+      }
+      let journey
+      try {
+        journey = loadJourney(req.params.journey)
+      } catch (error) {
+        res.status(404).type('text/plain').send(error.message)
+        return
+      }
+      const page = journey.byId.get(req.params.page)
+      if (!page) {
+        res.status(404).type('text/plain').send('No such page')
+        return
+      }
+      const lines = {
+        mark: () => {
+          const on = today()
+          const again = committedHandoff(journey.id, page.id).on === on
+          return { on, note: again ? againNote() : null }
+        },
+        remove: () => ({ on: null, note: null }),
+        undo: () => committedHandoff(journey.id, page.id)
+      }
+      if (!lines[req.params.action]) {
+        res.status(400).type('text/plain').send('Unknown action')
+        return
+      }
+      const { on, note } = lines[req.params.action]()
+      try {
+        await setHandoff(journey.id, page.id, on, note)
+      } catch (error) {
+        res.status(500).type('text/plain').send(error.message)
+        return
+      }
+      res.json({ page: page.id, handoff: on })
+    }
+  )
+
+  router.get('/tools/journeys/:journey/screens/:page.jpg', async (req, res) => {
+    const journey = loadJourneyForToolsPage(req, res, { contentDir })
+    if (!journey) {
+      return
+    }
+    let screen
+    try {
+      screen = await captureScreen(journey, {
+        baseUrl: `${req.protocol}://${req.get('host')}`,
+        viewport: 'desktop',
+        pageId: req.params.page,
+        error: req.query.error ? String(req.query.error) : null,
+        variant: req.query[VARIANT_PARAM]
+          ? String(req.query[VARIANT_PARAM])
+          : null,
+        copy: req.query[COPY_PARAM] ? String(req.query[COPY_PARAM]) : null,
+        handoff: req.query.handoff === '1',
+        stamp: ticked(req.query.stamp)
+      })
+    } catch (error) {
+      res.status(500).type('text/plain').send(error.message)
+      return
+    }
+    if (!screen) {
+      res.status(404).type('text/plain').send('No such screen to export')
+      return
+    }
+    res.setHeader('Content-Type', 'image/jpeg')
+    res.setHeader(
+      'Content-Disposition',
+      `attachment; filename="${journey.id}-${screen.file}"`
+    )
+    res.send(screen.buffer)
+  })
+
+  return router
+}
+
+module.exports = createToolsRouter()
+module.exports.createToolsRouter = createToolsRouter

@@ -347,9 +347,11 @@
   </p>
 
   {% if snapshotSource %}
-  {% from "tools/includes/snapshot-source.html" import snapshotSourceText %}
+  {% from "tools/includes/snapshot-source.html" import snapshotSourceText, realChangesBehindText %}
   <p class="govuk-body" id="snapshot-source">{{ snapshotSourceText(snapshotSource) }}</p>
-  <p class="govuk-body"><a class="govuk-link" id="move-page-link" href="/tools/journeys/{{ journey.id }}/move">Moves of this journey</a></p>
+  <p class="govuk-body" id="snapshot-behind">{{ realChangesBehindText(realChanges, notWorkedOutBehind) }}</p>
+  <p class="govuk-body"><a class="govuk-link" id="real-changes-page-link" href="/tools/journeys/{{ journey.id }}/real-changes">Real changes since the snapshot</a> ·
+    <a class="govuk-link" id="move-page-link" href="/tools/journeys/{{ journey.id }}/move">Moves of this journey</a></p>
   {% if canMarkHandoffs %}
   <form method="post" action="/tools/journeys/{{ journey.id }}/copy" novalidate class="govuk-!-margin-bottom-4">
     {{ govukInput({

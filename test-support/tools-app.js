@@ -15,7 +15,12 @@ export async function startToolsApp({ router, layoutDir, servers }) {
       govukErrorSummary: 'error-summary',
       govukInput: 'input',
       govukButton: 'button',
-      govukBackLink: 'back-link'
+      govukBackLink: 'back-link',
+      govukTag: 'tag',
+      govukRadios: 'radios',
+      govukCheckboxes: 'checkboxes',
+      govukDetails: 'details',
+      govukTabs: 'tabs'
     }
   })
   const app = express()

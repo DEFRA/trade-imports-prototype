@@ -7,10 +7,13 @@ import {
   brokenJourney,
   loadableJourney,
   moveReportData,
+  realChangesData,
+  realChangesPage,
   reportedPage,
   trackTempDirs,
   writeContentFolder,
   writeMoveReport,
+  writeRealChangesReport,
   writeSnapshotRecord
 } from '../../test-support/content-folder'
 import { cleanUp } from '../../test-support/clean-up'
@@ -25,6 +28,7 @@ import { previewAddressOf } from '../lib/journey-engine/flow'
 import { createSnapshotToolsRouter } from './snapshot-tools'
 import {
   moveReportPictureUrl,
+  realChangesPictureUrl,
   snapshotPictureUrl
 } from '../lib/journey-engine/snapshot-record'
 
@@ -606,6 +610,214 @@ describe('the move page of a journey', () => {
       ],
       [
         `Refused move report picture: journey plants, report ${NEWER_REPORT_ID}, file old-other-page.jpeg, not a plain name or not there`
+      ]
+    ])
+  })
+})
+
+describe('the real-changes page of a journey', () => {
+  const OLD_PICTURE_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x01])
+  const NEW_PICTURE_BYTES = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x02])
+  const changedHeading = {
+    kind: 'changed-string',
+    where: 'heading',
+    from: 'Where from?',
+    to: 'Where was it sent from?',
+    page: 'choice',
+    requirements: []
+  }
+
+  const startRealChangesApp = ({
+    isOffered = () => true,
+    withReport = true
+  } = {}) => {
+    const snapshotsDir = tempDir('snapshots')
+    const contentDir = writeContentFolder({ plants: loadableJourney('plants') })
+    track(contentDir)
+    writeSnapshotRecord(snapshotsDir, 'plants', {
+      source: { frontend: 'plants', commit: 'a'.repeat(40) }
+    })
+    if (withReport) {
+      writeRealChangesReport(snapshotsDir, 'plants', {
+        report: realChangesData({
+          behind: 2,
+          flowChanged: true,
+          unchangedPages: 3,
+          pages: [
+            realChangesPage('choice', {
+              items: [changedHeading],
+              oldPicture: 'old-choice-page.jpeg',
+              newPicture: 'new-choice-page.jpeg'
+            }),
+            realChangesPage('extra', { change: 'added' })
+          ]
+        }),
+        pictures: {
+          'old-choice-page.jpeg': OLD_PICTURE_BYTES,
+          'new-choice-page.jpeg': NEW_PICTURE_BYTES
+        }
+      })
+    }
+    return startApp({ isOffered, snapshotsDir, contentDir })
+  }
+
+  it('shows when it was worked out, both commits, the branch and the count', async () => {
+    const origin = await startRealChangesApp()
+
+    const response = await fetch(`${origin}/tools/journeys/plants/real-changes`)
+    const $ = load(await response.text())
+
+    expect(response.status).toBe(200)
+    expect($('#real-changes-summary').text().replace(/\s+/g, ' ').trim()).toBe(
+      'Worked out 2026-12-16T12:00:00.000Z. Recorded at aaaaaaa. The main branch is at bbbbbbb. 2 commits behind the main branch.'
+    )
+    expect($('#real-changes-flow').text()).toBe(
+      'The order of the pages and their branching changed. 2 pages changed, 3 unchanged.'
+    )
+  })
+
+  it('shows each reported page with its items and the old and new pictures side by side', async () => {
+    const origin = await startRealChangesApp()
+
+    const response = await fetch(`${origin}/tools/journeys/plants/real-changes`)
+    const $ = load(await response.text())
+
+    expect($('#page-choice li').text().replace(/\s+/g, ' ').trim()).toContain(
+      'changed-string, heading: Where from? to Where was it sent from?'
+    )
+    expect(
+      $('#page-choice img')
+        .map((_, img) => $(img).attr('src'))
+        .get()
+    ).toEqual([
+      realChangesPictureUrl({
+        journeyId: 'plants',
+        fileName: 'old-choice-page.jpeg'
+      }),
+      realChangesPictureUrl({
+        journeyId: 'plants',
+        fileName: 'new-choice-page.jpeg'
+      })
+    ])
+    expect($('#page-extra p.govuk-body').first().text().trim()).toBe(
+      'Added by engineering.'
+    )
+  })
+
+  it('says it has not been worked out for a recorded journey with no report', async () => {
+    const origin = await startRealChangesApp({ withReport: false })
+
+    const response = await fetch(`${origin}/tools/journeys/plants/real-changes`)
+    const $ = load(await response.text())
+
+    expect(response.status).toBe(200)
+    expect($('#no-real-changes').text()).toBe(
+      'What engineering changed in the real frontend since plants was taken has not been worked out yet.'
+    )
+  })
+
+  it('offers the button only where the snapshot tools are offered', async () => {
+    const offered = await startRealChangesApp({ isOffered: () => true })
+    const notOffered = await startRealChangesApp({ isOffered: () => false })
+
+    const buttonCounts = await Promise.all(
+      [offered, notOffered].map(
+        async (origin) =>
+          load(
+            await (
+              await fetch(`${origin}/tools/journeys/plants/real-changes`)
+            ).text()
+          )('#work-out-real-changes').length
+      )
+    )
+
+    expect(buttonCounts).toEqual([1, 0])
+  })
+
+  it('asks tim to work the real changes out and sends the person back to the page', async () => {
+    putTim(timAnswering({ argv: 'real-changes plants', result: {} }))
+    const origin = await startRealChangesApp()
+
+    const response = await postForm(
+      `${origin}/tools/journeys/plants/real-changes`
+    )
+
+    expect(response.status).toBe(302)
+    expect(response.headers.get('location')).toBe(
+      '/tools/journeys/plants/real-changes'
+    )
+  })
+
+  it('shows what tim said when working the real changes out is refused, with no redirect', async () => {
+    putTim(timRefusing('The recorded commit is not in the clone.'))
+    const warned = recordWarnings(vi)
+    const origin = await startRealChangesApp()
+
+    const response = await postForm(
+      `${origin}/tools/journeys/plants/real-changes`
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('location')).toBe(null)
+    expect(await response.text()).toContain(
+      'The recorded commit is not in the clone.'
+    )
+    expect(warned).toEqual([
+      [
+        'tim refused to work out the real changes to plants: The recorded commit is not in the clone.'
+      ]
+    ])
+  })
+
+  it('is not there to post where the tools are not offered', async () => {
+    const warned = recordWarnings(vi)
+    const origin = await startRealChangesApp({ isOffered: () => false })
+
+    const response = await postForm(
+      `${origin}/tools/journeys/plants/real-changes`
+    )
+
+    expect(response.status).toBe(404)
+    expect(warned).toEqual([
+      [
+        'Refused a request on /tools/journeys/plants/real-changes: the snapshot tools are not offered here'
+      ]
+    ])
+  })
+
+  it('answers 404 for a journey with no record, and logs it', async () => {
+    const warned = recordWarnings(vi)
+    const origin = await startRealChangesApp()
+
+    const response = await fetch(
+      `${origin}/tools/journeys/juggling/real-changes`
+    )
+
+    expect(response.status).toBe(404)
+    expect(warned).toEqual([
+      [
+        'Refused a request on /tools/journeys/juggling/real-changes: journey juggling has no record'
+      ]
+    ])
+  })
+
+  it('serves a kept picture where the snapshot tools are not offered, and refuses a name that leaves the folder', async () => {
+    const origin = await startRealChangesApp({ isOffered: () => false })
+    const warned = recordWarnings(vi)
+
+    const served = await fetch(
+      `${origin}${realChangesPictureUrl({ journeyId: 'plants', fileName: 'new-choice-page.jpeg' })}`
+    )
+    const refused = await fetch(
+      `${origin}/snapshot-pictures/plants/real-changes/..%2Freport.json`
+    )
+
+    expect(served.status).toBe(200)
+    expect(Buffer.from(await served.arrayBuffer())).toEqual(NEW_PICTURE_BYTES)
+    expect(refused.status).toBe(404)
+    expect(warned).toEqual([
+      [
+        'Refused real-changes picture: journey plants, file ../report.json, not a plain name or not there'
       ]
     ])
   })

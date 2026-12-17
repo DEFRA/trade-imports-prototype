@@ -12,10 +12,13 @@ const {
 const {
   journeyMoveReport,
   journeyMoveReports,
+  journeyRealChanges,
   moveReportPictureFile,
+  realChangesPictureFile,
   snapshotJourneyIds,
   snapshotPictureFile,
   PICTURE_URL_PATTERN,
+  REAL_CHANGES_PICTURE_URL_PATTERN,
   REPORT_PICTURE_URL_PATTERN
 } = require('../lib/journey-engine/snapshot-record')
 
@@ -23,6 +26,20 @@ const realJourneyIds = (frontends) =>
   Object.values(frontends.frontends).flatMap((frontend) =>
     Object.keys(frontend.sets)
   )
+
+const servePicture =
+  ({ lookup, logLabel, fieldsOf }) =>
+  (req, res) => {
+    const file = lookup(req.params)
+    if (!file) {
+      console.warn(
+        `Refused ${logLabel}: ${fieldsOf(req.params)}, not a plain name or not there`
+      )
+      res.status(404).type('text/plain').send('Not found')
+      return
+    }
+    res.sendFile(file)
+  }
 
 const createSnapshotToolsRouter = ({
   runTim = runTimPrototype,
@@ -34,29 +51,35 @@ const createSnapshotToolsRouter = ({
   const router = govukPrototypeKit.requests.setupRouter()
   const readForm = requireFromKit('express').urlencoded({ extended: false })
 
-  router.get(PICTURE_URL_PATTERN, (req, res) => {
-    const file = snapshotPictureFile({ ...req.params, snapshotsDir })
-    if (!file) {
-      console.warn(
-        `Refused snapshot picture: journey ${req.params.journeyId}, file ${req.params.fileName}, not a plain name or not there`
-      )
-      res.status(404).type('text/plain').send('Not found')
-      return
-    }
-    res.sendFile(file)
-  })
+  router.get(
+    PICTURE_URL_PATTERN,
+    servePicture({
+      lookup: (params) => snapshotPictureFile({ ...params, snapshotsDir }),
+      logLabel: 'snapshot picture',
+      fieldsOf: ({ journeyId, fileName }) =>
+        `journey ${journeyId}, file ${fileName}`
+    })
+  )
 
-  router.get(REPORT_PICTURE_URL_PATTERN, (req, res) => {
-    const file = moveReportPictureFile({ ...req.params, snapshotsDir })
-    if (!file) {
-      console.warn(
-        `Refused move report picture: journey ${req.params.journeyId}, report ${req.params.reportId}, file ${req.params.fileName}, not a plain name or not there`
-      )
-      res.status(404).type('text/plain').send('Not found')
-      return
-    }
-    res.sendFile(file)
-  })
+  router.get(
+    REPORT_PICTURE_URL_PATTERN,
+    servePicture({
+      lookup: (params) => moveReportPictureFile({ ...params, snapshotsDir }),
+      logLabel: 'move report picture',
+      fieldsOf: ({ journeyId, reportId, fileName }) =>
+        `journey ${journeyId}, report ${reportId}, file ${fileName}`
+    })
+  )
+
+  router.get(
+    REAL_CHANGES_PICTURE_URL_PATTERN,
+    servePicture({
+      lookup: (params) => realChangesPictureFile({ ...params, snapshotsDir }),
+      logLabel: 'real-changes picture',
+      fieldsOf: ({ journeyId, fileName }) =>
+        `journey ${journeyId}, file ${fileName}`
+    })
+  )
 
   const requireOffered = (req, res, next) => {
     if (!isOffered()) {
@@ -155,6 +178,43 @@ const createSnapshotToolsRouter = ({
     '/tools/journeys/:journey/move/:report',
     requireRecordedJourney,
     showMovePage
+  )
+
+  router.get(
+    '/tools/journeys/:journey/real-changes',
+    requireRecordedJourney,
+    (req, res) => {
+      const journey = loadJourneyForToolsPage(req, res, { contentDir })
+      if (!journey) {
+        return
+      }
+      res.render('tools/journey-real-changes', {
+        journey,
+        realChanges: journeyRealChanges(req.params.journey, snapshotsDir),
+        canWorkOutRealChanges: isOffered()
+      })
+    }
+  )
+
+  router.post(
+    '/tools/journeys/:journey/real-changes',
+    requireOffered,
+    requireRecordedJourney,
+    async (req, res) => {
+      const journeyId = req.params.journey
+      const outcome = await runTim({
+        args: ['real-changes', journeyId],
+        description: `work out the real changes to ${journeyId}`
+      })
+      if (outcome.ok) {
+        res.redirect(`/tools/journeys/${journeyId}/real-changes`)
+        return
+      }
+      res.render('tools/journey-action', {
+        journeyId,
+        refusal: outcome.message
+      })
+    }
   )
 
   router.post(
