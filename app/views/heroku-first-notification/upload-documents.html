@@ -1,0 +1,202 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-upload-documents-page">
+    {% include "heroku-first-notification/_notification-status.html" %}
+
+    <div class="app-upload-documents-page__header">
+      <p class="app-upload-documents-page__caption">{{ words.caption }}</p>
+      <h1 class="app-upload-documents-page__heading">{{ content.heading }}</h1>
+    </div>
+
+    <p class="app-upload-documents-page__intro">{{ words.intro }}</p>
+
+    <div class="app-upload-documents-page__content">
+      <p class="app-upload-documents-page__body">{{ words.otherDocuments.intro }}</p>
+      <ul class="app-upload-documents-page__list govuk-list govuk-list--bullet">
+        {% for item in words.otherDocuments.items %}
+          <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    {% set detailsHtml %}
+      <div class="app-upload-documents-page__details-content">
+        <table class="govuk-table app-upload-documents-page__details-table">
+          <thead class="govuk-table__head">
+            <tr class="govuk-table__row">
+              <th scope="col" class="govuk-table__header">{{ words.details.consignment }}</th>
+              <th scope="col" class="govuk-table__header">{{ words.details.documentsNeeded }}</th>
+            </tr>
+          </thead>
+          <tbody class="govuk-table__body">
+            {% for detail in words.details.rows %}
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">{{ detail.consignment }}</td>
+                <td class="govuk-table__cell">{{ detail.documents }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="app-upload-documents-page__details-link">
+          <a class="govuk-link" href="{{ words.details.linkAddress }}" target="_blank" rel="noopener noreferrer">{{ words.details.linkText }}</a> {{ words.details.linkAfter }}
+        </p>
+      </div>
+    {% endset %}
+    {{ govukDetails({
+      summaryText: words.details.summary,
+      classes: "app-upload-documents-page__details",
+      html: detailsHtml
+    }) }}
+
+    <form method="post" action="{{ page.path }}" novalidate class="app-upload-documents-form">
+      {% include "heroku-first-notification/_error-summary.html" %}
+
+      <section class="app-upload-documents-card" aria-labelledby="file-upload-heading">
+        <div class="app-upload-documents-card__header">
+          <h2 class="app-upload-documents-card__heading" id="file-upload-heading">{{ words.fileUpload }}</h2>
+        </div>
+
+        <div class="app-upload-documents-card__body">
+          <div class="app-upload-documents-card__field">
+            {{ govukInput({
+              id: "document-reference",
+              name: "documentReference",
+              value: values.documentReference,
+              label: { text: words.documentReference.label, classes: "app-upload-documents-card__label" },
+              classes: "app-upload-documents-card__input app-upload-documents-card__input--reference",
+              formGroup: { classes: "app-upload-documents-card__form-group" },
+              errorMessage: errors.documentReference
+            }) }}
+          </div>
+
+          <div class="app-upload-documents-card__field app-upload-documents-card__field--type">
+            {{ govukSelect({
+              id: "document-type",
+              name: "documentType",
+              label: { text: words.documentTypes.label, classes: "app-upload-documents-card__label" },
+              items: documentTypeItems,
+              classes: "app-upload-documents-card__select",
+              formGroup: { classes: "app-upload-documents-card__form-group" },
+              errorMessage: errors.documentType
+            }) }}
+          </div>
+
+          <div class="app-upload-documents-card__field app-upload-documents-card__field--date">
+            <div class="app-upload-documents-card__date-picker">
+              {{ mojDatePicker({
+                id: "date-of-issue",
+                name: "dateOfIssue",
+                value: values.dateOfIssue,
+                label: { text: words.dateOfIssue.label, classes: "app-upload-documents-card__label" },
+                hint: { text: words.dateOfIssue.hint, classes: "app-upload-documents-card__hint" },
+                formGroup: { classes: "app-upload-documents-card__form-group" },
+                errorMessage: errors.dateOfIssue
+              }) }}
+            </div>
+          </div>
+
+          <div class="app-upload-documents-card__field app-upload-documents-card__field--attachment govuk-form-group{% if errors.attachment %} govuk-form-group--error{% endif %}">
+            <label class="govuk-label app-upload-documents-card__label" for="attachment">{{ words.attachment.label }}</label>
+            {% if errors.attachment %}
+              <p id="attachment-error" class="govuk-error-message">
+                <span class="govuk-visually-hidden">{{ words.errorPrefix }}</span> {{ errors.attachment.text }}
+              </p>
+            {% endif %}
+            <div class="govuk-hint app-upload-documents-card__hint">{{ words.attachment.requirementsIntro }}</div>
+            <ul class="app-upload-documents-card__requirements govuk-list govuk-list--bullet">
+              {% for requirement in attachmentRequirements %}
+                <li>{{ requirement }}</li>
+              {% endfor %}
+            </ul>
+
+            <div class="app-upload-documents-card__dropzone{% if errors.attachment %} app-upload-documents-card__dropzone--error{% endif %}" data-module="app-file-upload" data-no-file-chosen="{{ words.attachment.noFileChosen }}">
+              <div class="app-upload-documents-card__dropzone-status" aria-live="polite">{{ values.attachmentFileName or words.attachment.noFileChosen }}</div>
+              <div class="app-upload-documents-card__dropzone-actions">
+                <button type="button" class="app-upload-documents-card__choose-file" data-choose-file>{{ words.attachment.chooseFile }}</button>
+                <span class="app-upload-documents-card__drop-text">{{ words.attachment.dropText }}</span>
+              </div>
+              <input class="app-upload-documents-card__file-input{% if errors.attachment %} govuk-file-upload--error{% endif %}" id="attachment" name="attachment" type="file"{% if errors.attachment %} aria-describedby="attachment-error"{% endif %}>
+              <input type="hidden" name="attachmentFileName" value="{{ values.attachmentFileName }}">
+            </div>
+          </div>
+
+          {{ govukButton({
+            text: words.saveAndAddAnother,
+            name: "action",
+            value: "add-another",
+            classes: "app-upload-documents-card__add-button"
+          }) }}
+
+          {% if documents.length %}
+            <div class="app-upload-documents-card__saved">
+              <table class="govuk-table app-upload-documents-table">
+                <colgroup>
+                  <col class="app-upload-documents-table__col">
+                  <col class="app-upload-documents-table__col">
+                  <col class="app-upload-documents-table__col">
+                  <col class="app-upload-documents-table__col">
+                  <col class="app-upload-documents-table__col">
+                </colgroup>
+                <thead class="govuk-table__head">
+                  <tr class="govuk-table__row">
+                    <th scope="col" class="govuk-table__header">{{ words.table.reference }}</th>
+                    <th scope="col" class="govuk-table__header">{{ words.table.type }}</th>
+                    <th scope="col" class="govuk-table__header">{{ words.table.dateOfIssue }}</th>
+                    <th scope="col" class="govuk-table__header">{{ words.table.status }}</th>
+                    <th scope="col" class="govuk-table__header govuk-table__header--numeric">
+                      <span class="govuk-visually-hidden">{{ words.table.action }}</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="govuk-table__body" data-virus-check-address="{{ virusCheckAddress }}">
+                  {% for document in documents %}
+                    <tr class="govuk-table__row">
+                      <td class="govuk-table__cell">{{ document.documentReference }}</td>
+                      <td class="govuk-table__cell">{{ document.documentTypeLabel }}</td>
+                      <td class="govuk-table__cell">{{ document.dateOfIssue }}</td>
+                      <td class="govuk-table__cell">
+                        <span class="govuk-visually-hidden">{{ words.table.virusCheckStatusFor | replace("{reference}", document.documentReference) }}</span>
+                        <strong
+                          class="govuk-tag {{ document.statusClass }} app-upload-documents-table__status"
+                          data-virus-status="{{ document.virusStatus }}"
+                          data-document-id="{{ document.id }}"
+                          data-completed-text="{{ words.status.passed }}"
+                        >{{ document.statusText }}</strong>
+                      </td>
+                      <td class="govuk-table__cell govuk-table__cell--numeric">
+                        <button
+                          type="submit"
+                          name="action"
+                          value="remove:{{ document.id }}"
+                          class="govuk-link app-upload-documents-table__remove-button"
+                        >{{ words.table.remove }}</button>
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endif %}
+        </div>
+      </section>
+
+      {% include "heroku-first-notification/_form-actions.html" %}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/upload-documents-file-chooser.js"></script>
+<script src="/public/javascripts/upload-documents-virus-check.js"></script>
+{% endblock %}

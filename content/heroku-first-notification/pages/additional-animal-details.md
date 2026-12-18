@@ -2,11 +2,6 @@
 type: custom
 title: Additional details
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
   caption: Commodity details
   certificationPurpose:
     legend: What are the animals certified for?

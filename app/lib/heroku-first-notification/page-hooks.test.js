@@ -13,11 +13,27 @@ const { transporterPage } = require('./transporter')
 const commodities = require('./commodities')
 const realData = require('../converted-heroku/real-data')
 const { OVERVIEW_ADDRESS } = require('./save-and-return')
+const { uploadDocumentsPage } = require('./upload-documents')
+const { rolesAndAddressesPage } = require('./roles-and-addresses')
+const {
+  contactAddressForConsignmentPage
+} = require('./contact-address-for-consignment')
+const { listedContactAddresses } = require('./contact-addresses')
+const { reviewNotificationPage } = require('./review-notification')
+const { declarationPage } = require('./declaration')
+const { notificationSubmittedPage } = require('./notification-submitted')
+const { declarationDate } = require('./submission')
+const { isArrivalDateWithinPickerBounds } = require('./transport')
+const { isNotificationComplete } = require('./notification-completeness')
 import {
+  completeSession,
+  contextForPage,
   contextWith,
   expectUnlistedAnswerWarning,
   journeySession,
-  speciesIdOf
+  speciesIdOf,
+  useFixedClock,
+  withPageWords
 } from '../../../test-support/heroku-first-notification-context'
 
 const reasonWords = {
@@ -755,5 +771,874 @@ describe('transporter', () => {
     expect(journeySession()).toEqual(
       expect.arrayContaining(Object.keys(ctx.data))
     )
+  })
+})
+
+const documentBody = (overrides = {}) => ({
+  action: 'add-another',
+  documentReference: 'REF-1',
+  documentType: 'itahc',
+  dateOfIssue: '1/1/2026',
+  attachmentFileName: 'certificate.pdf',
+  ...overrides
+})
+
+const pendingDocuments = (count) =>
+  Array.from({ length: count }, (_, index) => ({
+    id: `doc-${index + 1}`,
+    documentType: 'itahc',
+    virusStatus: 'passed'
+  }))
+
+describe('upload documents', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('refuses a document with no reference, type, date or attachment, with the page file words', () => {
+    const ctx = contextForPage('upload-documents', {
+      data: {},
+      body: { action: 'add-another', documentReference: '   ' }
+    })
+    const words = ctx.page.content.text
+
+    const outcome = uploadDocumentsPage.validate(ctx)
+
+    expect(outcome.ok).toBe(false)
+    expect(Object.values(outcome.errors).map(({ text }) => text)).toEqual([
+      words.errors.reference,
+      words.errors.type,
+      words.errors.dateMissing,
+      words.errors.attachment
+    ])
+  })
+
+  it('refuses a date that is not real', () => {
+    const ctx = contextForPage('upload-documents', {
+      data: {},
+      body: documentBody({ dateOfIssue: '31/2/2026' })
+    })
+
+    const outcome = uploadDocumentsPage.validate(ctx)
+
+    expect(outcome.errors.dateOfIssue.text).toBe(
+      ctx.page.content.text.errors.dateInvalid
+    )
+  })
+
+  it('refuses a document type the page does not list, stores nothing and warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = contextForPage('upload-documents', {
+      data: {},
+      body: documentBody({ documentType: 'not-listed' })
+    })
+
+    const { outcome } = validated(uploadDocumentsPage, ctx)
+
+    expect(outcome.ok).toBe(false)
+    expect(outcome.errors.documentType.text).toBe(
+      ctx.page.content.text.errors.type
+    )
+    expect(ctx.data.uploadedDocuments).toBeUndefined()
+    expectUnlistedAnswerWarning(warn, 'documentType', ctx)
+  })
+
+  it('leaves a session with no documents without a list of documents when the page renders', () => {
+    const ctx = contextForPage('upload-documents', { data: {} })
+    const model = {}
+
+    uploadDocumentsPage.get(ctx, model)
+
+    expect(model.documents).toEqual([])
+    expect('uploadedDocuments' in ctx.data).toBe(false)
+  })
+
+  it('refuses a sixteenth document with the limit error and stores nothing', () => {
+    const ctx = contextForPage('upload-documents', {
+      data: { uploadedDocuments: pendingDocuments(15) },
+      body: documentBody()
+    })
+
+    const { outcome } = validated(uploadDocumentsPage, ctx)
+
+    expect(outcome.ok).toBe(false)
+    expect(outcome.errors.attachment.text).toBe(
+      ctx.page.content.text.errors.limit.replace('{limit}', '15')
+    )
+    expect(ctx.data.uploadedDocuments).toHaveLength(15)
+  })
+
+  it('adds a document that is being scanned and stays on the page', () => {
+    const ctx = contextForPage('upload-documents', {
+      data: {},
+      body: documentBody()
+    })
+
+    const { redirect } = validated(uploadDocumentsPage, ctx)
+
+    expect(ctx.data.uploadedDocuments).toHaveLength(1)
+    expect(ctx.data.uploadedDocuments[0]).toMatchObject({
+      documentReference: 'REF-1',
+      documentType: 'itahc',
+      virusStatus: 'uploading'
+    })
+    expect(redirect).toEqual({ redirect: ctx.page.path })
+  })
+
+  it('saves a document entered when save and return is pressed, then returns to the overview', () => {
+    const ctx = contextForPage('upload-documents', {
+      data: {},
+      body: documentBody({ action: 'hub' })
+    })
+
+    const { redirect } = validated(uploadDocumentsPage, ctx)
+
+    expect(ctx.data.uploadedDocuments).toHaveLength(1)
+    expect(redirect).toEqual({ redirect: OVERVIEW_ADDRESS })
+  })
+
+  it('continues with nothing entered', () => {
+    const ctx = contextForPage('upload-documents', {
+      data: {},
+      body: { action: 'continue' }
+    })
+
+    expect(uploadDocumentsPage.validate(ctx).ok).toBe(true)
+  })
+
+  it('refuses a partly entered document on continue, with an error for each missing answer', () => {
+    const ctx = contextForPage('upload-documents', {
+      data: {},
+      body: { action: 'continue', documentReference: 'REF-1' }
+    })
+    const words = ctx.page.content.text
+
+    const outcome = uploadDocumentsPage.validate(ctx)
+
+    expect(outcome.ok).toBe(false)
+    expect(
+      Object.fromEntries(
+        Object.entries(outcome.errors).map(([field, { text }]) => [field, text])
+      )
+    ).toEqual({
+      documentType: words.errors.type,
+      dateOfIssue: words.errors.dateMissing,
+      attachment: words.errors.attachment
+    })
+  })
+
+  it('removes the document the button names', () => {
+    const data = completeSession()
+    const [{ id }] = data.uploadedDocuments
+    const ctx = contextForPage('upload-documents', {
+      data,
+      body: { action: `remove:${id}` }
+    })
+
+    validated(uploadDocumentsPage, ctx)
+
+    expect(
+      ctx.data.uploadedDocuments.map((document) => document.id)
+    ).not.toContain(id)
+  })
+
+  it('ignores the removal of an unknown document and warns once with the journey, the page and the document', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const data = completeSession()
+    const ctx = contextForPage('upload-documents', {
+      data,
+      body: { action: 'remove:no-such-document' }
+    })
+
+    validated(uploadDocumentsPage, ctx)
+
+    expect(ctx.data.uploadedDocuments).toHaveLength(1)
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(
+      'Unknown document removal ignored, nothing removed',
+      {
+        journeyId: 'journey-id',
+        pageId: 'upload-documents',
+        documentId: 'no-such-document'
+      }
+    )
+  })
+
+  it('lists the attachment requirements with the limit filled in', () => {
+    const ctx = contextForPage('upload-documents')
+    const model = {}
+
+    uploadDocumentsPage.get(ctx, model)
+
+    expect(model.attachmentRequirements).toEqual(
+      ctx.page.content.text.attachment.requirements.map((requirement) =>
+        requirement.replace('{limit}', '15')
+      )
+    )
+  })
+
+  describe('the virus check route', () => {
+    const registeredRoute = () => {
+      const registered = new Map()
+      const journey = { id: 'journey-id', basePath: '/journey-base' }
+      uploadDocumentsPage.routes(
+        { post: (path, handler) => registered.set(path, handler) },
+        journey
+      )
+      const ctx = contextForPage('upload-documents')
+      const model = {}
+      uploadDocumentsPage.get(ctx, model)
+      return { registered, model }
+    }
+
+    const checkOf = (handler, { data, documentId }) => {
+      let sent
+      handler(
+        { session: { data }, params: { documentId } },
+        { json: (body) => (sent = body) }
+      )
+      return sent
+    }
+
+    it('is the address the page gives its script, with the document id', () => {
+      const { registered, model } = registeredRoute()
+
+      expect([...registered.keys()]).toEqual([
+        `${model.virusCheckAddress}/:documentId`
+      ])
+    })
+
+    it('marks a known document as passed', () => {
+      const { registered, model } = registeredRoute()
+      const data = {
+        uploadedDocuments: [{ id: 'doc-1', virusStatus: 'uploading' }]
+      }
+
+      const sent = checkOf(
+        registered.get(`${model.virusCheckAddress}/:documentId`),
+        {
+          data,
+          documentId: 'doc-1'
+        }
+      )
+
+      expect(sent).toEqual({ virusStatus: 'passed' })
+      expect(data.uploadedDocuments[0].virusStatus).toBe('passed')
+    })
+
+    it('gives no status to an unknown document and warns once with the journey and the document', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const { registered, model } = registeredRoute()
+
+      const sent = checkOf(
+        registered.get(`${model.virusCheckAddress}/:documentId`),
+        {
+          data: { uploadedDocuments: [] },
+          documentId: 'no-such-document'
+        }
+      )
+
+      expect(sent).toEqual({ virusStatus: null })
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(
+        'Virus check for an unknown document, no status given',
+        { journeyId: 'journey-id', documentId: 'no-such-document' }
+      )
+    })
+  })
+})
+
+describe('roles and addresses', () => {
+  useFixedClock()
+  afterEach(() => vi.restoreAllMocks())
+
+  it('records an incomplete notification on continue', () => {
+    const ctx = contextForPage('roles-and-addresses', {
+      data: {},
+      body: { action: 'continue' }
+    })
+
+    validated(rolesAndAddressesPage, ctx)
+
+    expect(ctx.data.notificationComplete).toBe(false)
+  })
+
+  it('records a complete notification on continue', () => {
+    const ctx = contextForPage('roles-and-addresses', {
+      body: { action: 'continue' }
+    })
+
+    validated(rolesAndAddressesPage, ctx)
+
+    expect(ctx.data.notificationComplete).toBe(true)
+  })
+
+  describe('for a notification complete in every part but the animal identifiers', () => {
+    const sessionWithAnUnidentifiedSpecies = () => {
+      const data = completeSession()
+      const beesSpeciesId = speciesIdOf('bees')
+      commodities.chooseSpecies(data, [...data.selectedSpecies, beesSpeciesId])
+      data.numberOfAnimals[beesSpeciesId] = '1'
+      data.animalIdentifiers = {}
+      return data
+    }
+
+    it('is incomplete while a species that needs identifying has no identifier', () => {
+      const ctx = contextForPage('roles-and-addresses', {
+        data: sessionWithAnUnidentifiedSpecies()
+      })
+
+      expect(isNotificationComplete(ctx)).toBe(false)
+    })
+
+    it('is complete once that species has an identifier', () => {
+      const data = sessionWithAnUnidentifiedSpecies()
+      data.animalIdentifiers = completeSession().animalIdentifiers
+      const ctx = contextForPage('roles-and-addresses', { data })
+
+      expect(isNotificationComplete(ctx)).toBe(true)
+    })
+  })
+
+  describe('the sections it lists', () => {
+    const sectionsOf = (data) => {
+      const ctx = contextForPage('roles-and-addresses', { data })
+      const model = {}
+      rolesAndAddressesPage.get(ctx, model)
+      return { sections: model.sections, words: ctx.page.content.text }
+    }
+
+    const dogSession = () => {
+      const data = completeSession()
+      const dogSpeciesId = speciesIdOf('dog')
+      commodities.chooseSpecies(data, [dogSpeciesId])
+      data.numberOfAnimals = { [dogSpeciesId]: '1' }
+      return data
+    }
+
+    it('are, for cattle, the addresses and the CPH number, each headed by the page file', () => {
+      const { sections, words } = sectionsOf(completeSession())
+
+      expect(sections.map(({ id, heading }) => ({ id, heading }))).toEqual(
+        [
+          'place-of-origin',
+          'consignor-or-exporter',
+          'consignee',
+          'importer',
+          'place-of-destination',
+          'cph'
+        ].map((id) => ({ id, heading: words.sections[id].heading }))
+      )
+    })
+
+    it('include, for a dog, the permanent address with its hint list from the page file', () => {
+      const { sections, words } = sectionsOf(dogSession())
+
+      expect(
+        sections.find(({ id }) => id === 'permanent-address')
+      ).toMatchObject({
+        heading: words.sections['permanent-address'].heading,
+        hint: words.sections['permanent-address'].hint,
+        hintList: words.sections['permanent-address'].hintList
+      })
+    })
+
+    it('offer to copy an address from the place of origin or the consignee once one is chosen', () => {
+      const data = completeSession()
+      delete data.consignorAddress
+      delete data.importerAddress
+      delete data.placeOfDestinationAddress
+
+      const { sections } = sectionsOf(data)
+
+      expect(sections.map(({ copyAction }) => copyAction)).toEqual([
+        undefined,
+        'same-as-place-of-origin:consignor-or-exporter',
+        undefined,
+        'same-as-consignee:importer',
+        'same-as-consignee:place-of-destination',
+        undefined
+      ])
+    })
+
+    it('offer no copy while neither the place of origin nor the consignee is chosen', () => {
+      const data = completeSession()
+      for (const key of [
+        'placeOfOriginAddress',
+        'consigneeAddress',
+        'consignorAddress',
+        'importerAddress',
+        'placeOfDestinationAddress'
+      ]) {
+        delete data[key]
+      }
+
+      const { sections } = sectionsOf(data)
+
+      expect(sections.map(({ copyAction }) => copyAction)).toEqual([
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined
+      ])
+    })
+  })
+
+  it('refuses a same-as action with nothing to copy and warns once with the journey, the page and the section', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = contextForPage('roles-and-addresses', {
+      data: {},
+      body: { action: 'same-as-consignee:importer' }
+    })
+
+    validated(rolesAndAddressesPage, ctx)
+
+    expect(ctx.data.importerAddress).toBeUndefined()
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(
+      'Same-as action refused, nothing copied',
+      {
+        journeyId: 'journey-id',
+        pageId: 'roles-and-addresses',
+        sectionId: 'importer'
+      }
+    )
+  })
+
+  it('copies the source address and its id into the section', () => {
+    const data = completeSession()
+    delete data.importerAddress
+    delete data.importerAddressId
+    const ctx = contextForPage('roles-and-addresses', {
+      data,
+      body: { action: 'same-as-consignee:importer' }
+    })
+
+    validated(rolesAndAddressesPage, ctx)
+
+    expect(ctx.data.importerAddress).toEqual(data.consigneeAddress)
+    expect(ctx.data.importerAddressId).toBe(data.consigneeAddressId)
+  })
+})
+
+describe('contact address for consignment', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const choiceOf = (ctx) => {
+    const model = {}
+    contactAddressForConsignmentPage.get(ctx, model)
+    return model
+  }
+
+  it('refuses no choice with the page file words', () => {
+    const ctx = contextForPage('contact-address-for-consignment', { data: {} })
+
+    const outcome = contactAddressForConsignmentPage.validate(ctx)
+
+    expect(outcome.errors.contactAddressId.text).toBe(
+      ctx.page.content.text.errors.contactAddress
+    )
+  })
+
+  it('refuses an address the page does not list, keeps the address chosen and warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = contextForPage('contact-address-for-consignment', {
+      data: { contactAddressId: 'chosen-earlier' },
+      body: { contactAddressId: 'not-listed' }
+    })
+
+    const { outcome } = validated(contactAddressForConsignmentPage, ctx)
+
+    expect(outcome.ok).toBe(false)
+    expect(outcome.errors.contactAddressId.text).toBe(
+      ctx.page.content.text.errors.contactAddress
+    )
+    expect(ctx.data.contactAddressId).toBe('chosen-earlier')
+    expectUnlistedAnswerWarning(warn, 'contactAddressId', ctx)
+  })
+
+  it('stores the chosen address and its lines', () => {
+    const ctx = contextForPage('contact-address-for-consignment', { data: {} })
+    const [{ value: chosenId }] = choiceOf(ctx).contactAddressItems
+    const chosen = listedContactAddresses(ctx.data).find(
+      ({ id }) => id === chosenId
+    )
+    ctx.body = { contactAddressId: chosenId }
+
+    const { outcome } = validated(contactAddressForConsignmentPage, ctx)
+
+    expect(outcome.ok).toBe(true)
+    expect(ctx.data.contactAddressId).toBe(chosenId)
+    expect(ctx.data.contactAddress).toBe(
+      [chosen.name, ...chosen.addressLines, chosen.country].join('\n')
+    )
+  })
+
+  it('lists a branch address added to the address book before the committed contact addresses', () => {
+    const committedIds = listedContactAddresses({}).map(({ id }) => id)
+    const ctx = contextForPage('contact-address-for-consignment', {
+      data: {
+        addressBookAddedAddresses: [
+          {
+            id: 'added-branch',
+            name: 'Added Branch Ltd',
+            addressLines: ['1 Branch Lane', 'Leeds'],
+            country: 'England',
+            type: 'branch-address'
+          }
+        ]
+      }
+    })
+
+    const { contactAddressItems } = choiceOf(ctx)
+
+    expect(contactAddressItems[0]).toEqual({
+      value: 'added-branch',
+      text: 'Added Branch Ltd',
+      hint: { text: '1 Branch Lane, Leeds' },
+      checked: false
+    })
+    expect(contactAddressItems.slice(1).map(({ value }) => value)).toEqual(
+      committedIds
+    )
+  })
+
+  it('links to add a branch address', () => {
+    const ctx = contextForPage('contact-address-for-consignment', { data: {} })
+
+    expect(choiceOf(ctx).addAddressHref).toMatch(/\?from=contact-address$/)
+  })
+
+  it('names the page and the link text when the page lists no link to add a branch address', () => {
+    const ctx = contextForPage('contact-address-for-consignment', { data: {} })
+    ctx.page.links = []
+
+    expect(() => choiceOf(ctx)).toThrow(
+      `Page contact-address-for-consignment has no link with the text ${ctx.page.content.text.addBranchAddress}`
+    )
+  })
+})
+
+describe('review notification', () => {
+  useFixedClock()
+
+  const cardsOf = (ctx) => {
+    const model = {}
+    reviewNotificationPage.get(ctx, model)
+    return model.sections.flatMap(({ cards }) => cards)
+  }
+
+  const valueOfRow = (card, key) =>
+    card.rows.find((row) => row.key === key).value
+
+  const withOptionText = (options, value, text) =>
+    options.map((option) =>
+      option.value === value ? { ...option, text } : option
+    )
+
+  it('shows the option text of the owning page file for the reason, the purpose and the means of transport', () => {
+    const ctx = withPageWords(
+      withPageWords(
+        contextForPage('review-notification'),
+        'reason-for-import',
+        (words) => ({
+          ...words,
+          reasons: withOptionText(
+            words.reasons,
+            'Internal market',
+            'Reason option text'
+          ),
+          internalMarket: {
+            ...words.internalMarket,
+            purposes: withOptionText(
+              words.internalMarket.purposes,
+              'Breeding',
+              'Purpose option text'
+            )
+          }
+        })
+      ),
+      'arrival-details',
+      (words) => ({
+        ...words,
+        meansOfTransport: {
+          ...words.meansOfTransport,
+          options: withOptionText(
+            words.meansOfTransport.options,
+            'Road',
+            'Means option text'
+          )
+        }
+      })
+    )
+    const words = ctx.page.content.text
+    const cards = cardsOf(ctx)
+    const cardById = (id) => cards.find((card) => card.id === id)
+
+    expect([
+      valueOfRow(cardById('review-import-reason'), words.importReason.reason),
+      valueOfRow(cardById('review-import-reason'), words.importReason.purpose),
+      valueOfRow(
+        cardById('review-arrival-details'),
+        words.arrival.meansOfTransport
+      )
+    ]).toEqual([
+      'Reason option text',
+      'Purpose option text',
+      'Means option text'
+    ])
+  })
+
+  describe('the transport section', () => {
+    const transportCardIdsAfterChoosing = (meansOfTransport) => {
+      const data = completeSession()
+      validated(
+        arrivalDetailsPage,
+        contextForPage('arrival-details', {
+          data,
+          body: { action: 'continue', meansOfTransport }
+        })
+      )
+      const model = {}
+      reviewNotificationPage.get(
+        contextForPage('review-notification', { data }),
+        model
+      )
+      return model.sections
+        .find(({ id }) => id === 'transport')
+        .cards.map(({ id }) => id)
+    }
+
+    it('has a transit countries card for rail', () => {
+      expect(transportCardIdsAfterChoosing('Rail')).toEqual([
+        'review-arrival-details',
+        'review-transit-countries',
+        'review-transport-details'
+      ])
+    })
+
+    it('has no transit countries card for air', () => {
+      expect(transportCardIdsAfterChoosing('Air')).toEqual([
+        'review-arrival-details',
+        'review-transport-details'
+      ])
+    })
+  })
+
+  it('shows the country the page file gives the transporter approval number prefix', () => {
+    const data = completeSession()
+    data.transporter.approvalNumber = 'UK/1234/56'
+    const ctx = contextForPage('review-notification', { data })
+    const words = ctx.page.content.text
+
+    const transporterCard = cardsOf(ctx).find(
+      ({ id }) => id === 'review-transport-details'
+    )
+
+    expect(valueOfRow(transporterCard, words.transporter.country)).toBe(
+      words.transporter.countries.UK
+    )
+  })
+
+  it('gives each species that needs identifying and has no identifier the page file error for at least 1 identifier', () => {
+    const data = completeSession()
+    const speciesIds = [data.selectedSpecies[0], speciesIdOf('dog')]
+    commodities.chooseSpecies(data, speciesIds)
+    data.numberOfAnimals = Object.fromEntries(
+      speciesIds.map((speciesId) => [speciesId, '1'])
+    )
+    data.animalIdentifiers = {}
+    const ctx = contextForPage('review-notification', { data })
+    const words = ctx.page.content.text
+
+    const speciesCards = cardsOf(ctx).filter(({ kind }) => kind === 'species')
+
+    expect(speciesCards.map(({ errorMessage }) => errorMessage)).toEqual(
+      speciesIds.map((speciesId) =>
+        words.species.errors.identifier.replace(
+          '{species}',
+          commodities.speciesMatchOf(speciesId).species.label.toLowerCase()
+        )
+      )
+    )
+  })
+
+  it('lists a card for each section of a complete notification and refuses nothing', () => {
+    const ctx = contextForPage('review-notification', {
+      body: { action: 'continue' }
+    })
+    const model = {}
+
+    reviewNotificationPage.get(ctx, model)
+
+    expect(model.sections.map(({ id }) => id)).toEqual([
+      'about',
+      'goods',
+      'transport',
+      'documents',
+      'addresses',
+      'contact'
+    ])
+    expect(model.errorList).toEqual([])
+    expect(reviewNotificationPage.validate(ctx).ok).toBe(true)
+  })
+
+  it('refuses an incomplete notification, naming each incomplete section by its link', () => {
+    const ctx = contextForPage('review-notification', {
+      data: {},
+      body: { action: 'continue' }
+    })
+
+    const outcome = reviewNotificationPage.validate(ctx)
+
+    expect(outcome.ok).toBe(false)
+    expect(Object.keys(outcome.errors)).toEqual([
+      '#review-import-details',
+      '#review-animal-details',
+      '#review-import-reason',
+      '#review-commodity-details',
+      '#review-additional-animal-details',
+      '#review-arrival-details',
+      '#review-transport-details',
+      '#review-roles-and-addresses',
+      '#review-contact-address'
+    ])
+  })
+
+  it('refuses a notification with one incomplete section and names only that section', () => {
+    const data = completeSession()
+    delete data.transporter
+    const ctx = contextForPage('review-notification', {
+      data,
+      body: { action: 'continue' }
+    })
+
+    const outcome = reviewNotificationPage.validate(ctx)
+
+    expect(outcome.ok).toBe(false)
+    expect(Object.keys(outcome.errors)).toEqual(['#review-transport-details'])
+  })
+})
+
+describe('declaration', () => {
+  useFixedClock()
+  afterEach(() => vi.restoreAllMocks())
+
+  const reference = 'DRAFT.IMP.2026.1'
+
+  const declaredContext = (documents) => {
+    const data = completeSession()
+    data.notificationReference = reference
+    data.notificationStatus = 'Draft'
+    data.uploadedDocuments = documents
+    data.draftNotifications = [{ reference }, { reference: 'DRAFT.IMP.2026.2' }]
+    return contextForPage('declaration', {
+      data,
+      body: { declarationConfirmed: 'yes' }
+    })
+  }
+
+  const itahc = { id: 'doc-1', documentType: 'itahc', virusStatus: 'passed' }
+
+  it('refuses an unticked declaration with the page file words', () => {
+    const ctx = contextForPage('declaration')
+
+    const outcome = declarationPage.validate(ctx)
+
+    expect(outcome.errors.declarationConfirmed.text).toBe(
+      ctx.page.content.text.errors.declarationConfirmed
+    )
+  })
+
+  it('submits the notification, clears the draft status and the draft with the reference, and logs the submission', () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const ctx = declaredContext([itahc])
+
+    validated(declarationPage, ctx)
+
+    expect(ctx.data.notificationStatus).toBeUndefined()
+    expect(ctx.data.submittedNotifications).toHaveLength(1)
+    expect(ctx.data.submittedNotifications[0].reference).toBe(reference)
+    expect(ctx.data.draftNotifications).toEqual([
+      { reference: 'DRAFT.IMP.2026.2' }
+    ])
+    expect(info).toHaveBeenCalledWith(
+      'Notification submitted',
+      expect.objectContaining({
+        journeyId: 'journey-id',
+        notificationReference: reference
+      })
+    )
+  })
+
+  it('submits as submitted when an ITAHC is attached', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const ctx = declaredContext([itahc])
+
+    validated(declarationPage, ctx)
+
+    expect(ctx.data.submittedNotifications[0].statusText).toBe(
+      ctx.page.content.text.record.statusSubmitted
+    )
+  })
+
+  it('submits as action required when no ITAHC is attached', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const ctx = declaredContext([])
+
+    validated(declarationPage, ctx)
+
+    expect(ctx.data.submittedNotifications[0].statusText).toBe(
+      ctx.page.content.text.record.statusActionRequired
+    )
+  })
+
+  it('records the arrival date as day, month name and year', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const ctx = declaredContext([itahc])
+    ctx.data.arrivalDateAtPort = '16/6/2027'
+
+    validated(declarationPage, ctx)
+
+    expect(ctx.data.submittedNotifications[0].arrivalDate).toBe('16 June 2027')
+  })
+
+  it('writes the date as day, month name and year', () => {
+    expect(declarationDate(new Date(2026, 2, 7))).toBe('7 March 2026')
+  })
+})
+
+describe('notification submitted', () => {
+  const followUpsListedFor = (documents) => {
+    const data = completeSession()
+    data.uploadedDocuments = documents
+    const ctx = contextForPage('notification-submitted', { data })
+    const model = {}
+    notificationSubmittedPage.get(ctx, model)
+    return { model, words: ctx.page.content.text }
+  }
+
+  it('lists no follow-up when an ITAHC is attached', () => {
+    const { model } = followUpsListedFor([
+      { id: 'doc-1', documentType: 'itahc', virusStatus: 'passed' }
+    ])
+
+    expect(model.outstandingFollowUps).toEqual([])
+  })
+
+  it('lists the ITAHC follow-up, in the page file words, when none is attached', () => {
+    const { model, words } = followUpsListedFor([])
+
+    expect(model.outstandingFollowUps).toEqual([words.followUps.attachItahc])
+  })
+})
+
+describe('the preview session', () => {
+  useFixedClock()
+
+  it('holds an arrival date the picker offers', () => {
+    expect(
+      isArrivalDateWithinPickerBounds(completeSession().arrivalDateAtPort)
+    ).toBe(true)
   })
 })

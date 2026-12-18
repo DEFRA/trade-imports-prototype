@@ -244,3 +244,20 @@ describe('removing a commodity', () => {
     expect(ctx.data.selectedSpecies).toEqual([CATTLE])
   })
 })
+
+describe('the commodities chosen as code and name', () => {
+  it('lists cattle once and each other live mammal by its common name', () => {
+    const data = dataWithCattle([
+      CATTLE,
+      BISON,
+      'other-live-mammals-1-aepyceros-spp',
+      'other-live-mammals-2-alcelaphus-spp'
+    ])
+
+    expect(commodities.chosenCommoditiesOf(data)).toEqual([
+      { code: '0102', name: 'Cattle' },
+      { code: '01061900', name: 'Impala' },
+      { code: '01061900', name: 'Hartebeest' }
+    ])
+  })
+})

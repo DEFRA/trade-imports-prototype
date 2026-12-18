@@ -175,6 +175,40 @@ describe('journey loader', () => {
     })
   })
 
+  describe('the words every page of a journey shares', () => {
+    const journeyWithSharedWords = () => {
+      const journey = loadableJourney('shared-words')
+      journey.yaml = `text:\n  errorSummaryTitle: There is a problem\n  greeting: Hello\n${journey.yaml}`
+      journey.pages.choice = journey.pages.choice.replace(
+        '---\n',
+        '---\ntext:\n  greeting: Welcome\n'
+      )
+      return contentFolder({ 'shared-words': journey })
+    }
+
+    it('gives each page the journey text', () => {
+      const dir = journeyWithSharedWords()
+
+      const journey = loadJourney('shared-words', { contentDir: dir })
+
+      expect(journey.byId.get('start').content.text).toEqual({
+        errorSummaryTitle: 'There is a problem',
+        greeting: 'Hello'
+      })
+    })
+
+    it('lets a page reword a word the journey shares', () => {
+      const dir = journeyWithSharedWords()
+
+      const journey = loadJourney('shared-words', { contentDir: dir })
+
+      expect(journey.byId.get('choice').content.text).toEqual({
+        errorSummaryTitle: 'There is a problem',
+        greeting: 'Welcome'
+      })
+    })
+  })
+
   describe('the links a custom page lists', () => {
     it('refuses a link to a page the journey does not have', () => {
       const journey = loadableJourney('linked')

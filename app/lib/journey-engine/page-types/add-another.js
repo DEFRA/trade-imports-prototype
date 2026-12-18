@@ -18,7 +18,7 @@ function optionsOf(frontmatter) {
   )
 }
 
-function settings({ entry, frontmatter, where, problems }) {
+function settings({ entry, frontmatter, text, where, problems }) {
   if (!entry.item) {
     problems.push(`${where}: add-another pages need an 'item' page id`)
   }
@@ -41,7 +41,6 @@ function settings({ entry, frontmatter, where, problems }) {
       problems.push(`${where}: needs '${name}' in the page file`)
     }
   }
-  const text = frontmatter.text || {}
   for (const name of ['change', 'remove']) {
     if (!text[name]) {
       problems.push(`${where}: needs text '${name}' in the page file`)

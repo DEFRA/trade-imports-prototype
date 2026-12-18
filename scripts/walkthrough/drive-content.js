@@ -18,9 +18,11 @@ const answersOf = (journey, pathname) => {
     : answers
 }
 
-const endsJourney = (journey, pathname) => {
+const endsWalk = (journey, pathname) => {
   const page = pageAt(journey, pathname)
-  return page !== undefined && isExitPage(page)
+  return (
+    page !== undefined && (isExitPage(page) || page.endsWalkthrough === true)
+  )
 }
 
 const walkContentStory = async (walk, story, journey) => {
@@ -32,8 +34,8 @@ const walkContentStory = async (walk, story, journey) => {
   await walkOnward(walk, {
     answersFor: (url) => answersOf(journey, url.pathname),
     stopBefore: (url) => !listsPage(journey, url.pathname),
-    stopAt: (url) => endsJourney(journey, url.pathname)
+    stopAt: (url) => endsWalk(journey, url.pathname)
   })
 }
 
-module.exports = { endsJourney, walkContentStory }
+module.exports = { endsWalk, walkContentStory }

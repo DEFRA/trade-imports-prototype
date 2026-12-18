@@ -1,0 +1,57 @@
+{
+  "byCommodityCode": {
+    "0101": [
+      "place-of-origin",
+      "consignor-or-exporter",
+      "consignee",
+      "importer",
+      "place-of-destination"
+    ],
+    "0102": [
+      "place-of-origin",
+      "consignor-or-exporter",
+      "consignee",
+      "importer",
+      "place-of-destination",
+      "cph"
+    ],
+    "0103": [
+      "place-of-origin",
+      "consignor-or-exporter",
+      "consignee",
+      "importer",
+      "place-of-destination",
+      "cph"
+    ],
+    "01061900": [
+      "place-of-origin",
+      "consignor-or-exporter",
+      "consignee",
+      "importer",
+      "place-of-destination",
+      "permanent-address"
+    ],
+    "05111000": [
+      "place-of-origin",
+      "consignor-or-exporter",
+      "consignee",
+      "importer",
+      "place-of-destination"
+    ],
+    "05119985": [
+      "place-of-origin",
+      "consignor-or-exporter",
+      "consignee",
+      "importer",
+      "place-of-destination"
+    ]
+  },
+  "default": [
+    "place-of-origin",
+    "consignor-or-exporter",
+    "consignee",
+    "importer",
+    "place-of-destination",
+    "cph"
+  ]
+}

@@ -6,7 +6,7 @@ const entriesOf = (data, speciesId) => data.animalIdentifiers?.[speciesId] ?? []
 const isComplete = (entry, fieldIds) =>
   fieldIds.every((fieldId) => trimmed(entry?.[fieldId]) !== '')
 
-function speciesToIdentify(data) {
+function speciesWithIdentifierFields(data) {
   return commodities
     .chosenSpeciesIds(data)
     .map((speciesId) => ({
@@ -23,8 +23,10 @@ function speciesToIdentify(data) {
       fieldIds: commodities.identifierFieldIdsOf(commodity),
       total: commodities.numberOfAnimalsOfSpecies(data, speciesId)
     }))
-    .filter(({ total }) => total > 0)
 }
+
+const speciesToIdentify = (data) =>
+  speciesWithIdentifierFields(data).filter(({ total }) => total > 0)
 
 const incompleteIndexesOf = (data, { speciesId, fieldIds, total }) =>
   Array.from({ length: total }, (_, index) => index).filter(
@@ -166,7 +168,60 @@ function removeEntryOf(data, speciesId, index) {
   }
 }
 
+const hasCompleteEntry = (data, { speciesId, fieldIds }) =>
+  entriesOf(data, speciesId).some((entry) => isComplete(entry, fieldIds))
+
+const requiresIdentifierMinimum = (data) =>
+  commodities.chosenSpeciesIds(data).length > 1 &&
+  speciesWithIdentifierFields(data).length > 0
+
+/**
+ * Whether the notification has the minimum identification: when several
+ * species are chosen and one needs identification, at least one complete
+ * entry for each species that does.
+ */
+const meetsIdentifierMinimum = (data) =>
+  !requiresIdentifierMinimum(data) ||
+  speciesWithIdentifierFields(data).every((species) =>
+    hasCompleteEntry(data, species)
+  )
+
+/**
+ * Whether every animal of every species that needs identification has a
+ * complete entry.
+ */
+const isIdentificationComplete = (data) =>
+  speciesWithIdentifierFields(data).every(
+    (species) =>
+      species.total > 0 && incompleteIndexesOf(data, species).length === 0
+  )
+
+/**
+ * One card for each chosen species that needs identification: its saved
+ * animals, and whether the minimum identification is required and missing.
+ */
+function identificationCards(data, words) {
+  const isMinimumRequired = requiresIdentifierMinimum(data)
+  return speciesWithIdentifierFields(data).map((species) => {
+    const fields = species.fieldIds.map((id) => ({
+      id,
+      label: words.identifierFields[id]
+    }))
+    return {
+      speciesId: species.speciesId,
+      speciesLabel: species.speciesLabel,
+      total: species.total,
+      fields,
+      savedAnimals: savedAnimalsOf(data, species, fields),
+      isMinimumMissing: isMinimumRequired && !hasCompleteEntry(data, species)
+    }
+  })
+}
+
 module.exports = {
+  meetsIdentifierMinimum,
+  isIdentificationComplete,
+  identificationCards,
   identificationGroups,
   saveEntryOf,
   saveEntriesOfSingleAnimalSpecies,

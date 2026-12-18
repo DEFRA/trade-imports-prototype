@@ -31,6 +31,8 @@ A type-ahead search (a search box that controls a results list) is answered from
 
 A content walk stops before the first address that is not a page of its journey.
 
+A content walk also ends on a page whose entry in `journey.yaml` sets `endsWalkthrough: true`, for a page the walk cannot get past because its next step needs an answer chosen on another journey's picker.
+
 ## Where the output goes
 
 | Path                                       | What                                                                       |

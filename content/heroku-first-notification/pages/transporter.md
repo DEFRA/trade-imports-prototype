@@ -2,11 +2,6 @@
 type: custom
 title: Transporter details
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
   caption: Transport and arrival
   intro: This is the person or company responsible for transporting the consignment.
   guidance:

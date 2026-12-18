@@ -10,6 +10,14 @@ const { additionalAnimalDetailsPage } = require('./additional-animal-details')
 const { arrivalDetailsPage } = require('./arrival-details')
 const { transitCountriesPage } = require('./transit-countries')
 const { transporterPage } = require('./transporter')
+const { uploadDocumentsPage } = require('./upload-documents')
+const { rolesAndAddressesPage } = require('./roles-and-addresses')
+const {
+  contactAddressForConsignmentPage
+} = require('./contact-address-for-consignment')
+const { reviewNotificationPage } = require('./review-notification')
+const { declarationPage } = require('./declaration')
+const { notificationSubmittedPage } = require('./notification-submitted')
 const { startNotification } = require('./start-notification')
 
 const hooks = {
@@ -34,7 +42,13 @@ const hooks = {
   'additional-animal-details': additionalAnimalDetailsPage,
   'arrival-details': arrivalDetailsPage,
   'transit-countries': transitCountriesPage,
-  transporter: transporterPage
+  transporter: transporterPage,
+  'upload-documents': uploadDocumentsPage,
+  'roles-and-addresses': rolesAndAddressesPage,
+  'contact-address-for-consignment': contactAddressForConsignmentPage,
+  'review-notification': reviewNotificationPage,
+  declaration: declarationPage,
+  'notification-submitted': notificationSubmittedPage
 }
 
 module.exports = hooks

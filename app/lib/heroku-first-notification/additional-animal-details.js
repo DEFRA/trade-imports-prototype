@@ -13,25 +13,36 @@ const radioItems = (options, selected) =>
     checked: selected === value
   }))
 
+/**
+ * The certification purpose options a page's words list.
+ */
+const certificationPurposeOptionsOf = (words) =>
+  words.certificationPurpose.options
+
+/**
+ * The unweaned animals options a page's words list.
+ */
+const unweanedOptionsOf = (words) => words.unweanedAnimals.options
+
 const additionalAnimalDetailsPage = {
   get(ctx, model) {
-    const { certificationPurpose, unweanedAnimals } = ctx.page.content.text
+    const words = ctx.page.content.text
     Object.assign(model, {
       overviewAddress: OVERVIEW_ADDRESS,
       asksAboutUnweanedAnimals: commodities.asksAboutUnweanedAnimals(ctx.data),
       certificationPurposeItems: radioItems(
-        certificationPurpose.options,
+        certificationPurposeOptionsOf(words),
         ctx.data.certificationPurpose
       ),
       unweanedAnimalsItems: radioItems(
-        unweanedAnimals.options,
+        unweanedOptionsOf(words),
         ctx.data.unweanedAnimals
       )
     })
   },
 
   validate(ctx) {
-    const { certificationPurpose, unweanedAnimals } = ctx.page.content.text
+    const words = ctx.page.content.text
     const asksAboutUnweanedAnimals = commodities.asksAboutUnweanedAnimals(
       ctx.data
     )
@@ -41,12 +52,12 @@ const additionalAnimalDetailsPage = {
         answers: {
           certificationPurpose: listedAnswer(ctx, {
             field: 'certificationPurpose',
-            options: certificationPurpose.options
+            options: certificationPurposeOptionsOf(words)
           }),
           unweanedAnimals: asksAboutUnweanedAnimals
             ? listedAnswer(ctx, {
                 field: 'unweanedAnimals',
-                options: unweanedAnimals.options
+                options: unweanedOptionsOf(words)
               })
             : null
         },
@@ -69,4 +80,8 @@ const additionalAnimalDetailsPage = {
   }
 }
 
-module.exports = { additionalAnimalDetailsPage }
+module.exports = {
+  additionalAnimalDetailsPage,
+  certificationPurposeOptionsOf,
+  unweanedOptionsOf
+}

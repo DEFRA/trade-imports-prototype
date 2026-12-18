@@ -455,9 +455,11 @@ function buildPage(entry, journey, problems, from = {}) {
         ]
       : []
   )
+  const text = { ...journey.text, ...frontmatter.text }
   const typeSettings = pageTypes.pageSettings(type, {
     entry,
     frontmatter,
+    text,
     where,
     problems
   })
@@ -502,6 +504,7 @@ function buildPage(entry, journey, problems, from = {}) {
     preview: entry.preview || frontmatter.preview || {},
     research,
     links: buildLinks(entry.links, `${where}.links`, problems),
+    endsWalkthrough: entry.endsWalkthrough === true,
     ...typeSettings.page,
     content: {
       title: frontmatter.title || heading || bodyHeading || id,
@@ -528,7 +531,7 @@ function buildPage(entry, journey, problems, from = {}) {
       rows: expandRows(frontmatter.rows, journey, where, problems),
       actions: frontmatter.actions || [],
       panel: frontmatter.panel,
-      text: frontmatter.text || {},
+      text,
       body: bodyMarkdown,
       ...typeSettings.content
     }
@@ -929,6 +932,7 @@ function build(journeyId, options = {}) {
     summaryPages,
     signedIn: raw.signedIn,
     session: raw.session || [],
+    text: raw.text || {},
     preview: raw.preview || { data: {} },
     homepage: raw.homepage || {},
     layout: raw.layout,

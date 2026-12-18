@@ -2,12 +2,6 @@
 type: custom
 title: Origin of the import
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
-  errorSummaryTitle: There is a problem
   caption: About the consignment
   country:
     label: Country of origin

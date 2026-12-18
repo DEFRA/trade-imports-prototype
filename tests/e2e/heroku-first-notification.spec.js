@@ -37,6 +37,15 @@ const CATTLE_COMMODITY = readHerokuOnlyData('live-commodity-rows').find(
   (commodity) => commodity.id === 'cattle'
 )
 
+const DOCUMENT_REFERENCE = 'DOC-001'
+const consignmentAddressSections = readHerokuOnlyData(
+  'consignment-address-section-ids-by-commodity-code'
+)
+const consignmentAddressHeadings = (
+  consignmentAddressSections.byCommodityCode[CATTLE_COMMODITY.code] ??
+  consignmentAddressSections.default
+).map((sectionId) => textOf('roles-and-addresses').sections[sectionId].heading)
+
 async function chooseCountry(page, search, country) {
   await page.getByRole('searchbox', { name: search }).fill(country)
   await page.getByRole('button', { name: country, exact: true }).click()
@@ -169,8 +178,8 @@ async function saveAnimal(page, { button, earTag, passport, savedCount }) {
   ).toHaveCount(savedCount)
 }
 
-test.describe('the flow from the origin of the import through the converted pages to the lifted upload documents page', () => {
-  test('a chosen commodity, a reason, the animals and their identification, the arrival, the transit countries and a transporter reach the lifted upload documents page', async ({
+test.describe('the flow from the origin of the import through the converted pages to the review of the notification', () => {
+  test('a notification built from the origin to the contact address reaches a review that shows the document and the contact address', async ({
     page
   }) => {
     const reason = textOf('reason-for-import')
@@ -180,6 +189,8 @@ test.describe('the flow from the origin of the import through the converted page
     const arrival = textOf('arrival-details')
     const transit = textOf('transit-countries')
     const transporter = textOf('transporter')
+    const documents = textOf('upload-documents')
+    const [contactAddress] = readHerokuOnlyData('contact-addresses')
     const [port] = realData.portsOfEntry()
     const portLabel = `${port.name} - ${port.code}`
     const [listedTransporter] = realData.transporters()
@@ -189,6 +200,7 @@ test.describe('the flow from the origin of the import through the converted page
     await chooseCattle(page)
 
     await copy.expectHeading(page, 'reason-for-import')
+    await page.waitForLoadState('load')
     await page.getByRole('radio', { name: reason.reasons[0].text }).check()
     const purpose = reason.internalMarket.purposes[2]
     await page.getByRole('radio', { name: purpose.text }).check()
@@ -265,7 +277,86 @@ test.describe('the flow from the origin of the import through the converted page
       .check()
     await page.getByRole('button', { name: transporter.continue }).click()
 
-    await expect(page).toHaveURL(/\/upload-documents$/)
+    await copy.expectHeading(page, 'upload-documents')
+    await page.waitForLoadState('load')
+    await page
+      .getByLabel(documents.documentReference.label)
+      .fill(DOCUMENT_REFERENCE)
+    await page
+      .getByLabel(documents.documentTypes.label)
+      .selectOption({ label: documents.documentTypes.options[0].text })
+    await page.getByLabel(documents.dateOfIssue.label).fill('1/3/2026')
+    await page.getByLabel(documents.attachment.label).setInputFiles({
+      name: 'certificate.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('certificate')
+    })
+    await page
+      .getByRole('button', { name: documents.saveAndAddAnother })
+      .click()
+    await expect(
+      page.getByRole('cell', { name: DOCUMENT_REFERENCE, exact: true })
+    ).toBeVisible()
+    await page.getByRole('button', { name: documents.continue }).click()
+
+    await copy.expectHeading(page, 'roles-and-addresses')
+    for (const heading of consignmentAddressHeadings) {
+      await expect(
+        page.getByRole('heading', { name: heading, exact: true })
+      ).toBeVisible()
+    }
+    await page
+      .getByRole('button', { name: textOf('roles-and-addresses').continue })
+      .click()
+
+    await copy.expectHeading(page, 'contact-address-for-consignment')
+    await page.getByRole('radio', { name: contactAddress.name }).check()
+    await page
+      .getByRole('button', {
+        name: textOf('contact-address-for-consignment').continue
+      })
+      .click()
+
+    await copy.expectHeading(page, 'review-notification')
+    await expect(page.getByText(DOCUMENT_REFERENCE)).toBeVisible()
+    await expect(page.getByText(contactAddress.name)).toBeVisible()
+  })
+})
+
+test.describe('the declaration and the submitted page', () => {
+  test('a ticked declaration submits the notification and shows its reference', async ({
+    page
+  }) => {
+    await reachWhatAreYouImporting(page)
+    const draftReference = await page
+      .locator('.app-notification-status__reference')
+      .innerText()
+    await page.goto(`${copy.base}/declaration`)
+    await copy.expectHeading(page, 'declaration')
+
+    await page
+      .getByRole('button', { name: textOf('declaration').continue })
+      .click()
+    await expect(
+      page.getByRole('link', {
+        name: textOf('declaration').errors.declarationConfirmed
+      })
+    ).toBeVisible()
+
+    await page.getByRole('checkbox').check()
+    await page
+      .getByRole('button', { name: textOf('declaration').continue })
+      .click()
+
+    await copy.expectHeading(page, 'notification-submitted')
+    const submitted = textOf('notification-submitted')
+    await expect(page.locator('.govuk-panel__body')).toContainText(
+      submitted.referenceLabel
+    )
+    await expect(page.locator('.govuk-panel__body strong')).toHaveText(
+      draftReference
+    )
+    await expect(page.getByText(submitted.followUps.attachItahc)).toBeVisible()
   })
 })
 
@@ -380,7 +471,9 @@ test.describe('save and return to overview', () => {
     'additional-animal-details',
     'arrival-details',
     'transit-countries',
-    'transporter'
+    'transporter',
+    'upload-documents',
+    'roles-and-addresses'
   ]) {
     test(`${id} offers the button and the cancel link from its page file`, async ({
       page
@@ -412,6 +505,31 @@ test.describe('save and return to overview', () => {
       .click()
 
     expect(new URL(page.url()).pathname).toBe('/notification-hub')
+  })
+})
+
+test.describe('the upload documents page', () => {
+  test('a missing attachment names the one attachment field and describes it with the error', async ({
+    page
+  }) => {
+    const documents = textOf('upload-documents')
+    await reachWhatAreYouImporting(page)
+    await page.goto(`${copy.base}/upload-documents`)
+
+    await page
+      .getByLabel(documents.documentReference.label)
+      .fill(DOCUMENT_REFERENCE)
+    await page
+      .getByLabel(documents.documentTypes.label)
+      .selectOption({ label: documents.documentTypes.options[0].text })
+    await page.getByLabel(documents.dateOfIssue.label).fill('1/3/2026')
+    await page.getByRole('button', { name: documents.continue }).click()
+
+    const attachment = page.getByLabel(documents.attachment.label)
+    await expect(attachment).toHaveCount(1)
+    await expect(attachment).toHaveAccessibleDescription(
+      `${documents.errorPrefix} ${documents.errors.attachment}`
+    )
   })
 })
 

@@ -1,3 +1,6 @@
+const realData = require('../converted-heroku/real-data')
+const { dateOfText } = require('./real-date')
+
 const MEANS_OF_TRANSPORT_THROUGH_TRANSIT_COUNTRIES = ['Rail', 'Road']
 
 const pickerDateOf = (date) =>
@@ -15,17 +18,47 @@ function storeNeedForTransitCountries(data) {
   }
 }
 
+function arrivalDateBounds(today) {
+  const startOfToday = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    today.getDate()
+  )
+  const earliest = new Date(startOfToday)
+  earliest.setDate(earliest.getDate() - 7)
+  const latest = new Date(startOfToday)
+  latest.setMonth(latest.getMonth() + 6)
+  return { earliest, latest }
+}
+
 /**
  * The earliest and latest arrival dates the date picker offers, as day, month
  * and year: 7 days before today to 6 months after.
  */
 function arrivalDatePickerBounds(now = new Date()) {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-  const earliest = new Date(today)
-  earliest.setDate(earliest.getDate() - 7)
-  const latest = new Date(today)
-  latest.setMonth(latest.getMonth() + 6)
+  const { earliest, latest } = arrivalDateBounds(now)
   return { minDate: pickerDateOf(earliest), maxDate: pickerDateOf(latest) }
 }
 
-module.exports = { storeNeedForTransitCountries, arrivalDatePickerBounds }
+/**
+ * Whether the day, month and year text is a real date the arrival date picker
+ * offers.
+ */
+function isArrivalDateWithinPickerBounds(value, now = new Date()) {
+  const date = dateOfText(value)
+  const { earliest, latest } = arrivalDateBounds(now)
+  return date !== null && date >= earliest && date <= latest
+}
+
+/**
+ * The ports of entry as the arrival page lists them: name, a dash and code.
+ */
+const portOfEntryLabels = () =>
+  realData.portsOfEntry().map(({ name, code }) => `${name} - ${code}`)
+
+module.exports = {
+  storeNeedForTransitCountries,
+  arrivalDatePickerBounds,
+  isArrivalDateWithinPickerBounds,
+  portOfEntryLabels
+}

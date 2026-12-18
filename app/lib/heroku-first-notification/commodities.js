@@ -45,8 +45,15 @@ function speciesMatchOf(speciesId) {
   return undefined
 }
 
+/**
+ * The name a chosen species goes by: its common name, else its commodity's
+ * name.
+ */
+const commonNameOf = ({ commodity, species }) =>
+  species.commonName || commodity.name
+
 const speciesSortLabelOf = (commodity, species) =>
-  `${species.commonName || commodity.name} (${species.label})`
+  `${commonNameOf({ commodity, species })} (${species.label})`
 
 const searchableSpeciesOf = ({ id, label, commonName, searchTerms }) => ({
   id,
@@ -155,6 +162,16 @@ const asksAboutUnweanedAnimals = (data) =>
   )
 
 /**
+ * The ids of the chosen species whose commodity asks for a permanent address.
+ */
+const speciesAskingForPermanentAddress = (data) =>
+  chosenSpeciesIds(data).filter((speciesId) =>
+    readHerokuOnlyData('commodities-asking-for-permanent-address').includes(
+      speciesMatchOf(speciesId)?.commodity.id
+    )
+  )
+
+/**
  * Stores the chosen species in the session, with the commodity selections,
  * the primary commodity they give and whether a chosen commodity needs animal
  * identification details. Species the commodities do not have are left out.
@@ -173,9 +190,32 @@ const speciesRowOf = (commodity, speciesId) => {
     commodityId: commodity.id,
     speciesId,
     code: commodity.code,
-    name: species.commonName || commodity.name,
+    name: commonNameOf({ commodity, species }),
     removeBy: 'species'
   }
+}
+
+/**
+ * The commodities chosen as code and name: each commodity once, and the other
+ * live mammals once for each chosen species, named by its common name.
+ */
+function chosenCommoditiesOf(data) {
+  const seenCommodityIds = new Set()
+  return chosenSpeciesIds(data).flatMap((speciesId) => {
+    const match = speciesMatchOf(speciesId)
+    if (!match) {
+      return []
+    }
+    const { commodity } = match
+    if (commodity.code === OTHER_LIVE_MAMMALS_CODE) {
+      return [{ code: commodity.code, name: commonNameOf(match) }]
+    }
+    if (seenCommodityIds.has(commodity.id)) {
+      return []
+    }
+    seenCommodityIds.add(commodity.id)
+    return [{ code: commodity.code, name: commodity.name }]
+  })
 }
 
 /**
@@ -319,6 +359,7 @@ function applyRemoval(ctx, removal) {
 
 module.exports = {
   COMMON_NAMES_URL,
+  OTHER_LIVE_MAMMALS_CODE,
   liveCommodities,
   knownSpeciesIdsOf,
   commoditySearchData,
@@ -327,10 +368,13 @@ module.exports = {
   hasChosenCommodity,
   chosenSpeciesIds,
   speciesMatchOf,
+  commonNameOf,
+  chosenCommoditiesOf,
   identifierFieldIdsOf,
   needsIdentification,
   numberOfAnimalsOfSpecies,
   asksAboutUnweanedAnimals,
+  speciesAskingForPermanentAddress,
   commodityGroupHeadingOf,
   numberOfAnimalsOf,
   consignmentRows,

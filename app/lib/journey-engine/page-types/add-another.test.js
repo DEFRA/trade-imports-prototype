@@ -50,10 +50,12 @@ describe('add-another page type', () => {
     list = ['item: item', 'field: more', 'min: 1', 'max: 2'],
     listMarkdown = LIST_PAGE(),
     itemEntry = ['sessionKey: things'],
-    itemMarkdown = ITEM_PAGE
+    itemMarkdown = ITEM_PAGE,
+    journeyText = {}
   } = {}) {
     return loadJourneyAroundPage('lists', {
       entry: list,
+      journeyText,
       markdown: listMarkdown,
       extraEntries: ['  - id: item', ...itemEntry.map((line) => `    ${line}`)],
       extraPages: { item: itemMarkdown }
@@ -153,6 +155,34 @@ describe('add-another page type', () => {
       ]
     ])('refuses %s', (_case, options, message) => {
       expect(() => load(options)).toThrow(message)
+    })
+
+    it('loads a list whose change and remove text come only from the journey text', () => {
+      const withoutPageText = LIST_PAGE()
+        .replace('  change: Change\n', '')
+        .replace('  remove: Remove\n', '')
+        .replace('text:\n', '')
+
+      const list = load({
+        listMarkdown: withoutPageText,
+        journeyText: { change: 'Change item', remove: 'Remove item' }
+      }).byId.get('under-test')
+
+      expect(list.content.text).toEqual({
+        change: 'Change item',
+        remove: 'Remove item'
+      })
+    })
+
+    it('refuses a list with no change or remove text in the page file or the journey text', () => {
+      expect(() =>
+        load({
+          listMarkdown: LIST_PAGE()
+            .replace('  change: Change\n', '')
+            .replace('  remove: Remove\n', ''),
+          journeyText: { unrelated: 'Words' }
+        })
+      ).toThrow(/pages\.under-test: needs text 'change' in the page file/)
     })
 
     it('loads a journey whose item page declares its session key', () => {

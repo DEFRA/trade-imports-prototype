@@ -2,11 +2,6 @@
 type: custom
 title: Identification details
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
   caption: About the consignment
   inset: You must add all animal identification details before the consignment arrives at the port of entry.
   selectedCommodities: Selected commodities

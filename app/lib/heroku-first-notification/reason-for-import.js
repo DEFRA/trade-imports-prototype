@@ -3,6 +3,7 @@ const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 const { errorListOf, refusal } = require('./page-errors')
 const { trimmed } = require('./posted-values')
 const { isCountry } = require('./listed-countries')
+const { isRealDate } = require('./real-date')
 const {
   OVERVIEW_ADDRESS,
   isSaveAndReturn,
@@ -20,24 +21,14 @@ const FOLLOW_UP_KEYS = [
 
 const ANSWER_KEYS = ['importReason', ...FOLLOW_UP_KEYS]
 
+const reasonOptionsOf = (words) => words.reasons
+
+const internalMarketPurposeOptionsOf = (words) => words.internalMarket.purposes
+
 const isExitBorderControlPost = (value) =>
   readHerokuOnlyData('exit-border-control-posts').some(
     (post) => post.toLowerCase() === trimmed(value).toLowerCase()
   )
-
-function isRealDate(value) {
-  const match = trimmed(value).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
-  if (!match) {
-    return false
-  }
-  const [day, month, year] = match.slice(1).map(Number)
-  const date = new Date(year, month - 1, day)
-  return (
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day
-  )
-}
 
 const followUpsOf = (reason, words) =>
   ({
@@ -46,7 +37,7 @@ const followUpsOf = (reason, words) =>
         key: 'internalMarketPurpose',
         href: '#internal-market-purpose',
         isValid: (value) =>
-          words.internalMarket.purposes.some(
+          internalMarketPurposeOptionsOf(words).some(
             (purpose) => purpose.value === value
           ),
         errorOf: () => words.errors.internalMarketPurpose
@@ -92,7 +83,19 @@ const followUpsOf = (reason, words) =>
   })[reason] ?? []
 
 const reasonOf = (value, words) =>
-  words.reasons.some((reason) => reason.value === value) ? value : null
+  reasonOptionsOf(words).some((reason) => reason.value === value) ? value : null
+
+/**
+ * Whether the notification's import reason is one of the page's reasons and
+ * its follow-up answers are valid, given the reason page's words.
+ */
+function isImportReasonComplete(data, words) {
+  const reason = reasonOf(data.importReason, words)
+  return (
+    reason !== null &&
+    followUpsOf(reason, words).every(({ key, isValid }) => isValid(data[key]))
+  )
+}
 
 const answersOf = (body) =>
   Object.fromEntries(ANSWER_KEYS.map((key) => [key, trimmed(body[key])]))
@@ -152,7 +155,8 @@ const reasonForImportPage = {
   getOnError: true,
 
   get(ctx, model) {
-    const { selectOne, reasons, internalMarket } = ctx.page.content.text
+    const words = ctx.page.content.text
+    const { selectOne } = words
     const answers = model.values ?? answersInSession(ctx.data)
     const errors = model.errors ?? {}
     Object.assign(model, {
@@ -160,9 +164,9 @@ const reasonForImportPage = {
       errors,
       errorList: errorListOf(model.errors),
       overviewAddress: OVERVIEW_ADDRESS,
-      reasonItems: radioItems(reasons, answers.importReason),
+      reasonItems: radioItems(reasonOptionsOf(words), answers.importReason),
       internalMarketPurposeItems: radioItems(
-        internalMarket.purposes,
+        internalMarketPurposeOptionsOf(words),
         answers.internalMarketPurpose
       ),
       transhipmentCountryItems: countryItems(
@@ -242,4 +246,9 @@ const reasonForImportPage = {
   }
 }
 
-module.exports = { reasonForImportPage }
+module.exports = {
+  reasonForImportPage,
+  isImportReasonComplete,
+  reasonOptionsOf,
+  internalMarketPurposeOptionsOf
+}

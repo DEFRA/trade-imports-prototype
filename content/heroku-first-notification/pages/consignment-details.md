@@ -2,12 +2,6 @@
 type: custom
 title: Commodity details
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
-  errorSummaryTitle: There is a problem
   caption: About the consignment
   selectedCommodities: Selected commodities
   commodityCode: Commodity code

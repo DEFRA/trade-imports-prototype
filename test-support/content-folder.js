@@ -112,19 +112,31 @@ rows:
  */
 function journeyAroundPage(
   id,
-  { entry = [], markdown, extraEntries = [], extraPages = {}, session = [] }
+  {
+    entry = [],
+    markdown,
+    extraEntries = [],
+    extraPages = {},
+    session = [],
+    journeyText = {}
+  }
 ) {
   const indent = (lines) => lines.map((line) => `    ${line}`).join('\n')
   const extra = extraEntries.length ? `\n${extraEntries.join('\n')}` : ''
   const sessionYaml = session.length
     ? `session:\n${session.map((key) => `  - ${key}`).join('\n')}\n`
     : ''
+  const textYaml = Object.keys(journeyText).length
+    ? `text:\n${Object.entries(journeyText)
+        .map(([name, words]) => `  ${name}: ${words}`)
+        .join('\n')}\n`
+    : ''
   return {
     yaml: `id: ${id}
 name: ${id}
 start: start
 summaryPage: summary
-${sessionYaml}pages:
+${sessionYaml}${textYaml}pages:
   - id: start
     next: under-test
   - id: under-test

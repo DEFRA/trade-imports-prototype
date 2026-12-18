@@ -2,12 +2,6 @@
 type: custom
 title: Arrival details
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
-  errorSummaryTitle: There is a problem
   caption: Transport and arrival
   arrivalDate:
     label: Arrival date at port of entry

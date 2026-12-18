@@ -111,7 +111,8 @@ const typeAheadPage = ({
   id,
   optionKind,
   options,
-  otherFields = ''
+  otherFields = '',
+  fillsSearchOnChoice = false
 }) => `
   <main id="main-content">
     <form method="post">
@@ -124,6 +125,7 @@ const typeAheadPage = ({
   <script>
     const options = ${JSON.stringify(options)}
     const optionKind = ${JSON.stringify(optionKind)}
+    const fillsSearchOnChoice = ${JSON.stringify(fillsSearchOnChoice)}
     const search = document.getElementById(${JSON.stringify(id)})
     const results = document.getElementById(${JSON.stringify(`${id}-results`)})
     const chosen = document.getElementById('chosen')
@@ -143,9 +145,18 @@ const typeAheadPage = ({
         : '<li>No results</li>'
       results.hidden = false
     })
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !results.hidden) {
+        search.value = ''
+      }
+    })
     results.addEventListener('click', (event) => {
       const option = event.target.closest('input, button')
       if (option) {
+        if (fillsSearchOnChoice) {
+          search.value = option.value
+          results.hidden = true
+        }
         chosen.value = [...chosen.value.split(',').filter(Boolean), option.value].join(',')
       }
     })
@@ -183,6 +194,23 @@ describe('answering a type-ahead search', () => {
       await answerForm(walk, { portOfEntry: 'Harbour' })
 
       expect(await chosenIn(walk.page)).toBe('Aberdeen Harbour')
+    })
+  })
+
+  it('leaves the chosen option in a search that fills itself on choice and closes its results', async () => {
+    const page = typeAheadPage({
+      id: 'country-of-origin',
+      optionKind: 'button',
+      options: ['France', 'Spain'],
+      fillsSearchOnChoice: true
+    })
+
+    await withFastPacedWalk(page, async (walk) => {
+      await answerForm(walk, { countryOfOrigin: 'France' })
+
+      await expect(
+        walk.page.locator('#country-of-origin').inputValue()
+      ).resolves.toBe('France')
     })
   })
 

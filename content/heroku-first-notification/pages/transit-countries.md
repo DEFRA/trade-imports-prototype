@@ -2,11 +2,6 @@
 type: custom
 title: Transit countries
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
   caption: Movement
   intro:
     - Countries the consignment will travel through are countries between the country of origin and the destination country.

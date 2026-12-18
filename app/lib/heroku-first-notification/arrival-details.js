@@ -1,4 +1,3 @@
-const realData = require('../converted-heroku/real-data')
 const { errorListOf, refusal } = require('./page-errors')
 const { listedAnswer, trimmed } = require('./posted-values')
 const {
@@ -8,6 +7,7 @@ const {
 } = require('./save-and-return')
 const {
   arrivalDatePickerBounds,
+  portOfEntryLabels,
   storeNeedForTransitCountries
 } = require('./transport')
 
@@ -19,8 +19,10 @@ const ANSWER_KEYS = [
   'transportDocumentReference'
 ]
 
-const portLabels = () =>
-  realData.portsOfEntry().map(({ name, code }) => `${name} - ${code}`)
+/**
+ * The means of transport options a page's words list.
+ */
+const meansOfTransportOptionsOf = (words) => words.meansOfTransport.options
 
 const answersOf = (ctx, meansOfTransportOptions) => ({
   ...Object.fromEntries(
@@ -36,9 +38,9 @@ const answersOf = (ctx, meansOfTransportOptions) => ({
 const answersInSession = (data) =>
   Object.fromEntries(ANSWER_KEYS.map((key) => [key, data[key] ?? '']))
 
-const meansOfTransportItems = ({ options, selectOne }, selected) => [
-  { value: '', text: selectOne, selected: !selected },
-  ...options.map(({ value, text }) => ({
+const meansOfTransportItems = (words, selected) => [
+  { value: '', text: words.meansOfTransport.selectOne, selected: !selected },
+  ...meansOfTransportOptionsOf(words).map(({ value, text }) => ({
     value,
     text,
     selected: selected === value
@@ -56,9 +58,9 @@ const arrivalDetailsPage = {
       errors: model.errors ?? {},
       errorList: errorListOf(model.errors),
       overviewAddress: OVERVIEW_ADDRESS,
-      portsOfEntryJson: JSON.stringify(portLabels()),
+      portsOfEntryJson: JSON.stringify(portOfEntryLabels()),
       meansOfTransportItems: meansOfTransportItems(
-        ctx.page.content.text.meansOfTransport,
+        ctx.page.content.text,
         answers.meansOfTransport
       ),
       arrivalDateMinDate: minDate,
@@ -68,7 +70,7 @@ const arrivalDetailsPage = {
 
   validate(ctx) {
     const words = ctx.page.content.text
-    const answers = answersOf(ctx, words.meansOfTransport.options)
+    const answers = answersOf(ctx, meansOfTransportOptionsOf(words))
     if (isSaveAndReturn(ctx) || answers.meansOfTransport) {
       return { ok: true, value: { answers } }
     }
@@ -95,4 +97,4 @@ const arrivalDetailsPage = {
   }
 }
 
-module.exports = { arrivalDetailsPage }
+module.exports = { arrivalDetailsPage, meansOfTransportOptionsOf }

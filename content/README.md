@@ -674,7 +674,7 @@ pages:
       - goto: juggling-objects
 ```
 
-Journey keys beside `pages`: `id`, `name`, `serviceName`, `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` and `converted-heroku` layouts (the second reads only `menu.links`, as the items of its service navigation):
+Journey keys beside `pages`: `id`, `name`, `serviceName`, `text` (words every page of the journey shares, keyed as a page file's own `text:` is; a page file's `text:` overrides one), `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` and `converted-heroku` layouts (the second reads only `menu.links`, as the items of its service navigation):
 
 ```yaml
 header:
@@ -706,6 +706,7 @@ Other page keys:
 - `handler: custom`: marks a page that has hooks
 - `template`: a hand-written view for `type: custom`
 - `links`: the pages a hand-written template links to, each a page id or `{ goto, text }`; they draw arrows on the flow diagram and the screen wall, and the template makes the links itself
+- `endsWalkthrough: true`: the walkthrough's standard story ends on this page; [docs/walkthroughs.md](../docs/walkthroughs.md) says when to set it
 - `feedbackUrl`: the survey the phase banner links to (also a journey key)
 - `layout`: see "Settings by page type"
 - `remember: false`: never write the answer to the session; pair it with a field name starting `_` so the kit's own auto-store skips it too, as the password pages do

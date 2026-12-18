@@ -86,6 +86,36 @@ describe('the committed Heroku-only data against the lifted data modules it was 
     ).toEqual(askingAboutUnweanedAnimals)
   })
 
+  it('lists the consignment address sections of each commodity code, and the default for an unknown code, as the lifted sections do', () => {
+    const { getActiveConsignmentAddressSections } = liftedData(
+      'consignment-address-sections'
+    )
+    const sectionIdsOf = (code) =>
+      getActiveConsignmentAddressSections(code).map(({ id }) => id)
+    const { byCommodityCode, default: defaultSectionIds } = readHerokuOnlyData(
+      'consignment-address-section-ids-by-commodity-code'
+    )
+
+    expect(
+      Object.fromEntries(
+        Object.keys(byCommodityCode).map((code) => [code, sectionIdsOf(code)])
+      )
+    ).toEqual(byCommodityCode)
+    expect(sectionIdsOf('unknown-code')).toEqual(defaultSectionIds)
+  })
+
+  it('lists the commodities whose lifted curated fields ask for a permanent address', () => {
+    const askingForPermanentAddress = Object.entries(
+      liftedData('commodity-curated')
+    )
+      .filter(([, curated]) => curated.requiresPermanentAddress)
+      .map(([commodityId]) => commodityId)
+
+    expect(
+      readHerokuOnlyData('commodities-asking-for-permanent-address')
+    ).toEqual(askingForPermanentAddress)
+  })
+
   it('merges the live commodities as the lifted export does, leaving out the curated fields the first notification journey does not copy', () => {
     const projectionOf = ({
       identifiers,

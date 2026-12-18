@@ -5,6 +5,14 @@ basePath: /heroku-first-notification
 start: origin-of-the-import
 layout: converted-heroku
 
+text:
+  errorSummaryTitle: There is a problem
+  notificationStatus:
+    template: Template
+    draft: Draft
+    amend: Amend
+    cancelAmend: Cancel amend
+
 header:
   menu:
     links:
@@ -19,10 +27,10 @@ homepage:
   title: Heroku first notification journey
   description: >-
     The first notification for live animals, from the origin of the import to
-    the transporter.
+    the submitted page.
   changesTitle: Design changes
   changes:
-    - The notification, from the origin of the import to the transporter, as content pages
+    - The notification, from the origin of the import to the submitted page, as content pages
 
 session:
   - notificationReference
@@ -61,6 +69,31 @@ session:
   - transitCountries
   - transporterId
   - transporter
+  - uploadedDocuments
+  - placeOfOriginAddress
+  - placeOfOriginAddressId
+  - consignorAddress
+  - consignorAddressId
+  - consigneeAddress
+  - consigneeAddressId
+  - importerAddress
+  - importerAddressId
+  - placeOfDestinationAddress
+  - placeOfDestinationAddressId
+  - cphNumber
+  - permanentAddress
+  - permanentAddressId
+  - permanentAddressSameAsDestination
+  - permanentAddressSummary
+  - permanentAnimalAddresses
+  - notificationComplete
+  - contactAddress
+  - contactAddressId
+  - contactAddedAddresses
+  - addressBookAddedAddresses
+  - declarationConfirmedAt
+  - submittedNotifications
+  - draftNotifications
 
 preview:
   data:
@@ -75,9 +108,13 @@ preview:
       cattle-bos-taurus:
         - ear-tag: UK123456789012
           passport: PP-0001
+        - ear-tag: UK123456789013
+          passport: PP-0002
     certificationPurpose: Further keeping
+    importReason: Internal market
+    internalMarketPurpose: Breeding
     unweanedAnimals: 'No'
-    arrivalDateAtPort: 10/1/2027
+    arrivalDateAtPort: 16/6/2027
     portOfEntry: Aberdeen Airport - GB DYC
     meansOfTransport: Road
     transportIdentification: AB12 CDE
@@ -86,6 +123,68 @@ preview:
     transitCountries:
       - Belgium
     transporterId: garcia-livestock-transport
+    transporter:
+      name: García Livestock Transport SL
+      address: 43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor, Quasoccaecat ut ear, 30055, Switzerland
+      approvalNumber: ES-T2-45001294
+      type: Commercial
+      status: Approved
+    uploadedDocuments:
+      - id: doc-sample-1
+        documentReference: ITAHC-4471
+        documentType: itahc
+        documentTypeLabel: Intra Trade Animal Health Certificate (ITAHC)
+        dateOfIssue: 3/12/2026
+        fileName: itahc.pdf
+        virusStatus: passed
+        addedAt: 0
+    placeOfOriginAddressId: origin-farm
+    placeOfOriginAddress:
+      name: Origin Farm
+      addressLines:
+        - 1 Farm Lane
+        - Ennis
+        - V95 X7P2
+      country: Ireland
+    consignorAddressId: astra-rosales
+    consignorAddress:
+      name: Astra Rosales
+      addressLines:
+        - 43 East Hague Extension
+        - Bern
+        - '30055'
+      country: Switzerland
+    consigneeAddressId: british-livestock-ltd
+    consigneeAddress:
+      name: British Livestock Ltd
+      addressLines:
+        - 10 Market Street
+        - Leeds
+        - LS1 6HB
+      country: United Kingdom
+    importerAddressId: import-co-uk
+    importerAddress:
+      name: Import Co UK
+      addressLines:
+        - 20 Trade Road
+        - London
+        - EC1A 1BB
+      country: United Kingdom
+    placeOfDestinationAddressId: tech-imports-ltd
+    placeOfDestinationAddress:
+      name: Tech Imports Ltd
+      addressLines:
+        - 18 Dockside Road
+        - London
+        - E14 9GE
+      country: United Kingdom
+    cphNumber: 12/345/6789
+    contactAddressId: aberdeen-livestock-union-street
+    contactAddress: |-
+      Aberdeen Livestock Ltd
+      15 Union Street
+      Aberdeen, AB11 5BN
+      United Kingdom
 
 pages:
   - id: origin-of-the-import
@@ -181,9 +280,82 @@ pages:
     template: heroku-first-notification/transporter
     handler: custom
     back: /notification-hub
-    next:
-      - goto: /upload-documents
+    next: upload-documents
     links:
       - { goto: /notification-hub, text: Notification overview }
       - { goto: /transporter/add, text: Add a transporter }
       - { goto: '/address-book/:transporterId', text: View details }
+
+  - id: upload-documents
+    type: custom
+    template: heroku-first-notification/upload-documents
+    handler: custom
+    back: /notification-hub
+    next: roles-and-addresses
+    links:
+      - { goto: /notification-hub, text: Notification overview }
+
+  - id: roles-and-addresses
+    type: custom
+    template: heroku-first-notification/roles-and-addresses
+    handler: custom
+    back: /notification-hub
+    next:
+      - when: { key: notificationComplete, truthy: true }
+        goto: /notification-hub
+      - goto: contact-address-for-consignment
+    links:
+      - { goto: /notification-hub, text: Notification overview }
+      - { goto: /place-of-origin, text: Add a place of origin }
+      - { goto: /consignor-or-exporter, text: Add a consignor }
+      - { goto: /consignee, text: Add a consignee }
+      - { goto: /importer, text: Add an importer }
+      - { goto: /place-of-destination, text: Add a place of destination }
+      - { goto: /cph-number, text: Add a CPH number }
+      - { goto: /permanent-address, text: Add a permanent address }
+      - { goto: /permanent-address/select, text: Choose a permanent address }
+
+  - id: contact-address-for-consignment
+    type: custom
+    template: heroku-first-notification/contact-address-for-consignment
+    handler: custom
+    back: roles-and-addresses
+    next: review-notification
+    links:
+      - { goto: /address-book/add, text: add a new branch address }
+
+  - id: review-notification
+    endsWalkthrough: true
+    type: custom
+    template: heroku-first-notification/review-notification
+    handler: custom
+    back: /notification-hub
+    next: declaration
+    links:
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - upload-documents
+      - roles-and-addresses
+      - contact-address-for-consignment
+
+  - id: declaration
+    type: custom
+    template: heroku-first-notification/declaration
+    handler: custom
+    back: review-notification
+    next: notification-submitted
+
+  - id: notification-submitted
+    type: custom
+    template: heroku-first-notification/notification-submitted
+    handler: custom
+    back: []
+    links:
+      - { goto: /, text: Return to your dashboard }

@@ -278,7 +278,9 @@ const answerTypeAhead = async (walk, typeAhead, answers) => {
     await walk.pace.type(search, answer)
     if (await resultsShown(results)) {
       await chooseMatchingOption(walk, results, typeAhead, answer)
-      await search.press('Escape')
+      if (await results.isVisible()) {
+        await search.press('Escape')
+      }
     } else {
       annotate(
         walk,

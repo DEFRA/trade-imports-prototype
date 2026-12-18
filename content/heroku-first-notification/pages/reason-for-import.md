@@ -2,12 +2,6 @@
 type: custom
 title: Main reason for import
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
-  errorSummaryTitle: There is a problem
   caption: About the consignment
   legend: What is the main reason for importing the animals?
   selectOne: Select one

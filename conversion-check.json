@@ -235,6 +235,29 @@
             "transportIdentification": "AB12 CDE",
             "transportDocumentReference": "CMR-4471"
           }
+        },
+        {
+          "name": "From the upload documents to the review",
+          "liftedStart": "/upload-documents",
+          "convertedStart": "/heroku-first-notification/upload-documents",
+          "liftedEnd": "/review-notification",
+          "convertedEnd": "/heroku-first-notification/review-notification",
+          "answers": {
+            "documentReference": "DOC-001",
+            "documentType": "veterinary-health-certificate",
+            "dateOfIssue": { "day": 1, "month": 3, "year": 2026 },
+            "contactAddressId": "aberdeen-livestock-union-street"
+          }
+        },
+        {
+          "name": "From the declaration to the notification submitted",
+          "liftedStart": "/declaration",
+          "convertedStart": "/heroku-first-notification/declaration",
+          "liftedEnd": "/notification-submitted",
+          "convertedEnd": "/heroku-first-notification/notification-submitted",
+          "answers": {
+            "declarationConfirmed": "yes"
+          }
         }
       ]
     },

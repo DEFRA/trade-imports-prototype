@@ -153,7 +153,13 @@ const DATA_MAP = [
   {
     subject: 'Document type options inside lifted views',
     source: HEROKU,
-    why: 'The upload documents page is not converted, so its options are inline in the view'
+    why: 'The converted upload documents page lists them in its page file, and the lifted views still hold them inline'
+  },
+  {
+    subject:
+      'Consignment address sections by commodity code, and the commodities that ask for a permanent address',
+    source: HEROKU,
+    why: "The real frontends hold no such list, so the converted addresses page keeps Heroku's two committed files"
   }
 ]
 

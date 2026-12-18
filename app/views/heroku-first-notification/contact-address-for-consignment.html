@@ -1,0 +1,48 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-contact-address-page">
+  {% include "heroku-first-notification/_notification-status.html" %}
+  {% include "heroku-first-notification/_error-summary.html" %}
+
+  <div class="app-contact-address-page__header">
+    <h1 class="app-contact-address-page__heading">{{ content.heading }}</h1>
+  </div>
+
+  <p class="app-contact-address-page__intro">{{ words.intro }}</p>
+
+  <form method="post" action="{{ page.path }}" novalidate class="app-contact-address-form">
+    <h2 class="app-contact-address-page__section-heading">{{ words.selectHeading }}</h2>
+
+    <p class="app-contact-address-page__help">
+      {{ words.help.before }} <a class="govuk-link" href="{{ addAddressHref }}">{{ words.addBranchAddress }}</a>{{ words.help.after }}
+    </p>
+
+    {{ govukRadios({
+      idPrefix: "contact-address",
+      name: "contactAddressId",
+      fieldset: {
+        legend: {
+          text: words.selectHeading,
+          classes: "govuk-visually-hidden"
+        }
+      },
+      errorMessage: errors.contactAddressId,
+      classes: "app-contact-address-radios",
+      formGroup: { classes: "app-contact-address-page__question" },
+      items: contactAddressItems
+    }) }}
+
+    {{ govukButton({
+      text: words.continue,
+      name: "action",
+      value: "continue",
+      classes: "app-contact-address-page__button"
+    }) }}
+  </form>
+</div>
+{% endblock %}

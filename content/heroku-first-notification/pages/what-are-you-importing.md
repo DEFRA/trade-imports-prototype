@@ -2,12 +2,6 @@
 type: custom
 title: What are you importing?
 text:
-  notificationStatus:
-    template: Template
-    draft: Draft
-    amend: Amend
-    cancelAmend: Cancel amend
-  errorSummaryTitle: There is a problem
   caption: About the consignment
   inset: A separate notification is required for each health certificate. Consignments that do not require a health certificate must still be notified.
   search:

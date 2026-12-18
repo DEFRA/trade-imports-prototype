@@ -147,21 +147,25 @@ test.describe('walking the converted Heroku root notification', () => {
     `${convertedJourneyId} is not in content/`
   )
 
-  test('walks the converted Heroku root notification through every page of its journey in order, choosing its type-ahead answers, and stops before the first page outside it', async ({
+  test('walks the converted Heroku root notification through its pages in order, choosing its type-ahead answers, and ends on the page its journey says the walkthrough ends on', async ({
     page
   }, testInfo) => {
     const story = storiesOfJourney(convertedJourneyId).find(
       ({ kind }) => kind === 'standard'
     )
-    const journeyPaths = loadJourney(convertedJourneyId).pages.map(
-      ({ path }) => path
-    )
+    const { pages } = loadJourney(convertedJourneyId)
+    const lastPage = pages.findIndex(({ endsWalkthrough }) => endsWalkthrough)
+    expect(
+      lastPage,
+      'a page of the journey sets endsWalkthrough'
+    ).toBeGreaterThan(-1)
+    const pathsToLastPage = pages.slice(0, lastPage + 1).map(({ path }) => path)
 
     await walkStory({ page }, testInfo, story, convertedJourneyId)
 
     const pagesReached = testInfo.annotations
       .filter(({ type }) => type === 'Page reached')
       .map(({ description }) => description)
-    expect(pagesReached).toEqual(journeyPaths)
+    expect(pagesReached).toEqual(pathsToLastPage)
   })
 })
