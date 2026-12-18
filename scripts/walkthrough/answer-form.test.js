@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
-const { chromium } = require('@playwright/test')
-const { lookupAnswer, primaryButton } = require('./answer-form')
+const { withFastPacedWalk } = require('../../test-support/fast-paced-page-walk')
+const {
+  answerForm,
+  fillMissingText,
+  lookupAnswer,
+  primaryButton
+} = require('./answer-form')
 
 const TODAY = new Date('2026-12-14T09:00:00Z')
 
@@ -84,22 +89,179 @@ describe('the answer a control is given', () => {
 
 describe('the button that submits a form', () => {
   it('the primary button skips a submit button marked aria-hidden', async () => {
-    const browser = await chromium.launch()
-    try {
-      const page = await browser.newPage()
-      await page.setContent(`
+    await withFastPacedWalk(
+      `
         <main id="main-content">
           <form method="post">
             <button type="submit" aria-hidden="true">Hidden duplicate</button>
             <button type="submit">Save and go on</button>
           </form>
-        </main>`)
+        </main>`,
+      async ({ page }) => {
+        const button = await primaryButton(page)
 
-      const button = await primaryButton(page)
+        expect(await button.textContent()).toBe('Save and go on')
+      }
+    )
+  })
+})
 
-      expect(await button.textContent()).toBe('Save and go on')
-    } finally {
-      await browser.close()
-    }
+const typeAheadPage = ({
+  name = '',
+  id,
+  optionKind,
+  options,
+  otherFields = ''
+}) => `
+  <main id="main-content">
+    <form method="post">
+      ${otherFields}
+      <input type="search" id="${id}" ${name ? `name="${name}"` : ''} aria-controls="${id}-results" autocomplete="off">
+      <ul id="${id}-results" hidden></ul>
+      <input type="hidden" id="chosen" value="">
+    </form>
+  </main>
+  <script>
+    const options = ${JSON.stringify(options)}
+    const optionKind = ${JSON.stringify(optionKind)}
+    const search = document.getElementById(${JSON.stringify(id)})
+    const results = document.getElementById(${JSON.stringify(`${id}-results`)})
+    const chosen = document.getElementById('chosen')
+    const rowFor = (option) => optionKind === 'checkbox'
+      ? '<li><label><input type="checkbox" value="' + option + '"> ' + option + '</label></li>'
+      : '<li><button type="button" value="' + option + '">' + option + '</button></li>'
+    search.addEventListener('input', () => {
+      if (search.value.length < 3) {
+        results.hidden = true
+        return
+      }
+      const matches = options.filter((option) =>
+        option.toLowerCase().includes(search.value.toLowerCase())
+      )
+      results.innerHTML = matches.length > 0
+        ? matches.map(rowFor).join('')
+        : '<li>No results</li>'
+      results.hidden = false
+    })
+    results.addEventListener('click', (event) => {
+      const option = event.target.closest('input, button')
+      if (option) {
+        chosen.value = [...chosen.value.split(',').filter(Boolean), option.value].join(',')
+      }
+    })
+  </script>`
+
+const chosenIn = (page) => page.locator('#chosen').inputValue()
+
+describe('answering a type-ahead search', () => {
+  it('chooses the checkbox option whose text contains the answer given under the search name', async () => {
+    const page = typeAheadPage({
+      name: 'commoditySearch',
+      id: 'commodity-search',
+      optionKind: 'checkbox',
+      options: ['Domestic goats (Capra hircus)', 'Domestic cattle (Bos taurus)']
+    })
+
+    await withFastPacedWalk(page, async (walk) => {
+      await answerForm(walk, { commoditySearch: 'Bos taurus' })
+
+      expect(await chosenIn(walk.page)).toBe('Domestic cattle (Bos taurus)')
+      await expect(
+        walk.page.getByLabel('Domestic cattle (Bos taurus)').isChecked()
+      ).resolves.toBe(true)
+    })
+  })
+
+  it('chooses the button option whose text contains the answer given under the id of a search with no name', async () => {
+    const page = typeAheadPage({
+      id: 'port-of-entry',
+      optionKind: 'button',
+      options: ['Aberdeen Airport', 'Aberdeen Harbour']
+    })
+
+    await withFastPacedWalk(page, async (walk) => {
+      await answerForm(walk, { portOfEntry: 'Harbour' })
+
+      expect(await chosenIn(walk.page)).toBe('Aberdeen Harbour')
+    })
+  })
+
+  it('chooses an option for each item of a list answer', async () => {
+    const page = typeAheadPage({
+      name: 'transitCountries',
+      id: 'transit-country-search',
+      optionKind: 'checkbox',
+      options: ['Belgium', 'France', 'Spain']
+    })
+
+    await withFastPacedWalk(page, async (walk) => {
+      await answerForm(walk, { transitCountries: ['Belgium', 'France'] })
+
+      expect(await chosenIn(walk.page)).toBe('Belgium,France')
+    })
+  })
+
+  it('types nothing into a search with no answer, however the missing text is filled in', async () => {
+    const page = typeAheadPage({
+      name: 'commoditySearch',
+      id: 'commodity-search',
+      optionKind: 'checkbox',
+      options: ['Domestic cattle (Bos taurus)'],
+      otherFields: '<input type="text" name="reference">'
+    })
+
+    await withFastPacedWalk(page, async (walk) => {
+      await answerForm(walk, {})
+      const notes = await fillMissingText(walk)
+
+      expect(await walk.page.locator('#commodity-search').inputValue()).toBe('')
+      expect(notes).toEqual([
+        'reference: no answer given, so "Example" was typed'
+      ])
+    })
+  })
+
+  it('chooses nothing and notes the search and the answer when no option contains the answer', async () => {
+    const page = typeAheadPage({
+      name: 'countryOfOrigin',
+      id: 'country-of-origin',
+      optionKind: 'button',
+      options: ['France', 'Spain']
+    })
+    const answer = 'Atlantis'
+
+    await withFastPacedWalk(page, async (walk) => {
+      await answerForm(walk, { countryOfOrigin: answer })
+
+      expect(await chosenIn(walk.page)).toBe('')
+      expect(walk.testInfo.annotations).toEqual([
+        {
+          type: 'Noted',
+          description: `countryOfOrigin: no option contained "${answer}", so nothing was chosen`
+        }
+      ])
+    })
+  })
+
+  it('chooses nothing and notes the search and the answer when the search shows no results list', async () => {
+    const page = typeAheadPage({
+      name: 'countryOfOrigin',
+      id: 'country-of-origin',
+      optionKind: 'button',
+      options: ['France', 'Spain']
+    })
+    const answer = 'UK'
+
+    await withFastPacedWalk(page, async (walk) => {
+      await answerForm(walk, { countryOfOrigin: answer })
+
+      expect(await chosenIn(walk.page)).toBe('')
+      expect(walk.testInfo.annotations).toEqual([
+        {
+          type: 'Noted',
+          description: `countryOfOrigin: no results were shown for "${answer}", so nothing was chosen`
+        }
+      ])
+    })
   })
 })

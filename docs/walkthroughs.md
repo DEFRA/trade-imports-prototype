@@ -27,6 +27,10 @@ The command exits 1 only when the run itself crashes. A failed story is a findin
 
 A walk answers each form from the journey's own example answers: `previewData` for a content journey. A question with no example answer takes a default and the demo page says so under "Answered by default": the first radio option, an example text, a date of 1 January 2026, or an example file.
 
+A type-ahead search (a search box that controls a results list) is answered from the story's answer under the search's name, or under its id when it has no name. The walk types the answer, waits for the results list, and chooses the first option that contains it. A search with no answer is left alone and takes no default. When no option contains the answer, or the search shows no results list, nothing is chosen and the story's notes name the search and the answer.
+
+A content walk stops before the first address that is not a page of its journey.
+
 ## Where the output goes
 
 | Path                                       | What                                                                       |

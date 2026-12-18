@@ -101,6 +101,9 @@ pages:
     handler: custom
     back: origin-of-the-import
     next: reason-for-import
+    preview:
+      data:
+        commoditySearch: Bos taurus
     links:
       - { goto: /notification-hub, text: Notification overview }
 
@@ -167,6 +170,9 @@ pages:
     handler: custom
     back: arrival-details
     next: transporter
+    preview:
+      data:
+        transitCountrySearch: Belgium
     links:
       - { goto: /notification-hub, text: Notification overview }
 

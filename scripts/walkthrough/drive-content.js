@@ -5,6 +5,8 @@ const { walkOnward } = require('./walk-onward')
 const pageAt = (journey, pathname) =>
   journey.pages.find((candidate) => candidate.path === pathname)
 
+const listsPage = (journey, pathname) => pageAt(journey, pathname) !== undefined
+
 const answersOf = (journey, pathname) => {
   const page = pageAt(journey, pathname)
   if (!page) {
@@ -29,6 +31,7 @@ const walkContentStory = async (walk, story, journey) => {
   }
   await walkOnward(walk, {
     answersFor: (url) => answersOf(journey, url.pathname),
+    stopBefore: (url) => !listsPage(journey, url.pathname),
     stopAt: (url) => endsJourney(journey, url.pathname)
   })
 }

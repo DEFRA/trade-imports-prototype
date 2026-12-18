@@ -11,6 +11,8 @@ const {
 } = require('../../test-support/comparison-sides-server')
 const { openSideWalks } = require('../walkthrough-support')
 
+const conversionRecord = require('../../conversion-check.json')
+
 const SAME_POSTCODE = 'SW1A 2AA'
 
 const pair = {
@@ -37,29 +39,24 @@ const pair = {
 
 let sides
 
-test.beforeAll(async () => {
-  sides = await startComparisonSidesServer()
-})
-
-test.afterAll(async () => {
-  await sides.close()
-})
-
-const storyNamed = (name) => {
-  const [journey] = buildComparisonPlan([pair])
+const storyNamed = (pairToWalk, name) => {
+  const [journey] = buildComparisonPlan([pairToWalk])
   return {
     journey,
     story: journey.stories.find((candidate) => candidate.name === name)
   }
 }
 
-const walkStoryNamed = async ({ browser, name }, testInfo) => {
-  const { journey, story } = storyNamed(name)
+const walkStoryOfPair = async (
+  { browser, pair: pairToWalk, name, origin },
+  testInfo
+) => {
+  const { journey, story } = storyNamed(pairToWalk, name)
   const { walks, close } = await openSideWalks({
     browser,
     testInfo,
     pace: PACES.fast,
-    origin: sides.origin
+    origin
   })
   try {
     await walkComparison({ walks, journey, story })
@@ -77,13 +74,58 @@ const walkStoryNamed = async ({ browser, name }, testInfo) => {
   }
 }
 
+const walkStoryNamed = (args, testInfo) =>
+  walkStoryOfPair({ ...args, pair, origin: sides.origin }, testInfo)
+
 const outcomesOf = (pages) =>
   pages.map(({ step, outcome, reason }) => ({ step, outcome, reason }))
 
 const WALK_TIMEOUT_MS = 120 * 1000
 
+test.describe('walking the real lifted and converted pages of a comparison', () => {
+  test.describe.configure({ timeout: WALK_TIMEOUT_MS })
+
+  test('walks the first root notification walk on both sides past what are you importing, through reason for import, to the end page the record names for each side', async ({
+    browser
+  }, testInfo) => {
+    const herokuPair = conversionRecord.pairs.find(
+      ({ id }) => id === 'heroku-first-notification'
+    )
+    const [firstWalk] = herokuPair.walks
+
+    const { attachments } = await walkStoryOfPair(
+      { browser, pair: herokuPair, name: firstWalk.name },
+      testInfo
+    )
+
+    expect({
+      lifted: capturesOf(attachments, 'lifted').map(({ path }) => path),
+      converted: capturesOf(attachments, 'converted').map(({ path }) => path)
+    }).toMatchObject({
+      lifted: expect.arrayContaining(['/reason-for-import']),
+      converted: expect.arrayContaining([
+        '/heroku-first-notification/reason-for-import'
+      ])
+    })
+    expect(capturesOf(attachments, 'lifted').at(-1).path).toBe(
+      firstWalk.liftedEnd
+    )
+    expect(capturesOf(attachments, 'converted').at(-1).path).toBe(
+      firstWalk.convertedEnd
+    )
+  })
+})
+
 test.describe('walking both sides of a comparison', () => {
   test.describe.configure({ timeout: WALK_TIMEOUT_MS })
+
+  test.beforeAll(async () => {
+    sides = await startComparisonSidesServer()
+  })
+
+  test.afterAll(async () => {
+    await sides.close()
+  })
 
   test('attaches one PNG picture and one main text for each page, taken before the page is answered', async ({
     browser

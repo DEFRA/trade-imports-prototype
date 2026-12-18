@@ -455,7 +455,7 @@ The lift copies every lifted path that is not a converted page. It never writes 
 
 `conversion-check.json` at the repo root holds:
 
-- `pairs`, set by hand by the row that converts a journey. A pair has an `id` and `walks`. A walk has a `name`, a `liftedStart` and a `convertedStart` path, the `answers` given on both sides keyed by field name, and optionally `postcodes`, `liftedEnd` and `convertedEnd`. Each end is a path that starts with "/": a side stops at that page without pressing its button, for a page that sends nobody on. A walk with postcodes is walked once for each postcode, with that postcode as the answer to its `postcodeField` (default `postcode`) on both sides.
+- `pairs`, set by hand by the row that converts a journey. A pair has an `id` and `walks`. A walk has a `name`, a `liftedStart` and a `convertedStart` path, the `answers` given on both sides keyed by field name, or by a type-ahead search's name or id, and optionally `postcodes`, `liftedEnd` and `convertedEnd`. Each end is a path that starts with "/": a side stops at that page without pressing its button, for a page that sends nobody on. A walk with postcodes is walked once for each postcode, with that postcode as the answer to its `postcodeField` (default `postcode`) on both sides.
 - `decisions`, written only by the wall.
 
 The lifted version has to be served whole at its own base path, so a conversion takes a base path of its own. Sign-in to dashboard and Cross-journey dashboard share their lifted base paths, so they register no pair until the rows that redo them move each onto a base path of its own and lift again from a clone at the recorded commit.

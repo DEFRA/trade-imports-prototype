@@ -14,13 +14,13 @@ const { copyOf, hasJourney } = require('./helpers/journey')
 const JOURNEY_ID = 'apply-juggling-licence'
 const present = hasJourney(JOURNEY_ID)
 
-const storiesOfJourney = () =>
-  present ? readPlan({ only: [JOURNEY_ID] })[0].stories : []
+const storiesOfJourney = (journeyId = JOURNEY_ID) =>
+  hasJourney(journeyId) ? readPlan({ only: [journeyId] })[0].stories : []
 
-const walkStory = async ({ page }, testInfo, story) => {
+const walkStory = async ({ page }, testInfo, story, journeyId = JOURNEY_ID) => {
   const walk = createFastWalk({ page, testInfo })
   await runWalk(walk, () =>
-    walkContentStory(walk, story, loadJourney(JOURNEY_ID))
+    walkContentStory(walk, story, loadJourney(journeyId))
   )
   return walk
 }
@@ -137,5 +137,31 @@ test.describe('walking a content journey', () => {
       type: 'Failed',
       description: 'unreachable | /no-such-journey/start answered 404'
     })
+  })
+})
+
+test.describe('walking the converted Heroku root notification', () => {
+  const convertedJourneyId = 'heroku-first-notification'
+  test.skip(
+    !hasJourney(convertedJourneyId),
+    `${convertedJourneyId} is not in content/`
+  )
+
+  test('walks the converted Heroku root notification through every page of its journey in order, choosing its type-ahead answers, and stops before the first page outside it', async ({
+    page
+  }, testInfo) => {
+    const story = storiesOfJourney(convertedJourneyId).find(
+      ({ kind }) => kind === 'standard'
+    )
+    const journeyPaths = loadJourney(convertedJourneyId).pages.map(
+      ({ path }) => path
+    )
+
+    await walkStory({ page }, testInfo, story, convertedJourneyId)
+
+    const pagesReached = testInfo.annotations
+      .filter(({ type }) => type === 'Page reached')
+      .map(({ description }) => description)
+    expect(pagesReached).toEqual(journeyPaths)
   })
 })

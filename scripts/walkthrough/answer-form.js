@@ -1,23 +1,16 @@
-const DAY_MS = 24 * 60 * 60 * 1000
+const { annotate } = require('./steps')
+
 const DATE_PART = /^(.+?)[-_.]?(day|month|year)$/i
 const SLASHED_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/
-const NOT_ANSWERED = ['hidden', 'submit', 'button', 'image', 'reset']
-const MIME_TYPES = {
-  pdf: 'application/pdf',
-  jpg: 'image/jpeg',
-  jpeg: 'image/jpeg',
-  png: 'image/png'
-}
 
 const isObject = (value) =>
   value !== null && typeof value === 'object' && !Array.isArray(value)
 
 const datePartsOf = (value, today) => {
+  const dayMs = 24 * 60 * 60 * 1000
   if (isObject(value) && value.daysFromToday !== undefined) {
-    const date = new Date(
-      today.getTime() + Number(value.daysFromToday) * DAY_MS
-    )
+    const date = new Date(today.getTime() + Number(value.daysFromToday) * dayMs)
     return {
       day: String(date.getUTCDate()),
       month: String(date.getUTCMonth() + 1),
@@ -103,6 +96,8 @@ const controlsOf = (form) =>
       tag: element.tagName.toLowerCase(),
       type: element.type,
       name: element.name,
+      id: element.id,
+      controlledListId: element.getAttribute('aria-controls') ?? '',
       value: element.value,
       checked: element.checked === true,
       isDateControl: element.classList.contains('moj-js-datepicker-input'),
@@ -114,13 +109,18 @@ const controlsOf = (form) =>
     }))
   )
 
+const isTypeAhead = (control) =>
+  control.type === 'search' && control.controlledListId !== ''
+
 const groupsOf = (controls) => {
+  const notAnswered = ['hidden', 'submit', 'button', 'image', 'reset']
   const groups = new Map()
   for (const control of controls) {
     if (
       control.name === '' ||
       control.disabled ||
-      NOT_ANSWERED.includes(control.type)
+      isTypeAhead(control) ||
+      notAnswered.includes(control.type)
     ) {
       continue
     }
@@ -179,16 +179,22 @@ const answerSelect = async (locators, group, wanted) => {
 }
 
 const answerFile = async (locators, wanted) => {
+  const mimeTypes = {
+    pdf: 'application/pdf',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    png: 'image/png'
+  }
   const name = wanted === undefined ? 'walkthrough.pdf' : String(wanted)
   const extension = name.split('.').pop().toLowerCase()
   await locators.first().setInputFiles({
     name,
-    mimeType: MIME_TYPES[extension] ?? MIME_TYPES.pdf,
+    mimeType: mimeTypes[extension] ?? mimeTypes.pdf,
     buffer: Buffer.from('walkthrough')
   })
 }
 
-const answerText = async (walk, locators, group, wanted) => {
+const answerText = async (walk, locators, wanted) => {
   if (wanted === undefined || wanted === '') {
     return []
   }
@@ -215,7 +221,72 @@ const answerGroup = async (walk, form, group, answers) => {
     await answerFile(locators, wanted)
     return []
   }
-  return answerText(walk, locators, group, wanted)
+  return answerText(walk, locators, wanted)
+}
+
+const typeAheadAnswersOf = (answers, { name, id }) =>
+  []
+    .concat(
+      [name, id]
+        .filter((key) => key !== '')
+        .map((key) => lookupAnswer(answers, key))
+        .find((answer) => answer !== undefined) ?? []
+    )
+    .map(String)
+    .filter((answer) => answer !== '')
+
+const searchLabelOf = (typeAhead) => typeAhead.name || typeAhead.id
+
+const chooseMatchingOption = async (walk, results, typeAhead, answer) => {
+  const option = results
+    .locator('li')
+    .filter({ hasText: answer })
+    .locator('button, input[type="checkbox"]')
+    .first()
+  if ((await option.count()) === 0) {
+    annotate(
+      walk,
+      'Noted',
+      `${searchLabelOf(typeAhead)}: no option contained "${answer}", so nothing was chosen`
+    )
+    return
+  }
+  const isButton =
+    (await option.evaluate((element) => element.type)) === 'button'
+  await walk.pace.choose(option, { click: isButton })
+}
+
+const resultsShown = async (results) => {
+  const resultsShownWithinMs = 2000
+  try {
+    await results.waitFor({ state: 'visible', timeout: resultsShownWithinMs })
+    return true
+  } catch (err) {
+    if (err.name === 'TimeoutError') {
+      return false
+    }
+    throw err
+  }
+}
+
+const answerTypeAhead = async (walk, typeAhead, answers) => {
+  const search = walk.page.locator(
+    `input[aria-controls="${typeAhead.controlledListId}"]`
+  )
+  const results = walk.page.locator(`[id="${typeAhead.controlledListId}"]`)
+  for (const answer of typeAheadAnswersOf(answers, typeAhead)) {
+    await walk.pace.type(search, answer)
+    if (await resultsShown(results)) {
+      await chooseMatchingOption(walk, results, typeAhead, answer)
+      await search.press('Escape')
+    } else {
+      annotate(
+        walk,
+        'Noted',
+        `${searchLabelOf(typeAhead)}: no results were shown for "${answer}", so nothing was chosen`
+      )
+    }
+  }
 }
 
 const answerForm = async (walk, answers) => {
@@ -223,9 +294,13 @@ const answerForm = async (walk, answers) => {
   if ((await form.count()) === 0) {
     return []
   }
+  const controls = await controlsOf(form)
   const notes = []
-  for (const group of groupsOf(await controlsOf(form))) {
+  for (const group of groupsOf(controls)) {
     notes.push(...(await answerGroup(walk, form, group, answers)))
+  }
+  for (const typeAhead of controls.filter(isTypeAhead)) {
+    await answerTypeAhead(walk, typeAhead, answers)
   }
   return notes
 }
@@ -245,34 +320,33 @@ const primaryButton = async (page) => {
   return (await continuing.count()) > 0 ? continuing.first() : buttons.first()
 }
 
-const MISSING_TEXT = {
-  number: '1',
-  email: 'example@example.com',
-  tel: '01234 567890',
-  default: 'Example'
-}
-const MISSING_DATE_PARTS = { day: '1', month: '1', year: '2026' }
-const TEXT_TYPES = [
-  'text',
-  'number',
-  'email',
-  'tel',
-  'search',
-  'url',
-  'password'
-]
-
 const missingTextFor = ({ type, name }) => {
+  const missingText = {
+    number: '1',
+    email: 'example@example.com',
+    tel: '01234 567890',
+    default: 'Example'
+  }
+  const missingDateParts = { day: '1', month: '1', year: '2026' }
   const part = DATE_PART.exec(name)
   if (part) {
-    return MISSING_DATE_PARTS[part[2].toLowerCase()]
+    return missingDateParts[part[2].toLowerCase()]
   }
   return /date/i.test(name)
     ? '1/1/2026'
-    : (MISSING_TEXT[type] ?? MISSING_TEXT.default)
+    : (missingText[type] ?? missingText.default)
 }
 
 const fillMissingText = async (walk) => {
+  const textTypes = [
+    'text',
+    'number',
+    'email',
+    'tel',
+    'search',
+    'url',
+    'password'
+  ]
   const form = walk.page.locator('#main-content form[method="post"]').first()
   const notes = []
   for (const group of groupsOf(await controlsOf(form))) {
@@ -283,7 +357,7 @@ const fillMissingText = async (walk) => {
       continue
     }
     const isText =
-      tag === 'textarea' || (tag === 'input' && TEXT_TYPES.includes(type))
+      tag === 'textarea' || (tag === 'input' && textTypes.includes(type))
     if (isText && value === '') {
       const typed = missingTextFor({ type, name })
       await walk.pace.type(locatorsOf(form, group).first(), typed)

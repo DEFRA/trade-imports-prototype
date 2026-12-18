@@ -208,12 +208,12 @@
       "title": "Heroku first notification journey",
       "walks": [
         {
-          "name": "From the start to what are you importing",
+          "name": "From the start to the consignment details",
           "liftedStart": "/create-notification",
           "convertedStart": "/heroku-first-notification/start",
-          "liftedEnd": "/what-are-you-importing",
-          "convertedEnd": "/heroku-first-notification/what-are-you-importing",
-          "answers": {}
+          "liftedEnd": "/consignment-details",
+          "convertedEnd": "/heroku-first-notification/consignment-details",
+          "answers": { "commoditySearch": "Bos taurus" }
         },
         {
           "name": "From the reason for import to the consignment details",

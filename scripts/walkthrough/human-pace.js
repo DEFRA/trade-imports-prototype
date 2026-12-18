@@ -2,15 +2,17 @@
 const { setTimeout: sleep } = require('node:timers/promises')
 const { keyDelayFor, readingTimeMs } = require('./pace')
 
-const PAGE_MOVED_MESSAGES = [
-  /Execution context was destroyed/,
-  /Target page, context or browser has been closed/,
-  /Frame was detached/i
-]
-
-const isPageMoved = (error) =>
-  error?.name === 'TimeoutError' ||
-  PAGE_MOVED_MESSAGES.some((pattern) => pattern.test(error?.message ?? ''))
+const isPageMoved = (error) => {
+  const pageMovedMessages = [
+    /Execution context was destroyed/,
+    /Target page, context or browser has been closed/,
+    /Frame was detached/i
+  ]
+  return (
+    error?.name === 'TimeoutError' ||
+    pageMovedMessages.some((pattern) => pattern.test(error?.message ?? ''))
+  )
+}
 
 const valueUnlessPageMoved = async (pending, fallback) => {
   try {
@@ -187,9 +189,9 @@ const createPace = (page, settings) => {
     await sleep(settings.afterChoiceMs)
   }
 
-  const choose = async (locator) => {
+  const choose = async (locator, { click = false } = {}) => {
     await approach(locator)
-    await locator.check()
+    await (click ? locator.click() : locator.check())
     await sleep(settings.afterChoiceMs)
   }
 

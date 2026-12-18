@@ -1,11 +1,37 @@
 import { describe, expect, it } from 'vitest'
 
+const { withFastPacedWalk } = require('../../test-support/fast-paced-page-walk')
 const { createPace } = require('./human-pace')
 const { PACES } = require('./pace')
 
 const pageWhoseTextRead = (rejection) => ({
   locator: () => ({
     first: () => ({ innerText: () => Promise.reject(rejection) })
+  })
+})
+
+describe('choosing on a page', () => {
+  it('clicks a button when asked to click', async () => {
+    await withFastPacedWalk(
+      `<button id="go" onclick="document.getElementById('result').textContent = 'clicked'">Go</button>
+       <p id="result"></p>`,
+      async ({ page, pace }) => {
+        await pace.choose(page.locator('#go'), { click: true })
+
+        expect(await page.locator('#result').textContent()).toBe('clicked')
+      }
+    )
+  })
+
+  it('checks a checkbox when given no options', async () => {
+    await withFastPacedWalk(
+      '<input type="checkbox" id="box">',
+      async ({ page, pace }) => {
+        await pace.choose(page.locator('#box'))
+
+        expect(await page.locator('#box').isChecked()).toBe(true)
+      }
+    )
   })
 })
 
