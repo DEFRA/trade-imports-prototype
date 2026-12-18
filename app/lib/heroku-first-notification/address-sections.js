@@ -1,19 +1,21 @@
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 const commodities = require('./commodities')
+const { addressOfPage } = require('./journey-pages')
+const { pickerAddressOfSection } = require('./picker-address')
 const { trimmed } = require('./posted-values')
 
 const SECTIONS = [
   {
     id: 'place-of-origin',
     kind: 'address',
-    path: '/place-of-origin',
+    types: ['place-of-origin'],
     addressKey: 'placeOfOriginAddress',
     addressIdKey: 'placeOfOriginAddressId'
   },
   {
     id: 'consignor-or-exporter',
     kind: 'address',
-    path: '/consignor-or-exporter',
+    types: ['consignor-or-exporter', 'consignor', 'exporter'],
     addressKey: 'consignorAddress',
     addressIdKey: 'consignorAddressId',
     copiesFrom: 'place-of-origin'
@@ -21,14 +23,14 @@ const SECTIONS = [
   {
     id: 'consignee',
     kind: 'address',
-    path: '/consignee',
+    types: ['consignee'],
     addressKey: 'consigneeAddress',
     addressIdKey: 'consigneeAddressId'
   },
   {
     id: 'importer',
     kind: 'address',
-    path: '/importer',
+    types: ['importer'],
     addressKey: 'importerAddress',
     addressIdKey: 'importerAddressId',
     copiesFrom: 'consignee'
@@ -36,22 +38,25 @@ const SECTIONS = [
   {
     id: 'place-of-destination',
     kind: 'address',
-    path: '/place-of-destination',
+    types: ['place-of-destination'],
     addressKey: 'placeOfDestinationAddress',
     addressIdKey: 'placeOfDestinationAddressId',
     copiesFrom: 'consignee'
   },
-  { id: 'cph', kind: 'cph', path: '/cph-number', valueKey: 'cphNumber' },
+  { id: 'cph', kind: 'cph', pageId: 'cph-number', valueKey: 'cphNumber' },
   {
     id: 'permanent-address',
     kind: 'permanent-address',
-    path: '/permanent-address',
-    pathWhenNotDestination: '/permanent-address/select',
-    addressKey: 'permanentAddress'
+    pageId: 'permanent-address-animals',
+    addressKey: 'permanentAddress',
+    addressIdKey: 'permanentAddressId'
   }
 ]
 
 const sectionNamed = (sectionId) => SECTIONS.find(({ id }) => id === sectionId)
+
+const addressSectionNamed = (sectionId) =>
+  SECTIONS.find(({ id, kind }) => id === sectionId && kind === 'address')
 
 const copyActionOf = ({ copiesFrom, id }) => `same-as-${copiesFrom}:${id}`
 
@@ -115,13 +120,8 @@ function formatAddress(address) {
   return { name: address.name, lines }
 }
 
-const permanentAddressChangePath = (data, section) =>
-  data.permanentAddressSameAsDestination === 'no'
-    ? section.pathWhenNotDestination
-    : section.path
-
-function stateOfPermanentAddress(data, section) {
-  const href = permanentAddressChangePath(data, section)
+function stateOfPermanentAddress(data, section, journey) {
+  const href = addressOfPage(journey, section.pageId)
   const summary = data.permanentAddressSummary
   const selectedAddress = formatAddress(data[section.addressKey])
   if (summary) {
@@ -132,31 +132,37 @@ function stateOfPermanentAddress(data, section) {
     : { href }
 }
 
-function stateOfAddress(data, section) {
+function stateOfAddress(data, section, journey) {
+  const href = pickerAddressOfSection(journey, section.id)
   const selectedAddress = formatAddress(data[section.addressKey])
   if (selectedAddress) {
-    return { href: section.path, selectedAddress, changeHref: section.path }
+    return { href, selectedAddress, changeHref: href }
   }
   if (section.copiesFrom && data[sectionNamed(section.copiesFrom).addressKey]) {
     return {
-      href: section.path,
+      href,
       copyFrom: section.copiesFrom,
       copyAction: copyActionOf(section)
     }
   }
-  return { href: section.path }
+  return { href }
 }
 
-function stateOf(data, section) {
+function stateOfCph(data, section, journey) {
+  const href = addressOfPage(journey, section.pageId)
+  const selectedCphNumber = trimmed(data[section.valueKey])
+  return selectedCphNumber
+    ? { href, selectedCphNumber, changeHref: href }
+    : { href }
+}
+
+function stateOf(data, section, journey) {
   if (section.kind === 'cph') {
-    const selectedCphNumber = trimmed(data[section.valueKey])
-    return selectedCphNumber
-      ? { href: section.path, selectedCphNumber, changeHref: section.path }
-      : { href: section.path }
+    return stateOfCph(data, section, journey)
   }
   return section.kind === 'permanent-address'
-    ? stateOfPermanentAddress(data, section)
-    : stateOfAddress(data, section)
+    ? stateOfPermanentAddress(data, section, journey)
+    : stateOfAddress(data, section, journey)
 }
 
 /**
@@ -165,11 +171,11 @@ function stateOf(data, section) {
  * where to add or change it, and the action that copies another section's
  * address.
  */
-const sectionStates = (data, sectionWords) =>
+const sectionStates = (journey, data, sectionWords) =>
   shownSections(data).map((section) => ({
     id: section.id,
     ...sectionWords[section.id],
-    ...stateOf(data, section)
+    ...stateOf(data, section, journey)
   }))
 
 /**
@@ -222,6 +228,20 @@ const areAllSectionsComplete = (data) =>
   shownSections(data).every((section) => isSectionComplete(data, section))
 
 /**
+ * Writes an address record's name, lines, country and id into the section's
+ * stored address and address id.
+ */
+function storeAddressInSection(answers, sectionId, address) {
+  const section = sectionNamed(sectionId)
+  answers[section.addressIdKey] = address.id
+  answers[section.addressKey] = {
+    name: address.name,
+    addressLines: [...(address.addressLines ?? [])],
+    country: address.country
+  }
+}
+
+/**
  * Copies the address of the section it copies from into the section, and
  * returns whether there was one to copy.
  */
@@ -235,16 +255,15 @@ function copyAddressInto(data, sectionId, sourceSectionId) {
   if (!address) {
     return false
   }
-  data[section.addressIdKey] = data[source.addressIdKey]
-  data[section.addressKey] = {
-    name: address.name,
-    addressLines: [...(address.addressLines ?? [])],
-    country: address.country
-  }
+  storeAddressInSection(data, sectionId, {
+    ...address,
+    id: data[source.addressIdKey]
+  })
   return true
 }
 
 module.exports = {
+  addressSectionNamed,
   shownSections,
   sectionStates,
   formatAddress,
@@ -252,5 +271,6 @@ module.exports = {
   isSectionComplete,
   areAllSectionsComplete,
   copyAddressInto,
+  storeAddressInSection,
   parseCopyAction
 }

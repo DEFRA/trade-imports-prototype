@@ -1,5 +1,11 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf } = require('./helpers/journey')
+const { attachFile } = require('./helpers/file-upload')
+const { fillTransporterAddress } = require('./helpers/transporter-address')
+const {
+  chooseSearchResult,
+  openManualFields
+} = require('./helpers/search-results')
 const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
@@ -11,6 +17,9 @@ const {
 } = require('../../app/lib/converted-heroku/heroku-only-data')
 
 const realData = require('../../app/lib/converted-heroku/real-data')
+const {
+  searchOptions
+} = require('../../app/lib/heroku-first-notification/address-search')
 const {
   liveCommodities
 } = require('../../app/lib/heroku-first-notification/commodities')
@@ -117,9 +126,12 @@ test.describe('the origin of the import page', () => {
   })
 })
 
+const speciesIdOf = (commodityId) =>
+  liveCommodities().find(({ id }) => id === commodityId).species[0].id
+
 const CATTLE_SPECIES_ID = 'cattle-bos-taurus'
-const BEES_SPECIES_ID = liveCommodities().find(({ id }) => id === 'bees')
-  .species[0].id
+const cattle = { search: 'cattle', speciesId: CATTLE_SPECIES_ID }
+const BEES_SPECIES_ID = speciesIdOf('bees')
 
 async function reachWhatAreYouImporting(page) {
   const {
@@ -136,16 +148,19 @@ async function reachWhatAreYouImporting(page) {
 }
 
 async function chooseCommodity(page, { search, speciesId }) {
-  await page.locator('#commodity-search').fill(search)
-  await page.locator(`#commodity-species-${speciesId}`).check()
+  const commoditySearch = page.locator('#commodity-search')
+  await expect(commoditySearch).toBeEnabled()
+  await commoditySearch.fill(search)
+  const species = page.locator(`#commodity-species-${speciesId}`)
+  await species.check()
+  await expect(species).toBeChecked()
   await page
     .getByRole('button', { name: textOf('what-are-you-importing').continue })
     .click()
   await copy.expectHeading(page, 'reason-for-import')
 }
 
-const chooseCattle = (page) =>
-  chooseCommodity(page, { search: 'cattle', speciesId: CATTLE_SPECIES_ID })
+const chooseCattle = (page) => chooseCommodity(page, cattle)
 
 async function reachConsignmentDetails(page, commodity) {
   await reachWhatAreYouImporting(page)
@@ -158,17 +173,22 @@ async function reachConsignmentDetails(page, commodity) {
 
 async function continueFromConsignmentDetails(page, numberOfAnimals) {
   const consignment = textOf('consignment-details')
-  await page.waitForLoadState('networkidle')
-  await page.locator('input[name^="numberOfAnimals"]').fill(numberOfAnimals)
+  const numberField = page.locator('input[name^="numberOfAnimals"]')
+  await expect(numberField).toBeEnabled()
+  await numberField.fill(numberOfAnimals)
   await page.getByRole('button', { name: consignment.continue }).click()
 }
 
 async function saveAnimal(page, { button, earTag, passport, savedCount }) {
   const identification = textOf('animal-identification-details')
-  await page.waitForLoadState('networkidle')
-  await page
-    .getByLabel(identification.identifierFields['ear-tag'], { exact: true })
-    .fill(earTag)
+  const earTagField = page.getByLabel(
+    identification.identifierFields['ear-tag'],
+    {
+      exact: true
+    }
+  )
+  await expect(earTagField).toBeEnabled()
+  await earTagField.fill(earTag)
   await page
     .getByLabel(identification.identifierFields.passport, { exact: true })
     .fill(passport)
@@ -200,7 +220,6 @@ test.describe('the flow from the origin of the import through the converted page
     await chooseCattle(page)
 
     await copy.expectHeading(page, 'reason-for-import')
-    await page.waitForLoadState('load')
     await page.getByRole('radio', { name: reason.reasons[0].text }).check()
     const purpose = reason.internalMarket.purposes[2]
     await page.getByRole('radio', { name: purpose.text }).check()
@@ -253,16 +272,20 @@ test.describe('the flow from the origin of the import through the converted page
     await page.getByRole('button', { name: additional.continue }).click()
 
     await copy.expectHeading(page, 'arrival-details')
-    await page.waitForLoadState('load')
-    await page.locator('#port-of-entry').fill(port.name)
-    await page.getByRole('button', { name: portLabel, exact: true }).click()
+    await chooseSearchResult(page, {
+      input: page.locator('#port-of-entry'),
+      text: port.name,
+      resultName: portLabel
+    })
     await page.getByLabel(arrival.meansOfTransport.label).selectOption('Road')
     await page.getByRole('button', { name: arrival.continue }).click()
 
     await copy.expectHeading(page, 'transit-countries')
-    await page.waitForLoadState('load')
-    await page.locator('#transit-country-search').fill('Belgium')
-    await page.getByRole('button', { name: 'Belgium', exact: true }).click()
+    await chooseSearchResult(page, {
+      input: page.locator('#transit-country-search'),
+      text: 'Belgium',
+      resultName: 'Belgium'
+    })
     await expect(page.locator('[data-transit-country="Belgium"]')).toBeVisible()
     await page.getByRole('button', { name: transit.continue }).click()
 
@@ -278,7 +301,6 @@ test.describe('the flow from the origin of the import through the converted page
     await page.getByRole('button', { name: transporter.continue }).click()
 
     await copy.expectHeading(page, 'upload-documents')
-    await page.waitForLoadState('load')
     await page
       .getByLabel(documents.documentReference.label)
       .fill(DOCUMENT_REFERENCE)
@@ -286,10 +308,13 @@ test.describe('the flow from the origin of the import through the converted page
       .getByLabel(documents.documentTypes.label)
       .selectOption({ label: documents.documentTypes.options[0].text })
     await page.getByLabel(documents.dateOfIssue.label).fill('1/3/2026')
-    await page.getByLabel(documents.attachment.label).setInputFiles({
-      name: 'certificate.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from('certificate')
+    await attachFile(page, {
+      input: page.getByLabel(documents.attachment.label),
+      file: {
+        name: 'certificate.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('certificate')
+      }
     })
     await page
       .getByRole('button', { name: documents.saveAndAddAnother })
@@ -560,8 +585,10 @@ test.describe('the dashboard', () => {
   const dashboard = textOf('dashboard')
   const dashboardPath = copy.pageOf('dashboard').path
   const exampleReferences = readHerokuOnlyData('dashboard-notifications')
-    .notifications.filter(({ reviewVariant }) =>
-      ['submitted', 'action-required'].includes(reviewVariant)
+    .notifications.filter(
+      ({ reviewVariant, categoryLabel }) =>
+        categoryLabel === 'Live animals' &&
+        ['submitted', 'action-required'].includes(reviewVariant)
     )
     .map(({ reference }) => reference)
   const dashboardLinkText = copy.journey.header.menu.links[0].text
@@ -670,5 +697,461 @@ test.describe('a page opened for the first time', () => {
         name: textOf('what-are-you-importing').errorSummaryTitle
       })
     ).toHaveCount(0)
+  })
+})
+
+test.describe('choosing an address on the picker', () => {
+  test('the place of origin picker narrows to the searched address and stores the chosen one on the roles and addresses page', async ({
+    page
+  }) => {
+    const [party] = realData
+      .parties()
+      .filter(({ types }) => types.includes('place-of-origin'))
+    await reachConsignmentDetails(page, cattle)
+    await page.goto(
+      `${copy.base}/consignment-address-select?section=place-of-origin`
+    )
+
+    await page
+      .getByRole('searchbox', {
+        name: textOf('consignment-address-select').searchLabel
+      })
+      .fill(party.name)
+
+    const rows = page.locator('[data-row-filter-row]:not([hidden])')
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).toContainText(party.name)
+    await rows.first().getByRole('radio').check()
+    await page
+      .getByRole('button', {
+        name: textOf('consignment-address-select').continue
+      })
+      .click()
+
+    await copy.expectHeading(page, 'roles-and-addresses')
+    await expect(page.getByText(party.name, { exact: true })).toBeVisible()
+  })
+})
+
+const SEARCHED_ADDRESS_ID = 'acorn-farm-kirkby'
+
+async function chooseSearchedAddress(page) {
+  const lookupWords = textOf('address-book-lookup')
+  const option = searchOptions().find(({ id }) => id === SEARCHED_ADDRESS_ID)
+  await chooseSearchResult(page, {
+    input: page.getByRole('searchbox', { name: lookupWords.search.label }),
+    text: option.manual.nameOrOrganisation,
+    resultName: option.label
+  })
+  return option.manual
+}
+
+test.describe('adding an address from the picker', () => {
+  test('a searched address fills the manual fields, and saving returns to the picker with the added banner and the address chosen', async ({
+    page
+  }) => {
+    const lookupWords = textOf('address-book-lookup')
+    const pickerWords = textOf('consignment-address-select')
+    await reachConsignmentDetails(page, cattle)
+    await page.goto(
+      `${copy.base}/consignment-address-select?section=place-of-origin`
+    )
+
+    await page.getByRole('button', { name: pickerWords.addAddress }).click()
+
+    await copy.expectHeading(page, 'address-book-lookup')
+    const manual = await chooseSearchedAddress(page)
+    await expect(
+      page.getByLabel(lookupWords.manualFields.addressLine1)
+    ).toHaveValue(manual.addressLine1)
+    await expect(
+      page.getByLabel(lookupWords.manualFields.townOrCity)
+    ).toHaveValue(manual.townOrCity)
+    await expect(
+      page.getByLabel(lookupWords.manualFields.postcode)
+    ).toHaveValue(manual.postcode)
+    await page.getByRole('button', { name: lookupWords.save.add }).click()
+
+    await expect(
+      page.getByText(
+        pickerWords.addedBanner.replace('{name}', manual.nameOrOrganisation)
+      )
+    ).toBeVisible()
+    await expect(
+      page.getByRole('radio', { name: new RegExp(manual.nameOrOrganisation) })
+    ).toBeChecked()
+  })
+})
+
+test.describe('adding a contact address', () => {
+  test('the manual fields opened with their toggle and saved return to the contact address with the added banner and the address chosen', async ({
+    page
+  }) => {
+    const lookupWords = textOf('address-book-lookup')
+    const contactWords = textOf('contact-address-for-consignment')
+    await reachConsignmentDetails(page, cattle)
+    await page.goto(`${copy.base}/contact-address-for-consignment`)
+
+    await page
+      .getByRole('link', { name: contactWords.addBranchAddress })
+      .click()
+
+    await copy.expectHeading(page, 'address-book-lookup')
+    const fields = lookupWords.manualFields
+    await openManualFields(page, {
+      toggleName: lookupWords.search.manualToggle,
+      field: page.getByLabel(fields.nameOrOrganisation)
+    })
+    await page.getByLabel(fields.nameOrOrganisation).fill('Branch Farm')
+    await page.getByLabel(fields.addressLine1).fill('3 Mill Lane')
+    await page.getByLabel(fields.townOrCity).fill('York')
+    await page.getByLabel(fields.postcode).fill('YO1 1AA')
+    await page.getByLabel(fields.email, { exact: true }).fill('b@example.com')
+    await page.getByLabel(fields.phone).fill('01904 000000')
+    await page.getByRole('button', { name: lookupWords.save.add }).click()
+
+    await copy.expectHeading(page, 'contact-address-for-consignment')
+    await expect(
+      page.getByText(contactWords.addedBanner.replace('{name}', 'Branch Farm'))
+    ).toBeVisible()
+    await expect(page.getByRole('radio', { name: /Branch Farm/ })).toBeChecked()
+  })
+})
+
+test.describe('the CPH number page', () => {
+  test('digits typed into the first part fill the three parts, and the saved number shows on the roles and addresses page', async ({
+    page
+  }) => {
+    const words = textOf('cph-number')
+    await reachConsignmentDetails(page, cattle)
+    await page.goto(`${copy.base}/cph-number`)
+
+    await page
+      .getByLabel(words.county, { exact: true })
+      .pressSequentially('123456789')
+
+    await expect(page.getByLabel(words.county, { exact: true })).toHaveValue(
+      '12'
+    )
+    await expect(page.getByLabel(words.parish, { exact: true })).toHaveValue(
+      '345'
+    )
+    await expect(page.getByLabel(words.holding, { exact: true })).toHaveValue(
+      '6789'
+    )
+    await page.getByRole('button', { name: words.continue }).click()
+
+    await copy.expectHeading(page, 'roles-and-addresses')
+    await expect(page.getByText('12/345/6789', { exact: true })).toBeVisible()
+  })
+})
+
+test.describe('the transporter page search', () => {
+  test('typing a transporter name leaves that transporter as the only row shown', async ({
+    page
+  }) => {
+    const [listedTransporter] = realData.transporters()
+    await reachConsignmentDetails(page, cattle)
+    await page.goto(`${copy.base}/transporter`)
+
+    await page
+      .getByRole('searchbox', { name: textOf('transporter').search.label })
+      .fill(listedTransporter.name)
+
+    const rows = page.locator('[data-row-filter-row]:not([hidden])')
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).toContainText(listedTransporter.name)
+  })
+})
+
+const dog = { search: 'dog', speciesId: speciesIdOf('dog') }
+
+test.describe('the permanent address page', () => {
+  test('choosing a new address opens the new address fields and hides its hint', async ({
+    page
+  }) => {
+    const words = textOf('permanent-address-animals')
+    await reachConsignmentDetails(page, dog)
+    await continueFromConsignmentDetails(page, '1')
+    await page.goto(`${copy.base}/permanent-address-animals`)
+
+    await expect(page.getByText(words.newAddressHint)).toBeVisible()
+    await page.getByRole('radio', { name: words.newAddress }).check()
+
+    await expect(page.getByLabel(words.fields.name)).toBeVisible()
+    await expect(page.getByText(words.newAddressHint)).toBeHidden()
+  })
+
+  test('choosing the same as the place of destination with no destination chosen is refused with the no-destination error', async ({
+    page
+  }) => {
+    const words = textOf('permanent-address-animals')
+    await reachConsignmentDetails(page, dog)
+    await continueFromConsignmentDetails(page, '1')
+    await page.goto(`${copy.base}/permanent-address-animals`)
+
+    await page.getByRole('radio', { name: words.sameAsDestination }).check()
+    await page.getByRole('button', { name: words.continue }).click()
+
+    await expect(
+      page.getByText(words.errors.noDestination).first()
+    ).toBeVisible()
+  })
+
+  test('the same as the place of destination, with a destination chosen on the picker, shows the destination in the permanent address section', async ({
+    page
+  }) => {
+    const words = textOf('permanent-address-animals')
+    const [destination] = realData
+      .parties()
+      .filter(({ types }) => types.includes('place-of-destination'))
+    await reachConsignmentDetails(page, dog)
+    await continueFromConsignmentDetails(page, '1')
+    await page.goto(
+      `${copy.base}/consignment-address-select?section=place-of-destination`
+    )
+    await page
+      .getByRole('searchbox', {
+        name: textOf('consignment-address-select').searchLabel
+      })
+      .fill(destination.name)
+    await page
+      .locator('[data-row-filter-row]:not([hidden])')
+      .first()
+      .getByRole('radio')
+      .check()
+    await page
+      .getByRole('button', {
+        name: textOf('consignment-address-select').continue
+      })
+      .click()
+    await copy.expectHeading(page, 'roles-and-addresses')
+
+    await page.goto(`${copy.base}/permanent-address-animals`)
+    await page.getByRole('radio', { name: words.sameAsDestination }).check()
+    await page.getByRole('button', { name: words.continue }).click()
+
+    await copy.expectHeading(page, 'roles-and-addresses')
+    await expect(
+      page
+        .locator('.app-roles-and-addresses-page__section')
+        .last()
+        .getByText(destination.name, { exact: true })
+    ).toBeVisible()
+  })
+})
+
+async function startAddingTransporter(page, optionValue) {
+  const typeWords = textOf('transporter-add')
+  const option = typeWords.options.find(({ value }) => value === optionValue)
+  await reachConsignmentDetails(page, cattle)
+  await page.goto(`${copy.base}/transporter`)
+  await page
+    .getByRole('button', { name: textOf('transporter').addTransporter })
+    .click()
+
+  await copy.expectHeading(page, 'transporter-add')
+  await page.getByRole('radio', { name: option.text }).check()
+  await page.getByRole('button', { name: typeWords.continue }).click()
+}
+
+test.describe('adding a transporter', () => {
+  test('Commercial then the commercial form saved lands on the transporter page with the success banner and the new transporter chosen', async ({
+    page
+  }) => {
+    const commercialWords = textOf('transporter-add-commercial')
+    const { fields } = commercialWords
+    await startAddingTransporter(page, 'commercial')
+
+    await copy.expectHeading(page, 'transporter-add-commercial')
+    await page.getByLabel(fields.authorisationNumber).fill('NI-AUTH-001')
+    await fillTransporterAddress(page, fields, {
+      nameOrOrganisation: 'Kent Haulage',
+      addressLine1: '4 Dock Road',
+      townOrCity: 'Belfast',
+      postcode: 'BT1 1AA',
+      email: 'k@example.com',
+      phone: '02890 000000'
+    })
+    await page.getByRole('button', { name: commercialWords.continue }).click()
+
+    await copy.expectHeading(page, 'transporter')
+    await expect(
+      page.getByText(
+        textOf('transporter').addedBanner.replace('{name}', 'Kent haulage')
+      )
+    ).toBeVisible()
+    await expect(
+      page.getByRole('radio', { name: /Kent Haulage/ })
+    ).toBeChecked()
+  })
+
+  test('a private transporter added from the transporter page is listed and chosen, with the added banner', async ({
+    page
+  }) => {
+    const privateWords = textOf('transporter-add-private')
+    await startAddingTransporter(page, 'private')
+
+    await copy.expectHeading(page, 'transporter-add-private')
+    await fillTransporterAddress(page, privateWords.fields, {
+      nameOrOrganisation: 'Jo Haulier',
+      addressLine1: '2 Mill Lane',
+      townOrCity: 'York',
+      postcode: 'YO1 1AA',
+      email: 'jo@example.com',
+      phone: '01904 000000'
+    })
+    await page.getByRole('button', { name: privateWords.continue }).click()
+
+    await copy.expectHeading(page, 'transporter')
+    await expect(
+      page.getByText(
+        textOf('transporter').addedBanner.replace('{name}', 'Jo haulier')
+      )
+    ).toBeVisible()
+    await expect(page.getByRole('radio', { name: /Jo Haulier/ })).toBeChecked()
+  })
+
+  test('opening the commercial page with private chosen lands on the type page', async ({
+    page
+  }) => {
+    const typeWords = textOf('transporter-add')
+    await reachConsignmentDetails(page, cattle)
+    await page.goto(`${copy.base}/transporter-add`)
+    await page.getByRole('radio', { name: typeWords.options[0].text }).check()
+    await page.getByRole('button', { name: typeWords.continue }).click()
+
+    await page.goto(`${copy.base}/transporter-add-commercial`)
+
+    await copy.expectHeading(page, 'transporter-add')
+  })
+})
+
+test.describe('the reason for import reveal', () => {
+  test('choosing a reason with a follow-up opens it and hides that reason hint', async ({
+    page
+  }) => {
+    await reachWhatAreYouImporting(page)
+    await chooseCommodity(page, cattle)
+    const reasons = page.locator(
+      '.govuk-radios__item:has(.govuk-radios__hint) input[name="importReason"][aria-controls]'
+    )
+    const reason = reasons.first()
+
+    await reason.check()
+
+    const conditional = page.locator(
+      `#${await reason.getAttribute('aria-controls')}`
+    )
+    await expect(conditional).not.toHaveClass(
+      /govuk-radios__conditional--hidden/
+    )
+    await expect(
+      reason.locator('xpath=../*[contains(@class, "govuk-radios__hint")]')
+    ).toBeHidden()
+  })
+})
+
+test.describe('the address book header link', () => {
+  test('the header link opens the address book', async ({ page }) => {
+    await reachWhatAreYouImporting(page)
+
+    await page
+      .getByRole('link', { name: copy.journey.header.menu.links[1].text })
+      .click()
+
+    await copy.expectHeading(page, 'address-book')
+  })
+})
+
+test.describe('the address book', () => {
+  const ENTRY_NAME = 'Tech Imports Ltd'
+  const SHOWN_ENTRY_NAME = 'Tech imports ltd'
+  const ENTRY_TYPE = 'place-of-destination'
+  const words = textOf('address-book')
+
+  const entryRow = (page) =>
+    page.locator('.app-address-book-table__row', { hasText: ENTRY_NAME })
+
+  async function viewEntry(page) {
+    await entryRow(page).getByRole('link', { name: words.table.view }).click()
+    await expect(
+      page.getByRole('heading', { name: ENTRY_NAME, exact: true })
+    ).toBeVisible()
+  }
+
+  test.beforeEach(async ({ page }) => {
+    await reachWhatAreYouImporting(page)
+    await page.goto(`${copy.base}/address-book`)
+    await copy.expectHeading(page, 'address-book')
+  })
+
+  test('the type filter narrows the list to the entries of that type', async ({
+    page
+  }) => {
+    const typeSelect = page.getByLabel(words.typeLabel, { exact: true })
+    await expect(async () => {
+      await typeSelect.selectOption(ENTRY_TYPE)
+      await expect(page).toHaveURL(new RegExp(`type=${ENTRY_TYPE}`), {
+        timeout: 1000
+      })
+    }).toPass()
+
+    const typeCells = page.locator(
+      '.app-address-book-table__row td:nth-child(2)'
+    )
+    await expect(typeCells.first()).toBeVisible()
+    for (const cell of await typeCells.all()) {
+      await expect(cell).toContainText(words.addressTypeLabels[ENTRY_TYPE])
+    }
+  })
+
+  test('an entry can be viewed with its name and address', async ({ page }) => {
+    await viewEntry(page)
+
+    await expect(
+      page.locator('.app-address-book-view-page__summary-list')
+    ).toContainText('18 Dockside Road')
+  })
+
+  test('an entry changed to another town shows that town on its view, with the updated banner', async ({
+    page
+  }) => {
+    const viewWords = textOf('address-book-view')
+    const lookupWords = textOf('address-book-lookup')
+    await viewEntry(page)
+
+    await page.getByRole('button', { name: viewWords.edit }).click()
+    await page
+      .getByLabel(lookupWords.manualFields.townOrCity, { exact: true })
+      .fill('Testville')
+    await page.getByRole('button', { name: lookupWords.save.change }).click()
+
+    await copy.expectHeading(page, 'address-book')
+    await expect(
+      page.getByText(words.banner.updated.replace('{name}', SHOWN_ENTRY_NAME))
+    ).toBeVisible()
+    await viewEntry(page)
+    await expect(
+      page.locator('.app-address-book-view-page__summary-list')
+    ).toContainText('Testville')
+  })
+
+  test('an entry deleted is gone from the list, with the deleted banner', async ({
+    page
+  }) => {
+    const viewWords = textOf('address-book-view')
+    await viewEntry(page)
+
+    await page.getByRole('button', { name: viewWords.delete }).click()
+    await page
+      .getByRole('button', { name: textOf('delete-address').confirm })
+      .click()
+
+    await copy.expectHeading(page, 'address-book')
+    await expect(
+      page.getByText(words.banner.deleted.replace('{name}', SHOWN_ENTRY_NAME))
+    ).toBeVisible()
+    await expect(entryRow(page)).toHaveCount(0)
   })
 })

@@ -705,7 +705,7 @@ Other page keys:
 - `clears`: a list of keys, or `$session`
 - `handler: custom`: marks a page that has hooks
 - `template`: a hand-written view for `type: custom`
-- `links`: the pages a hand-written template links to, each a page id or `{ goto, text }`; they draw arrows on the flow diagram and the screen wall, and the template makes the links itself
+- `links`: the pages a hand-written template links to, each a page id, a path that starts with `/`, or `{ goto, text }`; they draw arrows on the flow diagram and the screen wall, and the template makes the links itself
 - `endsWalkthrough: true`: the walkthrough's standard story ends on this page; [docs/walkthroughs.md](../docs/walkthroughs.md) says when to set it
 - `feedbackUrl`: the survey the phase banner links to (also a journey key)
 - `layout`: see "Settings by page type"

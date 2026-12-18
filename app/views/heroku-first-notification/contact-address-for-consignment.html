@@ -1,6 +1,7 @@
 {% extends "journey-engine/_page.html" %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 
 {% block pageBody %}
@@ -8,6 +9,14 @@
 <div class="app-contact-address-page">
   {% include "heroku-first-notification/_notification-status.html" %}
   {% include "heroku-first-notification/_error-summary.html" %}
+
+  {% if addedMessage %}
+    {{ govukNotificationBanner({
+      type: "success",
+      titleText: words.addedBannerTitle,
+      text: addedMessage
+    }) }}
+  {% endif %}
 
   <div class="app-contact-address-page__header">
     <h1 class="app-contact-address-page__heading">{{ content.heading }}</h1>

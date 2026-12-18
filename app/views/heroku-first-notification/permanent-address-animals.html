@@ -1,0 +1,94 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-permanent-address-animals-page">
+  {% include "heroku-first-notification/_notification-status.html" %}
+  {% include "heroku-first-notification/_error-summary.html" %}
+
+  <div class="app-permanent-address-animals-page__header">
+    <p class="app-permanent-address-animals-page__caption">{{ words.caption }}</p>
+    <h1 class="app-permanent-address-animals-page__heading">{{ content.heading }}</h1>
+  </div>
+
+  {{ govukWarningText({
+    text: words.warning,
+    classes: "app-permanent-address-animals-page__warning"
+  }) }}
+
+  <div class="app-permanent-address-animals-page__guidance">
+    <p class="app-permanent-address-animals-page__guidance-text">{{ words.guidance }}</p>
+    <ul class="govuk-list govuk-list--bullet app-permanent-address-animals-page__guidance-list">
+      {% for item in words.guidanceList %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <form method="post" action="{{ page.path }}" novalidate class="app-permanent-address-animals-form" data-module="app-radio-reveal">
+    <h2 class="app-permanent-address-animals-page__question">{{ words.question }}</h2>
+
+    {% if animals.length %}
+      {% for animal in animals %}
+        <section class="app-permanent-address-animal-card" aria-labelledby="permanent-address-animal-{{ loop.index }}">
+          <h3 class="app-permanent-address-animal-card__heading" id="permanent-address-animal-{{ loop.index }}">{{ animal.heading }}</h3>
+
+          {% if animal.identifiers.length %}
+            <div class="govuk-inset-text app-permanent-address-animal-card__identifiers">
+              <p class="app-permanent-address-animal-card__identifiers-text">
+                {% for identifier in animal.identifiers %}
+                  <strong>{{ identifier.label }}:</strong> {{ identifier.value }}{% if not loop.last %}  {% endif %}
+                {% endfor %}
+              </p>
+            </div>
+          {% endif %}
+
+          {% set animalKey = animal.key %}
+          {% set values = animal.details %}
+          {% set text = words.fields %}
+          {% set newAddressFieldsHtml %}
+            {% include "includes/converted-heroku/permanent-address-new-address-fields.html" %}
+          {% endset %}
+
+          {{ govukRadios({
+            idPrefix: "permanent-address-choice-" + animal.key,
+            name: "permanentAddressChoice[" + animal.key + "]",
+            fieldset: { legend: { text: words.selectAddress, classes: "app-permanent-address-animal-card__legend" } },
+            errorMessage: animal.choiceError,
+            classes: "app-permanent-address-animal-card__radios",
+            items: [
+              {
+                value: "same-as-pod",
+                text: words.sameAsDestination,
+                hint: { text: destinationLine } if destinationLine,
+                checked: animal.choice == "same-as-pod"
+              },
+              {
+                value: "new-address",
+                text: words.newAddress,
+                hint: { text: words.newAddressHint },
+                checked: animal.choice == "new-address",
+                conditional: { html: newAddressFieldsHtml }
+              }
+            ]
+          }) }}
+        </section>
+      {% endfor %}
+    {% else %}
+      <p class="app-permanent-address-animals-page__empty-message">
+        {{ words.noAnimals.before }} <a class="govuk-link" href="{{ consignmentDetailsAddress }}">{{ words.noAnimals.link }}</a> {{ words.noAnimals.after }}
+      </p>
+    {% endif %}
+
+    {% include "heroku-first-notification/_form-actions.html" %}
+  </form>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/radio-reveal.js"></script>
+{% endblock %}

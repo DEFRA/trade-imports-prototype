@@ -79,7 +79,7 @@ const DATA_MAP = [
     from: 'app/data/address-book-lookup-addresses.js',
     source: THROUGH,
     reads:
-      "The newest snapshot's parties through consignment addresses, among Heroku's generated search addresses, Northern Ireland addresses and extra seed addresses"
+      "The newest snapshot's parties through consignment addresses, among Heroku's generated, Northern Ireland and extra seed addresses"
   },
   {
     subject: 'Places of origin',
@@ -101,6 +101,11 @@ const DATA_MAP = [
     subject: 'Branch addresses',
     source: HEROKU,
     why: "The live animals address book holds no branch role. Converted journeys read the prototype's own committed copy in app/data/converted-heroku/"
+  },
+  {
+    subject: 'Address search addresses and placeholder phone prefixes',
+    source: HEROKU,
+    why: "The real frontends have no address search. Converted journeys read the snapshot parties and contact addresses alongside Heroku's own extra and generated search addresses, and the placeholder phone prefix of each country, from the prototype's own committed copy in app/data/converted-heroku/address-search-addresses.json"
   },
   {
     subject: 'Transporter contact details in the transporter redesign',

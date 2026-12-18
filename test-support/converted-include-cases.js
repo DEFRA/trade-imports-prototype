@@ -186,6 +186,17 @@ const includeCases = [
   includeCase({
     name: 'address book manual address fields',
     include: 'address-book-manual-address-fields',
+    asHerokuMarkup: (html) =>
+      html
+        .replace(/\s+data-manual-field="[A-Za-z0-9]+"/g, '')
+        .replace(
+          /address-book-manual-name-or-organisation/g,
+          'address-book-manual-name'
+        )
+        .replace(
+          /addressBookManualNameOrOrganisation/g,
+          'addressBookManualName'
+        ),
     ...bothContexts({
       shared: {
         manualAddress: {

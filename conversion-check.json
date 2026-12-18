@@ -213,7 +213,9 @@
           "convertedStart": "/heroku-first-notification/start",
           "liftedEnd": "/consignment-details",
           "convertedEnd": "/heroku-first-notification/consignment-details",
-          "answers": { "commoditySearch": "Bos taurus" }
+          "answers": {
+            "commoditySearch": "Bos taurus"
+          }
         },
         {
           "name": "From the reason for import to the consignment details",
@@ -245,7 +247,11 @@
           "answers": {
             "documentReference": "DOC-001",
             "documentType": "veterinary-health-certificate",
-            "dateOfIssue": { "day": 1, "month": 3, "year": 2026 },
+            "dateOfIssue": {
+              "day": 1,
+              "month": 3,
+              "year": 2026
+            },
             "contactAddressId": "aberdeen-livestock-union-street"
           }
         },
@@ -274,6 +280,92 @@
           "liftedEnd": "/live-animals",
           "convertedEnd": "/heroku-first-notification/dashboard",
           "answers": {}
+        },
+        {
+          "name": "The address book",
+          "liftedStart": "/address-book",
+          "convertedStart": "/heroku-first-notification/address-book",
+          "liftedEnd": "/address-book",
+          "convertedEnd": "/heroku-first-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The add address type page",
+          "liftedStart": "/address-book/add",
+          "convertedStart": "/heroku-first-notification/address-book-add",
+          "liftedEnd": "/address-book/add",
+          "convertedEnd": "/heroku-first-notification/address-book-add",
+          "answers": {}
+        },
+        {
+          "name": "Viewing one address",
+          "liftedStart": "/address-book/astra-rosales-0",
+          "convertedStart": "/heroku-first-notification/address-book-view?addressId=astra-rosales",
+          "liftedEnd": "/address-book/astra-rosales-0",
+          "convertedEnd": "/heroku-first-notification/address-book-view",
+          "answers": {}
+        },
+        {
+          "name": "Changing one address",
+          "liftedStart": "/address-book/astra-rosales-0/edit",
+          "convertedStart": "/heroku-first-notification/address-book-lookup?addressId=astra-rosales",
+          "liftedEnd": "/address-book/astra-rosales-0/edit",
+          "convertedEnd": "/heroku-first-notification/address-book-lookup",
+          "answers": {}
+        },
+        {
+          "name": "Deleting one address",
+          "liftedStart": "/address-book/astra-rosales-0/delete",
+          "convertedStart": "/heroku-first-notification/delete-address?addressId=astra-rosales",
+          "liftedEnd": "/address-book",
+          "convertedEnd": "/heroku-first-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of origin to the roles and addresses",
+          "liftedStart": "/place-of-origin",
+          "convertedStart": "/heroku-first-notification/consignment-address-select?section=place-of-origin",
+          "liftedEnd": "/roles-and-addresses",
+          "convertedEnd": "/heroku-first-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From the CPH number to the roles and addresses",
+          "liftedStart": "/cph-number",
+          "convertedStart": "/heroku-first-notification/cph-number",
+          "liftedEnd": "/roles-and-addresses",
+          "convertedEnd": "/heroku-first-notification/roles-and-addresses",
+          "answers": {
+            "cphNumber": "12/345/6789"
+          }
+        },
+        {
+          "name": "From adding a private transporter to the transporter",
+          "liftedStart": "/transporter/add",
+          "convertedStart": "/heroku-first-notification/transporter-add",
+          "liftedEnd": "/transporter",
+          "convertedEnd": "/heroku-first-notification/transporter",
+          "answers": {
+            "transporterType": "private",
+            "transporterPrivateName": "Jo Carter",
+            "transporterPrivateAddressLine1": "1 High Street",
+            "transporterPrivateTownOrCity": "Leeds",
+            "transporterPrivatePostcode": "LS1 1AA",
+            "transporterPrivateCountry": "United Kingdom",
+            "transporterPrivateEmail": "jo@example.com",
+            "transporterPrivatePhone": "01132 000000"
+          }
+        },
+        {
+          "name": "From adding a commercial transporter to the transporter",
+          "liftedStart": "/transporter/add",
+          "convertedStart": "/heroku-first-notification/transporter-add",
+          "liftedEnd": "/transporter",
+          "convertedEnd": "/heroku-first-notification/transporter",
+          "answers": {
+            "transporterType": "commercial",
+            "transporterCommercialAuthorisationNumber": "TRA-1234"
+          }
         }
       ]
     },

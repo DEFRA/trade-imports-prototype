@@ -1,16 +1,27 @@
+const { addressOfPage } = require('./journey-pages')
 const { trimmed } = require('./posted-values')
 const { overviewAddressOf, returnToOverview } = require('./save-and-return')
+const { filled } = require('./filled-text')
+const { sentenceCasedName, takeBannerName } = require('./success-banner')
 const { chooseTransporter, listedTransporters } = require('./transporters')
-
-const addTransporterAddressOf = ({ page }) =>
-  page.links.find(({ text }) => text === page.content.text.addTransporter).goto
 
 const transporterPage = {
   get(ctx, model) {
+    const addedName = takeBannerName(ctx.data, 'transporterSuccessMessage')
     Object.assign(model, {
       overviewAddress: overviewAddressOf(ctx),
-      addTransporterHref: addTransporterAddressOf(ctx),
-      transporters: listedTransporters(ctx.data, ctx.page.path),
+      addTransporterHref: addressOfPage(ctx.journey, 'transporter-add'),
+      addedMessage: addedName
+        ? filled(ctx.page.content.text.addedBanner, {
+            name: sentenceCasedName(addedName)
+          })
+        : '',
+      transporters: listedTransporters(ctx.data, (transporterId) =>
+        addressOfPage(ctx.journey, 'address-book-view', {
+          addressId: transporterId,
+          return: ctx.page.path
+        })
+      ),
       selectedTransporterId: ctx.data.transporterId ?? ''
     })
   },

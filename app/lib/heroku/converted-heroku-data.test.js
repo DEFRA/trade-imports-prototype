@@ -8,6 +8,7 @@ const {
 } = require('../converted-heroku/heroku-only-data')
 
 const { liveCommodities } = require('../heroku-first-notification/commodities')
+const { searchOptions } = require('../heroku-first-notification/address-search')
 
 const liftedData = (name) => require(`./lifted/data/${name}`)
 
@@ -157,6 +158,35 @@ describe('the committed Heroku-only data against the lifted data modules it was 
         })
       )
     )
+  })
+
+  it('lists the address search options the lifted address search lists, with the same labels and manual fields', () => {
+    const optionOf = ({ id, label, manual }) => ({ id, label, manual })
+
+    expect(searchOptions()).toEqual(
+      liftedData('address-book-lookup-addresses').addresses.map(optionOf)
+    )
+  })
+
+  it('holds the placeholder phone prefix the lifted address search gives each country it lists', () => {
+    const { buildManualFieldsFromAddress } = liftedData(
+      'address-book-lookup-addresses'
+    )
+    const { countries, phonePrefixes } = readHerokuOnlyData(
+      'address-search-addresses'
+    )
+
+    expect(
+      Object.fromEntries(
+        countries.map((country) => [
+          country,
+          buildManualFieldsFromAddress(
+            { name: 'x', addressLines: [], country },
+            0
+          ).phone.split(' ')[0]
+        ])
+      )
+    ).toEqual(phonePrefixes)
   })
 
   it.each([

@@ -16,12 +16,21 @@ afterEach(removeAll)
 describe('the converted Heroku includes against the Heroku partials they were taken from', () => {
   it.each(includeCases.map((testCase) => [testCase.name, testCase]))(
     'render the same markup as the partial for %s',
-    (_, { template, herokuTemplate, context, herokuContext }) => {
+    (
+      _,
+      {
+        template,
+        herokuTemplate,
+        context,
+        herokuContext,
+        asHerokuMarkup = (html) => html
+      }
+    ) => {
       const environment = viewEngine({ layoutDir: tempDir('layout') })
 
-      expect(markupOf(environment.renderString(template, context))).toBe(
-        markupOf(environment.renderString(herokuTemplate, herokuContext))
-      )
+      expect(
+        markupOf(asHerokuMarkup(environment.renderString(template, context)))
+      ).toBe(markupOf(environment.renderString(herokuTemplate, herokuContext)))
     }
   )
 })

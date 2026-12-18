@@ -1,24 +1,19 @@
+const { filled } = require('./filled-text')
+const { addressOfPage } = require('./journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
 const { listedAnswer } = require('./posted-values')
+const { takeBannerName } = require('./success-banner')
 const {
   chooseContactAddress,
   contactAddressItems,
   listedContactAddresses
 } = require('./contact-addresses')
 
-const addAddressLinkHrefOf = ({ page }) => {
-  const { addBranchAddress: text } = page.content.text
-  const link = page.links.find((candidate) => candidate.text === text)
-  if (!link) {
-    throw new Error(`Page ${page.id} has no link with the text ${text}`)
-  }
-  return link.goto
-}
-
 const contactAddressForConsignmentPage = {
   getOnError: true,
 
   get(ctx, model) {
+    const addedName = takeBannerName(ctx.data, 'contactAddressSuccessMessage')
     Object.assign(model, {
       errors: model.errors ?? {},
       errorList: errorListOf(model.errors),
@@ -26,7 +21,12 @@ const contactAddressForConsignmentPage = {
         ctx.data,
         model.values?.contactAddressId ?? ctx.data.contactAddressId
       ),
-      addAddressHref: `${addAddressLinkHrefOf(ctx)}?from=contact-address`
+      addAddressHref: addressOfPage(ctx.journey, 'address-book-lookup', {
+        from: 'contact-address'
+      }),
+      addedMessage: addedName
+        ? filled(ctx.page.content.text.addedBanner, { name: addedName })
+        : ''
     })
   },
 

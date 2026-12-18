@@ -1,0 +1,132 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-consignment-address-select-page">
+    {% include "heroku-first-notification/_notification-status.html" %}
+
+    {% if addedMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: words.addedBannerTitle,
+        text: addedMessage
+      }) }}
+    {% endif %}
+
+    <div class="app-consignment-address-select-page__title">
+      <p class="app-consignment-address-select-page__caption">{{ words.caption }}</p>
+      <h1 class="app-consignment-address-select-page__heading">{{ sectionHeading }}</h1>
+      <p class="app-consignment-address-select-page__intro">{{ sectionHint }}</p>
+      {% if sectionHintList %}
+        <ul class="govuk-list govuk-list--bullet app-consignment-address-select-page__intro-list">
+          {% for item in sectionHintList %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </div>
+
+    <form method="post" action="{{ formAction }}" novalidate class="app-consignment-address-select-form">
+      <div class="app-consignment-address-select-page__search" data-module="app-row-filter">
+        <label class="govuk-label app-consignment-address-select-page__search-label" for="address-search">{{ words.searchLabel }}</label>
+        <div id="address-search-hint" class="govuk-hint app-consignment-address-select-page__search-hint">{{ words.searchHint }}</div>
+        <div class="app-consignment-address-select-page__search-field govuk-!-width-one-half">
+          <input
+            class="govuk-input app-consignment-address-select-page__search-input"
+            id="address-search"
+            data-row-filter-input
+            type="search"
+            autocomplete="off"
+            aria-describedby="address-search-hint"
+          >
+          <button class="app-consignment-address-select-page__search-button" data-row-filter-button type="button" aria-label="{{ words.searchLabel }}">
+            <span class="app-consignment-address-select-page__search-button-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="app-consignment-address-select-page__results">
+        <h2 class="app-consignment-address-select-page__results-heading">{{ words.selectHeading }}</h2>
+        <p class="app-consignment-address-select-page__results-count">
+          {{ words.count.before }} <span data-row-filter-visible>{{ addresses.length }}</span> {{ words.count.between }} <span>{{ addresses.length }}</span> {{ words.count.after }}
+        </p>
+      </div>
+
+      <div class="app-consignment-address-select-page__table-panel">
+        <fieldset class="govuk-fieldset app-consignment-address-select-page__fieldset">
+          <legend class="govuk-fieldset__legend govuk-visually-hidden">{{ words.selectHeading }}</legend>
+
+          <table class="govuk-table app-consignment-address-select-table">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header app-consignment-address-select-table__header app-consignment-address-select-table__header--select">
+                  <span class="govuk-visually-hidden">{{ words.table.select }}</span>
+                </th>
+                <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">{{ words.table.name }}</th>
+                <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">{{ words.table.address }}</th>
+                <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">{{ words.table.country }}</th>
+                <th scope="col" class="govuk-table__header app-consignment-address-select-table__header app-consignment-address-select-table__header--action">
+                  <span class="govuk-visually-hidden">{{ words.table.action }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body" data-row-filter-results>
+              {% for address in addresses %}
+                <tr class="govuk-table__row app-consignment-address-select-table__row" data-row-filter-row data-search-text="{{ address.searchText }}">
+                  <td class="govuk-table__cell app-consignment-address-select-table__cell app-consignment-address-select-table__cell--select">
+                    <div class="govuk-radios app-consignment-address-select-table__radio">
+                      <div class="govuk-radios__item">
+                        <input
+                          class="govuk-radios__input"
+                          id="address-{{ address.id }}"
+                          name="addressId"
+                          type="radio"
+                          value="{{ address.id }}"
+                          {% if selectedAddressId == address.id %}checked{% endif %}
+                        >
+                        <label class="govuk-radios__label" for="address-{{ address.id }}">
+                          <span class="govuk-visually-hidden">{{ words.table.selectRow | replace("{name}", address.name) }}</span>
+                        </label>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="govuk-table__cell app-consignment-address-select-table__cell">{{ address.name }}</td>
+                  <td class="govuk-table__cell app-consignment-address-select-table__cell">
+                    {% for line in address.addressLines %}
+                      {{ line }}{% if not loop.last %}<br>{% endif %}
+                    {% endfor %}
+                  </td>
+                  <td class="govuk-table__cell app-consignment-address-select-table__cell">{{ address.country }}</td>
+                  <td class="govuk-table__cell app-consignment-address-select-table__cell app-consignment-address-select-table__cell--action">
+                    <a class="govuk-link" href="{{ address.viewHref }}">{{ words.table.viewDetails }}</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </fieldset>
+      </div>
+
+      {{ govukButton({
+        text: words.addAddress,
+        href: addAddressHref,
+        classes: "govuk-button--secondary app-consignment-address-select-page__add-button"
+      }) }}
+
+      {{ govukButton({
+        text: words.continue,
+        classes: "app-consignment-address-select-page__continue-button"
+      }) }}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/row-filter.js"></script>
+{% endblock %}

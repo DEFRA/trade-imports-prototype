@@ -8,6 +8,7 @@ const {
 } = require('./notification-completeness')
 import {
   completeSession,
+  dogSession,
   contextForPage,
   speciesIdOf,
   useFixedClock
@@ -113,22 +114,18 @@ describe('the completeness of a notification', () => {
   })
 
   describe('for a dog', () => {
-    const dogSession = () => {
-      const data = completeSession()
-      const dogSpeciesId = speciesIdOf('dog')
-      commodities.chooseSpecies(data, [dogSpeciesId])
-      data.numberOfAnimals = { [dogSpeciesId]: '1' }
-      data.cphNumber = '12/345/6789'
-      return data
-    }
+    const dogSessionWithCph = () => ({
+      ...dogSession(),
+      cphNumber: '12/345/6789'
+    })
 
     it('needs a permanent address', () => {
-      expect(completenessOfData(dogSession()).addresses).toBe(false)
+      expect(completenessOfData(dogSessionWithCph()).addresses).toBe(false)
     })
 
     it('accepts the destination as the permanent address', () => {
       const data = {
-        ...dogSession(),
+        ...dogSessionWithCph(),
         permanentAddressSameAsDestination: 'yes',
         permanentAddress: { name: 'Tech Imports Ltd' }
       }

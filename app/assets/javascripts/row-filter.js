@@ -1,13 +1,15 @@
 const normalised = (value) => (value || '').trim().toLowerCase()
 
-function initTransporterSearch(root) {
-  const input = root.querySelector('.app-transporter-page__search-input')
-  const button = root.querySelector('.app-transporter-page__search-button')
+function initRowFilter(root) {
+  const input = root.querySelector('[data-row-filter-input]')
+  const button = root.querySelector('[data-row-filter-button]')
   const rows = [
     ...document.querySelectorAll(
-      '[data-transporter-results] [data-transporter-row]'
+      '[data-row-filter-results] [data-row-filter-row]'
     )
   ]
+
+  const visibleCount = document.querySelector('[data-row-filter-visible]')
 
   function filterRows() {
     const query = normalised(input.value)
@@ -15,6 +17,9 @@ function initTransporterSearch(root) {
       row.hidden =
         Boolean(query) && !normalised(row.dataset.searchText).includes(query)
     })
+    if (visibleCount) {
+      visibleCount.textContent = rows.filter((row) => !row.hidden).length
+    }
   }
 
   input.addEventListener('input', filterRows)
@@ -27,6 +32,6 @@ function initTransporterSearch(root) {
 
 window.GOVUKPrototypeKit.documentReady(() => {
   document
-    .querySelectorAll('[data-module="app-transporter-search"]')
-    .forEach(initTransporterSearch)
+    .querySelectorAll('[data-module="app-row-filter"]')
+    .forEach(initRowFilter)
 })

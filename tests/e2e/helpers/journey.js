@@ -6,6 +6,12 @@ const {
   evaluate,
   answerLabels
 } = require('../../../app/lib/journey-engine')
+const {
+  pagePreviewOverride
+} = require('../../../app/lib/journey-engine/router')
+const {
+  PAGE_QUERY_NAMES
+} = require('../../../app/lib/heroku-first-notification/page-subject')
 
 /**
  * Copy-aware helpers for a content-driven journey.
@@ -565,4 +571,22 @@ function hasJourney(journeyId) {
   return getJourneyIds().includes(journeyId)
 }
 
-module.exports = { copyOf, gotoTools, hasJourney }
+/**
+ * The address a check opens a journey page at: its path, with the query the
+ * page's own sample gives for the names the journey's pages read.
+ */
+function addressToOpen(item) {
+  const sample = pagePreviewOverride(item.preview ?? {})
+  const query = new URLSearchParams(
+    Object.entries(sample)
+      .filter(
+        ([name, value]) =>
+          PAGE_QUERY_NAMES.includes(name) &&
+          ['string', 'number', 'boolean'].includes(typeof value)
+      )
+      .map(([name, value]) => [name, String(value)])
+  ).toString()
+  return query ? `${item.path}?${query}` : item.path
+}
+
+module.exports = { copyOf, gotoTools, hasJourney, addressToOpen }

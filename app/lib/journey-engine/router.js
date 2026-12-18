@@ -50,15 +50,17 @@ function scrub(sessionData) {
   }
 }
 
+const pagePreviewOverride = (pagePreview) =>
+  ['data', 'variants', 'label', 'description'].some((key) => key in pagePreview)
+    ? pagePreview.data || {}
+    : pagePreview
+
 function previewData(journey, page, requested) {
   const variantId =
     requested || (page.copyVariant && page.copyVariant.sample) || null
   const base = (journey.preview && journey.preview.data) || {}
   const pagePreview = page.preview || {}
-  const structured = ['data', 'variants', 'label', 'description'].some(
-    (key) => key in pagePreview
-  )
-  const override = structured ? pagePreview.data || {} : pagePreview
+  const override = pagePreviewOverride(pagePreview)
   const variant = variantId
     ? (pagePreview.variants || []).find((item) => item.id === variantId)
     : null
@@ -817,5 +819,6 @@ module.exports = {
   buildModel,
   renderContent,
   previewData,
+  pagePreviewOverride,
   isTruthy
 }

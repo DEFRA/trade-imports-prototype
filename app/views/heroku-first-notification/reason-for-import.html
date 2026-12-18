@@ -68,7 +68,7 @@
           <h1 class="app-reason-for-import-page__heading">{{ content.heading }}</h1>
         </div>
 
-        <form method="post" action="{{ page.path }}" novalidate class="app-reason-for-import-form">
+        <form method="post" action="{{ page.path }}" novalidate class="app-reason-for-import-form" data-module="app-radio-reveal">
           {{ govukRadios({
             idPrefix: "import-reason",
             name: "importReason",
@@ -88,6 +88,6 @@
 
 {% block pageScripts %}
 {{ super() }}
-<script src="/public/javascripts/reason-for-import.js"></script>
+<script src="/public/javascripts/radio-reveal.js"></script>
 <script src="/public/javascripts/radios-without-aria-expanded.js"></script>
 {% endblock %}

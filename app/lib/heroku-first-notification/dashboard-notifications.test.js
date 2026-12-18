@@ -22,16 +22,14 @@ describe('the notifications the dashboard lists', () => {
       address
     })
 
-  it('lists the four example notifications in file order when the session has none', () => {
+  it('lists the two live animals example notifications in file order when the session has none', () => {
     const { notifications, resultsText } = listingOf(0)
 
     expect(notifications.map(({ reference }) => reference)).toEqual([
       'GBN-AG-26-7K8M2P',
-      'GBN-GP-26-7K8M2Q',
-      'GBN-AG-26-7K8M2U',
-      'GBN-GP-26-7K8M2V'
+      'GBN-AG-26-7K8M2U'
     ])
-    expect(resultsText).toBe('Show 1-4 of 4 results')
+    expect(resultsText).toBe('Show 1-2 of 2 results')
   })
 
   it('lists the notifications submitted in the session first, newest first', () => {
@@ -40,7 +38,7 @@ describe('the notifications the dashboard lists', () => {
     expect(notifications.slice(0, 2).map(({ reference }) => reference)).toEqual(
       ['GBN-TEST-2', 'GBN-TEST-1']
     )
-    expect(resultsText).toBe('Show 1-6 of 6 results')
+    expect(resultsText).toBe('Show 1-4 of 4 results')
   })
 
   it('offers no pagination while the notifications fit one page', () => {
@@ -51,8 +49,8 @@ describe('the notifications the dashboard lists', () => {
     })
   })
 
-  it('pages the last three of seven submitted notifications onto page 2 with Previous, 1 and 2', () => {
-    const { notifications, resultsText, pagination } = listingOf(7, {
+  it('pages the last three of nine submitted notifications onto page 2 with Previous, 1 and 2', () => {
+    const { notifications, resultsText, pagination } = listingOf(9, {
       page: '2'
     })
 
@@ -73,7 +71,7 @@ describe('the notifications the dashboard lists', () => {
     ['abc', 1],
     ['9', 2]
   ])('shows page %s as page %i', (requested, shown) => {
-    const { pagination } = listingOf(7, { page: requested })
+    const { pagination } = listingOf(9, { page: requested })
 
     expect(pagination.items.find(({ current }) => current).number).toBe(
       String(shown)

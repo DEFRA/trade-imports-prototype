@@ -1,3 +1,5 @@
+$govuk-assets-path: '/plugin-assets/govuk-frontend/dist/govuk/assets/';
+
 @import 'node_modules/govuk-frontend/dist/govuk/base';
 
 @import 'converted-heroku/notification-status';

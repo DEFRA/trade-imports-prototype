@@ -1,12 +1,22 @@
 {% extends "journey-engine/_page.html" %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
 {% block content %}
 {% set words = content.text %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full app-transporter-page">
     {% include "heroku-first-notification/_notification-status.html" %}
+
+    {% if addedMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: words.addedBannerTitle,
+        text: addedMessage,
+        classes: "app-transporter-page__success-banner"
+      }) }}
+    {% endif %}
 
     <div class="app-transporter-page__title">
       <p class="app-transporter-page__caption">{{ words.caption }}</p>
@@ -31,18 +41,19 @@
     <form method="post" action="{{ page.path }}" novalidate class="app-transporter-form">
       <h2 class="app-transporter-page__results-heading">{{ words.selectHeading }}</h2>
 
-      <div class="app-transporter-page__search" data-module="app-transporter-search">
+      <div class="app-transporter-page__search" data-module="app-row-filter">
         <label class="govuk-label app-transporter-page__search-label" for="transporter-search">{{ words.search.label }}</label>
         <div id="transporter-search-hint" class="govuk-hint app-transporter-page__search-hint">{{ words.search.hint }}</div>
         <div class="app-transporter-page__search-field">
           <input
             class="govuk-input app-transporter-page__search-input"
             id="transporter-search"
+            data-row-filter-input
             type="search"
             autocomplete="off"
             aria-describedby="transporter-search-hint"
           >
-          <button class="app-transporter-page__search-button" type="button" aria-label="{{ words.search.label }}">
+          <button class="app-transporter-page__search-button" data-row-filter-button type="button" aria-label="{{ words.search.label }}">
             <span class="app-transporter-page__search-button-icon" aria-hidden="true"></span>
           </button>
         </div>
@@ -68,9 +79,9 @@
                 </th>
               </tr>
             </thead>
-            <tbody class="govuk-table__body" data-transporter-results>
+            <tbody class="govuk-table__body" data-row-filter-results>
               {% for transporter in transporters %}
-                <tr class="govuk-table__row app-transporter-table__row" data-transporter-row data-search-text="{{ transporter.searchText }}">
+                <tr class="govuk-table__row app-transporter-table__row" data-row-filter-row data-search-text="{{ transporter.searchText }}">
                   <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--select">
                     <div class="govuk-radios app-transporter-table__radio">
                       <div class="govuk-radios__item">
@@ -137,5 +148,5 @@
 
 {% block pageScripts %}
 {{ super() }}
-<script src="/public/javascripts/transporter-search.js"></script>
+<script src="/public/javascripts/row-filter.js"></script>
 {% endblock %}

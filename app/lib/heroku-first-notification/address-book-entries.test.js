@@ -1,0 +1,212 @@
+import { describe, expect, it } from 'vitest'
+import { pageWordsOf } from '../../../test-support/heroku-first-notification-context'
+
+const realData = require('../converted-heroku/real-data')
+const {
+  addressBookEntries,
+  addEntry,
+  changeEntry,
+  deleteEntry,
+  findViewableAddress,
+  listedEntries,
+  successMessageOf
+} = require('./address-book-entries')
+
+const words = pageWordsOf('address-book')
+
+const manualAddress = {
+  nameOrOrganisation: 'Hill Farm',
+  addressLine1: '1 High Street',
+  addressLine2: '',
+  townOrCity: 'Leeds',
+  county: '',
+  postcode: 'LS1 1AA',
+  country: 'United Kingdom',
+  email: 'hill@example.com',
+  phone: '01132 000000'
+}
+
+const addedRecord = {
+  id: 'added-1',
+  name: 'Hill Farm',
+  types: ['consignee'],
+  addressLines: ['1 High Street', 'Leeds', 'LS1 1AA'],
+  country: 'United Kingdom',
+  details: manualAddress
+}
+
+describe('the address book entries', () => {
+  it('gives every base entry its own id', () => {
+    const ids = addressBookEntries({}, words).map(({ id }) => id)
+
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('labels a snapshot party with the labels of its roles', () => {
+    const [party] = realData.parties()
+    const entry = addressBookEntries({}, words).find(
+      ({ id }) => id === party.id
+    )
+
+    expect(entry.typeLabel).toBe(
+      party.types.map((type) => words.addressTypeLabels[type]).join(', ')
+    )
+  })
+
+  it('keeps the committed id of a branch template', () => {
+    const ids = addressBookEntries({}, words).map(({ id }) => id)
+
+    expect(ids).toContain('prototype-1')
+  })
+
+  it('lists an added entry first', () => {
+    const data = {}
+    addEntry(data, addedRecord)
+
+    expect(addressBookEntries(data, words)[0].id).toBe('added-1')
+  })
+
+  it('leaves a deleted base entry out', () => {
+    const [{ id }] = addressBookEntries({}, words)
+    const data = {}
+    deleteEntry(data, id)
+
+    expect(
+      addressBookEntries(data, words).map((entry) => entry.id)
+    ).not.toContain(id)
+  })
+
+  it('shows the update of a changed base entry', () => {
+    const [{ id }] = addressBookEntries({}, words)
+    const data = {}
+    changeEntry(data, id, manualAddress)
+
+    expect(addressBookEntries(data, words)[0]).toMatchObject({
+      id,
+      name: 'Hill Farm',
+      country: 'United Kingdom'
+    })
+  })
+
+  it('changes an added entry in place and keeps its types', () => {
+    const data = {}
+    addEntry(data, addedRecord)
+    changeEntry(data, 'added-1', {
+      ...manualAddress,
+      nameOrOrganisation: 'New'
+    })
+
+    expect(data.addressBookAddedAddresses).toEqual([
+      expect.objectContaining({
+        id: 'added-1',
+        name: 'New',
+        types: ['consignee']
+      })
+    ])
+  })
+
+  it('finds a transporter added in the notification as viewable but not an entry', () => {
+    const data = {
+      addedTransporters: [
+        {
+          id: 'added-transporter-1',
+          name: 'Jo Haulier',
+          address: '1 High Street, Leeds, LS1 1AA, United Kingdom',
+          type: 'Private'
+        }
+      ]
+    }
+
+    const found = findViewableAddress(data, words, 'added-transporter-1')
+
+    expect(found.isEntry).toBe(false)
+    expect(found.entry.name).toBe('Jo Haulier')
+  })
+
+  it('finds nothing for an unknown id', () => {
+    expect(findViewableAddress({}, words, 'no-such-address')).toBeUndefined()
+  })
+})
+
+describe('the address book list', () => {
+  const entries = () => addressBookEntries({}, words)
+  const options = { basePath: '/book', words }
+  const PAGE_SIZE = 8
+
+  it(`shows the first ${PAGE_SIZE} entries with the results range and the page links`, () => {
+    const { rows, resultsText, pagination } = listedEntries(
+      entries(),
+      {},
+      options
+    )
+
+    expect(rows.map(({ id }) => id)).toEqual(
+      entries()
+        .slice(0, PAGE_SIZE)
+        .map(({ id }) => id)
+    )
+    expect(resultsText).toBe(`Showing 1-${PAGE_SIZE} of ${entries().length}`)
+    expect(pagination.next.href).toBe('/book?page=2')
+    expect(pagination.previous).toBeNull()
+  })
+
+  it('keeps only the entries of the chosen type', () => {
+    const { rows } = listedEntries(entries(), { type: 'transporter' }, options)
+
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows.every(({ types }) => types.includes('transporter'))).toBe(true)
+  })
+
+  it('keeps only the entries matching the search text', () => {
+    const all = entries()
+    const { name } = all
+      .slice(PAGE_SIZE)
+      .find(
+        (entry) =>
+          all.filter(({ searchText }) =>
+            searchText.includes(entry.name.toLowerCase())
+          ).length === 1
+      )
+    const { rows } = listedEntries(all, { search: name.toUpperCase() }, options)
+
+    expect(rows.map((entry) => entry.name)).toEqual([name])
+    expect(
+      rows.every(({ searchText }) => searchText.includes(name.toLowerCase()))
+    ).toBe(true)
+  })
+
+  it('says there are no results when nothing matches', () => {
+    const { rows, resultsText } = listedEntries(
+      entries(),
+      { search: 'no entry holds this text' },
+      options
+    )
+
+    expect(rows).toEqual([])
+    expect(resultsText).toBe(words.noResults)
+  })
+})
+
+describe('the success messages', () => {
+  it('shows an added name as given', () => {
+    expect(successMessageOf(words, { kind: 'added', name: ' ACME Ltd ' })).toBe(
+      'ACME Ltd address added to your address book.'
+    )
+  })
+
+  it.each([
+    ['updated', 'Acme ltd address updated.'],
+    ['deleted', 'Acme ltd address deleted.']
+  ])(
+    'shows a %s name with the first letter upper case and the rest lower case',
+    (kind, message) => {
+      expect(successMessageOf(words, { kind, name: 'ACME LTD' })).toBe(message)
+    }
+  )
+
+  it('gives the words for no name', () => {
+    expect(successMessageOf(words, { kind: 'deleted', name: ' ' })).toBe(
+      words.banner.deletedWithoutName
+    )
+  })
+})

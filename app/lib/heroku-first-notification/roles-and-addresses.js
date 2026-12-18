@@ -11,7 +11,11 @@ const rolesAndAddressesPage = {
   get(ctx, model) {
     Object.assign(model, {
       overviewAddress: overviewAddressOf(ctx),
-      sections: sectionStates(ctx.data, ctx.page.content.text.sections)
+      sections: sectionStates(
+        ctx.journey,
+        ctx.data,
+        ctx.page.content.text.sections
+      )
     })
   },
 

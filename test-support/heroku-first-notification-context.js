@@ -48,11 +48,12 @@ export const completeSession = () =>
 
 export const contextForPage = (
   pageId,
-  { body = {}, data = completeSession() } = {}
+  { body = {}, data = completeSession(), query = {} } = {}
 ) =>
   contextWith({
     body,
     data,
+    query,
     pageId,
     words: pageWordsOf(pageId),
     links: pageLinksOf(pageId)
@@ -77,14 +78,17 @@ export const useFixedClock = (now = new Date(2026, 11, 17)) => {
   })
 }
 
-export const expectUnlistedAnswerWarning = (warn, field, ctx) => {
-  expect(warn).toHaveBeenCalledTimes(1)
-  expect(warn).toHaveBeenCalledWith('Unlisted answer ignored', {
-    journeyId: ctx?.journey.id ?? JOURNEY_ID,
-    pageId: ctx?.page.id ?? 'page-id',
-    field
+export const expectOneLog = (spy, message, details, ctx) => {
+  expect(spy).toHaveBeenCalledTimes(1)
+  expect(spy).toHaveBeenCalledWith(message, {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id,
+    ...details
   })
 }
+
+export const expectUnlistedAnswerWarning = (warn, field, ctx) =>
+  expectOneLog(warn, 'Unlisted answer ignored', { field }, ctx ?? contextWith())
 
 export const pageAddressOf = (pageId) => journey.byId.get(pageId).path
 
@@ -104,5 +108,13 @@ export const sessionWithSubmittedNotifications = (count) => {
       new Date(2026, 11, 17, 10, number)
     )
   }
+  return data
+}
+
+export const dogSession = () => {
+  const data = completeSession()
+  const dogSpeciesId = speciesIdOf('dog')
+  commodities.chooseSpecies(data, [dogSpeciesId])
+  data.numberOfAnimals = { [dogSpeciesId]: '1' }
   return data
 }

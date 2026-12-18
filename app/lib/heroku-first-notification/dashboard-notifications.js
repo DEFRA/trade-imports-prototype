@@ -2,13 +2,14 @@ const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 const { filled } = require('./filled-text')
 const { isWholeNumberOfAtLeastOne } = require('./posted-values')
 
-const isInProgressExample = ({ reviewVariant }) =>
+const isLiveAnimalsInProgressExample = ({ reviewVariant, categoryLabel }) =>
+  categoryLabel === 'Live animals' &&
   ['submitted', 'action-required'].includes(reviewVariant)
 
 const inProgressNotificationsOf = (data) => [
   ...(data.submittedNotifications ?? []),
   ...readHerokuOnlyData('dashboard-notifications').notifications.filter(
-    isInProgressExample
+    isLiveAnimalsInProgressExample
   )
 ]
 

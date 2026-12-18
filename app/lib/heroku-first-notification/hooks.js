@@ -22,6 +22,19 @@ const { startNotification } = require('./start-notification')
 const { notificationHubPage } = require('./notification-hub')
 const { dashboardPage } = require('./dashboard')
 const { addressOfPage } = require('./journey-pages')
+const { cphNumberPage } = require('./cph-number')
+const {
+  transporterAddPage,
+  transporterAddPrivatePage,
+  transporterAddCommercialPage
+} = require('./transporter-add')
+const { permanentAddressAnimalsPage } = require('./permanent-address-animals')
+const { consignmentAddressSelectPage } = require('./consignment-address-select')
+const { addressBookPage } = require('./address-book')
+const { addressBookAddPage } = require('./address-book-add')
+const { addressBookLookupPage } = require('./address-book-lookup')
+const { addressBookViewPage } = require('./address-book-view')
+const { deleteAddressPage } = require('./delete-address')
 
 const hooks = {
   context(ctx) {
@@ -48,12 +61,23 @@ const hooks = {
   transporter: transporterPage,
   'upload-documents': uploadDocumentsPage,
   'roles-and-addresses': rolesAndAddressesPage,
+  'consignment-address-select': consignmentAddressSelectPage,
+  'cph-number': cphNumberPage,
+  'transporter-add': transporterAddPage,
+  'transporter-add-private': transporterAddPrivatePage,
+  'transporter-add-commercial': transporterAddCommercialPage,
+  'permanent-address-animals': permanentAddressAnimalsPage,
   'contact-address-for-consignment': contactAddressForConsignmentPage,
   'review-notification': reviewNotificationPage,
   declaration: declarationPage,
   'notification-submitted': notificationSubmittedPage,
   'notification-hub': notificationHubPage,
-  dashboard: dashboardPage
+  dashboard: dashboardPage,
+  'address-book': addressBookPage,
+  'address-book-add': addressBookAddPage,
+  'address-book-lookup': addressBookLookupPage,
+  'address-book-view': addressBookViewPage,
+  'delete-address': deleteAddressPage
 }
 
 module.exports = hooks

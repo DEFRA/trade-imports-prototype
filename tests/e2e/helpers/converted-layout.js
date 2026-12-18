@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test')
-const { hasJourney } = require('./journey')
+const { addressToOpen, hasJourney } = require('./journey')
 const { loadJourney } = require('../../../app/lib/journey-engine')
 
 async function expectConvertedLayout(page, path) {
@@ -28,7 +28,7 @@ function everyPageIsOnTheConvertedLayout(journeyIds) {
         test(`${item.id} answers on the converted layout with no lifted stylesheet or script`, async ({
           page
         }) => {
-          await expectConvertedLayout(page, item.path)
+          await expectConvertedLayout(page, addressToOpen(item))
         })
       }
     })

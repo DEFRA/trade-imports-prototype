@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test')
 const { loadJourney } = require('../../app/lib/journey-engine')
+const { addressToOpen } = require('./helpers/journey')
 
 const journeyId = 'trade-imports-example'
 
@@ -53,7 +54,7 @@ for (const convertedId of CONVERTED_JOURNEYS) {
       test(`${item.id} lists each page of the journey its template links to`, async ({
         page
       }) => {
-        await page.goto(item.path)
+        await page.goto(addressToOpen(item))
 
         const hrefs = await page
           .locator('main a[href]')
@@ -76,7 +77,7 @@ for (const convertedId of CONVERTED_JOURNEYS) {
       test(`${item.id} lists each lifted address its template links to`, async ({
         page
       }) => {
-        await page.goto(item.path)
+        await page.goto(addressToOpen(item))
 
         const hrefs = await page
           .locator('main a[href^="/"]')

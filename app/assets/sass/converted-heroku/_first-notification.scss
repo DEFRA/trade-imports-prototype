@@ -3459,3 +3459,35 @@ $commodity-search-stripe-colour: #f3f2f1;
     width: auto;
   }
 }
+
+.govuk-radios__hint[hidden] {
+  display: none;
+}
+
+.app-address-book-lookup-page {
+  &__search {
+    width: 100%;
+    max-width: 630px;
+  }
+
+  &__search-label {
+    margin-bottom: 15px;
+    font-family: 'GDS Transport', arial, sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 30px;
+    color: #0b0c0c;
+  }
+
+  &__manual-link {
+    margin: 0;
+
+    &--hidden {
+      display: none;
+    }
+  }
+
+  &__manual--hidden {
+    display: none;
+  }
+}

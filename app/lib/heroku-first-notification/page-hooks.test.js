@@ -10,6 +10,7 @@ const { additionalAnimalDetailsPage } = require('./additional-animal-details')
 const { arrivalDetailsPage } = require('./arrival-details')
 const { transitCountriesPage } = require('./transit-countries')
 const { transporterPage } = require('./transporter')
+const { filled } = require('./filled-text')
 const commodities = require('./commodities')
 const realData = require('../converted-heroku/real-data')
 const { uploadDocumentsPage } = require('./upload-documents')
@@ -28,6 +29,8 @@ const { isArrivalDateWithinPickerBounds } = require('./transport')
 const { isNotificationComplete } = require('./notification-completeness')
 import {
   completeSession,
+  dogSession,
+  pageWordsOf,
   contextForPage,
   contextWith,
   expectUnlistedAnswerWarning,
@@ -690,13 +693,12 @@ describe('transporter', () => {
 
   const [firstTransporter] = realData.transporters()
 
-  const transporterWords = { addTransporter: 'Add words' }
-  const addTransporterLink = { goto: '/transporter/add', text: 'Add words' }
+  const transporterWords = pageWordsOf('transporter')
 
   const onTransporterPage = ({ body = {}, data = {} } = {}) =>
     contextWith({
       words: transporterWords,
-      links: [{ goto: 'notification-hub', text: 'Hub' }, addTransporterLink],
+      pageId: 'transporter',
       body,
       data
     })
@@ -714,12 +716,37 @@ describe('transporter', () => {
     ])
   })
 
-  it('offers the address the page lists for adding a transporter', () => {
+  it('offers the address of the add a transporter page', () => {
     const model = {}
 
     transporterPage.get(onTransporterPage(), model)
 
-    expect(model.addTransporterHref).toBe('/transporter/add')
+    expect(model.addTransporterHref).toBe(pageAddressOf('transporter-add'))
+  })
+
+  it('offers each transporter the address view page for its id, returning to the transporter page', () => {
+    const ctx = onTransporterPage()
+    const model = {}
+
+    transporterPage.get(ctx, model)
+
+    expect(model.transporters[0].viewHref).toBe(
+      `${pageAddressOf('address-book-view')}?addressId=${model.transporters[0].id}&return=${encodeURIComponent(ctx.page.path)}`
+    )
+  })
+
+  it('shows the added transporter banner once, with the name and the page file words', () => {
+    const data = { transporterSuccessMessage: 'ACME HAULIERS' }
+    const model = {}
+
+    transporterPage.get(onTransporterPage({ data }), model)
+    const second = {}
+    transporterPage.get(onTransporterPage({ data }), second)
+
+    expect(model.addedMessage).toBe(
+      transporterWords.addedBanner.replace('{name}', 'Acme hauliers')
+    )
+    expect(second.addedMessage).toBe('')
   })
 
   it('stores the id and summary of the chosen transporter', () => {
@@ -763,7 +790,7 @@ describe('transporter', () => {
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn).toHaveBeenCalledWith(
       'Unlisted transporter ignored, none kept',
-      { journeyId: JOURNEY_ID, pageId: 'page-id', transporterId: 'nobody' }
+      { journeyId: JOURNEY_ID, pageId: 'transporter', transporterId: 'nobody' }
     )
   })
 
@@ -1110,14 +1137,6 @@ describe('roles and addresses', () => {
       return { sections: model.sections, words: ctx.page.content.text }
     }
 
-    const dogSession = () => {
-      const data = completeSession()
-      const dogSpeciesId = speciesIdOf('dog')
-      commodities.chooseSpecies(data, [dogSpeciesId])
-      data.numberOfAnimals = { [dogSpeciesId]: '1' }
-      return data
-    }
-
     it('are, for cattle, the addresses and the CPH number, each headed by the page file', () => {
       const { sections, words } = sectionsOf(completeSession())
 
@@ -1307,19 +1326,22 @@ describe('contact address for consignment', () => {
     )
   })
 
-  it('links to add a branch address', () => {
+  it('links to add a branch address on the add details page, returning to the contact address', () => {
     const ctx = contextForPage('contact-address-for-consignment', { data: {} })
 
-    expect(choiceOf(ctx).addAddressHref).toMatch(/\?from=contact-address$/)
+    expect(choiceOf(ctx).addAddressHref).toBe(
+      `${pageAddressOf('address-book-lookup')}?from=contact-address`
+    )
   })
 
-  it('names the page and the link text when the page lists no link to add a branch address', () => {
-    const ctx = contextForPage('contact-address-for-consignment', { data: {} })
-    ctx.page.links = []
+  it('shows the added address banner once with the name', () => {
+    const data = { contactAddressSuccessMessage: 'Branch Ltd' }
+    const ctx = contextForPage('contact-address-for-consignment', { data })
 
-    expect(() => choiceOf(ctx)).toThrow(
-      `Page contact-address-for-consignment has no link with the text ${ctx.page.content.text.addBranchAddress}`
+    expect(choiceOf(ctx).addedMessage).toBe(
+      filled(ctx.page.content.text.addedBanner, { name: 'Branch Ltd' })
     )
+    expect(choiceOf(ctx).addedMessage).toBe('')
   })
 })
 
@@ -1784,11 +1806,9 @@ describe('dashboard', () => {
 
     expect(model.notifications.map(({ viewHref }) => viewHref)).toEqual([
       '#',
-      '#',
-      '#',
       '#'
     ])
-    expect(warn).toHaveBeenCalledTimes(4)
+    expect(warn).toHaveBeenCalledTimes(2)
     expect(warn).toHaveBeenCalledWith(
       'Notification has no id, its View link goes nowhere',
       { reference: model.notifications[0].reference }

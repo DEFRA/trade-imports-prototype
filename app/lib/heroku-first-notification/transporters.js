@@ -3,9 +3,6 @@ const realData = require('../converted-heroku/real-data')
 const searchTextOf = ({ name, address, approvalNumber, type, status }) =>
   [name, address, approvalNumber, type, status].join(' ').toLowerCase()
 
-const addressViewHrefOf = (transporterId, returnPath) =>
-  `/address-book/${encodeURIComponent(transporterId)}?return=${encodeURIComponent(returnPath)}`
-
 const allTransporters = (data) => [
   ...(data.addedTransporters ?? []),
   ...realData.transporters()
@@ -14,13 +11,13 @@ const allTransporters = (data) => [
 /**
  * The transporters to choose from: those added in this notification, then
  * those of the newest snapshot, each with its search text and the address of
- * its details, which return to the page at returnPath.
+ * its details, which `viewAddressOf(transporterId)` gives.
  */
-const listedTransporters = (data, returnPath) =>
+const listedTransporters = (data, viewAddressOf) =>
   allTransporters(data).map((transporter) => ({
     ...transporter,
     searchText: searchTextOf(transporter),
-    viewHref: addressViewHrefOf(transporter.id, returnPath)
+    viewHref: viewAddressOf(transporter.id)
   }))
 
 /**
