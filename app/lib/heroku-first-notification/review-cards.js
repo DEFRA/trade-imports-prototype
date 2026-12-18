@@ -2,7 +2,8 @@ const addressSections = require('./address-sections')
 const commodities = require('./commodities')
 const { identificationCards } = require('./identification-entries')
 const { completenessOf } = require('./notification-completeness')
-const { wordsOfPage } = require('./page-words')
+const { filled } = require('./filled-text')
+const { addressOfPage, wordsOfPage } = require('./journey-pages')
 const { listOf, trimmed } = require('./posted-values')
 const {
   certificationPurposeOptionsOf,
@@ -14,12 +15,6 @@ const {
   reasonOptionsOf
 } = require('./reason-for-import')
 const { documentTypeOptionsOf } = require('./uploaded-documents')
-
-const filled = (template, values) =>
-  Object.entries(values).reduce(
-    (text, [name, value]) => text.replace(`{${name}}`, value),
-    template
-  )
 
 const titleCased = (text) =>
   text
@@ -158,7 +153,7 @@ function commodityDetailsSections(data, words) {
   })
 }
 
-function speciesCardsOf(data, words, owners, hrefOf) {
+function speciesCardsOf(data, words, owners, journey) {
   return identificationCards(data, owners.identification).map((card, index) => {
     const name = card.speciesLabel.toLowerCase()
     const errorText =
@@ -170,7 +165,7 @@ function speciesCardsOf(data, words, owners, hrefOf) {
       modifier: 'app-review-card--species',
       id: `review-species-${index + 1}`,
       title: titleCased(card.speciesLabel),
-      changeHref: hrefOf('animal-identification-details'),
+      changeHref: addressOfPage(journey, 'animal-identification-details'),
       errorMessage: filled(errorText, { species: name }),
       hasError: card.isMinimumMissing,
       animalTable: card.savedAnimals.length
@@ -310,13 +305,12 @@ function arrivalRows(data, words, owners) {
 
 function sectionsOf(ctx, words, owners) {
   const { data, journey } = ctx
-  const hrefOf = (pageId) => `${journey.basePath}/${pageId}`
   const complete = completenessOf(ctx)
   const card = (id, title, pageId, fields) => ({
     id: `review-${id}`,
     title: words[title].title,
     errorMessage: words[title].error,
-    changeHref: hrefOf(pageId),
+    changeHref: addressOfPage(journey, pageId),
     ...fields
   })
   const checked = (value, isComplete) => ({ value, isComplete })
@@ -426,7 +420,7 @@ function sectionsOf(ctx, words, owners) {
   }
   const shown = ({ value, isComplete }) =>
     displayedCard(value, !isComplete, words.notApplicable)
-  const speciesCards = speciesCardsOf(data, words, owners, hrefOf).map(
+  const speciesCards = speciesCardsOf(data, words, owners, journey).map(
     (speciesCard) =>
       displayedCard(speciesCard, speciesCard.hasError, words.notApplicable)
   )

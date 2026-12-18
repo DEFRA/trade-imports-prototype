@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 const commodities = require('./commodities')
 import {
   contextWith,
+  JOURNEY_ID,
+  pageAddressOf,
   speciesIdOf
 } from '../../../test-support/heroku-first-notification-context'
 
@@ -191,7 +193,7 @@ describe('removing a commodity', () => {
       commodities.requestedRemoval(ctx)
     )
 
-    expect(outcome).toEqual({ redirect: '/journey-base/page-id' })
+    expect(outcome).toEqual({ redirect: ctx.page.path })
     expect(data.selectedSpecies).toEqual([otherSpeciesId])
     expect(data.numberOfAnimals).toEqual({ [otherSpeciesId]: '2' })
   })
@@ -209,12 +211,12 @@ describe('removing a commodity', () => {
     )
 
     expect(outcome).toEqual({
-      redirect: '/journey-base/what-are-you-importing'
+      redirect: pageAddressOf('what-are-you-importing')
     })
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn).toHaveBeenCalledWith(
       'Last commodity removed, back to what are you importing',
-      { journeyId: 'journey-id', pageId: 'page-id', removedId: 'cattle' }
+      { journeyId: JOURNEY_ID, pageId: 'page-id', removedId: 'cattle' }
     )
   })
 
@@ -229,7 +231,7 @@ describe('removing a commodity', () => {
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn).toHaveBeenCalledWith(
       'Unknown removal ignored, carried on as save and continue',
-      { journeyId: 'journey-id', pageId: 'page-id', removalId: 'unicorn' }
+      { journeyId: JOURNEY_ID, pageId: 'page-id', removalId: 'unicorn' }
     )
   })
 
@@ -259,5 +261,51 @@ describe('the commodities chosen as code and name', () => {
       { code: '01061900', name: 'Impala' },
       { code: '01061900', name: 'Hartebeest' }
     ])
+  })
+})
+
+describe('the totals of a consignment', () => {
+  const dogId = speciesIdOf('dog')
+
+  it('adds the whole numbers of animals of every chosen species', () => {
+    const data = dataWithCattle([CATTLE, BISON])
+    data.numberOfAnimals = { [CATTLE]: '2', [BISON]: '3' }
+
+    expect(commodities.totalNumberOfAnimals(data)).toBe(5)
+  })
+
+  it.each(['0', '-1', '2.5', 'abc', ''])(
+    'counts no animals for the answer %j',
+    (answer) => {
+      const data = dataWithCattle([CATTLE, dogId])
+      data.numberOfAnimals = { [CATTLE]: '2', [dogId]: answer }
+
+      expect(commodities.totalNumberOfAnimals(data)).toBe(2)
+    }
+  )
+
+  it('adds the whole numbers of packages of every chosen species', () => {
+    const data = dataWithCattle([CATTLE, BISON, dogId])
+    data.numberOfPackages = { [CATTLE]: '4', [BISON]: '6', [dogId]: '-3' }
+
+    expect(commodities.totalNumberOfPackages(data)).toBe(10)
+  })
+
+  it('does not count a number of packages that is not whole', () => {
+    const data = dataWithCattle([CATTLE, BISON])
+    data.numberOfPackages = { [CATTLE]: '4', [BISON]: '2.5' }
+
+    expect(commodities.totalNumberOfPackages(data)).toBe(4)
+  })
+
+  it('does not count packages of a species that is not chosen', () => {
+    const data = dataWithCattle([CATTLE])
+    data.numberOfPackages = { [CATTLE]: '4', [BISON]: '6' }
+
+    expect(commodities.totalNumberOfPackages(data)).toBe(4)
+  })
+
+  it('has no packages before any are answered', () => {
+    expect(commodities.totalNumberOfPackages({})).toBe(0)
   })
 })

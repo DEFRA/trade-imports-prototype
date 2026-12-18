@@ -1,5 +1,5 @@
 const { trimmed } = require('./posted-values')
-const { OVERVIEW_ADDRESS, returnToOverview } = require('./save-and-return')
+const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 const { chooseTransporter, listedTransporters } = require('./transporters')
 
 const addTransporterAddressOf = ({ page }) =>
@@ -8,7 +8,7 @@ const addTransporterAddressOf = ({ page }) =>
 const transporterPage = {
   get(ctx, model) {
     Object.assign(model, {
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       addTransporterHref: addTransporterAddressOf(ctx),
       transporters: listedTransporters(ctx.data, ctx.page.path),
       selectedTransporterId: ctx.data.transporterId ?? ''

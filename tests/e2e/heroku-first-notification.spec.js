@@ -331,7 +331,7 @@ test.describe('the declaration and the submitted page', () => {
     const draftReference = await page
       .locator('.app-notification-status__reference')
       .innerText()
-    await page.goto(`${copy.base}/declaration`)
+    await page.goto(copy.pageOf('declaration').path)
     await copy.expectHeading(page, 'declaration')
 
     await page
@@ -488,13 +488,14 @@ test.describe('save and return to overview', () => {
       ).toBeVisible()
       await expect(
         page.getByRole('link', { name: words.cancelAndReturn })
-      ).toHaveAttribute('href', '/notification-hub')
+      ).toHaveAttribute('href', copy.pageOf('notification-hub').path)
     })
   }
 
-  test('pressing it on reason for import with nothing answered lands on the overview address', async ({
+  test('pressing it on reason for import with nothing answered lands on the overview with the reason task to do', async ({
     page
   }) => {
+    const overview = textOf('notification-hub')
     await reachWhatAreYouImporting(page)
     await chooseCattle(page)
 
@@ -504,7 +505,133 @@ test.describe('save and return to overview', () => {
       })
       .click()
 
-    expect(new URL(page.url()).pathname).toBe('/notification-hub')
+    await expect(page).toHaveURL(copy.pageOf('notification-hub').path)
+    await copy.expectHeading(page, 'notification-hub')
+    await expect(
+      page.locator('.app-notification-hub-tasklist__item', {
+        hasText: overview.sections.about.tasks.importReason
+      })
+    ).toContainText(overview.status.todo)
+  })
+})
+
+test.describe('the notification overview', () => {
+  const overview = textOf('notification-hub')
+
+  async function openOverview(page) {
+    await reachWhatAreYouImporting(page)
+    await chooseCattle(page)
+    await page.goto(copy.pageOf('notification-hub').path)
+  }
+
+  test('a task link opens the converted page of that task', async ({
+    page
+  }) => {
+    await openOverview(page)
+
+    await page
+      .getByRole('link', { name: overview.sections.transport.tasks.arrival })
+      .click()
+
+    await expect(page).toHaveURL(copy.pageOf('arrival-details').path)
+    await copy.expectHeading(page, 'arrival-details')
+  })
+
+  test('review and submit opens the review of the notification', async ({
+    page
+  }) => {
+    await openOverview(page)
+
+    await page.getByRole('button', { name: overview.reviewAndSubmit }).click()
+
+    await copy.expectHeading(page, 'review-notification')
+  })
+
+  test('return to dashboard opens the dashboard', async ({ page }) => {
+    await openOverview(page)
+
+    await page.getByRole('button', { name: overview.returnToDashboard }).click()
+
+    await copy.expectHeading(page, 'dashboard')
+  })
+})
+
+test.describe('the dashboard', () => {
+  const dashboard = textOf('dashboard')
+  const dashboardPath = copy.pageOf('dashboard').path
+  const exampleReferences = readHerokuOnlyData('dashboard-notifications')
+    .notifications.filter(({ reviewVariant }) =>
+      ['submitted', 'action-required'].includes(reviewVariant)
+    )
+    .map(({ reference }) => reference)
+  const dashboardLinkText = copy.journey.header.menu.links[0].text
+
+  async function declareNotification(page) {
+    await reachWhatAreYouImporting(page)
+    const reference = await page
+      .locator('.app-notification-status__reference')
+      .innerText()
+    await page.goto(copy.pageOf('declaration').path)
+    await page.getByRole('checkbox').check()
+    await page
+      .getByRole('button', { name: textOf('declaration').continue })
+      .click()
+    await copy.expectHeading(page, 'notification-submitted')
+    return reference
+  }
+
+  test('the header menu opens the dashboard with its item marked current and the examples listed', async ({
+    page
+  }) => {
+    await reachWhatAreYouImporting(page)
+
+    await page.getByRole('link', { name: dashboardLinkText }).click()
+
+    await expect(page).toHaveURL(dashboardPath)
+    await copy.expectHeading(page, 'dashboard')
+    await expect(
+      page.getByRole('link', { name: dashboardLinkText })
+    ).toHaveAttribute('aria-current', 'true')
+    await expect(
+      page.locator('.app-dashboard-notification-card__reference')
+    ).toHaveText(exampleReferences)
+  })
+
+  test('the service name opens the dashboard', async ({ page }) => {
+    await reachWhatAreYouImporting(page)
+
+    await page
+      .getByRole('link', { name: copy.serviceName('dashboard') })
+      .click()
+
+    await expect(page).toHaveURL(dashboardPath)
+  })
+
+  test('return to your dashboard on the submitted page lists the new notification first', async ({
+    page
+  }) => {
+    const reference = await declareNotification(page)
+
+    await page
+      .getByRole('link', {
+        name: textOf('notification-submitted').amend.dashboard
+      })
+      .click()
+
+    await expect(page).toHaveURL(dashboardPath)
+    await expect(
+      page.locator('.app-dashboard-notification-card__reference').first()
+    ).toHaveText(reference)
+  })
+
+  test('create a new notification opens the origin page', async ({ page }) => {
+    await page.goto(dashboardPath)
+
+    await page
+      .getByRole('button', { name: dashboard.createNotification })
+      .click()
+
+    await copy.expectHeading(page, 'origin-of-the-import')
   })
 })
 

@@ -1,6 +1,7 @@
 const realData = require('../converted-heroku/real-data')
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
-const { listOf } = require('./posted-values')
+const { addressOfPage } = require('./journey-pages')
+const { isWholeNumberOfAtLeastOne, listOf } = require('./posted-values')
 
 const OTHER_LIVE_MAMMALS_CODE = '01061900'
 const COMMON_NAMES_URL = '/public/converted-heroku/common-names-live.json'
@@ -265,6 +266,26 @@ function numberOfAnimalsOf(data, row) {
   )
 }
 
+const sumWholeNumbersForChosenSpecies = (data, answersBySpecies) =>
+  chosenSpeciesIds(data).reduce((total, speciesId) => {
+    const answer = answersBySpecies?.[speciesId]
+    return isWholeNumberOfAtLeastOne(answer) ? total + Number(answer) : total
+  }, 0)
+
+/**
+ * The animals of the chosen species, counting a species' number only when it
+ * is a whole number of 1 or more.
+ */
+const totalNumberOfAnimals = (data) =>
+  sumWholeNumbersForChosenSpecies(data, data.numberOfAnimals)
+
+/**
+ * The packages of the chosen species, counting a species' number only when it
+ * is a whole number of 1 or more.
+ */
+const totalNumberOfPackages = (data) =>
+  sumWholeNumbersForChosenSpecies(data, data.numberOfPackages)
+
 const answerOf = (answersBySpecies, speciesId) =>
   answersBySpecies?.[speciesId] == null
     ? ''
@@ -354,7 +375,7 @@ function applyRemoval(ctx, removal) {
     pageId: page.id,
     removedId
   })
-  return { redirect: `${journey.basePath}/what-are-you-importing` }
+  return { redirect: addressOfPage(journey, 'what-are-you-importing') }
 }
 
 module.exports = {
@@ -372,6 +393,9 @@ module.exports = {
   chosenCommoditiesOf,
   identifierFieldIdsOf,
   needsIdentification,
+  needsAnimalIdentification,
+  totalNumberOfAnimals,
+  totalNumberOfPackages,
   numberOfAnimalsOfSpecies,
   asksAboutUnweanedAnimals,
   speciesAskingForPermanentAddress,

@@ -258,6 +258,22 @@
           "answers": {
             "declarationConfirmed": "yes"
           }
+        },
+        {
+          "name": "The notification overview",
+          "liftedStart": "/notification-hub",
+          "convertedStart": "/heroku-first-notification/notification-hub",
+          "liftedEnd": "/notification-hub",
+          "convertedEnd": "/heroku-first-notification/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "The dashboard",
+          "liftedStart": "/live-animals",
+          "convertedStart": "/heroku-first-notification/dashboard",
+          "liftedEnd": "/live-animals",
+          "convertedEnd": "/heroku-first-notification/dashboard",
+          "answers": {}
         }
       ]
     },

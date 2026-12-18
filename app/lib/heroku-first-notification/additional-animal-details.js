@@ -1,7 +1,7 @@
 const commodities = require('./commodities')
 const { listedAnswer } = require('./posted-values')
 const {
-  OVERVIEW_ADDRESS,
+  overviewAddressOf,
   isSaveAndReturn,
   returnToOverview
 } = require('./save-and-return')
@@ -28,7 +28,7 @@ const additionalAnimalDetailsPage = {
   get(ctx, model) {
     const words = ctx.page.content.text
     Object.assign(model, {
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       asksAboutUnweanedAnimals: commodities.asksAboutUnweanedAnimals(ctx.data),
       certificationPurposeItems: radioItems(
         certificationPurposeOptionsOf(words),

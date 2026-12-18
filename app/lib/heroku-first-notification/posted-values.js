@@ -1,5 +1,8 @@
 const trimmed = (value) => String(value ?? '').trim()
 
+const isWholeNumberOfAtLeastOne = (answer) =>
+  /^\d+$/.test(String(answer ?? '')) && Number(answer) >= 1
+
 const listOf = (value) => {
   if (Array.isArray(value)) {
     return value.filter(Boolean)
@@ -27,4 +30,9 @@ function listedAnswer(ctx, { field, options }) {
   return null
 }
 
-module.exports = { trimmed, listOf, listedAnswer }
+module.exports = {
+  trimmed,
+  listOf,
+  listedAnswer,
+  isWholeNumberOfAtLeastOne
+}

@@ -14,9 +14,10 @@ text:
     cancelAmend: Cancel amend
 
 header:
+  homePage: dashboard
   menu:
     links:
-      - { text: Dashboard, href: / }
+      - { text: Dashboard, href: dashboard }
       - { text: Address book, href: /address-book }
       - { text: Manage account, href: '#' }
       - { text: Log out, href: '#' }
@@ -26,11 +27,12 @@ homepage:
   status: experimental
   title: Heroku first notification journey
   description: >-
-    The first notification for live animals, from the origin of the import to
-    the submitted page.
+    The dashboard and the overview of the first notification for live animals,
+    through the notification, from the origin of the import to the submitted
+    page.
   changesTitle: Design changes
   changes:
-    - The notification, from the origin of the import to the submitted page, as content pages
+    - The dashboard, the notification overview and the notification, from the origin of the import to the submitted page, as content pages
 
 session:
   - notificationReference
@@ -191,7 +193,7 @@ pages:
     type: custom
     template: heroku-first-notification/origin-of-the-import
     handler: custom
-    back: /
+    back: dashboard
     next: what-are-you-importing
 
   - id: what-are-you-importing
@@ -204,7 +206,7 @@ pages:
       data:
         commoditySearch: Bos taurus
     links:
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
 
   - id: reason-for-import
     type: custom
@@ -213,7 +215,7 @@ pages:
     back: what-are-you-importing
     next: consignment-details
     links:
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
 
   - id: consignment-details
     type: custom
@@ -226,7 +228,7 @@ pages:
       - goto: additional-animal-details
     links:
       - what-are-you-importing
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
 
   - id: animal-identification-details
     type: custom
@@ -237,7 +239,7 @@ pages:
     links:
       - what-are-you-importing
       - consignment-details
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
 
   - id: additional-animal-details
     type: custom
@@ -249,19 +251,19 @@ pages:
       - goto: consignment-details
     next: arrival-details
     links:
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
 
   - id: arrival-details
     type: custom
     template: heroku-first-notification/arrival-details
     handler: custom
-    back: /notification-hub
+    back: notification-hub
     next:
       - when: { key: needsTransitCountries, truthy: true }
         goto: transit-countries
       - goto: transporter
     links:
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
 
   - id: transit-countries
     type: custom
@@ -273,16 +275,16 @@ pages:
       data:
         transitCountrySearch: Belgium
     links:
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
 
   - id: transporter
     type: custom
     template: heroku-first-notification/transporter
     handler: custom
-    back: /notification-hub
+    back: notification-hub
     next: upload-documents
     links:
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
       - { goto: /transporter/add, text: Add a transporter }
       - { goto: '/address-book/:transporterId', text: View details }
 
@@ -290,22 +292,22 @@ pages:
     type: custom
     template: heroku-first-notification/upload-documents
     handler: custom
-    back: /notification-hub
+    back: notification-hub
     next: roles-and-addresses
     links:
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
 
   - id: roles-and-addresses
     type: custom
     template: heroku-first-notification/roles-and-addresses
     handler: custom
-    back: /notification-hub
+    back: notification-hub
     next:
       - when: { key: notificationComplete, truthy: true }
-        goto: /notification-hub
+        goto: notification-hub
       - goto: contact-address-for-consignment
     links:
-      - { goto: /notification-hub, text: Notification overview }
+      - { goto: notification-hub, text: Notification overview }
       - { goto: /place-of-origin, text: Add a place of origin }
       - { goto: /consignor-or-exporter, text: Add a consignor }
       - { goto: /consignee, text: Add a consignee }
@@ -329,7 +331,7 @@ pages:
     type: custom
     template: heroku-first-notification/review-notification
     handler: custom
-    back: /notification-hub
+    back: notification-hub
     next: declaration
     links:
       - origin-of-the-import
@@ -358,4 +360,33 @@ pages:
     handler: custom
     back: []
     links:
-      - { goto: /, text: Return to your dashboard }
+      - { goto: dashboard, text: Return to your dashboard }
+
+  - id: notification-hub
+    type: custom
+    template: heroku-first-notification/notification-hub
+    handler: custom
+    back: []
+    links:
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - upload-documents
+      - roles-and-addresses
+      - contact-address-for-consignment
+      - review-notification
+      - dashboard
+
+  - id: dashboard
+    type: custom
+    template: heroku-first-notification/dashboard
+    handler: custom
+    back: []
+    links:
+      - { goto: /review-notification, text: View }

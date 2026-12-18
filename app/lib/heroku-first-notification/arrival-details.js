@@ -1,7 +1,7 @@
 const { errorListOf, refusal } = require('./page-errors')
 const { listedAnswer, trimmed } = require('./posted-values')
 const {
-  OVERVIEW_ADDRESS,
+  overviewAddressOf,
   isSaveAndReturn,
   returnToOverview
 } = require('./save-and-return')
@@ -57,7 +57,7 @@ const arrivalDetailsPage = {
       answers,
       errors: model.errors ?? {},
       errorList: errorListOf(model.errors),
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       portsOfEntryJson: JSON.stringify(portOfEntryLabels()),
       meansOfTransportItems: meansOfTransportItems(
         ctx.page.content.text,

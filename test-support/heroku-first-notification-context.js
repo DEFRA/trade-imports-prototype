@@ -1,27 +1,31 @@
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import commodities from '../app/lib/heroku-first-notification/commodities'
+import { submitNotification } from '../app/lib/heroku-first-notification/submission'
 import { loadJourney } from '../app/lib/journey-engine/loader'
 
-const JOURNEY_ID = 'heroku-first-notification'
+export const JOURNEY_ID = 'heroku-first-notification'
+
+const journey = loadJourney(JOURNEY_ID)
 
 export const contextWith = ({
   body = {},
   data = {},
   words = {},
   links = [],
-  pageId = 'page-id',
-  withJourneyPages = false
+  query = {},
+  pageId = 'page-id'
 } = {}) => ({
   body,
+  query,
   data,
   journey: {
-    id: 'journey-id',
-    basePath: '/journey-base',
-    ...(withJourneyPages && { byId: loadJourney(JOURNEY_ID).byId })
+    id: journey.id,
+    basePath: journey.basePath,
+    byId: journey.byId
   },
   page: {
     id: pageId,
-    path: `/journey-base/${pageId}`,
+    path: journey.byId.get(pageId)?.path ?? `${journey.basePath}/${pageId}`,
     content: { text: words },
     links
   }
@@ -51,8 +55,7 @@ export const contextForPage = (
     data,
     pageId,
     words: pageWordsOf(pageId),
-    links: pageLinksOf(pageId),
-    withJourneyPages: true
+    links: pageLinksOf(pageId)
   })
 
 export const withPageWords = (ctx, pageId, changeWords) => {
@@ -77,8 +80,29 @@ export const useFixedClock = (now = new Date(2026, 11, 17)) => {
 export const expectUnlistedAnswerWarning = (warn, field, ctx) => {
   expect(warn).toHaveBeenCalledTimes(1)
   expect(warn).toHaveBeenCalledWith('Unlisted answer ignored', {
-    journeyId: ctx?.journey.id ?? 'journey-id',
+    journeyId: ctx?.journey.id ?? JOURNEY_ID,
     pageId: ctx?.page.id ?? 'page-id',
     field
   })
+}
+
+export const pageAddressOf = (pageId) => journey.byId.get(pageId).path
+
+export const quietSubmissionLog = () =>
+  vi.spyOn(console, 'info').mockImplementation(() => {})
+
+export const sessionWithSubmittedNotifications = (count) => {
+  quietSubmissionLog()
+  const data = completeSession()
+  const ctx = contextWith({ data })
+  const declarationWords = pageWordsOf('declaration')
+  for (let number = 1; number <= count; number++) {
+    data.notificationReference = `GBN-TEST-${number}`
+    submitNotification(
+      ctx,
+      declarationWords,
+      new Date(2026, 11, 17, 10, number)
+    )
+  }
+  return data
 }

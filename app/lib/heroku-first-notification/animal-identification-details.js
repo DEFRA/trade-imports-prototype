@@ -1,7 +1,7 @@
 const commodities = require('./commodities')
 const entries = require('./identification-entries')
 const { trimmed } = require('./posted-values')
-const { OVERVIEW_ADDRESS, returnToOverview } = require('./save-and-return')
+const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
 const REMOVE_PREFIX = 'remove:'
 const SAVE_PREFIX = 'save:'
@@ -25,7 +25,7 @@ function requestedAction(action) {
 const animalIdentificationDetailsPage = {
   get(ctx, model) {
     Object.assign(model, {
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       selectedCommodityRows: commodities
         .consignmentRows(ctx.data)
         .map((row) => ({

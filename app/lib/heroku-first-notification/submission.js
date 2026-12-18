@@ -35,15 +35,6 @@ function outstandingFollowUps(data) {
   ]
 }
 
-const totalNumberOfAnimals = (data) =>
-  commodities
-    .chosenSpeciesIds(data)
-    .reduce(
-      (total, speciesId) =>
-        total + commodities.numberOfAnimalsOfSpecies(data, speciesId),
-      0
-    )
-
 const arrivalDateOfRecord = (data, words) => {
   const date = dateOfText(data.arrivalDateAtPort)
   if (date) {
@@ -63,7 +54,7 @@ function snapshotOf(data) {
 
 function recordOf(data, words, now) {
   const followUps = outstandingFollowUps(data)
-  const total = totalNumberOfAnimals(data)
+  const total = commodities.totalNumberOfAnimals(data)
   const needsAction = followUps.length > 0
   const commodityRows = commodities.chosenCommoditiesOf(data)
   return {

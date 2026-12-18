@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
 const commodities = require('./commodities')
-const { completenessOf } = require('./notification-completeness')
+const {
+  completenessOf,
+  isNotificationComplete,
+  overviewStatusesOf
+} = require('./notification-completeness')
 import {
   completeSession,
   contextForPage,
@@ -160,5 +164,73 @@ describe('the completeness of a notification', () => {
         true
       )
     })
+  })
+})
+
+describe('the statuses of the overview rows', () => {
+  useFixedClock(new Date(2026, 11, 17, 15, 30))
+
+  const ctxOf = (data) => contextForPage('notification-hub', { data })
+  const statusesOfData = (data) => overviewStatusesOf(ctxOf(data))
+
+  it('are complete for every row of the preview session', () => {
+    expect(
+      Object.values(statusesOfData(completeSession())).every(Boolean)
+    ).toBe(true)
+  })
+
+  it('are to do for every row of an empty session, with identification complete as no animal needs it', () => {
+    expect(statusesOfData({})).toEqual({
+      origin: false,
+      commodity: false,
+      importReason: false,
+      consignmentDetails: false,
+      identification: true,
+      additionalDetails: false,
+      arrival: false,
+      transitCountries: false,
+      transporter: false,
+      uploadedDocuments: false,
+      addresses: false,
+      contactAddress: false
+    })
+  })
+
+  it('leave identification to do while an animal of a species that needs it has no complete entry', () => {
+    const data = completeSession()
+    const [speciesId] = data.selectedSpecies
+    data.animalIdentifiers[speciesId].pop()
+
+    expect(statusesOfData(data).identification).toBe(false)
+  })
+
+  it('complete identification once every animal has a complete entry', () => {
+    expect(statusesOfData(completeSession()).identification).toBe(true)
+  })
+
+  it('leave transit countries to do until a country is chosen', () => {
+    const data = { ...completeSession(), transitCountries: [] }
+
+    expect(statusesOfData(data).transitCountries).toBe(false)
+  })
+
+  it('complete transit countries once a country is chosen', () => {
+    expect(statusesOfData(completeSession()).transitCountries).toBe(true)
+  })
+
+  it('leave uploaded documents to do until a document is uploaded', () => {
+    const data = { ...completeSession(), uploadedDocuments: [] }
+
+    expect(statusesOfData(data).uploadedDocuments).toBe(false)
+  })
+
+  it('complete uploaded documents once a document is uploaded', () => {
+    expect(statusesOfData(completeSession()).uploadedDocuments).toBe(true)
+  })
+
+  it('leave the whole notification complete when no document is uploaded', () => {
+    const data = { ...completeSession(), uploadedDocuments: [] }
+
+    expect(isNotificationComplete(ctxOf(data))).toBe(true)
   })
 })

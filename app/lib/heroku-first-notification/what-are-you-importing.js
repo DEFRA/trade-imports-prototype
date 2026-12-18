@@ -2,7 +2,7 @@ const commodities = require('./commodities')
 const { errorListOf, refusal } = require('./page-errors')
 const { listOf } = require('./posted-values')
 const {
-  OVERVIEW_ADDRESS,
+  overviewAddressOf,
   isSaveAndReturn,
   returnToOverview
 } = require('./save-and-return')
@@ -13,7 +13,7 @@ const whatAreYouImportingPage = {
   get(ctx, model) {
     Object.assign(model, {
       errorList: errorListOf(model.errors),
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       commoditiesSearchJson: JSON.stringify(commodities.commoditySearchData()),
       commonNamesUrl: commodities.COMMON_NAMES_URL,
       commoditySelectionsJson: JSON.stringify(

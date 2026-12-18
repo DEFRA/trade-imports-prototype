@@ -1,4 +1,5 @@
 const commodities = require('./commodities')
+const { filled } = require('./filled-text')
 const { trimmed } = require('./posted-values')
 
 const entriesOf = (data, speciesId) => data.animalIdentifiers?.[speciesId] ?? []
@@ -31,12 +32,6 @@ const speciesToIdentify = (data) =>
 const incompleteIndexesOf = (data, { speciesId, fieldIds, total }) =>
   Array.from({ length: total }, (_, index) => index).filter(
     (index) => !isComplete(entriesOf(data, speciesId)[index], fieldIds)
-  )
-
-const filled = (template, values) =>
-  Object.entries(values).reduce(
-    (text, [name, value]) => text.replace(`{${name}}`, value),
-    template
   )
 
 function savedAnimalsOf(data, species, fields) {

@@ -19,6 +19,9 @@ const { reviewNotificationPage } = require('./review-notification')
 const { declarationPage } = require('./declaration')
 const { notificationSubmittedPage } = require('./notification-submitted')
 const { startNotification } = require('./start-notification')
+const { notificationHubPage } = require('./notification-hub')
+const { dashboardPage } = require('./dashboard')
+const { addressOfPage } = require('./journey-pages')
 
 const hooks = {
   context(ctx) {
@@ -29,7 +32,7 @@ const hooks = {
     const startPath = `${journey.basePath}/start`
     router.get(startPath, (req, res) => {
       startNotification(req.session.data)
-      res.redirect(`${journey.basePath}/${journey.start}`)
+      res.redirect(addressOfPage(journey, journey.start))
     })
     return { START_NOTIFICATION: startPath }
   },
@@ -48,7 +51,9 @@ const hooks = {
   'contact-address-for-consignment': contactAddressForConsignmentPage,
   'review-notification': reviewNotificationPage,
   declaration: declarationPage,
-  'notification-submitted': notificationSubmittedPage
+  'notification-submitted': notificationSubmittedPage,
+  'notification-hub': notificationHubPage,
+  dashboard: dashboardPage
 }
 
 module.exports = hooks

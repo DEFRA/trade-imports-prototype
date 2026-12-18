@@ -1,8 +1,11 @@
-const OVERVIEW_ADDRESS = '/notification-hub'
+const { addressOfPage } = require('./journey-pages')
+
+const overviewAddressOf = (ctx) =>
+  addressOfPage(ctx.journey, 'notification-hub')
 
 const isSaveAndReturn = (ctx) => ctx.body.action === 'hub'
 
 const returnToOverview = (ctx) =>
-  isSaveAndReturn(ctx) ? { redirect: OVERVIEW_ADDRESS } : undefined
+  isSaveAndReturn(ctx) ? { redirect: overviewAddressOf(ctx) } : undefined
 
-module.exports = { OVERVIEW_ADDRESS, isSaveAndReturn, returnToOverview }
+module.exports = { overviewAddressOf, isSaveAndReturn, returnToOverview }

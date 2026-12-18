@@ -12,7 +12,6 @@ const { transitCountriesPage } = require('./transit-countries')
 const { transporterPage } = require('./transporter')
 const commodities = require('./commodities')
 const realData = require('../converted-heroku/real-data')
-const { OVERVIEW_ADDRESS } = require('./save-and-return')
 const { uploadDocumentsPage } = require('./upload-documents')
 const { rolesAndAddressesPage } = require('./roles-and-addresses')
 const {
@@ -22,6 +21,8 @@ const { listedContactAddresses } = require('./contact-addresses')
 const { reviewNotificationPage } = require('./review-notification')
 const { declarationPage } = require('./declaration')
 const { notificationSubmittedPage } = require('./notification-submitted')
+const { notificationHubPage } = require('./notification-hub')
+const { dashboardPage } = require('./dashboard')
 const { declarationDate } = require('./submission')
 const { isArrivalDateWithinPickerBounds } = require('./transport')
 const { isNotificationComplete } = require('./notification-completeness')
@@ -30,7 +31,11 @@ import {
   contextForPage,
   contextWith,
   expectUnlistedAnswerWarning,
+  JOURNEY_ID,
   journeySession,
+  sessionWithSubmittedNotifications,
+  pageAddressOf,
+  quietSubmissionLog,
   speciesIdOf,
   useFixedClock,
   withPageWords
@@ -122,7 +127,7 @@ describe('what are you importing', () => {
     const { outcome, redirect } = validated(whatAreYouImportingPage, ctx)
 
     expect(outcome.ok).toBe(true)
-    expect(redirect).toEqual({ redirect: OVERVIEW_ADDRESS })
+    expect(redirect).toEqual({ redirect: pageAddressOf('notification-hub') })
   })
 })
 
@@ -180,7 +185,7 @@ describe('reason for import', () => {
     expect(outcome.ok).toBe(true)
     expect(ctx.data.importReason).toBe('Internal market')
     expect(ctx.data.internalMarketPurpose).toBeNull()
-    expect(redirect).toEqual({ redirect: OVERVIEW_ADDRESS })
+    expect(redirect).toEqual({ redirect: pageAddressOf('notification-hub') })
   })
 
   it('stores the follow-up of the reason chosen and drops the others', () => {
@@ -283,7 +288,7 @@ describe('consignment details', () => {
     const { redirect } = validated(consignmentDetailsPage, ctx)
 
     expect(ctx.data.numberOfAnimals).toEqual({ 'cattle-bos-taurus': '4' })
-    expect(redirect).toEqual({ redirect: OVERVIEW_ADDRESS })
+    expect(redirect).toEqual({ redirect: pageAddressOf('notification-hub') })
   })
 
   it('reads the number of animals from a bracketed field name', () => {
@@ -351,7 +356,7 @@ describe('animal identification details', () => {
     expect(ctx.data.animalIdentifiers).toEqual({
       [cattleId]: [entryOf('E1', 'P1')]
     })
-    expect(redirect).toEqual({ redirect: '/journey-base/page-id' })
+    expect(redirect).toEqual({ redirect: ctx.page.path })
     expect(panel.activeAnimal.headingText).toBe('Details Bos taurus 2 of 2')
     expect(panel.saveButtonText).toBe('Finish words')
     expect(panel.savedAnimals).toEqual([
@@ -423,7 +428,7 @@ describe('animal identification details', () => {
     const { redirect } = validated(animalIdentificationDetailsPage, ctx)
 
     expect(ctx.data.animalIdentifiers[cattleId]).toEqual([entryOf('E1', 'P1')])
-    expect(redirect).toEqual({ redirect: OVERVIEW_ADDRESS })
+    expect(redirect).toEqual({ redirect: pageAddressOf('notification-hub') })
   })
 
   it('lists in the journey session every answer the animal identification page and the commodity choice store', () => {
@@ -479,7 +484,7 @@ describe('additional animal details', () => {
 
   it.each([
     ['continue', undefined],
-    ['hub', { redirect: OVERVIEW_ADDRESS }]
+    ['hub', { redirect: pageAddressOf('notification-hub') }]
   ])(
     'stores a listed purpose and unweaned answer on %s',
     (action, expected) => {
@@ -584,7 +589,7 @@ describe('arrival details', () => {
     expect(outcome.ok).toBe(true)
     expect(ctx.data.portOfEntry).toBe('Port - 1')
     expect(ctx.data.meansOfTransport).toBeNull()
-    expect(redirect).toEqual({ redirect: OVERVIEW_ADDRESS })
+    expect(redirect).toEqual({ redirect: pageAddressOf('notification-hub') })
   })
 
   it('refuses a means of transport the page does not list as missing and warns once with the journey, the page and the field', () => {
@@ -691,7 +696,7 @@ describe('transporter', () => {
   const onTransporterPage = ({ body = {}, data = {} } = {}) =>
     contextWith({
       words: transporterWords,
-      links: [{ goto: '/notification-hub', text: 'Hub' }, addTransporterLink],
+      links: [{ goto: 'notification-hub', text: 'Hub' }, addTransporterLink],
       body,
       data
     })
@@ -758,7 +763,7 @@ describe('transporter', () => {
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn).toHaveBeenCalledWith(
       'Unlisted transporter ignored, none kept',
-      { journeyId: 'journey-id', pageId: 'page-id', transporterId: 'nobody' }
+      { journeyId: JOURNEY_ID, pageId: 'page-id', transporterId: 'nobody' }
     )
   })
 
@@ -892,7 +897,7 @@ describe('upload documents', () => {
     const { redirect } = validated(uploadDocumentsPage, ctx)
 
     expect(ctx.data.uploadedDocuments).toHaveLength(1)
-    expect(redirect).toEqual({ redirect: OVERVIEW_ADDRESS })
+    expect(redirect).toEqual({ redirect: pageAddressOf('notification-hub') })
   })
 
   it('continues with nothing entered', () => {
@@ -955,7 +960,7 @@ describe('upload documents', () => {
     expect(warn).toHaveBeenCalledWith(
       'Unknown document removal ignored, nothing removed',
       {
-        journeyId: 'journey-id',
+        journeyId: JOURNEY_ID,
         pageId: 'upload-documents',
         documentId: 'no-such-document'
       }
@@ -978,12 +983,11 @@ describe('upload documents', () => {
   describe('the virus check route', () => {
     const registeredRoute = () => {
       const registered = new Map()
-      const journey = { id: 'journey-id', basePath: '/journey-base' }
+      const ctx = contextForPage('upload-documents')
       uploadDocumentsPage.routes(
         { post: (path, handler) => registered.set(path, handler) },
-        journey
+        ctx.journey
       )
-      const ctx = contextForPage('upload-documents')
       const model = {}
       uploadDocumentsPage.get(ctx, model)
       return { registered, model }
@@ -1040,7 +1044,7 @@ describe('upload documents', () => {
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn).toHaveBeenCalledWith(
         'Virus check for an unknown document, no status given',
-        { journeyId: 'journey-id', documentId: 'no-such-document' }
+        { journeyId: JOURNEY_ID, documentId: 'no-such-document' }
       )
     })
   })
@@ -1198,7 +1202,7 @@ describe('roles and addresses', () => {
     expect(warn).toHaveBeenCalledWith(
       'Same-as action refused, nothing copied',
       {
-        journeyId: 'journey-id',
+        journeyId: JOURNEY_ID,
         pageId: 'roles-and-addresses',
         sectionId: 'importer'
       }
@@ -1551,7 +1555,7 @@ describe('declaration', () => {
   })
 
   it('submits the notification, clears the draft status and the draft with the reference, and logs the submission', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietSubmissionLog()
     const ctx = declaredContext([itahc])
 
     validated(declarationPage, ctx)
@@ -1565,14 +1569,14 @@ describe('declaration', () => {
     expect(info).toHaveBeenCalledWith(
       'Notification submitted',
       expect.objectContaining({
-        journeyId: 'journey-id',
+        journeyId: JOURNEY_ID,
         notificationReference: reference
       })
     )
   })
 
   it('submits as submitted when an ITAHC is attached', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietSubmissionLog()
     const ctx = declaredContext([itahc])
 
     validated(declarationPage, ctx)
@@ -1583,7 +1587,7 @@ describe('declaration', () => {
   })
 
   it('submits as action required when no ITAHC is attached', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietSubmissionLog()
     const ctx = declaredContext([])
 
     validated(declarationPage, ctx)
@@ -1594,7 +1598,7 @@ describe('declaration', () => {
   })
 
   it('records the arrival date as day, month name and year', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietSubmissionLog()
     const ctx = declaredContext([itahc])
     ctx.data.arrivalDateAtPort = '16/6/2027'
 
@@ -1630,6 +1634,173 @@ describe('notification submitted', () => {
     const { model, words } = followUpsListedFor([])
 
     expect(model.outstandingFollowUps).toEqual([words.followUps.attachItahc])
+  })
+})
+
+describe('notification submitted dashboard link', () => {
+  it('puts the dashboard page address in the model', () => {
+    const ctx = contextForPage('notification-submitted')
+    const model = {}
+
+    notificationSubmittedPage.get(ctx, model)
+
+    expect(model.dashboardAddress).toBe(pageAddressOf('dashboard'))
+  })
+})
+
+describe('notification hub', () => {
+  const hubOf = (data) => {
+    const ctx = contextForPage('notification-hub', { data })
+    const model = {}
+    notificationHubPage.get(ctx, model)
+    return { model, words: ctx.page.content.text }
+  }
+  const tasksOf = (model) => model.sections.flatMap(({ items }) => items)
+  const taskTextsOf = (model) => tasksOf(model).map(({ text }) => text)
+
+  it('lists the six sections in order, with the titles of the page file', () => {
+    const { model, words } = hubOf(completeSession())
+
+    expect(model.sections.map(({ title }) => title)).toEqual(
+      Object.values(words.sections).map(({ title }) => title)
+    )
+  })
+
+  it('links each task to the address of its page', () => {
+    const { model, words } = hubOf(completeSession())
+
+    const arrivalTask = tasksOf(model).find(
+      ({ text }) => text === words.sections.transport.tasks.arrival
+    )
+    expect(arrivalTask.href).toBe(pageAddressOf('arrival-details'))
+  })
+
+  it('tags every task of the preview session complete, with the words of the page file', () => {
+    const { model, words } = hubOf(completeSession())
+
+    const tags = tasksOf(model).map(({ status }) => status.text)
+    expect(new Set(tags)).toEqual(new Set([words.status.complete]))
+  })
+
+  it('tags a task to do when its part is empty, with the words of the page file', () => {
+    const { model, words } = hubOf({ ...completeSession(), transporter: null })
+
+    const transportTask = tasksOf(model).find(
+      ({ text }) => text === words.sections.transport.tasks.transporter
+    )
+    expect(transportTask.status).toEqual({
+      text: words.status.todo,
+      class: 'govuk-tag--blue'
+    })
+  })
+
+  it('gives the consignment addresses task its hint', () => {
+    const { model, words } = hubOf(completeSession())
+
+    const addressesTask = tasksOf(model).find(
+      ({ text }) => text === words.sections.addresses.tasks.rolesAndAddresses
+    )
+    expect(addressesTask.hint).toBe(words.hints.rolesAndAddresses)
+  })
+
+  it('shows the totals of animals and packages as text', () => {
+    const data = completeSession()
+    data.numberOfPackages = { [data.selectedSpecies[0]]: '4' }
+
+    const { model } = hubOf(data)
+
+    expect(model.animalsTotal).toBe('2')
+    expect(model.packagesTotal).toBe('4')
+  })
+
+  it('offers the review and the dashboard at the addresses of their pages', () => {
+    const { model } = hubOf(completeSession())
+
+    expect(model.reviewAddress).toBe(pageAddressOf('review-notification'))
+    expect(model.dashboardAddress).toBe(pageAddressOf('dashboard'))
+  })
+
+  it('shows the identification task for a species that needs identification and not for one that does not', () => {
+    const withCattle = hubOf(completeSession())
+    const bees = completeSession()
+    commodities.chooseSpecies(bees, [speciesIdOf('bees')])
+    const withBees = hubOf(bees)
+
+    const { identification } = withCattle.words.sections.goods.tasks
+    expect(taskTextsOf(withCattle.model)).toContain(identification)
+    expect(taskTextsOf(withBees.model)).not.toContain(identification)
+  })
+
+  it('shows the transit countries task when the transport needs them and not otherwise', () => {
+    const rail = hubOf({ ...completeSession(), needsTransitCountries: true })
+    const air = hubOf({ ...completeSession(), needsTransitCountries: false })
+
+    const { transitCountries } = rail.words.sections.transport.tasks
+    expect(taskTextsOf(rail.model)).toContain(transitCountries)
+    expect(taskTextsOf(air.model)).not.toContain(transitCountries)
+  })
+})
+
+describe('dashboard', () => {
+  useFixedClock()
+
+  const dashboardOf = (data, query = {}) => {
+    const ctx = contextForPage('dashboard', { data })
+    const model = {}
+    dashboardPage.get({ ...ctx, query }, model)
+    return model
+  }
+
+  it('opens the lifted read-only review for a notification submitted in the session', () => {
+    const model = dashboardOf(sessionWithSubmittedNotifications(1))
+
+    const [submitted] = model.notifications
+    expect(submitted.viewHref).toBe(
+      `${pageAddressOf('review-notification')}?submitted=${encodeURIComponent(submitted.id)}`
+    )
+  })
+
+  it('opens the review whatever the View link of the card says', () => {
+    const ctx = withPageWords(
+      contextForPage('dashboard', {
+        data: sessionWithSubmittedNotifications(1)
+      }),
+      'dashboard',
+      (words) => ({ ...words, card: { ...words.card, view: 'Open' } })
+    )
+    const model = {}
+
+    dashboardPage.get(ctx, model)
+
+    expect(model.notifications[0].viewHref).toBe(
+      `${pageAddressOf('review-notification')}?submitted=${encodeURIComponent(model.notifications[0].id)}`
+    )
+  })
+
+  it('gives an example notification no view address of its own and warns once for each with its reference', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const model = dashboardOf({})
+
+    expect(model.notifications.map(({ viewHref }) => viewHref)).toEqual([
+      '#',
+      '#',
+      '#',
+      '#'
+    ])
+    expect(warn).toHaveBeenCalledTimes(4)
+    expect(warn).toHaveBeenCalledWith(
+      'Notification has no id, its View link goes nowhere',
+      { reference: model.notifications[0].reference }
+    )
+  })
+
+  it('marks the sort the query chose', () => {
+    const model = dashboardOf({}, { sort: 'oldest' })
+
+    expect(model.sortItems.filter(({ selected }) => selected)).toEqual([
+      { value: 'oldest', text: 'Oldest first', selected: true }
+    ])
   })
 })
 

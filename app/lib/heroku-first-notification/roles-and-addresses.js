@@ -5,12 +5,12 @@ const {
 } = require('./address-sections')
 const { isNotificationComplete } = require('./notification-completeness')
 const { trimmed } = require('./posted-values')
-const { OVERVIEW_ADDRESS, returnToOverview } = require('./save-and-return')
+const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
 const rolesAndAddressesPage = {
   get(ctx, model) {
     Object.assign(model, {
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       sections: sectionStates(ctx.data, ctx.page.content.text.sections)
     })
   },

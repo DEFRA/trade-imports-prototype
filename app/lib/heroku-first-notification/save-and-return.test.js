@@ -1,20 +1,24 @@
 import { describe, expect, it } from 'vitest'
+import {
+  contextWith,
+  pageAddressOf
+} from '../../../test-support/heroku-first-notification-context'
 
-const {
-  OVERVIEW_ADDRESS,
-  isSaveAndReturn,
-  returnToOverview
-} = require('./save-and-return')
+const { isSaveAndReturn, returnToOverview } = require('./save-and-return')
 
 describe('save and return to overview', () => {
-  it('redirects to the overview when the overview button was pressed', () => {
-    expect(returnToOverview({ body: { action: 'hub' } })).toEqual({
-      redirect: OVERVIEW_ADDRESS
+  it('redirects to the overview page when the overview button was pressed', () => {
+    const ctx = contextWith({ body: { action: 'hub' } })
+
+    expect(returnToOverview(ctx)).toEqual({
+      redirect: pageAddressOf('notification-hub')
     })
   })
 
   it('does not redirect on save and continue', () => {
-    expect(returnToOverview({ body: { action: 'continue' } })).toBeUndefined()
+    expect(
+      returnToOverview(contextWith({ body: { action: 'continue' } }))
+    ).toBeUndefined()
   })
 
   it('tells a save and return post from a continue post', () => {

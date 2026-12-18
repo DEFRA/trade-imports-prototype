@@ -1,6 +1,6 @@
 const { errorListOf, refusal } = require('./page-errors')
 const { trimmed } = require('./posted-values')
-const { OVERVIEW_ADDRESS, returnToOverview } = require('./save-and-return')
+const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 const {
   addDocument,
   documentErrors,
@@ -83,7 +83,7 @@ const uploadDocumentsPage = {
       values,
       errors: model.errors ?? {},
       errorList: errorListOf(model.errors),
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       documentTypeItems: documentTypeItems(words, values.documentType),
       documents: documentsWithStatus(ctx.data, words.status),
       attachmentRequirements:

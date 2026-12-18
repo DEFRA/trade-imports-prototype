@@ -1,5 +1,5 @@
 const { refusal } = require('./page-errors')
-const { OVERVIEW_ADDRESS } = require('./save-and-return')
+const { overviewAddressOf } = require('./save-and-return')
 const { reviewOf } = require('./review-cards')
 
 const reviewNotificationPage = {
@@ -7,7 +7,7 @@ const reviewNotificationPage = {
 
   get(ctx, model) {
     Object.assign(model, {
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       ...reviewOf(ctx)
     })
   },

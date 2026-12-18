@@ -5,7 +5,7 @@ const { trimmed } = require('./posted-values')
 const { isCountry } = require('./listed-countries')
 const { isRealDate } = require('./real-date')
 const {
-  OVERVIEW_ADDRESS,
+  overviewAddressOf,
   isSaveAndReturn,
   returnToOverview
 } = require('./save-and-return')
@@ -163,7 +163,7 @@ const reasonForImportPage = {
       answers,
       errors,
       errorList: errorListOf(model.errors),
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       reasonItems: radioItems(reasonOptionsOf(words), answers.importReason),
       internalMarketPurposeItems: radioItems(
         internalMarketPurposeOptionsOf(words),

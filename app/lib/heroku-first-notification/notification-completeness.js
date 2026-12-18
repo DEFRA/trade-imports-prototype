@@ -1,9 +1,16 @@
 const addressSections = require('./address-sections')
 const commodities = require('./commodities')
 const { hasContactAddress } = require('./contact-addresses')
-const { meetsIdentifierMinimum } = require('./identification-entries')
-const { wordsOfPage } = require('./page-words')
-const { trimmed } = require('./posted-values')
+const {
+  isIdentificationComplete,
+  meetsIdentifierMinimum
+} = require('./identification-entries')
+const { wordsOfPage } = require('./journey-pages')
+const {
+  isWholeNumberOfAtLeastOne,
+  listOf,
+  trimmed
+} = require('./posted-values')
 const { isImportReasonComplete } = require('./reason-for-import')
 const {
   certificationPurposeOptionsOf,
@@ -20,9 +27,6 @@ const isOriginComplete = (data) =>
   (data.regionOfOriginRequired === 'No' ||
     (data.regionOfOriginRequired === 'Yes' &&
       trimmed(data.regionOfOriginCodeSuffix) !== ''))
-
-const isWholeNumberOfAtLeastOne = (answer) =>
-  /^\d+$/.test(String(answer ?? '')) && Number(answer) >= 1
 
 const isConsignmentDetailsComplete = (data) =>
   commodities.hasChosenCommodity(data) &&
@@ -77,9 +81,37 @@ function completenessOf({ data, journey }) {
 }
 
 /**
+ * Whether each task row of the notification overview is complete: the parts
+ * the review checks, with every animal identified, a transit country chosen
+ * and a document uploaded.
+ */
+function overviewStatusesOf(ctx) {
+  const { data } = ctx
+  const completeness = completenessOf(ctx)
+  return {
+    origin: completeness.origin,
+    commodity: completeness.commodity,
+    importReason: completeness.importReason,
+    consignmentDetails: completeness.consignmentDetails,
+    identification: isIdentificationComplete(data),
+    additionalDetails: completeness.additionalDetails,
+    arrival: completeness.arrival,
+    transitCountries: listOf(data.transitCountries).length > 0,
+    transporter: completeness.transporter,
+    uploadedDocuments: (data.uploadedDocuments ?? []).length > 0,
+    addresses: completeness.addresses,
+    contactAddress: completeness.contactAddress
+  }
+}
+
+/**
  * Whether every part of the notification holds what the review asks for.
  */
 const isNotificationComplete = (ctx) =>
   Object.values(completenessOf(ctx)).every(Boolean)
 
-module.exports = { completenessOf, isNotificationComplete }
+module.exports = {
+  completenessOf,
+  overviewStatusesOf,
+  isNotificationComplete
+}

@@ -1,6 +1,7 @@
 const commodities = require('./commodities')
 const { errorListOf, refusal } = require('./page-errors')
-const { OVERVIEW_ADDRESS, returnToOverview } = require('./save-and-return')
+const { isWholeNumberOfAtLeastOne } = require('./posted-values')
+const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
 const answersBySpeciesOf = (body, field, speciesIds) =>
   Object.fromEntries(
@@ -13,7 +14,7 @@ const answersBySpeciesOf = (body, field, speciesIds) =>
 function numberOfAnimalsErrors(numberOfAnimals, words) {
   return Object.fromEntries(
     Object.entries(numberOfAnimals)
-      .filter(([, answer]) => !/^\d+$/.test(answer) || Number(answer) < 1)
+      .filter(([, answer]) => !isWholeNumberOfAtLeastOne(answer))
       .map(([speciesId, answer]) => [
         `numberOfAnimals-${speciesId}`,
         {
@@ -33,7 +34,7 @@ const consignmentDetailsPage = {
     Object.assign(model, {
       errors: model.errors ?? {},
       errorList: errorListOf(model.errors),
-      overviewAddress: OVERVIEW_ADDRESS,
+      overviewAddress: overviewAddressOf(ctx),
       selectedCommodityRows: commodities.consignmentRows(ctx.data),
       commodityGroups: commodities.consignmentGroups(
         ctx.data,
