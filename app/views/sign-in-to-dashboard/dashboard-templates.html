@@ -1,29 +1,17 @@
-{% extends "heroku/layouts/main.html" %}
+{% extends "journey-engine/_page.html" %}
+{% from "sign-in-to-dashboard/_change-import-type-button.html" import changeImportTypeButton %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
-{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
-{% from "govuk/components/select/macro.njk" import govukSelect %}
-{% from "heroku/partials/entry/dashboard-template-card.html" import dr2DashboardTemplateCard %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
-
-{% set pageName = content.heading %}
-
-{% block beforeContent %}
-  <div role="region" aria-label="Phase banner">
-  {{ govukPhaseBanner({
-    tag: {
-      text: "Alpha"
-    },
-    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
-  }) }}
-  </div>
-{% endblock %}
+{% from "sign-in-to-dashboard/_template-card.html" import templateCard %}
 
 {% block content %}
+{% set words = content.text %}
 <div class="govuk-grid-row">
-  <div class="govuk-grid-column-full app-dashboard-page app-dashboard-page--dr2">
+  <div class="govuk-grid-column-full app-sign-in-dashboard-dashboard-page">
 
     {% if successMessage %}
       {% set successBannerHtml %}
@@ -31,59 +19,51 @@
       {% endset %}
       {{ govukNotificationBanner({
         type: "success",
-        titleText: "Success",
+        titleText: content.text.dashboard.successTitle,
         html: successBannerHtml,
-        classes: "app-dr2-dashboard__success-banner",
+        classes: "app-dashboard-success-banner",
         attributes: {
           "data-auto-dismiss-ms": "5000"
         }
       }) }}
     {% endif %}
 
-    <section class="app-dr2-dashboard-intro app-dr2-dashboard-intro--templates govuk-!-margin-bottom-8" aria-labelledby="dashboard-templates-heading">
-      <div class="govuk-grid-row">
-        <div class="govuk-grid-column-full">
-          <div class="app-dr2-dashboard-intro__header">
-            {% if entryTypeName %}<p class="app-dr2-dashboard-intro__caption">{{ entryTypeName }}</p>{% endif %}
-            <div class="app-entry-heading-row">
-              <h1 class="app-dr2-dashboard-intro__heading" id="dashboard-templates-heading">{{ content.heading }}</h1>
-              <a class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" role="button" draggable="false" data-module="govuk-button" href="{{ journey.basePath }}/choose">{{ content.text.changeImportType }}</a>
-            </div>
-            <p class="app-dr2-dashboard-intro__description">Select, manage or create new notification templates</p>
-          </div>
+    <section class="app-sign-in-dashboard-dashboard-intro app-sign-in-dashboard-dashboard-intro--templates govuk-!-margin-bottom-8" aria-labelledby="dashboard-templates-heading">
+      <div class="app-sign-in-dashboard-dashboard-intro__header">
+        {% if importTypeName %}<p class="app-sign-in-dashboard-dashboard-intro__caption">{{ importTypeName }}</p>{% endif %}
+        <div class="app-sign-in-dashboard-heading-row">
+          <h1 class="app-sign-in-dashboard-dashboard-intro__heading" id="dashboard-templates-heading">{{ content.heading }}</h1>
+        {{ changeImportTypeButton(journey.basePath + "/choose", content.text.dashboard.changeImportType) }}
         </div>
+        <p class="app-sign-in-dashboard-dashboard-intro__description">{{ words.description }}</p>
       </div>
 
-      <div class="app-dr2-dashboard-intro__actions">
+      <div class="app-sign-in-dashboard-dashboard-intro__actions">
         {{ govukButton({
-          text: "Create template",
-          href: journey.basePath + "/templates/create?new=1"
+          text: words.createTemplate,
+          href: createTemplateHref
         }) }}
       </div>
 
       <div class="govuk-grid-row">
         <div class="govuk-grid-column-two-thirds">
           {% set templatesDetailsHtml %}
-            <p class="govuk-body">Create a notification template if you import the same commodities regularly and want to save time. You can choose how much information you pre-populate in the form, and can complete the template so that you only need to:</p>
+            <p class="govuk-body">{{ words.helpIntro }}</p>
             <ul class="govuk-list govuk-list--bullet">
-              <li>provide the arrival date</li>
-              <li>upload any documents</li>
+              {% for bullet in words.helpBullets %}<li>{{ bullet }}</li>{% endfor %}
             </ul>
-            <p class="govuk-body">You can also create a template from an existing notification:</p>
+            <p class="govuk-body">{{ words.helpFromNotification }}</p>
             <ol class="govuk-list govuk-list--number">
-              <li>Select 'View' on the notification in your dashboard.</li>
-              <li>Select 'Actions', then 'Make template'.</li>
-              <li>Give the template a name.</li>
-              <li>Change or remove anything that will be different next time, then select 'Save template'.</li>
+              {% for step in words.helpSteps %}<li>{{ step }}</li>{% endfor %}
             </ol>
             {{ govukWarningText({
-              text: "It is your responsibility to check that all information in a notification is correct when it is submitted.",
-              iconFallbackText: "Warning",
+              text: words.helpWarning,
+              iconFallbackText: words.warningFallback,
               classes: "govuk-!-margin-bottom-0"
             }) }}
           {% endset %}
           {{ govukDetails({
-            summaryText: "Help with templates",
+            summaryText: words.helpSummary,
             html: templatesDetailsHtml,
             classes: "govuk-!-margin-bottom-0"
           }) }}
@@ -91,34 +71,33 @@
       </div>
     </section>
 
-    <section class="app-dr2-dashboard-templates" aria-labelledby="dashboard-templates-list-heading">
-      <h2 class="app-dr2-dashboard-templates__heading" id="dashboard-templates-list-heading">My templates</h2>
+    <section class="app-sign-in-dashboard-dashboard-templates" aria-labelledby="dashboard-templates-list-heading">
+      <h2 class="app-sign-in-dashboard-dashboard-templates__heading" id="dashboard-templates-list-heading">{{ words.myTemplates }}</h2>
 
       {% if templates | length %}
-      <div class="app-dr2-dashboard-templates__controls">
-        <p class="app-dr2-dashboard-results__count">{{ resultsText }}</p>
+      <div class="app-sign-in-dashboard-dashboard-templates__controls">
+        <p class="app-sign-in-dashboard-dashboard-results__count">{{ resultsText }}</p>
 
-        <div class="app-dr2-dashboard-search__sort">
-          {{ govukSelect({
-            id: "dashboard-templates-sort",
-            name: "sort",
-            label: {
-              text: "Sort by:",
-              classes: "app-dr2-dashboard-search__sort-label"
-            },
-            classes: "app-dr2-dashboard-search__sort-select",
-            items: sortItems
-          }) }}
-        </div>
+        {{ govukSelect({
+          id: "dashboard-templates-sort",
+          name: "sort",
+          label: {
+            text: words.sortBy,
+            classes: "app-sign-in-dashboard-dashboard-results__sort-label"
+          },
+          classes: "app-sign-in-dashboard-dashboard-results__sort-select",
+          formGroup: { classes: "app-sign-in-dashboard-dashboard-results__sort" },
+          items: sortItems
+        }) }}
       </div>
 
-      <div class="app-dr2-dashboard-template-list">
+      <div class="app-sign-in-dashboard-dashboard-template-list">
         {% for template in templates %}
-          {{ dr2DashboardTemplateCard(template) }}
+          {{ templateCard(template, words) }}
         {% endfor %}
       </div>
       {% else %}
-        <p class="govuk-body">You have no {{ (entryTypeName or "notification") | lower }} templates.</p>
+        <p class="govuk-body">{{ noTemplatesText }}</p>
       {% endif %}
     </section>
 

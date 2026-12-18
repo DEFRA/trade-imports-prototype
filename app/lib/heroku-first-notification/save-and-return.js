@@ -1,4 +1,4 @@
-const { addressOfPage } = require('./journey-pages')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 
 const overviewAddressOf = (ctx) =>
   addressOfPage(ctx.journey, 'notification-hub')

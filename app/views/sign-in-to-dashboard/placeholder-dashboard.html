@@ -1,16 +1,15 @@
-{% extends "heroku/layouts/main.html" %}
+{% extends "journey-engine/_page.html" %}
+{% from "sign-in-to-dashboard/_change-import-type-button.html" import changeImportTypeButton %}
 
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
-
-{% set pageName = content.heading %}
 
 {% block content %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full">
     <span class="govuk-caption-l">{{ content.text.caption }}</span>
-    <div class="app-entry-heading-row govuk-!-margin-bottom-6">
+    <div class="app-sign-in-dashboard-heading-row govuk-!-margin-bottom-6">
       <h1 class="govuk-heading-l govuk-!-margin-bottom-0">{{ placeholderTypeName }}</h1>
-      <a class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" role="button" draggable="false" data-module="govuk-button" href="{{ journey.basePath }}/choose">{{ content.text.changeImportType }}</a>
+        {{ changeImportTypeButton(journey.basePath + "/choose", content.text.dashboard.changeImportType) }}
     </div>
 
     {{ govukInsetText({

@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  contextForPage,
-  expectOneLog
-} from '../../../test-support/heroku-first-notification-context'
+import { expectOneLog } from '../../../test-support/converted-journey-context'
+import { contextForPage } from '../../../test-support/heroku-first-notification-context'
 
 const { cphNumberPage } = require('./cph-number')
 

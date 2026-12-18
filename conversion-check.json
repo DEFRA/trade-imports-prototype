@@ -380,6 +380,196 @@
           "answers": {}
         }
       ]
+    },
+    {
+      "id": "sign-in-to-dashboard",
+      "title": "Sign-in to dashboard",
+      "walks": [
+        {
+          "name": "The start page",
+          "liftedStart": "/entry/start",
+          "convertedStart": "/sign-in-to-dashboard/start",
+          "liftedEnd": "/entry/start",
+          "convertedEnd": "/sign-in-to-dashboard/start",
+          "answers": {}
+        },
+        {
+          "name": "The import types",
+          "liftedStart": "/entry/choose",
+          "convertedStart": "/sign-in-to-dashboard/choose",
+          "liftedEnd": "/entry/choose",
+          "convertedEnd": "/sign-in-to-dashboard/choose",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 2",
+          "liftedStart": "/entry/choose-2",
+          "convertedStart": "/sign-in-to-dashboard/choose-2",
+          "liftedEnd": "/entry/choose-2",
+          "convertedEnd": "/sign-in-to-dashboard/choose-2",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 3",
+          "liftedStart": "/entry/choose-3",
+          "convertedStart": "/sign-in-to-dashboard/choose-3",
+          "liftedEnd": "/entry/choose-3",
+          "convertedEnd": "/sign-in-to-dashboard/choose-3",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 4",
+          "liftedStart": "/entry/choose-4",
+          "convertedStart": "/sign-in-to-dashboard/choose-4",
+          "liftedEnd": "/entry/choose-4",
+          "convertedEnd": "/sign-in-to-dashboard/choose-4",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 5",
+          "liftedStart": "/entry/choose-5",
+          "convertedStart": "/sign-in-to-dashboard/choose-5",
+          "liftedEnd": "/entry/choose-5",
+          "convertedEnd": "/sign-in-to-dashboard/choose-5",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 6",
+          "liftedStart": "/entry/choose-6",
+          "convertedStart": "/sign-in-to-dashboard/choose-6",
+          "liftedEnd": "/entry/choose-6",
+          "convertedEnd": "/sign-in-to-dashboard/choose-6",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard",
+          "liftedStart": "/entry/live-animals",
+          "convertedStart": "/sign-in-to-dashboard/live-animals",
+          "liftedEnd": "/entry/live-animals",
+          "convertedEnd": "/sign-in-to-dashboard/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard",
+          "liftedStart": "/entry/germinal-products",
+          "convertedStart": "/sign-in-to-dashboard/germinal-products",
+          "liftedEnd": "/entry/germinal-products",
+          "convertedEnd": "/sign-in-to-dashboard/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The wild marine fish dashboard",
+          "liftedStart": "/entry/marine-fish",
+          "convertedStart": "/sign-in-to-dashboard/marine-fish",
+          "liftedEnd": "/entry/marine-fish",
+          "convertedEnd": "/sign-in-to-dashboard/marine-fish",
+          "answers": {}
+        },
+        {
+          "name": "The high-risk plants dashboard",
+          "liftedStart": "/entry/high-risk-plants",
+          "convertedStart": "/sign-in-to-dashboard/high-risk-plants",
+          "liftedEnd": "/entry/high-risk-plants",
+          "convertedEnd": "/sign-in-to-dashboard/high-risk-plants",
+          "answers": {}
+        },
+        {
+          "name": "The service updates page",
+          "liftedStart": "/entry/service-updates",
+          "convertedStart": "/sign-in-to-dashboard/service-updates",
+          "liftedEnd": "/entry/service-updates",
+          "convertedEnd": "/sign-in-to-dashboard/service-updates",
+          "answers": {}
+        },
+        {
+          "name": "The templates list",
+          "liftedStart": "/entry/templates",
+          "convertedStart": "/sign-in-to-dashboard/templates",
+          "liftedEnd": "/entry/templates",
+          "convertedEnd": "/sign-in-to-dashboard/templates",
+          "answers": {}
+        },
+        {
+          "name": "Creating a template",
+          "liftedStart": "/entry/templates/create",
+          "convertedStart": "/sign-in-to-dashboard/create-template",
+          "liftedEnd": "/entry/templates/create",
+          "convertedEnd": "/sign-in-to-dashboard/create-template",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a template",
+          "liftedStart": "/entry/templates/arena-aintree",
+          "convertedStart": "/sign-in-to-dashboard/view-template?template=arena-aintree",
+          "liftedEnd": "/entry/templates/arena-aintree",
+          "convertedEnd": "/sign-in-to-dashboard/view-template",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a template",
+          "liftedStart": "/entry/templates/arena-aintree/delete",
+          "convertedStart": "/sign-in-to-dashboard/delete-template?template=arena-aintree",
+          "liftedEnd": "/entry/templates/arena-aintree/delete",
+          "convertedEnd": "/sign-in-to-dashboard/delete-template",
+          "answers": {}
+        },
+        {
+          "name": "The address book",
+          "liftedStart": "/entry/address-book",
+          "convertedStart": "/sign-in-to-dashboard/address-book",
+          "liftedEnd": "/entry/address-book",
+          "convertedEnd": "/sign-in-to-dashboard/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Tasks requiring attention",
+          "liftedStart": "/entry/actions",
+          "convertedStart": "/sign-in-to-dashboard/dashboard-actions",
+          "liftedEnd": "/entry/actions",
+          "convertedEnd": "/sign-in-to-dashboard/dashboard-actions",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours",
+          "liftedStart": "/entry/changes",
+          "convertedStart": "/sign-in-to-dashboard/dashboard-changes",
+          "liftedEnd": "/entry/changes",
+          "convertedEnd": "/sign-in-to-dashboard/dashboard-changes",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP",
+          "liftedStart": "/entry/inspection",
+          "convertedStart": "/sign-in-to-dashboard/dashboard-inspection",
+          "liftedEnd": "/entry/inspection",
+          "convertedEnd": "/sign-in-to-dashboard/dashboard-inspection",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a notification",
+          "liftedStart": "/entry/notifications/delete?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/sign-in-to-dashboard/delete-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/entry/notifications/delete",
+          "convertedEnd": "/sign-in-to-dashboard/delete-notification",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification",
+          "liftedStart": "/entry/notifications/amend?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/sign-in-to-dashboard/amend-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/entry/notifications/amend",
+          "convertedEnd": "/sign-in-to-dashboard/amend-notification",
+          "answers": {}
+        },
+        {
+          "name": "The service updates demo",
+          "liftedStart": "/entry/service-updates-demo",
+          "convertedStart": "/sign-in-to-dashboard/service-updates-demo",
+          "liftedEnd": "/entry/live-animals",
+          "convertedEnd": "/sign-in-to-dashboard/live-animals",
+          "answers": {}
+        }
+      ]
     }
   ],
   "decisions": []

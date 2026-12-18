@@ -1,14 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { expectOneLog } from '../../../test-support/converted-journey-context'
 import {
   contextForPage,
   dogSession,
-  expectOneLog,
   pageAddressOf
 } from '../../../test-support/heroku-first-notification-context'
 
 const { permanentAddressAnimalsPage } = require('./permanent-address-animals')
 const { speciesAskingForPermanentAddress } = require('./commodities')
-const { filled } = require('./filled-text')
+const { filled } = require('../converted-heroku/filled-text')
 
 const PAGE_ID = 'permanent-address-animals'
 

@@ -8,11 +8,14 @@ const {
   HOME_COUNTRY,
   kebabCased,
   missingRequiredFieldErrors
-} = require('./address-fields')
-const { filled } = require('./filled-text')
+} = require('../converted-heroku/address-fields')
+const { filled } = require('../converted-heroku/filled-text')
 const { refusal } = require('./page-errors')
-const { trimmed } = require('./posted-values')
-const { addressOfPage, wordsOfPage } = require('./journey-pages')
+const { trimmed } = require('../converted-heroku/posted-values')
+const {
+  addressOfPage,
+  wordsOfPage
+} = require('../converted-heroku/journey-pages')
 const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
 const SAME_AS_DESTINATION = 'same-as-pod'

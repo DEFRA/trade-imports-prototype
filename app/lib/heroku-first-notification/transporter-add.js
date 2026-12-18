@@ -5,10 +5,13 @@ const {
   kebabCased,
   missingRequiredFieldErrors,
   upperFirst
-} = require('./address-fields')
-const { addressOfPage, wordsOfPage } = require('./journey-pages')
+} = require('../converted-heroku/address-fields')
+const {
+  addressOfPage,
+  wordsOfPage
+} = require('../converted-heroku/journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
-const { listedAnswer, trimmed } = require('./posted-values')
+const { listedAnswer, trimmed } = require('../converted-heroku/posted-values')
 const { chooseTransporter } = require('./transporters')
 
 const COMMERCIAL_COUNTRY = 'Northern Ireland'

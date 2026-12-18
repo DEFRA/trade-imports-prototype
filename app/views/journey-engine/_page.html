@@ -17,9 +17,11 @@ Journey engine base page. Every generic page type extends this and fills
   email          an email the service sent: bare header, no banner, no back
                  link, at the usual reading width
   converted-heroku  a converted Heroku journey: crown header with the service
-                 name and the journey's header.menu.links as service navigation,
-                 Prototype banner, the converted pages' stylesheet
-  staff          an internal case-work service: the service
+                 name, the journey's header.menu.links or the request's
+                 headerItems as service navigation and header.account at the
+                 end of the bar, both only when signed in, Prototype banner,
+                 the converted pages' stylesheet
+  staff         an internal case-work service: the service
                  name, the user's account and a Menu in the header
                  (journey.header), Prototype banner, a wider page for tables
 
@@ -91,7 +93,7 @@ markdown.js). A maps add-on can draw it on a real basemap instead.
 {% if backLink and page.layout not in ['document', 'email'] %}
 <nav aria-label="Back">
 {{ govukBackLink({
-  text: "Back",
+  text: backLinkText or "Back",
   href: backLink
 }) }}
 </nav>

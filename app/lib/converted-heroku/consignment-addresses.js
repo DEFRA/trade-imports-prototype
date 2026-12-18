@@ -1,4 +1,4 @@
-const realData = require('../converted-heroku/real-data')
+const realData = require('./real-data')
 
 const typesOf = (address) =>
   address.types?.length ? address.types : [address.type].filter(Boolean)

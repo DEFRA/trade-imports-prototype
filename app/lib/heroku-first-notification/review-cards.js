@@ -2,9 +2,12 @@ const addressSections = require('./address-sections')
 const commodities = require('./commodities')
 const { identificationCards } = require('./identification-entries')
 const { completenessOf } = require('./notification-completeness')
-const { filled } = require('./filled-text')
-const { addressOfPage, wordsOfPage } = require('./journey-pages')
-const { listOf, trimmed } = require('./posted-values')
+const { filled } = require('../converted-heroku/filled-text')
+const {
+  addressOfPage,
+  wordsOfPage
+} = require('../converted-heroku/journey-pages')
+const { listOf, trimmed } = require('../converted-heroku/posted-values')
 const {
   certificationPurposeOptionsOf,
   unweanedOptionsOf
@@ -373,7 +376,7 @@ function sectionsOf(ctx, words, owners) {
         rows: [
           row(
             words.transitCountries.countries,
-            listOf(data.transitCountries).join(', ')
+            listOf(data.transitCountries, 'transitCountries').join(', ')
           )
         ]
       }),

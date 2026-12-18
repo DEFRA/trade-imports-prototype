@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useFixedClock } from '../../../test-support/converted-journey-context'
 
 const { whatAreYouImportingPage } = require('./what-are-you-importing')
 const { reasonForImportPage } = require('./reason-for-import')
@@ -10,7 +11,7 @@ const { additionalAnimalDetailsPage } = require('./additional-animal-details')
 const { arrivalDetailsPage } = require('./arrival-details')
 const { transitCountriesPage } = require('./transit-countries')
 const { transporterPage } = require('./transporter')
-const { filled } = require('./filled-text')
+const { filled } = require('../converted-heroku/filled-text')
 const commodities = require('./commodities')
 const realData = require('../converted-heroku/real-data')
 const { uploadDocumentsPage } = require('./upload-documents')
@@ -40,9 +41,9 @@ import {
   pageAddressOf,
   quietSubmissionLog,
   speciesIdOf,
-  useFixedClock,
   withPageWords
 } from '../../../test-support/heroku-first-notification-context'
+import { recordedRoutes } from '../../../test-support/converted-journey-context'
 
 const reasonWords = {
   selectOne: 'Choose one',
@@ -1009,12 +1010,9 @@ describe('upload documents', () => {
 
   describe('the virus check route', () => {
     const registeredRoute = () => {
-      const registered = new Map()
+      const { router, registered } = recordedRoutes()
       const ctx = contextForPage('upload-documents')
-      uploadDocumentsPage.routes(
-        { post: (path, handler) => registered.set(path, handler) },
-        ctx.journey
-      )
+      uploadDocumentsPage.routes(router, ctx.journey)
       const model = {}
       uploadDocumentsPage.get(ctx, model)
       return { registered, model }
@@ -1033,7 +1031,7 @@ describe('upload documents', () => {
       const { registered, model } = registeredRoute()
 
       expect([...registered.keys()]).toEqual([
-        `${model.virusCheckAddress}/:documentId`
+        `POST ${model.virusCheckAddress}/:documentId`
       ])
     })
 
@@ -1044,7 +1042,7 @@ describe('upload documents', () => {
       }
 
       const sent = checkOf(
-        registered.get(`${model.virusCheckAddress}/:documentId`),
+        registered.get(`POST ${model.virusCheckAddress}/:documentId`),
         {
           data,
           documentId: 'doc-1'
@@ -1060,7 +1058,7 @@ describe('upload documents', () => {
       const { registered, model } = registeredRoute()
 
       const sent = checkOf(
-        registered.get(`${model.virusCheckAddress}/:documentId`),
+        registered.get(`POST ${model.virusCheckAddress}/:documentId`),
         {
           data: { uploadedDocuments: [] },
           documentId: 'no-such-document'

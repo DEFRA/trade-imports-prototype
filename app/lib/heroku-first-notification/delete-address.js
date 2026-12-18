@@ -1,6 +1,6 @@
-const { deleteEntry } = require('./address-book-entries')
-const { filled } = require('./filled-text')
-const { addressOfPage } = require('./journey-pages')
+const { deleteEntry } = require('../converted-heroku/address-book-entries')
+const { filled } = require('../converted-heroku/filled-text')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { ADDRESS_ID_QUERY_NAME, addressRecordOf } = require('./page-subject')
 
 const viewAddressOf = (ctx, entry) =>

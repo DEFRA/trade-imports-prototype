@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { useFixedClock } from '../../../test-support/converted-journey-context'
 import {
   pageAddressOf,
   pageWordsOf,
-  sessionWithSubmittedNotifications,
-  useFixedClock
+  sessionWithSubmittedNotifications
 } from '../../../test-support/heroku-first-notification-context'
 
 const { dashboardListingOf } = require('./dashboard-notifications')

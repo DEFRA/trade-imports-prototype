@@ -48,21 +48,21 @@ sections:
       - title: Sign-in to dashboard
         description: From the start page and sign-in to a dashboard for each import type.
         updated: 14 December 2026
-        href: /entry/start
+        href: /sign-in-to-dashboard/start
         status: Experimental
         statusColour: blue
         subHeading: 'Its "choose import type" page has 6 layouts to compare:'
         layouts:
-          - { text: '1. Cards, stacked, code on the right', href: /entry/choose, note: (used in the journey) }
-          - { text: '2. List, short names', href: /entry/choose-2 }
-          - { text: '3. List, origin in the link', href: /entry/choose-3 }
-          - { text: '4. List, origin in the description', href: /entry/choose-4 }
-          - { text: '5. Cards, two by two', href: /entry/choose-5 }
-          - { text: '6. Cards, stacked', href: /entry/choose-6 }
+          - { text: '1. Cards, stacked, code on the right', href: /sign-in-to-dashboard/choose, note: (used in the journey) }
+          - { text: '2. List, short names', href: /sign-in-to-dashboard/choose-2 }
+          - { text: '3. List, origin in the link', href: /sign-in-to-dashboard/choose-3 }
+          - { text: '4. List, origin in the description', href: /sign-in-to-dashboard/choose-4 }
+          - { text: '5. Cards, two by two', href: /sign-in-to-dashboard/choose-5 }
+          - { text: '6. Cards, stacked', href: /sign-in-to-dashboard/choose-6 }
       - title: Service updates on the dashboard
         description: The live animals dashboard from Sign-in to dashboard, with a banner for the most important service update, a link to the rest and a way to hide each one.
         updated: 9 December 2026
-        href: /entry/service-updates-demo
+        href: /sign-in-to-dashboard/service-updates-demo
         status: Experimental
         statusColour: blue
       - title: Address book without tabs

@@ -1,10 +1,13 @@
 const realData = require('../converted-heroku/real-data')
-const { listOf } = require('./posted-values')
+const { listOf } = require('../converted-heroku/posted-values')
 const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
 const transitCountriesPage = {
   get(ctx, model) {
-    const transitCountries = listOf(ctx.data.transitCountries)
+    const transitCountries = listOf(
+      ctx.data.transitCountries,
+      'transitCountries'
+    )
     Object.assign(model, {
       overviewAddress: overviewAddressOf(ctx),
       transitCountries,
@@ -16,7 +19,9 @@ const transitCountriesPage = {
   validate(ctx) {
     return {
       ok: true,
-      value: { transitCountries: listOf(ctx.body.transitCountries) }
+      value: {
+        transitCountries: listOf(ctx.body.transitCountries, 'transitCountries')
+      }
     }
   },
 

@@ -1,11 +1,16 @@
 const { storeAddressInSection } = require('./address-sections')
-const { addressesOfSection } = require('./consignment-addresses')
-const { filled } = require('./filled-text')
-const { takeBannerName } = require('./success-banner')
-const { addressOfPage, wordsOfPage } = require('./journey-pages')
+const {
+  addressesOfSection
+} = require('../converted-heroku/consignment-addresses')
+const { filled } = require('../converted-heroku/filled-text')
+const { takeBannerName } = require('../converted-heroku/success-banner')
+const {
+  addressOfPage,
+  wordsOfPage
+} = require('../converted-heroku/journey-pages')
 const { pickerAddressOfSection } = require('./picker-address')
 const { pickerSectionOf } = require('./page-subject')
-const { listedAnswer } = require('./posted-values')
+const { listedAnswer } = require('../converted-heroku/posted-values')
 
 const consignmentAddressSelectPage = {
   load(ctx) {

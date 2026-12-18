@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-const realData = require('../converted-heroku/real-data')
-const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
+const realData = require('./real-data')
+const { readHerokuOnlyData } = require('./heroku-only-data')
 const {
   manualFieldsOf,
   parseAddressLines,
@@ -135,7 +135,7 @@ describe('the address search options', () => {
     outside.forEach(({ id }) => expect(optionIds).not.toContain(id))
   })
 
-  it('lists Heroku own addresses, each id once, sorted by label', () => {
+  it('lists the addresses held outside the snapshot once each by id, sorted by label', () => {
     const ids = options.map(({ id }) => id)
     const labels = options.map(({ label }) => label)
 

@@ -1,8 +1,11 @@
-const { addressOfPage } = require('./journey-pages')
-const { trimmed } = require('./posted-values')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
+const { trimmed } = require('../converted-heroku/posted-values')
 const { overviewAddressOf, returnToOverview } = require('./save-and-return')
-const { filled } = require('./filled-text')
-const { sentenceCasedName, takeBannerName } = require('./success-banner')
+const { filled } = require('../converted-heroku/filled-text')
+const {
+  sentenceCasedName,
+  takeBannerName
+} = require('../converted-heroku/success-banner')
 const { chooseTransporter, listedTransporters } = require('./transporters')
 
 const transporterPage = {

@@ -2,7 +2,7 @@ const {
   addEntry,
   changeEntry,
   recordOfManualAddress
-} = require('./address-book-entries')
+} = require('../converted-heroku/address-book-entries')
 const {
   MANUAL_ADDRESS_FIELDS,
   HOME_COUNTRY,
@@ -10,14 +10,14 @@ const {
   kebabCased,
   missingRequiredFieldErrors,
   upperFirst
-} = require('./address-fields')
-const { searchOptions } = require('./address-search')
+} = require('../converted-heroku/address-fields')
+const { searchOptions } = require('../converted-heroku/address-search')
 const {
   addressSectionNamed,
   storeAddressInSection
 } = require('./address-sections')
 const { chooseContactAddress } = require('./contact-addresses')
-const { addressOfPage } = require('./journey-pages')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
 const {
   ADDRESS_ID_QUERY_NAME,
@@ -26,7 +26,7 @@ const {
   requestedValue
 } = require('./page-subject')
 const { pickerAddressOfSection } = require('./picker-address')
-const { trimmed } = require('./posted-values')
+const { trimmed } = require('../converted-heroku/posted-values')
 
 const CONTACT_RETURN = 'contact-address'
 const CONTACT_ADDRESS_TYPE = 'branch-address'

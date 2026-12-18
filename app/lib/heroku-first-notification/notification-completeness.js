@@ -5,12 +5,12 @@ const {
   isIdentificationComplete,
   meetsIdentifierMinimum
 } = require('./identification-entries')
-const { wordsOfPage } = require('./journey-pages')
+const { wordsOfPage } = require('../converted-heroku/journey-pages')
 const {
   isWholeNumberOfAtLeastOne,
   listOf,
   trimmed
-} = require('./posted-values')
+} = require('../converted-heroku/posted-values')
 const { isImportReasonComplete } = require('./reason-for-import')
 const {
   certificationPurposeOptionsOf,
@@ -96,7 +96,8 @@ function overviewStatusesOf(ctx) {
     identification: isIdentificationComplete(data),
     additionalDetails: completeness.additionalDetails,
     arrival: completeness.arrival,
-    transitCountries: listOf(data.transitCountries).length > 0,
+    transitCountries:
+      listOf(data.transitCountries, 'transitCountries').length > 0,
     transporter: completeness.transporter,
     uploadedDocuments: (data.uploadedDocuments ?? []).length > 0,
     addresses: completeness.addresses,

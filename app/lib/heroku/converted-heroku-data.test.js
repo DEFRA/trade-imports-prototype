@@ -8,7 +8,7 @@ const {
 } = require('../converted-heroku/heroku-only-data')
 
 const { liveCommodities } = require('../heroku-first-notification/commodities')
-const { searchOptions } = require('../heroku-first-notification/address-search')
+const { searchOptions } = require('../converted-heroku/address-search')
 
 const liftedData = (name) => require(`./lifted/data/${name}`)
 

@@ -1,6 +1,6 @@
 const commodities = require('./commodities')
-const { filled } = require('./filled-text')
-const { trimmed } = require('./posted-values')
+const { filled } = require('../converted-heroku/filled-text')
+const { trimmed } = require('../converted-heroku/posted-values')
 
 const entriesOf = (data, speciesId) => data.animalIdentifiers?.[speciesId] ?? []
 

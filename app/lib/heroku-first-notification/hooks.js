@@ -21,7 +21,7 @@ const { notificationSubmittedPage } = require('./notification-submitted')
 const { startNotification } = require('./start-notification')
 const { notificationHubPage } = require('./notification-hub')
 const { dashboardPage } = require('./dashboard')
-const { addressOfPage } = require('./journey-pages')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { cphNumberPage } = require('./cph-number')
 const {
   transporterAddPage,

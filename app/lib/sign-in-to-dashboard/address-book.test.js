@@ -1,0 +1,140 @@
+import { describe, expect, it } from 'vitest'
+import { journeyContext } from '../../../test-support/converted-journey-context'
+import { addressBookEntries } from '../converted-heroku/address-book-entries'
+
+const { addressBookPage } = require('./address-book')
+
+const { contextForPage, withPageWords } = journeyContext('sign-in-to-dashboard')
+
+const modelFor = (ctx) => {
+  const model = {}
+  addressBookPage.get(ctx, model)
+  return model
+}
+
+describe('the address book page', () => {
+  it('lists the newest snapshot records in book order, eight to a page', () => {
+    const ctx = contextForPage('address-book')
+    const bookOrder = addressBookEntries(ctx.data, ctx.page.content.text)
+      .filter(({ types }) =>
+        types.some((type) =>
+          [
+            'place-of-origin',
+            'consignor',
+            'consignor-or-exporter',
+            'exporter'
+          ].includes(type)
+        )
+      )
+      .map(({ id }) => id)
+    expect(bookOrder.length).toBeGreaterThan(8)
+
+    const firstPage = modelFor(ctx)
+    const secondPage = modelFor(
+      contextForPage('address-book', { query: { page: '2' } })
+    )
+
+    expect(firstPage.rows).toHaveLength(8)
+    expect(firstPage.rows.map(({ id }) => id)).toEqual(bookOrder.slice(0, 8))
+    expect(secondPage.rows.map(({ id }) => id)).toEqual(bookOrder.slice(8))
+  })
+
+  it('opens on the origin and consignor tab and lists only its types', () => {
+    const model = modelFor(contextForPage('address-book'))
+
+    expect(model.categoryId).toBe('origin-and-consignor')
+    expect(model.categoryTabs.find(({ selected }) => selected).id).toBe(
+      'origin-and-consignor'
+    )
+    expect(
+      model.rows.every(({ types }) =>
+        types.some((type) =>
+          ['place-of-origin', 'consignor', 'consignor-or-exporter'].includes(
+            type
+          )
+        )
+      )
+    ).toBe(true)
+  })
+
+  it('lists only transporters on the transporter tab and offers only that type to filter by', () => {
+    const model = modelFor(
+      contextForPage('address-book', { query: { category: 'transporter' } })
+    )
+
+    expect(model.isTransporterCategory).toBe(true)
+    expect(model.rows.length).toBeGreaterThan(0)
+    expect(model.rows.every(({ types }) => types.includes('transporter'))).toBe(
+      true
+    )
+    expect(model.typeItems.map(({ value }) => value)).toEqual([
+      '',
+      'transporter'
+    ])
+  })
+
+  it('opens the first tab for a category the page does not have', () => {
+    const model = modelFor(
+      contextForPage('address-book', { query: { category: 'nowhere' } })
+    )
+
+    expect(model.categoryId).toBe('origin-and-consignor')
+  })
+
+  it('opens the first tab for a category named after an inherited object key', () => {
+    const model = modelFor(
+      contextForPage('address-book', { query: { category: 'constructor' } })
+    )
+
+    expect(model.categoryId).toBe('origin-and-consignor')
+    expect(model.rows.length).toBeGreaterThan(0)
+  })
+
+  it('keeps the search text on every tab address', () => {
+    const model = modelFor(
+      contextForPage('address-book', { query: { search: 'farm' } })
+    )
+
+    expect(
+      model.categoryTabs.every(({ href }) => href.includes('search=farm'))
+    ).toBe(true)
+  })
+
+  it('opens each row at the address its view link declares', () => {
+    const ctx = contextForPage('address-book')
+    ctx.page.links = ctx.page.links.map((link) =>
+      link.text === 'View' ? { ...link, goto: '/elsewhere/:addressId' } : link
+    )
+    const [row] = modelFor(ctx).rows
+
+    expect(row.viewHref).toBe(`/elsewhere/${row.id}`)
+  })
+
+  it('shows the type filter with the page words options and keeps the chosen type selected', () => {
+    const ctx = contextForPage('address-book', { query: { type: 'consignor' } })
+    const { typeItems } = modelFor(ctx)
+
+    expect(typeItems.find(({ selected }) => selected).value).toBe('consignor')
+    expect(typeItems[0].text).toBe(ctx.page.content.text.allTypes)
+  })
+
+  it('shows the success banner once and then clears it', () => {
+    const ctx = contextForPage('address-book')
+    ctx.data.addressBookSuccessMessage = { kind: 'deleted', name: 'Acme' }
+
+    expect(modelFor(ctx).successMessage).toBe('Acme address deleted.')
+    expect(modelFor(ctx).successMessage).toBe('')
+  })
+
+  it('takes the banner words from the page words', () => {
+    const base = contextForPage('address-book')
+    const ctx = withPageWords(base, 'address-book', (words) => ({
+      ...words,
+      banner: { ...words.banner, deleted: 'Gone: {name}' }
+    }))
+    ctx.page.content.text = ctx.journey.byId.get('address-book').content.text
+    ctx.data.addressBookSuccessMessage = { kind: 'deleted', name: 'Acme' }
+
+    expect(modelFor(ctx).successMessage).toBe('Gone: Acme')
+  })
+})

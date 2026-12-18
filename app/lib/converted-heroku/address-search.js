@@ -1,5 +1,5 @@
-const realData = require('../converted-heroku/real-data')
-const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
+const realData = require('./real-data')
+const { readHerokuOnlyData } = require('./heroku-only-data')
 const { HOME_COUNTRY } = require('./address-fields')
 
 const isUkPostcode = (value) =>
@@ -117,7 +117,7 @@ function searchOptionOf(address) {
 }
 
 /**
- * The addresses the add details page searches: the snapshot parties and the
+ * The addresses an address search offers: the snapshot parties and the
  * contact addresses in the United Kingdom and the EU, then the addresses only
  * Heroku has, each once by id and all sorted by label.
  */

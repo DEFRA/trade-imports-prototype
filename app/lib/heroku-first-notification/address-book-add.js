@@ -1,4 +1,4 @@
-const { listedAnswer } = require('./posted-values')
+const { listedAnswer } = require('../converted-heroku/posted-values')
 
 const listedAddressTypes = (ctx) =>
   ctx.page.content.text.addressTypeOptions.filter(({ divider }) => !divider)

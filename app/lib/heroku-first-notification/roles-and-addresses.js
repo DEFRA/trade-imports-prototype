@@ -4,7 +4,7 @@ const {
   sectionStates
 } = require('./address-sections')
 const { isNotificationComplete } = require('./notification-completeness')
-const { trimmed } = require('./posted-values')
+const { trimmed } = require('../converted-heroku/posted-values')
 const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
 const rolesAndAddressesPage = {

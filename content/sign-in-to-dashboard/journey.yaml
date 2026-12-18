@@ -1,9 +1,168 @@
 id: sign-in-to-dashboard
 name: Sign-in to dashboard
 serviceName: Import notification service
-basePath: /entry
+basePath: /sign-in-to-dashboard
 start: start
+layout: converted-heroku
 signedIn: { key: account, isSet: true }
+
+text:
+  choose:
+    pageTitle: Choose which notifications to view or manage – Import notification service – GOV.UK
+    intro: Choose a type of notification to view or create.
+    notificationType: 'Notification type: '
+    nextSignInHeading: The next time you sign in, you'll go straight to the import type you used last.
+    nextSignInBody: You can change import type at any time.
+    nextSignInHide: Do not show this message again
+    importingSomethingElseHeading: Importing something else?
+    importingSomethingElseBody: You may not need to submit an import notification, or need to use a different service (TRACES).
+    notListedSummary: What to do if your goods are not listed
+    notListedRulesChanged: Since [date], the rules on import notifications have changed. What you need to do depends on what you're importing and where it's coming from.
+    notNeededHeading: Goods that do not need an import notification
+    notNeededIntro: 'You do not need to submit an import notification for these goods if they come from the EU:'
+    notNeededAbp: animal by-products (ABP), such as hides, wool, pet food and manure
+    notNeededHrfnao: high-risk food and feed not of animal origin (HRFNAO), such as some nuts, spices, dried fruit and peppers
+    notNeededPoao: products of animal origin (POAO), such as meat, dairy products, eggs and honey
+    notNeededComposite: composite food products, such as pizza, filled pasta and chocolate
+    notNeededPlants: medium-risk plants and plant products, such as cut flowers, some fresh fruit and vegetables, and seeds for sowing
+    notNeededFollowBefore: 'You must still follow all other import rules for these goods. Read '
+    notNeededFollowLink: Goods from the EU that do not need an import notification
+    nonEuHeading: Goods from non-EU countries
+    nonEuBefore: 'Only use this service for wild marine fish, cephalopods and crustaceans. For all other goods, '
+    nonEuLink: use TRACES
+    nonEuAfter: ', the EU system for imports and exports.'
+    stillNotSureHeading: If you're still not sure
+    stillNotSureLink: Check if you need to submit an import notification
+    relatedHeading: Related content
+    relatedCheck: Check if you need to submit an import notification
+    relatedEuGoods: Goods from the EU that do not need an import notification
+    relatedLiveAnimals: Import live animals and germinal products from the EU
+    relatedFish: Importing or moving fish to the UK
+    relatedPlants: Import plants and plant products from the EU to Great Britain
+  header:
+    dashboard: Dashboard
+    templates: Templates
+    addressBook: Address book
+    serviceUpdates: Service updates
+  deleteConfirmation:
+    cannotBeUndone: This action cannot be undone.
+    confirm: Yes, delete
+    cancel: No, cancel
+  dashboard:
+    caption: Dashboard
+    description: View, manage or create new import notifications
+    changeImportType: Change import type
+    createNew: Create new
+    useTemplate: Use template
+    successTitle: Success
+    deleted: '{reference} has been deleted.'
+    missingCertificate: ITAHC is missing
+    germinalQuantity: Quantity (unit/pieces)
+    delayed: Error message
+    notifications: Notifications
+    search:
+      label: Search by
+      hint: Keyword, notification number, commodity, consignee or consignor
+      button: Search
+    sortBy: 'Sort by:'
+    showing: 'Show {from}-{to} of {total} results'
+    showingNone: Show 0 of 0 results
+    previous: Previous
+    next: Next
+    additionalFilters: Additional filters
+    byArrivalDate: By arrival date
+    byDateRange: By date range
+    dateRangeExample: For example, 27/3/2026
+    startDate: Start date
+    endDate: End date
+    statusLabel: Status
+    needsAction: Needs action
+    needsActionOnly: Only show notifications that need action
+    applyFilters: Apply filters
+    noMatches: No notifications match your filters.
+    oneMatch: 1 notification matches your filters.
+    manyMatches: '{count} notifications match your filters.'
+    clearFilters: Clear filters
+    dateRangeItems:
+      - { value: today, text: Today }
+      - { value: tomorrow, text: Tomorrow }
+      - { value: next-seven-days, text: Next 7 days }
+    statusFilterItems:
+      - { value: '', text: All statuses }
+      - { value: draft, text: Draft }
+      - { value: amend, text: Amend }
+      - { value: submitted, text: Submitted }
+      - { value: past, text: Past }
+    tabs:
+      in-progress: Submitted
+      drafts: Draft and Amend
+      past: Past
+    sections:
+      in-progress:
+        heading: Submitted notifications
+        description: Notifications you have submitted. You can still change them and add documents.
+      drafts:
+        heading: Draft notifications
+        description: Notifications you have started but not submitted, and notifications that are being amended.
+      past:
+        heading: Past notifications
+        description: Notifications that have been processed. They move here 2 weeks after the commodity arrival date.
+      filtered:
+        heading: Filtered results
+    status:
+      submitted: Submitted
+      typeDashboardPast: Past
+      crossTypeCompleted: Completed
+      actionRequired: Action required
+      amend: Amend
+      draft: Draft
+    serviceUpdate:
+      markAsRead: Mark as read
+      viewAll: View all service updates
+      moreOne: 1 more service update
+      moreMany: '{count} more service updates'
+    card:
+      view: View
+      notification: Notification
+      commodity: Commodity
+      arrivalDate: Arrival date
+      consignee: Consignee
+      status: Notification status
+      origin: Origin
+      consignor: Consignor
+  addressTypeLabels:
+    place-of-origin: Place of origin
+    consignor: Consignor
+    consignor-or-exporter: Consignor
+    exporter: Consignor
+    consignee: Consignee
+    importer: Importer
+    place-of-destination: Place of destination
+    transporter: Transporter
+    branch-address: Branch
+    contact: Contact address
+    packer: Packer
+  addressTypeOptions:
+    - value: place-of-origin
+      text: Place of Origin
+    - value: consignor
+      text: Consignor
+    - value: consignee
+      text: Consignee
+    - value: importer
+      text: Importer
+    - value: place-of-destination
+      text: Place of Destination
+    - value: transporter
+      text: Transporter
+    - divider: or
+    - value: branch-address
+      text: Branch Address
+
+header:
+  account:
+    - { text: Manage account, href: "#" }
+    - { text: Sign out, href: $signOut }
 
 homepage:
   family: other
@@ -18,10 +177,14 @@ homepage:
     - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
     - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
     - Placeholder dashboards for wild marine fish and high-risk plants
-    - Nothing shared with the other versions
+    - Its answers sit in the prototype's one session, shared with the other journeys
 
 session:
   - account
+  - deletedTemplateIds
+  - deletedTemplateName
+  - deletedNotificationReferences
+  - deletedNotificationReference
 
 preview:
   data:
@@ -40,10 +203,13 @@ preview:
       email: sam.smith@example.com
   signedInFrom:
     - choose
+    - dashboard-actions
+    - dashboard-changes
+    - dashboard-inspection
 
 pages:
   - id: start
-    template: sign-in-to-dashboard/welcome
+    template: sign-in-to-dashboard/start
     handler: custom
     links:
       - { goto: sign-in-method, text: Start now }
@@ -367,52 +533,123 @@ pages:
   - id: live-animals
     template: sign-in-to-dashboard/dashboard
     handler: custom
-    links:
+    links: &dashboard-links
       - { goto: choose, text: Change import type }
       - { goto: templates, text: Use template }
-      - { goto: service-updates, text: Service updates }
+      - { goto: service-updates, text: View all service updates }
+      - { goto: /sign-in-to-dashboard/hide-service-update, text: Mark as read }
+      - { goto: /entry/create-notification, text: Create new }
+      - { goto: /entry/review-notification, text: View }
 
   - id: germinal-products
     template: sign-in-to-dashboard/dashboard
     handler: custom
+    links: *dashboard-links
+
+  - id: dashboard-home
+    template: sign-in-to-dashboard/dashboard-home
+    handler: custom
     links:
-      - { goto: choose, text: Change import type }
+      - { goto: live-animals, text: View dashboard }
+      - { goto: germinal-products, text: View dashboard }
+      - { goto: dashboard-actions, text: View tasks }
+      - { goto: dashboard-changes, text: View updates }
       - { goto: templates, text: Use template }
+      - { goto: /entry/create-notification, text: Create new }
+
+  - id: dashboard-actions
+    template: sign-in-to-dashboard/dashboard-actions
+    handler: custom
+    links: &notification-list-links
+      - { goto: dashboard-home, text: Back }
+      - { goto: live-animals, text: Back }
+      - { goto: germinal-products, text: Back }
+      - { goto: /entry/review-notification, text: View }
+
+  - id: dashboard-changes
+    template: sign-in-to-dashboard/dashboard-changes
+    handler: custom
+    links: *notification-list-links
+
+  - id: dashboard-inspection
+    template: sign-in-to-dashboard/dashboard-inspection
+    handler: custom
+    links: *notification-list-links
+
+  - id: delete-notification
+    template: sign-in-to-dashboard/delete-template
+    handler: custom
+    preview:
+      data:
+        reference: GBN-AG-26-7K8M2P
+    links:
+      - { goto: /entry/review-notification, text: 'No, cancel' }
+
+  - id: amend-notification
+    template: sign-in-to-dashboard/amend-notification
+    handler: custom
+    preview:
+      data:
+        reference: GBN-AG-26-7K8M2P
+    links:
+      - { goto: /entry/review-notification, text: 'No, cancel' }
+      - { goto: /entry/notifications/amend, text: 'Yes, amend' }
 
   - id: templates
     template: sign-in-to-dashboard/dashboard-templates
     handler: custom
-    links:
+    links: &templates-links
       - { goto: choose, text: Change import type }
+      - { goto: view-template, text: Review template }
+      - { goto: /entry/templates/create, text: Create template }
+      - { goto: /entry/templates/:templateId/use, text: Use template }
 
   - id: create-template
     template: sign-in-to-dashboard/create-template
     handler: custom
     links:
       - { goto: templates, text: Cancel and return to manage templates }
+      - { goto: /entry/templates/create, text: Save and continue }
 
   - id: view-template
     template: sign-in-to-dashboard/view-template
     handler: custom
+    preview:
+      data:
+        template: arena-aintree
     links:
       - { goto: templates, text: Back }
       - { goto: delete-template, text: Delete }
+      - { goto: /entry/templates/:templateId/use, text: Use template }
+      - { goto: /entry/templates/:templateId/change/origin-of-the-import, text: Origin of import }
+      - { goto: /entry/templates/:templateId/change/what-are-you-importing, text: What are you importing? }
+      - { goto: /entry/templates/:templateId/change/reason-for-import, text: Additional animal details }
+      - { goto: /entry/templates/:templateId/change/consignment-details, text: Commodity details }
+      - { goto: /entry/templates/:templateId/change/arrival-details, text: Arrival details }
+      - { goto: /entry/templates/:templateId/change/transporter, text: Transport details }
+      - { goto: /entry/templates/:templateId/change/roles-and-addresses, text: Import details }
 
   - id: delete-template
     template: sign-in-to-dashboard/delete-template
     handler: custom
+    preview:
+      data:
+        template: arena-aintree
     links:
       - { goto: view-template, text: Back }
 
   - id: discard-template
     template: sign-in-to-dashboard/delete-template
     handler: custom
+    links: *templates-links
 
   - id: address-book
     template: sign-in-to-dashboard/address-book
     handler: custom
     links:
       - { goto: choose, text: Change import type }
+      - { goto: /entry/address-book/add, text: Add a new address }
+      - { goto: /entry/address-book/:addressId, text: View }
 
   - id: service-updates
     template: sign-in-to-dashboard/service-updates

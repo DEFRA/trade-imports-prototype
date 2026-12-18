@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test')
 const { herokuRouters } = require('./helpers/heroku')
 
 const SERVER_ERROR = 500
-const CONVERTED_BASES = ['/entry', '/cross-journey']
+const CONVERTED_BASES = ['/cross-journey']
 
 test.describe('Heroku routes', () => {
   for (const { basePath, urls } of herokuRouters()) {

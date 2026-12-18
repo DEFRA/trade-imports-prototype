@@ -2,9 +2,9 @@ const {
   addressBookEntries,
   listedEntries,
   successMessageOf
-} = require('./address-book-entries')
-const { addressOfPage } = require('./journey-pages')
-const { trimmed } = require('./posted-values')
+} = require('../converted-heroku/address-book-entries')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
+const { trimmed } = require('../converted-heroku/posted-values')
 
 function takeBannerChange(data) {
   const change = data.addressBookSuccessMessage

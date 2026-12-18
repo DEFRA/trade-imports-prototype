@@ -47,3 +47,66 @@ describe('the lifted pages of every converted Heroku journey, against the journe
     }
   )
 })
+
+describe('the lifted entry pages, against the sign-in-to-dashboard journey', () => {
+  const ENTRY_VIEWS = path.join(VIEWS, 'entry')
+
+  const coveredViews = () => {
+    const { pages } = loadJourney('sign-in-to-dashboard')
+    const templateViews = pages
+      .filter(({ template }) => template)
+      .map(({ template }) => path.basename(template))
+    const pageIds = pages.map(({ id }) => id)
+    return [...new Set([...templateViews, ...pageIds, 'sign-in'])].filter(
+      (view) => htmlIdsIn(ENTRY_VIEWS).includes(view)
+    )
+  }
+  const stillLiftedViews = () =>
+    htmlIdsIn(ENTRY_VIEWS).filter((view) => !coveredViews().includes(view))
+
+  it('names as still lifted no page the journey owns', () => {
+    const { pages } = loadJourney('sign-in-to-dashboard')
+    const ownedNames = pages.flatMap(({ id, template }) => [
+      id,
+      ...(template ? [path.basename(template)] : [])
+    ])
+
+    expect(stillLiftedViews().length).toBeGreaterThan(0)
+    stillLiftedViews().forEach((view) => expect(ownedNames).not.toContain(view))
+  })
+
+  it('covers the dashboard and notification action pages the journey adds', () => {
+    expect(coveredViews()).toEqual(
+      expect.arrayContaining([
+        'dashboard-home',
+        'dashboard-actions',
+        'dashboard-changes',
+        'dashboard-inspection',
+        'delete-notification',
+        'amend-notification'
+      ])
+    )
+  })
+})
+
+describe('the layouts of the sign-in-to-dashboard journey', () => {
+  const SIGN_IN_LAYOUTS = [
+    'one-login',
+    'government-gateway',
+    'defra-id',
+    'defra-account',
+    'email'
+  ]
+
+  it('puts every page that is not a shared sign-in page on the converted layout', () => {
+    const { pages } = loadJourney('sign-in-to-dashboard')
+
+    expect(
+      new Set(
+        pages
+          .filter(({ layout }) => !SIGN_IN_LAYOUTS.includes(layout))
+          .map(({ layout }) => layout)
+      )
+    ).toEqual(new Set(['converted-heroku']))
+  })
+})

@@ -83,37 +83,14 @@ const renderPartialsFromHerokuViews = (text, file) =>
     replacement: "app.render('heroku/partials/"
   })
 
-const EXPORTED_ROUTE_VALUES = [
-  'ENTRY_TYPES',
-  'ENTRY_TYPE_COOKIE',
-  'ENTRY_HIDE_NOTICE_COOKIE',
-  'ENTRY_SERVICE_UPDATES_COOKIE',
-  'ENTRY_HIDDEN_SERVICE_UPDATES_COOKIE',
-  'ENTRY_SERVICE_UPDATES',
-  'readCookie',
-  'applyEntryType',
-  'getEntryChooseNoticeLocals',
-  'getHiddenEntryServiceUpdateIds',
-  'paginateEntryServiceUpdates'
-]
-
-const refuseMissingValue = ({ text, file, name }) => {
-  if (!new RegExp(`(?:const|function)\\s+${name}\\b`).test(text)) {
-    throw new MissingAnchor('export-mount', file, name)
-  }
-}
-
 const exportMount = (text, file) => {
-  EXPORTED_ROUTE_VALUES.forEach((name) =>
-    refuseMissingValue({ text, file, name })
-  )
   const anchor = 'mountDesignRelease1BuiltVersion(govukPrototypeKit, router)'
   return replaceOnce({
     transform: 'export-mount',
     file,
     text,
     anchor,
-    replacement: `${anchor}\n\nmodule.exports = Object.assign(govukPrototypeKit.mount, {\n  ${EXPORTED_ROUTE_VALUES.join(',\n  ')}\n})`
+    replacement: `${anchor}\n\nmodule.exports = govukPrototypeKit.mount`
   })
 }
 

@@ -2,16 +2,20 @@ const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
 const { signInOf } = require('./helpers/sign-in')
 const { exampleParameter } = require('./helpers/heroku')
+const dashboardTemplates = require('../../app/data/converted-heroku/dashboard-templates.json')
 
 const journeyId = 'sign-in-to-dashboard'
 const present = hasJourney(journeyId)
 const copy = present ? copyOf(journeyId) : {}
-const { base, text, expectHeading, expectOnPage, submit, fillField } = copy
+const { base, text, expectHeading, journey, expectOnPage, submit, fillField } =
+  copy
 const { chooseSignIn, signInWithOneLogin, registerDefraAccount } = present
   ? signInOf(journeyId)
   : {}
 
 const IMPORT_TYPE_LINK_COUNT = 4
+const NOTIFICATION_CARD = '.app-sign-in-dashboard-dashboard-notification-card'
+const SERVICE_NAVIGATION_ITEM = '.govuk-service-navigation__item'
 
 test.describe('sign-in to dashboard', () => {
   test.skip(!present, `the ${journeyId} journey has been removed`)
@@ -32,7 +36,7 @@ test.describe('sign-in to dashboard', () => {
 
     await expectOnPage(page, 'choose')
     await expectHeading(page, 'choose')
-    await expect(page.locator('.app-entry-type-card')).toHaveCount(
+    await expect(page.locator('.app-sign-in-dashboard-type-card')).toHaveCount(
       IMPORT_TYPE_LINK_COUNT
     )
   })
@@ -70,8 +74,10 @@ test.describe('sign-in to dashboard', () => {
   }) => {
     await page.goto(`${base}/choose`)
     await page
-      .locator('.app-entry-type-card')
-      .getByRole('link', { name: text('choose', 'types')['live-animals'].text })
+      .locator('.app-sign-in-dashboard-type-card')
+      .getByRole('link', {
+        name: text('choose', 'types')['live-animals'].cardLabel
+      })
       .click()
 
     await expectOnPage(page, 'live-animals')
@@ -80,7 +86,7 @@ test.describe('sign-in to dashboard', () => {
     )
     await expect(
       page.getByRole('button', {
-        name: text('live-animals', 'changeImportType')
+        name: journey.text.dashboard.changeImportType
       })
     ).toBeVisible()
   })
@@ -118,7 +124,7 @@ test.describe('sign-in to dashboard', () => {
   test('creating a template opens its name page with the page file heading', async ({
     page
   }) => {
-    await page.goto(`${base}/templates/create`)
+    await page.goto(`${base}/create-template`)
 
     await expectHeading(page, 'create-template')
     await expect(page.locator('main')).toContainText(
@@ -129,21 +135,22 @@ test.describe('sign-in to dashboard', () => {
   test('viewing a template opens its page with the page file caption and a link to delete it', async ({
     page
   }) => {
-    await page.goto(`${base}/templates/${exampleParameter('templateId')}`)
+    const templateId = exampleParameter('templateId')
+    await page.goto(`${base}/view-template?template=${templateId}`)
 
     await expect(page.locator('main')).toContainText(
       text('view-template', 'caption')
     )
     await expect(
       page.getByRole('button', { name: text('view-template', 'delete') })
-    ).toHaveAttribute('href', new RegExp(`${base}/templates/.+/delete$`))
+    ).toHaveAttribute('href', `${base}/delete-template?template=${templateId}`)
   })
 
   test('deleting a template asks for confirmation under the page file heading', async ({
     page
   }) => {
     await page.goto(
-      `${base}/templates/${exampleParameter('templateId')}/delete`
+      `${base}/delete-template?template=${exampleParameter('templateId')}`
     )
 
     await expectHeading(page, 'delete-template')
@@ -155,7 +162,7 @@ test.describe('sign-in to dashboard', () => {
   test('discarding a template draft opens its page without a draft to discard', async ({
     page
   }) => {
-    await page.goto(`${base}/templates/discard`)
+    await page.goto(`${base}/discard-template`)
 
     await expect(page).toHaveURL(`${base}/templates`)
   })
@@ -164,6 +171,118 @@ test.describe('sign-in to dashboard', () => {
     await page.goto(`${base}/templates`)
 
     await expectHeading(page, 'templates')
+  })
+
+  test('the cross-type dashboard links the dashboard of live animals and germinal products', async ({
+    page
+  }) => {
+    await page.goto(`${base}/dashboard-home`)
+
+    await expectHeading(page, 'dashboard-home')
+    const dashboardLinks = page.getByRole('link', {
+      name: text('dashboard-home', 'viewDashboard')
+    })
+
+    await expect(dashboardLinks.nth(0)).toHaveAttribute(
+      'href',
+      `${base}/live-animals`
+    )
+    await expect(dashboardLinks.nth(1)).toHaveAttribute(
+      'href',
+      `${base}/germinal-products`
+    )
+    await dashboardLinks.first().click()
+
+    await expectOnPage(page, 'live-animals')
+  })
+
+  test('the actions list opens with its heading and a View link into the lifted review', async ({
+    page
+  }) => {
+    await page.goto(`${base}/dashboard-actions`)
+
+    await expectHeading(page, 'dashboard-actions')
+    await expect(
+      page.getByRole('link', { name: journey.text.dashboard.card.view }).first()
+    ).toHaveAttribute('href', /^\/entry\/review-notification\?reference=.+/)
+  })
+
+  test('deleting a notification returns to its type dashboard without it', async ({
+    page
+  }) => {
+    await page.goto(`${base}/live-animals`)
+    const cards = page.locator(NOTIFICATION_CARD)
+    const cardCountBefore = await cards.count()
+    const reference = await cards.first().locator('h3').innerText()
+    await page.goto(`${base}/delete-notification?reference=${reference}`)
+
+    await expectHeading(page, 'delete-notification')
+    await page
+      .getByRole('button', { name: journey.text.deleteConfirmation.confirm })
+      .click()
+
+    await expectOnPage(page, 'live-animals')
+    await expect(cards).toHaveCount(cardCountBefore - 1)
+    await expect(
+      page.locator('.govuk-notification-banner--success')
+    ).toContainText(
+      journey.text.dashboard.deleted.replace('{reference}', reference)
+    )
+  })
+
+  test('deleting a template returns to the templates with the page file success banner', async ({
+    page
+  }) => {
+    const templateId = exampleParameter('templateId')
+    const { title } = dashboardTemplates.find(({ id }) => id === templateId)
+    await page.goto(`${base}/delete-template?template=${templateId}`)
+
+    await page
+      .getByRole('button', { name: journey.text.deleteConfirmation.confirm })
+      .click()
+
+    await expectOnPage(page, 'templates')
+    await expect(
+      page.locator('.govuk-notification-banner--success')
+    ).toContainText(text('templates', 'deleted').replace('{name}', title))
+  })
+
+  test.describe('the service navigation', () => {
+    const header = journey?.text.header ?? {}
+    const typeItems = [header.dashboard, header.templates, header.addressBook]
+    const accountItems = (journey?.header.account ?? []).map(({ text }) => text)
+
+    test('the start page shows no service navigation', async ({ page }) => {
+      await page.goto(`${base}/start`)
+
+      await expect(page.locator(SERVICE_NAVIGATION_ITEM)).toHaveCount(0)
+    })
+
+    test('a signed in visitor with no import type chosen sees only the account items', async ({
+      page
+    }) => {
+      await signInWithOneLogin(page, 'jo@example.com')
+
+      await expectOnPage(page, 'choose')
+      await expect(page.locator(SERVICE_NAVIGATION_ITEM)).toHaveText(
+        accountItems
+      )
+    })
+
+    for (const pageId of ['live-animals', 'dashboard-actions']) {
+      test(`${pageId} shows the import type items and then the account items`, async ({
+        page
+      }) => {
+        await signInWithOneLogin(page, 'jo@example.com')
+        await page.goto(`${base}/go/live-animals`)
+        await page.goto(`${base}/${pageId}`)
+
+        await expect(page.locator(SERVICE_NAVIGATION_ITEM)).toHaveText([
+          ...typeItems,
+          ...accountItems
+        ])
+      })
+    }
   })
 
   test('the address book opens as a page of the journey', async ({ page }) => {

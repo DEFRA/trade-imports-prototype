@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { pageWordsOf } from '../../../test-support/heroku-first-notification-context'
+import { journeyContext } from '../../../test-support/converted-journey-context'
 
-const realData = require('../converted-heroku/real-data')
+const realData = require('./real-data')
 const {
   addressBookEntries,
   addEntry,
@@ -12,7 +12,7 @@ const {
   successMessageOf
 } = require('./address-book-entries')
 
-const words = pageWordsOf('address-book')
+const words = journeyContext('sign-in-to-dashboard').pageWordsOf('address-book')
 
 const manualAddress = {
   nameOrOrganisation: 'Hill Farm',
@@ -173,6 +173,31 @@ describe('the address book list', () => {
     expect(
       rows.every(({ searchText }) => searchText.includes(name.toLowerCase()))
     ).toBe(true)
+  })
+
+  it('carries the extra query, the search and the type on every page address', () => {
+    const listed = Array.from({ length: 9 }, (unused, index) => ({
+      id: `entry-${index}`,
+      types: ['consignor'],
+      searchText: 'farm a'
+    }))
+    const { pagination } = listedEntries(
+      listed,
+      { search: 'farm', type: 'consignor' },
+      { ...options, extraQuery: { category: 'x' } }
+    )
+    const pageAddresses = [
+      pagination.next.href,
+      ...pagination.items.map(({ href }) => href)
+    ]
+
+    expect(pageAddresses.length).toBeGreaterThan(1)
+    pageAddresses.forEach((href) => {
+      const query = new URL(href, 'http://localhost').searchParams
+      expect(query.get('category')).toBe('x')
+      expect(query.get('search')).toBe('farm')
+      expect(query.get('type')).toBe('consignor')
+    })
   })
 
   it('says there are no results when nothing matches', () => {

@@ -1,7 +1,7 @@
 const realData = require('../converted-heroku/real-data')
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 const { errorListOf, refusal } = require('./page-errors')
-const { trimmed } = require('./posted-values')
+const { trimmed } = require('../converted-heroku/posted-values')
 const { isCountry } = require('./listed-countries')
 const { isRealDate } = require('./real-date')
 const {

@@ -1,16 +1,12 @@
-{% extends "heroku/layouts/main.html" %}
+{% extends "journey-engine/_page.html" %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "sign-in-to-dashboard/_choose-item.html" import chooseItem %}
 
-{% set pageName = content.heading %}
-{% set entryShowManageAccount = true %}
+{% set words = content.text.choose %}
 
 {% block pageTitle %}
-  {{ content.text.pageTitle }}
-{% endblock %}
-
-{% block header %}
-  {% include "heroku/entry/_header.html" %}
+  {{ words.pageTitle }}
 {% endblock %}
 
 {% block content %}
@@ -18,9 +14,9 @@
   <div class="govuk-grid-row">
     <div class="govuk-grid-column-two-thirds">
       {% set nextSignInNoticeHtml %}
-        <p class="govuk-notification-banner__heading">{{ content.text.nextSignInHeading }}</p>
-        <p class="govuk-body">{{ content.text.nextSignInBody }}</p>
-        <p class="govuk-body govuk-!-margin-bottom-0"><a class="govuk-notification-banner__link" href="{{ hideNextSignInNoticeHref }}">{{ content.text.nextSignInHide }}</a></p>
+        <p class="govuk-notification-banner__heading">{{ words.nextSignInHeading }}</p>
+        <p class="govuk-body">{{ words.nextSignInBody }}</p>
+        <p class="govuk-body govuk-!-margin-bottom-0"><a class="govuk-notification-banner__link" href="{{ hideNextSignInNoticeHref }}">{{ words.nextSignInHide }}</a></p>
       {% endset %}
       {{ govukNotificationBanner({
         html: nextSignInNoticeHtml
@@ -37,33 +33,13 @@
 
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <p class="govuk-body">{{ content.text.intro }}</p>
+    <p class="govuk-body">{{ words.intro }}</p>
 
     {% if typeLayout == 'cards' %}
-      <ul class="app-entry-type-cards{% if typeCardsStacked %} app-entry-type-cards--stacked{% endif %}">
+      <ul class="app-sign-in-dashboard-type-cards{% if typeCardsStacked %} app-sign-in-dashboard-type-cards--stacked{% endif %}">
         {% for item in typeItems %}
-          <li class="app-entry-type-card">
-            {% if typeCodeRightAligned and item.code %}
-              <div class="app-entry-type-card__header">
-                <h2 class="govuk-heading-m govuk-!-margin-bottom-2">
-                  <a class="govuk-link app-entry-type-card__link" href="{{ item.href }}">{{ item.text }}</a>
-                </h2>
-                <p class="govuk-hint govuk-!-font-size-16 govuk-!-margin-bottom-2 app-entry-type-card__code"><span class="govuk-visually-hidden">{{ content.text.notificationType }}</span>{{ item.code }}</p>
-              </div>
-              {% if item.hint %}
-                <p class="govuk-body govuk-!-margin-bottom-0">{{ item.hint }}</p>
-              {% endif %}
-            {% else %}
-              <h2 class="govuk-heading-m govuk-!-margin-bottom-2">
-                <a class="govuk-link app-entry-type-card__link" href="{{ item.href }}">{{ item.text }}</a>
-              </h2>
-              {% if item.hint %}
-                <p class="govuk-body govuk-!-margin-bottom-0">{{ item.hint }}</p>
-              {% endif %}
-              {% if item.code %}
-                <p class="govuk-hint govuk-!-font-size-16 govuk-!-margin-top-1 govuk-!-margin-bottom-0">{{ content.text.notificationType }}{{ item.code }}</p>
-              {% endif %}
-            {% endif %}
+          <li class="app-sign-in-dashboard-type-card">
+            {{ chooseItem(item, words, inCard=true, codeRightAligned=typeCodeRightAligned) }}
           </li>
         {% endfor %}
       </ul>
@@ -71,58 +47,50 @@
       <hr class="govuk-section-break govuk-section-break--m govuk-section-break--visible">
 
       {% for item in typeItems %}
-        <h2 class="govuk-heading-m govuk-!-margin-bottom-2">
-          <a class="govuk-link" href="{{ item.href }}">{{ item.text }}</a>
-        </h2>
-        {% if item.hint %}
-          <p class="govuk-body{% if item.code %} govuk-!-margin-bottom-1{% endif %}">{{ item.hint }}</p>
-        {% endif %}
-        {% if item.code %}
-          <p class="govuk-hint govuk-!-font-size-16">{{ content.text.notificationType }}{{ item.code }}</p>
-        {% endif %}
+        {{ chooseItem(item, words) }}
         <hr class="govuk-section-break govuk-section-break--m govuk-section-break--visible">
       {% endfor %}
     {% endif %}
 
     {% set notListedHtml %}
-      <p class="govuk-body">{{ content.text.notListedRulesChanged }}</p>
+      <p class="govuk-body">{{ words.notListedRulesChanged }}</p>
 
-      <h2 class="govuk-heading-s">{{ content.text.notNeededHeading }}</h2>
-      <p class="govuk-body">{{ content.text.notNeededIntro }}</p>
+      <h2 class="govuk-heading-s">{{ words.notNeededHeading }}</h2>
+      <p class="govuk-body">{{ words.notNeededIntro }}</p>
       <ul class="govuk-list govuk-list--bullet">
-        <li>{{ content.text.notNeededAbp }}</li>
-        <li>{{ content.text.notNeededHrfnao }}</li>
-        <li>{{ content.text.notNeededPoao }}</li>
-        <li>{{ content.text.notNeededComposite }}</li>
-        <li>{{ content.text.notNeededPlants }}</li>
+        <li>{{ words.notNeededAbp }}</li>
+        <li>{{ words.notNeededHrfnao }}</li>
+        <li>{{ words.notNeededPoao }}</li>
+        <li>{{ words.notNeededComposite }}</li>
+        <li>{{ words.notNeededPlants }}</li>
       </ul>
-      <p class="govuk-body">{{ content.text.notNeededFollowBefore }}<a class="govuk-link" href="#">{{ content.text.notNeededFollowLink }}</a>.</p>
+      <p class="govuk-body">{{ words.notNeededFollowBefore }}<a class="govuk-link" href="#">{{ words.notNeededFollowLink }}</a>.</p>
 
-      <h2 class="govuk-heading-s">{{ content.text.nonEuHeading }}</h2>
-      <p class="govuk-body">{{ content.text.nonEuBefore }}<a class="govuk-link" href="#">{{ content.text.nonEuLink }}</a>{{ content.text.nonEuAfter }}</p>
+      <h2 class="govuk-heading-s">{{ words.nonEuHeading }}</h2>
+      <p class="govuk-body">{{ words.nonEuBefore }}<a class="govuk-link" href="#">{{ words.nonEuLink }}</a>{{ words.nonEuAfter }}</p>
 
-      <h2 class="govuk-heading-s">{{ content.text.stillNotSureHeading }}</h2>
-      <p class="govuk-body govuk-!-margin-bottom-0"><a class="govuk-link" href="#">{{ content.text.stillNotSureLink }}</a>.</p>
+      <h2 class="govuk-heading-s">{{ words.stillNotSureHeading }}</h2>
+      <p class="govuk-body govuk-!-margin-bottom-0"><a class="govuk-link" href="#">{{ words.stillNotSureLink }}</a>.</p>
     {% endset %}
 
-    <h2 class="govuk-heading-m govuk-!-margin-top-7">{{ content.text.importingSomethingElseHeading }}</h2>
-    <p class="govuk-body">{{ content.text.importingSomethingElseBody }}</p>
+    <h2 class="govuk-heading-m govuk-!-margin-top-7">{{ words.importingSomethingElseHeading }}</h2>
+    <p class="govuk-body">{{ words.importingSomethingElseBody }}</p>
 
     {{ govukDetails({
-      summaryText: content.text.notListedSummary,
+      summaryText: words.notListedSummary,
       html: notListedHtml
     }) }}
   </div>
 
   <div class="govuk-grid-column-one-third">
     <aside class="app-related-guidance" role="complementary" aria-labelledby="related-guidance-heading">
-      <h2 class="govuk-heading-s" id="related-guidance-heading">{{ content.text.relatedHeading }}</h2>
+      <h2 class="govuk-heading-s" id="related-guidance-heading">{{ words.relatedHeading }}</h2>
       <ul class="govuk-list govuk-!-font-size-16">
-        <li><a class="govuk-link" href="#">{{ content.text.relatedCheck }}</a></li>
-        <li><a class="govuk-link" href="#">{{ content.text.relatedEuGoods }}</a></li>
-        <li><a class="govuk-link" href="#">{{ content.text.relatedLiveAnimals }}</a></li>
-        <li><a class="govuk-link" href="#">{{ content.text.relatedFish }}</a></li>
-        <li><a class="govuk-link" href="#">{{ content.text.relatedPlants }}</a></li>
+        <li><a class="govuk-link" href="#">{{ words.relatedCheck }}</a></li>
+        <li><a class="govuk-link" href="#">{{ words.relatedEuGoods }}</a></li>
+        <li><a class="govuk-link" href="#">{{ words.relatedLiveAnimals }}</a></li>
+        <li><a class="govuk-link" href="#">{{ words.relatedFish }}</a></li>
+        <li><a class="govuk-link" href="#">{{ words.relatedPlants }}</a></li>
       </ul>
     </aside>
   </div>

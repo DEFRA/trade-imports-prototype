@@ -34,14 +34,14 @@ pages:
       - { goto: /testing3, text: Round 2 (Live animals) }
       - { goto: /testing4, text: Round 1 (Germinals) }
       - { goto: /testing, text: Round 1 (Live animals) }
-      - { goto: /entry/start, text: Sign-in to dashboard }
-      - { goto: /entry/choose, text: 'Choose import type: cards, stacked, code on the right' }
-      - { goto: /entry/choose-2, text: 'Choose import type: list, short names' }
-      - { goto: /entry/choose-3, text: 'Choose import type: list, origin in the link' }
-      - { goto: /entry/choose-4, text: 'Choose import type: list, origin in the description' }
-      - { goto: /entry/choose-5, text: 'Choose import type: cards, two by two' }
-      - { goto: /entry/choose-6, text: 'Choose import type: cards, stacked' }
-      - { goto: /entry/service-updates-demo, text: Service updates on the dashboard }
+      - { goto: /sign-in-to-dashboard/start, text: Sign-in to dashboard }
+      - { goto: /sign-in-to-dashboard/choose, text: 'Choose import type: cards, stacked, code on the right' }
+      - { goto: /sign-in-to-dashboard/choose-2, text: 'Choose import type: list, short names' }
+      - { goto: /sign-in-to-dashboard/choose-3, text: 'Choose import type: list, origin in the link' }
+      - { goto: /sign-in-to-dashboard/choose-4, text: 'Choose import type: list, origin in the description' }
+      - { goto: /sign-in-to-dashboard/choose-5, text: 'Choose import type: cards, two by two' }
+      - { goto: /sign-in-to-dashboard/choose-6, text: 'Choose import type: cards, stacked' }
+      - { goto: /sign-in-to-dashboard/service-updates-demo, text: Service updates on the dashboard }
       - { goto: /design-release-2.1/address-book, text: Address book }
       - { goto: /cross-journey, text: Cross-journey dashboard }
       - { goto: /design-release-2.1/transporter-redesign-start, text: Commercial transporter redesign }

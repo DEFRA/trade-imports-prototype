@@ -1,12 +1,10 @@
-const realData = require('../converted-heroku/real-data')
-const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
+const realData = require('./real-data')
+const { readHerokuOnlyData } = require('./heroku-only-data')
 const { manualFieldsOf } = require('./address-search')
 const { typesOf } = require('./consignment-addresses')
 const { filled } = require('./filled-text')
 const { trimmed } = require('./posted-values')
 const { sentenceCasedName } = require('./success-banner')
-
-const PAGE_SIZE = 8
 
 const splitIntoParts = (addressLines) =>
   addressLines
@@ -92,8 +90,8 @@ function addressBookEntries(data, words) {
 }
 
 /**
- * An address any page of the journey can show, with whether it is an address
- * book entry, which is the only kind the visitor can change or delete.
+ * The address with this id among the address book entries and the address
+ * search addresses, and whether it is an address book entry.
  */
 function findViewableAddress(data, words, addressId) {
   const entry = addressBookEntries(data, words).find(
@@ -111,9 +109,14 @@ function findViewableAddress(data, words, addressId) {
   return other ? { entry: entryOf(other, words), isEntry: false } : undefined
 }
 
-function pageHrefOf(basePath, { search, type }, pageNumber) {
+function pageHrefOf(basePath, extraQuery, { search, type }, pageNumber) {
   const query = new URLSearchParams(
-    Object.entries({ search, type, page: pageNumber > 1 ? pageNumber : '' })
+    Object.entries({
+      ...extraQuery,
+      search,
+      type,
+      page: pageNumber > 1 ? pageNumber : ''
+    })
       .filter(([, value]) => value)
       .map(([name, value]) => [name, String(value)])
   ).toString()
@@ -122,24 +125,29 @@ function pageHrefOf(basePath, { search, type }, pageNumber) {
 
 /**
  * The page of entries the filter leaves: those of the type, then those
- * matching the search text, 8 a page, with the results range and the links
- * to the other pages.
+ * matching the search text, with the results range and the links to the
+ * other pages, each carrying the extraQuery names and values as well.
  */
-function listedEntries(entries, { search, type, page }, { basePath, words }) {
+function listedEntries(
+  entries,
+  { search, type, page },
+  { basePath, words, extraQuery = {} }
+) {
+  const pageSize = 8
   const filter = { search: trimmed(search), type: trimmed(type) }
   const matching = entries.filter(
     (entry) =>
       (!filter.type || entry.types.includes(filter.type)) &&
       (!filter.search || entry.searchText.includes(filter.search.toLowerCase()))
   )
-  const pageCount = Math.max(1, Math.ceil(matching.length / PAGE_SIZE))
+  const pageCount = Math.max(1, Math.ceil(matching.length / pageSize))
   const current = Math.min(
     Math.max(1, Number.parseInt(page, 10) || 1),
     pageCount
   )
-  const start = (current - 1) * PAGE_SIZE
-  const rows = matching.slice(start, start + PAGE_SIZE)
-  const hrefOf = (number) => pageHrefOf(basePath, filter, number)
+  const start = (current - 1) * pageSize
+  const rows = matching.slice(start, start + pageSize)
+  const hrefOf = (number) => pageHrefOf(basePath, extraQuery, filter, number)
   return {
     rows,
     resultsText: matching.length

@@ -1,6 +1,8 @@
 const commodities = require('./commodities')
 const { errorListOf, refusal } = require('./page-errors')
-const { isWholeNumberOfAtLeastOne } = require('./posted-values')
+const {
+  isWholeNumberOfAtLeastOne
+} = require('../converted-heroku/posted-values')
 const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
 const answersBySpeciesOf = (body, field, speciesIds) =>

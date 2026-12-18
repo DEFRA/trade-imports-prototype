@@ -1,6 +1,6 @@
 const commodities = require('./commodities')
 const entries = require('./identification-entries')
-const { trimmed } = require('./posted-values')
+const { trimmed } = require('../converted-heroku/posted-values')
 const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
 const REMOVE_PREFIX = 'remove:'

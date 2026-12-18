@@ -1,6 +1,8 @@
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
-const { filled } = require('./filled-text')
-const { isWholeNumberOfAtLeastOne } = require('./posted-values')
+const { filled } = require('../converted-heroku/filled-text')
+const {
+  isWholeNumberOfAtLeastOne
+} = require('../converted-heroku/posted-values')
 
 const isLiveAnimalsInProgressExample = ({ reviewVariant, categoryLabel }) =>
   categoryLabel === 'Live animals' &&

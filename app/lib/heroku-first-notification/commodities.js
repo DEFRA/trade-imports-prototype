@@ -1,7 +1,10 @@
 const realData = require('../converted-heroku/real-data')
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
-const { addressOfPage } = require('./journey-pages')
-const { isWholeNumberOfAtLeastOne, listOf } = require('./posted-values')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
+const {
+  isWholeNumberOfAtLeastOne,
+  listOf
+} = require('../converted-heroku/posted-values')
 
 const OTHER_LIVE_MAMMALS_CODE = '01061900'
 const COMMON_NAMES_URL = '/public/converted-heroku/common-names-live.json'
@@ -89,7 +92,8 @@ function commoditySearchData() {
     }))
 }
 
-const chosenSpeciesIds = (data) => listOf(data.selectedSpecies)
+const chosenSpeciesIds = (data) =>
+  listOf(data.selectedSpecies, 'selectedSpecies')
 
 const commoditiesOfChosenSpecies = (data) => {
   const commodities = []

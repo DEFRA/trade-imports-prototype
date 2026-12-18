@@ -3,7 +3,7 @@
  */
 const filled = (template, values) =>
   Object.entries(values).reduce(
-    (text, [name, value]) => text.replace(`{${name}}`, value),
+    (text, [name, value]) => text.replaceAll(`{${name}}`, () => value),
     template
   )
 

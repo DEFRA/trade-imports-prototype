@@ -1,6 +1,6 @@
 const commodities = require('./commodities')
 const { errorListOf, refusal } = require('./page-errors')
-const { listOf } = require('./posted-values')
+const { listOf } = require('../converted-heroku/posted-values')
 const {
   overviewAddressOf,
   isSaveAndReturn,
@@ -24,7 +24,7 @@ const whatAreYouImportingPage = {
 
   validate(ctx) {
     const speciesIds = commodities.knownSpeciesIdsOf(
-      listOf(ctx.body.selectedSpecies)
+      listOf(ctx.body.selectedSpecies, 'selectedSpecies')
     )
     if (isSaveAndReturn(ctx) || speciesIds.length > 0) {
       return { ok: true, value: { speciesIds } }

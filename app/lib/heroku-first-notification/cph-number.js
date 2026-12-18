@@ -1,4 +1,4 @@
-const { trimmed } = require('./posted-values')
+const { trimmed } = require('../converted-heroku/posted-values')
 
 const PART_PATTERNS = {
   county: /^\d{1,2}$/,

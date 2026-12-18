@@ -16,11 +16,10 @@ const { convertVersion, convertedVersionOf } = require('./converted-versions')
 const { mockSignIn } = require('../mock-sign-in')
 const dashboardTemplates = require('./lifted/data/dashboard-templates')
 
+require('../../routes/heroku')
 require('../cross-journey-dashboard/hooks')
-require('../sign-in-to-dashboard/hooks')
 
 const crossJourney = convertedVersionOf('cross-journey-dashboard')
-const signIn = convertedVersionOf('sign-in-to-dashboard')
 
 const JOURNEY_ID = 'converted-test'
 const FORM = 'application/x-www-form-urlencoded'
@@ -32,7 +31,7 @@ const contentPage = (heading) => `---\ntype: content\n---\n\n# ${heading}\n`
 
 const journeyYaml = `id: ${JOURNEY_ID}
 name: Converted test
-basePath: /entry
+basePath: /cross-journey
 start: start
 pages:
   - id: start
@@ -85,7 +84,7 @@ const shownOf = (options) => ({
   heading: options.content?.heading,
   serviceName: options.serviceName,
   serviceUrl: options.serviceUrl,
-  isEntryVersion: options.isEntryVersion,
+  isCrossJourneyVersion: options.isCrossJourneyVersion,
   pageName: options.pageName,
   confirmText: options.confirmText,
   backLink: options.backLink,
@@ -95,7 +94,7 @@ const shownOf = (options) => ({
 const startConvertedApp = async (contentDir) => {
   const converted = convertVersion({
     journeyId: JOURNEY_ID,
-    basePath: '/entry',
+    basePath: '/cross-journey',
     contentDir,
     table: [
       {
@@ -110,6 +109,9 @@ const startConvertedApp = async (contentDir) => {
     ...mockSignIn(),
     'delete-template': converted.viaHeroku(),
     'show-thing': {
+      routes() {
+        return { PIECE: '/cross-journey/pieces/:pieceId' }
+      },
       get(ctx, model) {
         model.thingId = ctx.req.query.thingId
       }
@@ -125,10 +127,10 @@ const startConvertedApp = async (contentDir) => {
       const router =
         require('../../../test-support/kit-dependencies').express.Router()
       hooks.routes(router, loadJourney(JOURNEY_ID, { contentDir }))
-      router.use('/entry', (req, res, next) =>
+      router.use('/cross-journey', (req, res, next) =>
         dispatch(
           loadJourney(JOURNEY_ID, { contentDir }),
-          '/entry',
+          '/cross-journey',
           hooks,
           req,
           res,
@@ -139,8 +141,8 @@ const startConvertedApp = async (contentDir) => {
       kit.use((req, res) =>
         res.json({
           unanswered: true,
-          rootIntact: '_entry' in req.session.data,
-          enteredVersion: Boolean(res.locals.isEntryVersion)
+          rootIntact: '_crossJourney' in req.session.data,
+          enteredVersion: Boolean(res.locals.isCrossJourneyVersion)
         })
       )
     }
@@ -155,6 +157,11 @@ const newBrowser = async (extraPages = {}) => {
   })
   track(contentDir)
   return { browser: await startConvertedApp(contentDir), contentDir }
+}
+
+async function startedFixtureVersion() {
+  await newBrowser()
+  return convertedVersionOf(JOURNEY_ID)
 }
 
 const sessionOf = async (browser) =>
@@ -184,27 +191,36 @@ describe('what a converting journey answers', () => {
     ).toBe(false)
   })
 
-  it('answers a table entry only for the methods it lists', () => {
-    expect(signIn.answers({ method: 'GET', relativePath: '/sign-in' })).toBe(
-      true
-    )
-    expect(signIn.answers({ method: 'POST', relativePath: '/sign-in' })).toBe(
-      false
-    )
-  })
+  it('answers a table entry only for the methods it lists', async () => {
+    const fixture = await startedFixtureVersion()
 
-  it('answers a route its hooks register, with its parameter filled in', () => {
     expect(
-      signIn.answers({ method: 'GET', relativePath: '/go/live-animals' })
+      fixture.answers({ method: 'GET', relativePath: '/things/abc' })
     ).toBe(true)
-    expect(signIn.answers({ method: 'GET', relativePath: '/sign-out' })).toBe(
+    expect(
+      fixture.answers({ method: 'POST', relativePath: '/things/abc' })
+    ).toBe(false)
+  })
+
+  it('answers a route its hooks register, with its parameter filled in', async () => {
+    const fixture = await startedFixtureVersion()
+
+    expect(
+      fixture.answers({ method: 'GET', relativePath: '/pieces/abc' })
+    ).toBe(true)
+    expect(fixture.answers({ method: 'GET', relativePath: '/sign-out' })).toBe(
       true
     )
   })
 
-  it('answers a shared sign-in page the journey lists', () => {
+  it('answers a page the journey lists', async () => {
+    const fixture = await startedFixtureVersion()
+
     expect(
-      signIn.answers({ method: 'GET', relativePath: '/defra-register' })
+      fixture.answers({
+        method: 'GET',
+        relativePath: '/one-login-password'
+      })
     ).toBe(true)
   })
 })
@@ -213,31 +229,35 @@ describe('a converted journey inside its Heroku version', () => {
   it('reads and writes the version data under the version key', async () => {
     const { browser } = await newBrowser()
 
-    await browser.post('/entry/choice', 'choice=yes', FORM)
+    await browser.post('/cross-journey/choice', 'choice=yes', FORM)
 
     const data = await sessionOf(browser)
-    expect(data._entry.chosenOption).toBe('yes')
+    expect(data._crossJourney.chosenOption).toBe('yes')
     expect(data.chosenOption).toBeUndefined()
   })
 
   it('puts the root back before the session is saved', async () => {
     const { browser } = await newBrowser()
 
-    const response = await browser.post('/entry/choice', 'choice=yes', FORM)
+    const response = await browser.post(
+      '/cross-journey/choice',
+      'choice=yes',
+      FORM
+    )
 
     expect(response.status).toBe(303)
     const data = await sessionOf(browser)
-    expect(Object.keys(data)).toContain('_entry')
-    expect(data._entry._isEntryVersion).toBe(true)
+    expect(Object.keys(data)).toContain('_crossJourney')
+    expect(data._crossJourney._isCrossJourneyVersion).toBe(true)
   })
 
   it('passes a path it does not answer on with the session unchanged', async () => {
     const { browser } = await newBrowser()
-    await browser.post('/entry/choice', 'choice=yes', FORM)
+    await browser.post('/cross-journey/choice', 'choice=yes', FORM)
     const before = await sessionOf(browser)
 
     const unanswered = await (
-      await browser.get('/entry/notification-hub')
+      await browser.get('/cross-journey/notification-hub')
     ).json()
 
     expect(unanswered).toEqual({
@@ -251,7 +271,8 @@ describe('a converted journey inside its Heroku version', () => {
   it('answers a page added after start-up', async () => {
     const { browser, contentDir } = await newBrowser()
     expect(
-      (await (await browser.get('/entry/added-later')).json()).unanswered
+      (await (await browser.get('/cross-journey/added-later')).json())
+        .unanswered
     ).toBe(true)
 
     writeJourney(contentDir, JOURNEY_ID, {
@@ -259,17 +280,19 @@ describe('a converted journey inside its Heroku version', () => {
       pages: { ...pages, 'added-later': contentPage('Added later') }
     })
 
-    const shown = await (await browser.get('/entry/added-later')).json()
+    const shown = await (await browser.get('/cross-journey/added-later')).json()
     expect(shown).toMatchObject({
       heading: 'Added later',
-      isEntryVersion: true
+      isCrossJourneyVersion: true
     })
   })
 
   it('rewrites a parameterised Heroku path to its page with the parameter as a query value', async () => {
     const { browser } = await newBrowser()
 
-    const shown = await (await browser.get('/entry/things/abc-123')).json()
+    const shown = await (
+      await browser.get('/cross-journey/things/abc-123')
+    ).json()
 
     expect(shown).toMatchObject({ heading: 'Show thing', thingId: 'abc-123' })
   })
@@ -278,14 +301,14 @@ describe('a converted journey inside its Heroku version', () => {
     const { browser } = await newBrowser()
 
     const shown = await (
-      await browser.get(`/entry/templates/${templateId}/delete`)
+      await browser.get(`/cross-journey/templates/${templateId}/delete`)
     ).json()
 
     expect(shown).toMatchObject({
       heading: 'Delete template',
       pageName: 'Delete this template?',
       confirmText: 'Confirm that you want to delete this template.',
-      backLink: `/entry/templates/${templateId}`
+      backLink: `/cross-journey/templates/${templateId}`
     })
   })
 
@@ -293,41 +316,41 @@ describe('a converted journey inside its Heroku version', () => {
     const { browser } = await newBrowser()
 
     const response = await browser.post(
-      `/entry/templates/${templateId}/delete`,
+      `/cross-journey/templates/${templateId}/delete`,
       '',
       FORM
     )
 
     expect(response.status).toBe(303)
-    expect(response.headers.get('location')).toBe('/entry/templates')
+    expect(response.headers.get('location')).toBe('/cross-journey/templates')
     const data = await sessionOf(browser)
-    expect(data._entry.deletedTemplateIds).toContain(templateId)
+    expect(data._crossJourney.deletedTemplateIds).toContain(templateId)
   })
 
   it('runs the sign-in hooks inside the version data, and signing out forgets the account there', async () => {
     const { browser } = await newBrowser()
 
     await browser.post(
-      '/entry/one-login-password',
+      '/cross-journey/one-login-password',
       'one-login-password=jo%40example.com',
       FORM
     )
-    expect((await sessionOf(browser))._entry.account.email).toBe(
+    expect((await sessionOf(browser))._crossJourney.account.email).toBe(
       'jo@example.com'
     )
     expect((await sessionOf(browser)).account).toBeUndefined()
 
-    const response = await browser.get('/entry/sign-out')
+    const response = await browser.get('/cross-journey/sign-out')
 
-    expect(response.headers.get('location')).toBe('/entry/start')
+    expect(response.headers.get('location')).toBe('/cross-journey/start')
     const data = await sessionOf(browser)
-    expect(data._entry.account).toBeUndefined()
+    expect(data._crossJourney.account).toBeUndefined()
   })
 
   it("gives the page Heroku's service name and URL", async () => {
     const { browser } = await newBrowser()
 
-    const shown = await (await browser.get('/entry/start')).json()
+    const shown = await (await browser.get('/cross-journey/start')).json()
 
     expect(shown).toMatchObject({
       serviceName: 'Import notification service',

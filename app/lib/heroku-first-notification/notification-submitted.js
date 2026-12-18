@@ -1,5 +1,5 @@
 const { outstandingFollowUps } = require('./submission')
-const { addressOfPage } = require('./journey-pages')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 
 const notificationSubmittedPage = {
   get(ctx, model) {

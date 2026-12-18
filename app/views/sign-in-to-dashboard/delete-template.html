@@ -1,25 +1,25 @@
-{% extends "heroku/layouts/journey.html" %}
+{% extends "journey-engine/_page.html" %}
 
-{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
-{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
 
-{% set pageName = pageName or content.heading %}
-{% set confirmText = confirmText or content.text.confirmText %}
+{% block pageBody %}
+{% set words = content.text %}
+<h1 class="govuk-heading-l">{{ content.heading }}</h1>
 
-{% block beforeContent %}
-  {{ govukPhaseBanner({
-    tag: {
-      text: "Alpha"
-    },
-    html: content.text.alphaBanner
-  }) }}
+{{ govukSummaryList({ rows: summaryRows }) }}
 
-  {{ govukBackLink({
-    text: content.text.back,
-    href: backLink
-  }) }}
-{% endblock %}
+<p class="govuk-body">{{ words.confirmText }}</p>
+<p class="govuk-body">{{ content.text.deleteConfirmation.cannotBeUndone }}</p>
 
-{% block journeyContent %}
-  {% include "heroku/partials/entry/delete-confirmation.html" %}
+<form method="post" action="{{ deleteAction }}">
+  <div class="govuk-button-group">
+    {{ govukButton({
+      text: content.text.deleteConfirmation.confirm,
+      classes: "govuk-button--warning"
+    }) }}
+
+    <a class="govuk-link" href="{{ backLink }}">{{ content.text.deleteConfirmation.cancel }}</a>
+  </div>
+</form>
 {% endblock %}

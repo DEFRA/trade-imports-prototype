@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { expectOneLog } from '../../../test-support/converted-journey-context'
 import {
   contextForPage,
-  expectOneLog,
   expectUnlistedAnswerWarning,
   pageAddressOf
 } from '../../../test-support/heroku-first-notification-context'

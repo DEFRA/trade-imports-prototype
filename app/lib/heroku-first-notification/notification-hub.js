@@ -1,6 +1,6 @@
 const commodities = require('./commodities')
 const { overviewStatusesOf } = require('./notification-completeness')
-const { addressOfPage } = require('./journey-pages')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 
 const TASK_SECTIONS = Object.freeze([
   {

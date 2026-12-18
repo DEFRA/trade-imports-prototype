@@ -3,16 +3,16 @@ type: custom
 text:
   types:
     live-animals:
-      text: Live animals from the EU
+      cardLabel: Live animals from the EU
       hint: Such as livestock, pets, wild animals and zoo animals
     germinal-products:
-      text: Germinal products from the EU
+      cardLabel: Germinal products from the EU
       hint: Animal semen, ova and embryos
     high-risk-plants:
-      text: High-risk plant products from the EU
+      cardLabel: High-risk plant products from the EU
       hint: Seed and ware potatoes, wood and bark, and plants for planting only
     marine-fish:
-      text: Wild marine fish, cephalopods and crustaceans from any country
+      cardLabel: Wild marine fish, cephalopods and crustaceans from any country
       hint: ''
 ---
 

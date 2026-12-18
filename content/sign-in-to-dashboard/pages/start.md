@@ -1,5 +1,9 @@
 ---
 type: custom
+inertLinks:
+  - rulesChangedReadLink
+  - otherGoodsLink
+  - notSureLink
 text:
   caption: Guidance
   rulesChangedHeading: The rules on import notifications have changed

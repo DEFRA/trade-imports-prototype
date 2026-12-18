@@ -1,4 +1,4 @@
-const { addressOfPage } = require('./journey-pages')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 
 const SECTION_QUERY_NAME = 'section'
 

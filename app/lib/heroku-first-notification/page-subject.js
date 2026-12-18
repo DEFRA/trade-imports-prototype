@@ -1,8 +1,10 @@
-const { addressOfPage } = require('./journey-pages')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { addressSectionNamed } = require('./address-sections')
-const { findViewableAddress } = require('./address-book-entries')
+const {
+  findViewableAddress
+} = require('../converted-heroku/address-book-entries')
 const { SECTION_QUERY_NAME } = require('./picker-address')
-const { trimmed } = require('./posted-values')
+const { trimmed } = require('../converted-heroku/posted-values')
 
 const ADDRESS_ID_QUERY_NAME = 'addressId'
 const FROM_QUERY_NAME = 'from'

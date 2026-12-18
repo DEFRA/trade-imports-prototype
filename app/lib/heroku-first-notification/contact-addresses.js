@@ -1,5 +1,5 @@
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
-const { trimmed } = require('./posted-values')
+const { trimmed } = require('../converted-heroku/posted-values')
 
 const CONTACT_ADDRESS_TYPES = ['branch-address', 'contact']
 

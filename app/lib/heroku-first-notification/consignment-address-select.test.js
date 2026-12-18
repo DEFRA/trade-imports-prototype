@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { expectOneLog } from '../../../test-support/converted-journey-context'
 import {
   completeSession,
   contextForPage,
-  expectOneLog,
   expectUnlistedAnswerWarning,
   pageAddressOf,
   pageWordsOf

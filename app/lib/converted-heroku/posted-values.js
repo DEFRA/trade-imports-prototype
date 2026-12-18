@@ -3,14 +3,15 @@ const trimmed = (value) => String(value ?? '').trim()
 const isWholeNumberOfAtLeastOne = (answer) =>
   /^\d+$/.test(String(answer ?? '')) && Number(answer) >= 1
 
-const listOf = (value) => {
+const listOf = (value, field) => {
   if (Array.isArray(value)) {
     return value.filter(Boolean)
   }
   try {
     const parsed = JSON.parse(trimmed(value))
     return Array.isArray(parsed) ? parsed.filter(Boolean) : []
-  } catch {
+  } catch (err) {
+    console.warn('Malformed list ignored', { field, err })
     return []
   }
 }

@@ -1,12 +1,11 @@
 /**
- * The words of one page of the journey, by page id, from the journey the
- * hook's context carries.
+ * The words of one page of a journey, by page id.
  */
 const wordsOfPage = (journey, pageId) => journey.byId.get(pageId).content.text
 
 /**
- * The address of one page of the journey, by page id, from the journey the
- * hook's context carries, with the query names and values given.
+ * The address of one page of a journey, by page id, with the query names
+ * and values given.
  */
 function addressOfPage(journey, pageId, query = {}) {
   const { path } = journey.byId.get(pageId)

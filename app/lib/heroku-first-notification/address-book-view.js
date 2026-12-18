@@ -1,4 +1,4 @@
-const { addressOfPage } = require('./journey-pages')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 const {
   ADDRESS_ID_QUERY_NAME,
   RETURN_QUERY_NAME,

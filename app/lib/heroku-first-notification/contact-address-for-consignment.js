@@ -1,8 +1,8 @@
-const { filled } = require('./filled-text')
-const { addressOfPage } = require('./journey-pages')
+const { filled } = require('../converted-heroku/filled-text')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
-const { listedAnswer } = require('./posted-values')
-const { takeBannerName } = require('./success-banner')
+const { listedAnswer } = require('../converted-heroku/posted-values')
+const { takeBannerName } = require('../converted-heroku/success-banner')
 const {
   chooseContactAddress,
   contactAddressItems,

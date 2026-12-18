@@ -1,0 +1,72 @@
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "sign-in-to-dashboard/_notification-card.html" import notificationCard %}
+
+{% macro searchableNotificationList(list, words, idPrefix) %}
+<form method="get" action="{{ list.searchAction }}" class="app-sign-in-dashboard-dashboard-search">
+  {% if list.category %}
+    <input type="hidden" name="category" value="{{ list.category }}">
+  {% endif %}
+  {% if list.currentPage > 1 %}
+    <input type="hidden" name="page" value="{{ list.currentPage }}">
+  {% endif %}
+
+  <div class="app-sign-in-dashboard-dashboard-search__row">
+    <div class="app-sign-in-dashboard-dashboard-search__field">
+      {{ govukInput({
+        id: idPrefix + "-search",
+        name: "search",
+        label: {
+          text: words.search.label,
+          classes: "app-sign-in-dashboard-dashboard-search__label"
+        },
+        hint: {
+          text: words.search.hint
+        },
+        classes: "app-sign-in-dashboard-dashboard-search__input"
+      }) }}
+      <button class="app-sign-in-dashboard-dashboard-search__button" type="submit" aria-label="{{ words.search.button }}">
+        <svg class="app-sign-in-dashboard-dashboard-search__icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+          <path fill="#ffffff" d="M19.6 18.4 14.1 12.9C15.2 11.5 15.9 9.7 15.9 7.7 15.9 3.5 12.4 0 8.2 0S.5 3.5.5 7.7s3.5 7.7 7.7 7.7c2 0 3.8-.7 5.2-1.9l5.5 5.5 1.7-1.6ZM8.2 13.5c-3.2 0-5.8-2.6-5.8-5.8S5 1.9 8.2 1.9s5.8 2.6 5.8 5.8-2.6 5.8-5.8 5.8Z"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="app-sign-in-dashboard-dashboard-search__sort">
+      {{ govukSelect({
+        id: idPrefix + "-sort",
+        name: "sort",
+        label: {
+          text: words.sortBy,
+          classes: "app-sign-in-dashboard-dashboard-search__sort-label"
+        },
+        classes: "app-sign-in-dashboard-dashboard-search__sort-select",
+        items: list.sortItems
+      }) }}
+    </div>
+  </div>
+</form>
+
+<p class="app-sign-in-dashboard-dashboard-results__count">{{ list.resultsText }}</p>
+
+<div class="app-sign-in-dashboard-dashboard-notification-list">
+  {% for notification in list.notifications %}
+    {{ notificationCard(notification, words.card) }}
+  {% endfor %}
+</div>
+
+{% if list.pagination.items %}
+  {{ govukPagination({
+    previous: list.pagination.previous,
+    next: list.pagination.next,
+    items: list.pagination.items,
+    classes: "app-sign-in-dashboard-dashboard-results__pagination"
+  }) }}
+{% elif list.pagination.next %}
+  {{ govukPagination({
+    next: list.pagination.next,
+    classes: "app-sign-in-dashboard-dashboard-results__pagination"
+  }) }}
+{% endif %}
+{% endmacro %}

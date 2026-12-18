@@ -133,26 +133,8 @@ describe('lift:heroku', () => {
     expect(routes).toContain("router.get('/{*splat}'")
     expect(routes).toContain("router.post('/{*splat}'")
     expect(routes).not.toContain("'*'")
-    expect(routes).toContain(
-      'module.exports = Object.assign(govukPrototypeKit.mount, {'
-    )
-    expect(routes).toContain('  ENTRY_TYPES,')
-    expect(routes).toContain('  paginateEntryServiceUpdates\n})')
-  })
-
-  it('stops, naming the transform, when a value the journeys read is missing from the routes file', () => {
-    commitFiles(
-      herokuDir,
-      {
-        'app/routes.js': HEROKU_FILES['app/routes.js'].replace(
-          'ENTRY_TYPES',
-          'OTHER'
-        )
-      },
-      'drop a value'
-    )
-
-    expect(() => lift()).toThrow(/export-mount.*ENTRY_TYPES/s)
+    expect(routes).toContain('module.exports = govukPrototypeKit.mount\n')
+    expect(routes).not.toContain('Object.assign')
   })
 
   it('points the version mount at the Heroku views folder', () => {

@@ -1,8 +1,8 @@
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 const { dashboardListingOf } = require('./dashboard-notifications')
-const { filled } = require('./filled-text')
-const { addressOfPage } = require('./journey-pages')
-const { trimmed } = require('./posted-values')
+const { filled } = require('../converted-heroku/filled-text')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
+const { trimmed } = require('../converted-heroku/posted-values')
 
 const sortItemsOf = (query) =>
   readHerokuOnlyData('dashboard-notifications').sortItems.map((item) => ({

@@ -58,18 +58,7 @@
     "app/views/heroku/cross-journey/dashboard-templates.html",
     "app/views/heroku/cross-journey/dashboard.html",
     "app/views/heroku/cross-journey/delete-template.html",
-    "app/views/heroku/cross-journey/view-template.html",
-    "app/views/heroku/entry/address-book.html",
-    "app/views/heroku/entry/choose-links.html",
-    "app/views/heroku/entry/create-template.html",
-    "app/views/heroku/entry/dashboard-templates.html",
-    "app/views/heroku/entry/dashboard.html",
-    "app/views/heroku/entry/delete-template.html",
-    "app/views/heroku/entry/placeholder-dashboard.html",
-    "app/views/heroku/entry/service-updates.html",
-    "app/views/heroku/entry/sign-in.html",
-    "app/views/heroku/entry/start.html",
-    "app/views/heroku/entry/view-template.html"
+    "app/views/heroku/cross-journey/view-template.html"
   ],
   "demoStartPaths": {
     "design-release-2.1": "transporter-redesign-start"

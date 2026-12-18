@@ -1,65 +1,37 @@
-{% extends "heroku/layouts/main.html" %}
+{% extends "journey-engine/_page.html" %}
 
-{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
-{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
 
-{% set pageName = content.heading %}
-
-{% block beforeContent %}
-  {{ govukPhaseBanner({
-    tag: {
-      text: "Alpha"
-    },
-    html: content.text.alphaBanner
-  }) }}
-
-  {{ govukBackLink({
-    text: content.text.back,
-    href: backLink
-  }) }}
-{% endblock %}
-
-{% block content %}
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds app-dr2-create-template-page">
-
-    <form method="post" action="{{ journey.basePath }}/templates/create" novalidate>
-      <div class="app-dr2-create-template-page__header">
-        <span class="govuk-caption-l">{{ content.text.caption }}</span>
-        <h1 class="govuk-heading-l" id="template-name-heading">{{ content.heading }}</h1>
-      </div>
-
-      {{ govukInput({
-        id: "template-name",
-        name: "templateName",
-        label: {
-          text: content.heading,
-          classes: "govuk-visually-hidden"
-        },
-        value: templateName,
-        attributes: {
-          "aria-labelledby": "template-name-heading"
-        }
-      }) }}
-
-      <div class="app-dr2-create-template-page__actions">
-        {{ govukButton({
-          text: content.text.continue if makingTemplateFromNotification else content.text.saveAndContinue,
-          classes: "app-dr2-create-template-page__continue"
-        }) }}
-
-        <p class="app-dr2-create-template-page__cancel">
-          {% if makingTemplateFromNotification %}
-            <a class="govuk-link" href="{{ cancelHref }}">{{ content.text.cancelToNotification }}</a>
-          {% else %}
-            <a class="govuk-link" href="{{ journey.basePath }}/templates">{{ content.text.cancelToTemplates }}</a>
-          {% endif %}
-        </p>
-      </div>
-    </form>
-
+{% block pageBody %}
+{% set words = content.text %}
+<form method="post" action="{{ createAction }}" novalidate>
+  <div class="app-create-template-page__header">
+    <span class="govuk-caption-l">{{ words.caption }}</span>
+    <h1 class="govuk-heading-l" id="template-name-heading">{{ content.heading }}</h1>
   </div>
-</div>
+
+  {{ govukInput({
+    id: "template-name",
+    name: "templateName",
+    label: {
+      text: content.heading,
+      classes: "govuk-visually-hidden"
+    },
+    attributes: {
+      "aria-labelledby": "template-name-heading"
+    }
+  }) }}
+
+  <div class="app-create-template-page__actions">
+    {{ govukButton({
+      text: words.saveAndContinue,
+      classes: "app-create-template-page__continue"
+    }) }}
+
+    <p class="app-create-template-page__cancel">
+      <a class="govuk-link" href="{{ cancelHref }}">{{ words.cancelToTemplates }}</a>
+    </p>
+  </div>
+</form>
 {% endblock %}

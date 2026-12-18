@@ -1,27 +1,7 @@
-{% extends "heroku/layouts/main.html" %}
+{% extends "journey-engine/_page.html" %}
 
-{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
-{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
 {% from "govuk/components/tabs/macro.njk" import govukTabs %}
 {% from "govuk/components/pagination/macro.njk" import govukPagination %}
-
-{% set pageName = content.heading %}
-
-{% block beforeContent %}
-  <div role="region" aria-label="Phase banner">
-  {{ govukPhaseBanner({
-    tag: {
-      text: "Alpha"
-    },
-    html: content.text.alphaBanner
-  }) }}
-  </div>
-
-  {{ govukBackLink({
-    text: content.text.backToDashboard,
-    href: backLink
-  }) }}
-{% endblock %}
 
 {% block content %}
 <div class="govuk-grid-row">

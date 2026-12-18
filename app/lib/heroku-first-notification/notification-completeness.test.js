@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { useFixedClock } from '../../../test-support/converted-journey-context'
 
 const commodities = require('./commodities')
 const {
@@ -10,8 +11,7 @@ import {
   completeSession,
   dogSession,
   contextForPage,
-  speciesIdOf,
-  useFixedClock
+  speciesIdOf
 } from '../../../test-support/heroku-first-notification-context'
 
 const completenessOfData = (data) =>

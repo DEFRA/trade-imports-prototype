@@ -1,23 +1,10 @@
-{% extends "heroku/layouts/main.html" %}
+{% extends "journey-engine/_page.html" %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 {% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 
-{% set pageName = content.heading %}
-
-{% block pageTitle %}
-  {{ content.heading }} – GOV.UK
-{% endblock %}
-
-{% block header %}
-  {% include "heroku/entry/_header.html" %}
-{% endblock %}
-
-{% block content %}
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
-
+{% block pageBody %}
     {% set rulesChangedHtml %}
       <h3 class="govuk-notification-banner__heading">{{ content.text.rulesChangedHeading }}</h3>
       <p class="govuk-body">{{ content.text.rulesChangedBody }}</p>
@@ -66,7 +53,4 @@
       href: journey.basePath + "/sign-in-method",
       isStartButton: true
     }) }}
-
-  </div>
-</div>
 {% endblock %}

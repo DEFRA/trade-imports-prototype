@@ -9,9 +9,7 @@ const {
 const {
   pagePreviewOverride
 } = require('../../../app/lib/journey-engine/router')
-const {
-  PAGE_QUERY_NAMES
-} = require('../../../app/lib/heroku-first-notification/page-subject')
+const { PAGE_QUERY_NAMES } = require('../../../app/lib/page-query-names')
 
 /**
  * Copy-aware helpers for a content-driven journey.

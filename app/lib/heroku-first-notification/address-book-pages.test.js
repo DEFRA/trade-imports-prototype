@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { expectOneLog } from '../../../test-support/converted-journey-context'
 import {
   contextForPage,
-  expectOneLog,
   expectUnlistedAnswerWarning,
   pageAddressOf
 } from '../../../test-support/heroku-first-notification-context'
@@ -11,8 +11,11 @@ const { addressBookAddPage } = require('./address-book-add')
 const { addressBookLookupPage } = require('./address-book-lookup')
 const { addressBookViewPage } = require('./address-book-view')
 const { deleteAddressPage } = require('./delete-address')
-const { addressBookEntries, addEntry } = require('./address-book-entries')
-const { filled } = require('./filled-text')
+const {
+  addressBookEntries,
+  addEntry
+} = require('../converted-heroku/address-book-entries')
+const { filled } = require('../converted-heroku/filled-text')
 const { pickerAddressOfSection } = require('./picker-address')
 const realData = require('../converted-heroku/real-data')
 

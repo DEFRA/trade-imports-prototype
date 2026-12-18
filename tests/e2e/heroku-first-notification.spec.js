@@ -19,7 +19,7 @@ const {
 const realData = require('../../app/lib/converted-heroku/real-data')
 const {
   searchOptions
-} = require('../../app/lib/heroku-first-notification/address-search')
+} = require('../../app/lib/converted-heroku/address-search')
 const {
   liveCommodities
 } = require('../../app/lib/heroku-first-notification/commodities')
