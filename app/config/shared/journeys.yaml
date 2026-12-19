@@ -1,8 +1,9 @@
 # Journey registry for the homepage and for mounting routes.
 #
-# `families` are the homepage tabs, in order. Versioned families show the
-# highest `version` as the main card and the rest under "Previous versions".
-# Rename them, or add one per service area your prototype covers.
+# `families` group journeys that are versions of one another. A versioned
+# family shows its highest `version` as one card and the rest under "Previous
+# versions", in the homepage section its status puts that card in. Add one per
+# service area your prototype covers.
 #
 # `journeys` lists hand-coded journeys only (a route file at
 # app/routes/<id>.js with its own views). Content-driven journeys under
@@ -15,7 +16,8 @@
 #   version       number used to order versions within a family (highest = latest)
 #   versionLabel  optional label shown on the card (defaults to "V<version>")
 #   variant       optional short caption to tell two versions apart
-#   status        tested | in-progress | spike
+#   status        in-design | in-progress | in-production | testing | tested | experimental | spike
+#   lastUpdated   optional YYYY-MM-DD shown on the card as "Last updated"
 #   name          short name for logs and test titles
 #   title         card heading
 #   description   card body
@@ -34,4 +36,13 @@ families:
     label: Other prototypes
     versioned: false
 
-journeys: []
+journeys:
+  - id: heroku
+    family: other
+    version: 1
+    status: tested
+    lastUpdated: '2026-12-15'
+    name: Heroku
+    title: Live animals and germinal products, lifted from Heroku
+    description: The live animals and germinal products prototype as it runs on Heroku, with every version on its index.
+    entryPath: ''

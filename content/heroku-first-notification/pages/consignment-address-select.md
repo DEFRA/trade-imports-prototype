@@ -1,0 +1,27 @@
+---
+type: custom
+title: Consignment address
+text:
+  caption: Addresses
+  searchLabel: Search
+  searchHint: Name, address or country
+  selectHeading: Select an address
+  count:
+    before: Showing
+    between: out of
+    after: results
+  table:
+    select: Select
+    selectRow: 'Select {name}'
+    name: Name
+    address: Address
+    country: Country
+    action: Action
+    viewDetails: View details
+  addAddress: Add a new address
+  addedBannerTitle: Success
+  addedBanner: '{name} address added to your address book.'
+  continue: Save and continue
+---
+
+# Consignment address

@@ -1,0 +1,12 @@
+{% macro dashboardIntro(words, content, id) %}
+  <section class="app-sign-in-dashboard-dashboard-intro" aria-labelledby="{{ id }}">
+    <div class="app-sign-in-dashboard-dashboard-intro__header">
+      <p class="app-sign-in-dashboard-dashboard-intro__caption">{{ words.caption }}</p>
+      <h1 class="app-sign-in-dashboard-dashboard-intro__heading" id="{{ id }}">{{ content.heading }}</h1>
+      <p class="app-sign-in-dashboard-dashboard-intro__description">{{ words.description }}</p>
+    </div>
+    {% if caller %}
+      {{ caller() }}
+    {% endif %}
+  </section>
+{% endmacro %}

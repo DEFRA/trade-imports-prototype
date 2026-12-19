@@ -1,0 +1,920 @@
+id: germinal-products
+name: Germinal products
+start: dashboard
+homepage:
+  family: other
+  version: 1
+  status: in-design
+  title: Germinal products
+  description: Taken from animals at 81a43da.
+preview:
+  data:
+    declaration:
+      - confirmed
+    countryOfOrigin: FR
+    transitDestinationCountry: IE
+pages:
+  - id: dashboard
+    type: input
+    field: referenceNumber
+    next: origin
+  - id: origin
+    type: custom
+    set:
+      snapshotDone_origin: true
+    template: germinal-products/origin
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-WN8EX8
+          value3: About the consignment
+          value4: Save and continue
+    next: commodities
+  - id: commodities
+    type: custom
+    set:
+      snapshotDone_commodities: true
+    template: germinal-products/commodities
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-WN8EX8
+          value3: About the consignment
+          value4: .
+          value5: Save and continue
+          value6: Save and return to overview
+          value7: Cancel and return to overview
+    next: import-reason
+  - id: import-reason
+    type: custom
+    set:
+      snapshotDone_import_reason: true
+    template: germinal-products/import-reason
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-WN8EX8
+          value3: About the consignment
+          value4: Internal market
+          value5: Transfer of ownership - Sale/gift
+          value6: Breeding
+          value7: Research
+          value8: Production
+          value9: Transit
+          value10: Aberdeen Airport - GB DYC
+          value11: Birmingham International Airport - GB BHM
+          value12: Cambridge Airport - GB CBG
+          value13: Coventry Airport - GB CVT
+          value14: East Midlands Airport - GB EMA
+          value15: Edinburgh Airport - GB EDI
+          value16: Farnborough Airport - GB FBO
+          value17: Gatwick Airport - GB LGW
+          value18: Glasgow Airport - GB GLW
+          value19: Glasgow Prestwick Airport - GB PIK
+          value20: Heathrow Airport - GB LHR
+          value21: Humberside Airport - GB HUY
+          value22: Liverpool Airport - GB LPL
+          value23: Luton Airport - GB LUT
+          value24: Manchester Airport - GB MAN
+          value25: Northampton Airport - GB NHP
+          value26: Stansted Airport - GB STN
+          value27: Teesside International Airport - GB MME
+          value28: Aberdeen Harbour - GB ABD
+          value29: Avonmouth Docks - GB AVO
+          value30: Ayr Port - GB AYR
+          value31: Barking Port - GB BKG
+          value32: Chatham Docks - GB CTM
+          value33: Dartford, Thames Europort - GB DFD
+          value34: Dundee Port - GB DUN
+          value35: Felixstowe Port - GB FXT
+          value36: Fishguard Port - GB FIS
+          value37: Fraserburgh Harbour - GB FRB
+          value38: Grangemouth Port - GB GRG
+          value39: Greenock Port - GB GRK
+          value40: Grimsby and Immingham Port - GB IMM
+          value41: Harwich Port - GB HRW
+          value42: HES Humber Bulk Terminal - GB HMR
+          value43: Heysham Port - GB HYM
+          value44: Holyhead Port - GB HLY
+          value45: Hull Port - GB HUL
+          value46: Hythe Port - GB HTH
+          value47: Invergordon Port - GB IVG
+          value48: Killingholme Port - GB KGH
+          value49: Leith Port - GB LEI
+          value50: Liverpool Docks - GB LIV
+          value51: London Gateway Port - GB LGP
+          value52: London Thamesport - GB THP
+          value53: Methil Port - GB MTH
+          value54: Newhaven Port - GB NHV
+          value55: Nottingham Port - GB NTG
+          value56: Pembroke Port - GB PED
+          value57: Pembroke Port - GB PEM
+          value58: Perth Port - GB PER
+          value59: Peterhead Port - GB PHD
+          value60: Plymouth Port - GB PLY
+          value61: Poole Port - GB POO
+          value62: Port of Birkenhead - GB BRK
+          value63: Port of Blyth - GB BLY
+          value64: Port of Bristol - GB BRS
+          value65: Port of Cairnryan - GB CYN
+          value66: Port of Dagenham - GB DAG
+          value67: Port of Dover - GB DVR
+          value68: Port of Dover (Eastern) - GB DVRE
+          value69: Port of Dover (Western) - GB DVRW
+          value70: Port of Grimsby - GB GSY
+          value71: Port of Isle of Grain - GB IOG
+          value72: Port of Manchester - GB MNC
+          value73: Port of Middlesbrough - GB MID
+          value74: Port of Sheerness - GB SHS
+          value75: Port of Sheerness - GBSHS
+          value76: Port of Tyne - GB TYN
+          value77: Portsmouth Port - GB PME
+          value78: Purfleet Port - GB PFT
+          value79: Royal Portbury Dock - GB PRU
+          value80: Silloth Port - GB SIL
+          value81: Southampton Port - GB SOU
+          value82: Stranraer Harbour - GB STR
+          value83: Teestort - GB TEE
+          value84: TILBURY - GB TIL
+          value85: Tilbury 2 Ro-Ro Terminal - GB TILR
+          value86: Tilbury Port - GB TILL
+          value87: Folkestone - GB FOL
+          value88: Save and continue
+          value89: Save and return to overview
+          value90: Cancel and return to overview
+    next: consignmentDetails
+  - id: consignmentDetails
+    type: custom
+    set:
+      snapshotDone_consignmentDetails: true
+    template: germinal-products/consignmentDetails
+    links:
+      - goto: commodities
+        text: Add another commodity
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-WN8EX8
+          value3: Description of the goods
+          value4: Save and continue
+          value5: '05111000'
+          value6: Bos taurus (Domestic Cattle)
+          value7: 05111000 Bos taurus (Domestic Cattle)
+          value8: Save and return to overview
+          value9: Cancel and return to overview
+    next: identification
+  - id: identification
+    type: custom
+    set:
+      snapshotDone_identification: true
+    template: germinal-products/identification
+    links:
+      - goto: commodities
+        text: Change 05111000 Bos taurus (Domestic Cattle)
+      - goto: consignmentDetails
+        text: Change number of animals Bos taurus (Domestic Cattle)
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-WN8EX8
+          value3: Description of the goods
+          value4: '05111000'
+          value5: Bos taurus (Domestic Cattle)
+          value6: '40'
+          value7: 05111000 Bos taurus (Domestic Cattle)
+          value8: Save and continue
+          value9: Enter details for Bos taurus (Domestic Cattle)
+          value10: Save and return to overview
+          value11: Cancel and return to overview
+    next: port-of-entry
+  - id: port-of-entry
+    type: custom
+    set:
+      snapshotDone_port_of_entry: true
+    template: germinal-products/port-of-entry
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-WN8EX8
+          value3: Transport and arrival
+          value4: Aberdeen Airport - GB DYC
+          value5: Birmingham International Airport - GB BHM
+          value6: Cambridge Airport - GB CBG
+          value7: Coventry Airport - GB CVT
+          value8: East Midlands Airport - GB EMA
+          value9: Edinburgh Airport - GB EDI
+          value10: Farnborough Airport - GB FBO
+          value11: Gatwick Airport - GB LGW
+          value12: Glasgow Airport - GB GLW
+          value13: Glasgow Prestwick Airport - GB PIK
+          value14: Heathrow Airport - GB LHR
+          value15: Humberside Airport - GB HUY
+          value16: Liverpool Airport - GB LPL
+          value17: Luton Airport - GB LUT
+          value18: Manchester Airport - GB MAN
+          value19: Northampton Airport - GB NHP
+          value20: Stansted Airport - GB STN
+          value21: Teesside International Airport - GB MME
+          value22: Aberdeen Harbour - GB ABD
+          value23: Avonmouth Docks - GB AVO
+          value24: Ayr Port - GB AYR
+          value25: Barking Port - GB BKG
+          value26: Chatham Docks - GB CTM
+          value27: Dartford, Thames Europort - GB DFD
+          value28: Dundee Port - GB DUN
+          value29: Felixstowe Port - GB FXT
+          value30: Fishguard Port - GB FIS
+          value31: Fraserburgh Harbour - GB FRB
+          value32: Grangemouth Port - GB GRG
+          value33: Greenock Port - GB GRK
+          value34: Grimsby and Immingham Port - GB IMM
+          value35: Harwich Port - GB HRW
+          value36: HES Humber Bulk Terminal - GB HMR
+          value37: Heysham Port - GB HYM
+          value38: Holyhead Port - GB HLY
+          value39: Hull Port - GB HUL
+          value40: Hythe Port - GB HTH
+          value41: Invergordon Port - GB IVG
+          value42: Killingholme Port - GB KGH
+          value43: Leith Port - GB LEI
+          value44: Liverpool Docks - GB LIV
+          value45: London Gateway Port - GB LGP
+          value46: London Thamesport - GB THP
+          value47: Methil Port - GB MTH
+          value48: Newhaven Port - GB NHV
+          value49: Nottingham Port - GB NTG
+          value50: Pembroke Port - GB PED
+          value51: Pembroke Port - GB PEM
+          value52: Perth Port - GB PER
+          value53: Peterhead Port - GB PHD
+          value54: Plymouth Port - GB PLY
+          value55: Poole Port - GB POO
+          value56: Port of Birkenhead - GB BRK
+          value57: Port of Blyth - GB BLY
+          value58: Port of Bristol - GB BRS
+          value59: Port of Cairnryan - GB CYN
+          value60: Port of Dagenham - GB DAG
+          value61: Port of Dover - GB DVR
+          value62: Port of Dover (Eastern) - GB DVRE
+          value63: Port of Dover (Western) - GB DVRW
+          value64: Port of Grimsby - GB GSY
+          value65: Port of Isle of Grain - GB IOG
+          value66: Port of Manchester - GB MNC
+          value67: Port of Middlesbrough - GB MID
+          value68: Port of Sheerness - GB SHS
+          value69: Port of Sheerness - GBSHS
+          value70: Port of Tyne - GB TYN
+          value71: Portsmouth Port - GB PME
+          value72: Purfleet Port - GB PFT
+          value73: Royal Portbury Dock - GB PRU
+          value74: Silloth Port - GB SIL
+          value75: Southampton Port - GB SOU
+          value76: Stranraer Harbour - GB STR
+          value77: Teestort - GB TEE
+          value78: TILBURY - GB TIL
+          value79: Tilbury 2 Ro-Ro Terminal - GB TILR
+          value80: Tilbury Port - GB TILL
+          value81: Folkestone - GB FOL
+          value82: Save and continue
+          value83: Save and return to overview
+          value84: Cancel and return to overview
+    next: transit-countries
+  - id: transit-countries
+    type: custom
+    set:
+      snapshotDone_transit_countries: true
+    template: germinal-products/transit-countries
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-5K5HJ8
+          value3: Movement
+          value4: Belgium
+          value5: Save and continue
+          value6: Save and return to overview
+          value7: Cancel and return to overview
+    next: transporters
+  - id: transporters
+    type: custom
+    set:
+      snapshotDone_transporters: true
+    template: germinal-products/transporters
+    links:
+      - goto: transporters-add
+        text: Add a transporter
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-WN8EX8
+          value3: Transport and arrival
+          value4: Select Jean Dupont
+          value5: Jean Dupont
+          value6: 10 Rue de la Ferme, Bâtiment 2, Calais, Pas-de-Calais, 62100, France
+          value7: Not applicable
+          value8: Select Lough Neagh Livestock Ltd
+          value9: Lough Neagh Livestock Ltd
+          value10: >-
+            4 Quay Road, Unit 3, Belfast, County Antrim, BT1 3LG, Northern
+            Ireland
+          value11: UK/BELF/T2/00104115
+          value12: Select García Livestock Transport SL
+          value13: García Livestock Transport SL
+          value14: >-
+            43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor,
+            Quasoccaecat ut ear, 30055, Switzerland
+          value15: ES-T2-45001294
+          value16: Select J & G Campbell LTD
+          value17: J & G Campbell LTD
+          value18: Rue de la Loi 200, 1040 Brussels, Belgium
+          value19: UK/BURY/T2/00104115
+          value20: Select Aberdeen Livestock Ltd
+          value21: Aberdeen Livestock Ltd
+          value22: 12 Harbour Road, Aberdeen, Aberdeenshire, AB11 5DQ, United Kingdom
+          value23: Select Romanian Agri Exports SRL
+          value24: Romanian Agri Exports SRL
+          value25: Strada Agricultorilor 8, Cluj-Napoca, 400000, Romania
+          value26: Select Slovak Farm Export
+          value27: Slovak Farm Export
+          value28: Hlavná 45, Košice, 040 01, Slovakia
+          value29: Select Finnish Livestock Oy
+          value30: Finnish Livestock Oy
+          value31: Satamakatu 3, Turku, 20100, Finland
+          value32: Save and continue
+          value33: Save and return to overview
+          value34: Cancel and return to overview
+    next: accompanying-documents
+  - id: accompanying-documents
+    type: custom
+    set:
+      snapshotDone_accompanying_documents: true
+    template: germinal-products/accompanying-documents
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-9RM40C
+          value3: Documents
+          value4: files that are smaller than 50MB
+          value5: PDF, DOC, DOCX, JPEG, JPG, PNG, XLS or XLSX
+          value6: up to a maximum of 15 files
+          value7: Save and continue
+          value8: Save and return to overview
+          value9: Cancel and return to overview
+    next: addresses
+  - id: addresses
+    type: custom
+    set:
+      snapshotDone_addresses: true
+    template: germinal-products/addresses
+    links:
+      - goto: place-of-origin-select
+        text: Change place of origin
+      - goto: consignors-select
+        text: Change consignor
+      - goto: consignees-select
+        text: Change consignee
+      - goto: importers-select
+        text: Change importer
+      - goto: destinations-select
+        text: Add a place of destination
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-5GQSMB
+          value3: Addresses
+          value4: '!'
+          value5: Warning
+          value6: Origin Farm
+          value7: 1 Farm Lane
+          value8: Ennis, V95 X7P2, Ireland
+          value9: place of origin
+          value10: Astra Rosales
+          value11: 43 East Hague Extension
+          value12: Bern, 30055, Switzerland
+          value13: consignor
+          value14: British Livestock Ltd
+          value15: 10 Market Street
+          value16: Leeds, LS1 6HB, United Kingdom
+          value17: consignee
+          value18: Import Co UK
+          value19: 20 Trade Road
+          value20: London, EC1A 1BB, United Kingdom
+          value21: importer
+          value22: place of destination
+          value23: Save and continue
+          value24: Save and return to overview
+          value25: Cancel and return to overview
+    next: notification-view
+  - id: notification-view
+    type: custom
+    template: germinal-products/notification-view
+    links:
+      - goto: origin
+        text: Change origin of import (Origin of import)
+      - goto: commodities
+        text: Change what are you importing (What are you importing?)
+      - goto: import-reason
+        text: Change main import reason (Main import reason)
+      - goto: consignmentDetails
+        text: Change temperature
+      - goto: identification
+        text: Change identification details for Bos taurus
+      - goto: port-of-entry
+        text: Change arrival details (Arrival details)
+      - goto: transporters
+        text: Change transport details (Transport details)
+      - goto: accompanying-documents
+        text: Change document 1 (Document 1)
+      - goto: addresses
+        text: Change consignment addresses (Consignment addresses)
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-5GQSMB
+          value3: (Origin of import)
+          value4: Not applicable
+          value5: (What are you importing?)
+          value6: '05111000'
+          value7: Domestic Cattle
+          value8: Bos taurus
+          value9: (Main import reason)
+          value10: Internal market
+          value11: Breeding
+          value12: Temperature
+          value13: Chilled
+          value14: commodity 05111000
+          value15: (05111000)
+          value16: Total gross weight
+          value17: total gross weight for Bos taurus
+          value18: Quantity (unit/pieces)
+          value19: '40'
+          value20: quantity for Bos taurus
+          value21: Number of packages
+          value22: number of packages for Bos taurus
+          value23: identification details for Bos taurus
+          value24: Donor name/ID
+          value25: Donor-7731
+          value26: Collection date
+          value27: Production date
+          value28: Identification number/mark
+          value29: Germinal products
+          value30: (Arrival details)
+          value31: Aberdeen Harbour - GB ABD
+          value32: 16/1/2027
+          value33: Air
+          value34: FR-892-LK
+          value35: CMR-2026-884721
+          value36: (Transport details)
+          value37: García Livestock Transport SL
+          value38: 43 East Hague Extension
+          value39: Delectus sitodio p. Laborum Odio tempor
+          value40: Quasoccaecat ut ear, 30055
+          value41: Switzerland
+          value42: ES-T2-45001294
+          value43: Commercial
+          value44: Document 1
+          value45: document 1
+          value46: (Document 1)
+          value47: (Consignment addresses)
+          value48: Place of origin
+          value49: Origin Farm
+          value50: 1 Farm Lane
+          value51: Ennis
+          value52: V95 X7P2
+          value53: Consignor
+          value54: Astra Rosales
+          value55: Bern
+          value56: '30055'
+          value57: Consignee
+          value58: British Livestock Ltd
+          value59: 10 Market Street
+          value60: Leeds
+          value61: LS1 6HB
+          value62: United Kingdom
+          value63: Importer
+          value64: Import Co UK
+          value65: 20 Trade Road
+          value66: London
+          value67: EC1A 1BB
+          value68: Place of destination
+          value69: Tech Imports Ltd
+          value70: 18 Dockside Road
+          value71: E14 9GE
+    next: declaration
+  - id: declaration
+    type: checkboxes
+    field: declaration
+    next: confirmation
+  - id: confirmation
+    type: custom
+    template: germinal-products/confirmation
+    links:
+      - goto: dashboard
+        text: Return to your dashboard
+    preview:
+      data:
+        sampleView:
+          value1: GBN-AG-26-5GQSMB
+          value2: .
+          value3: APHAServiceDesk@apha.gov.uk
+  - id: place-of-origin-select
+    type: custom
+    template: germinal-products/place-of-origin-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-5GQSMB
+          value3: Addresses
+          value4: Place of origin
+          value5: >-
+            The address where the consignment begins its journey to Great
+            Britain
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 2 out of 2 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select Origin Farm
+          value15: Origin Farm
+          value16: 1 Farm Lane
+          value17: Ennis, V95 X7P2
+          value18: Select Unclassified Traders Ltd
+          value19: Unclassified Traders Ltd
+          value20: 9 Quayside
+          value21: Hull, HU1 1TQ
+          value22: United Kingdom
+          value23: Save and continue
+  - id: consignors-select
+    type: custom
+    template: germinal-products/consignors-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-5GQSMB
+          value3: Addresses
+          value4: Consignor
+          value5: This is the sender of the consignment.
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 8 out of 9 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select Astra Rosales
+          value15: Astra Rosales
+          value16: 43 East Hague Extension
+          value17: Bern, 30055
+          value18: Switzerland
+          value19: Select Danish Meat Export ApS
+          value20: Danish Meat Export ApS
+          value21: Havnegade 21
+          value22: Copenhagen, 1058
+          value23: Denmark
+          value24: Select Jutland Swine ApS
+          value25: Jutland Swine ApS
+          value26: Sondergade 4
+          value27: Aarhus, 8000
+          value28: Select Laiterie du Nord SARL
+          value29: Laiterie du Nord SARL
+          value30: 12 Rue de la Gare
+          value31: Lille, 59000
+          value32: Select Nordvik Seafood AS
+          value33: Nordvik Seafood AS
+          value34: Havnegata 8
+          value35: Alesund, 6002
+          value36: Norway
+          value37: Select Alpine Dairy GmbH
+          value38: Alpine Dairy GmbH
+          value39: Bahnhofstrasse 17
+          value40: Innsbruck, 6020
+          value41: Select Irish Beef Traders Ltd
+          value42: Irish Beef Traders Ltd
+          value43: Castle Road 9
+          value44: Kilkenny, R95 F2X8
+          value45: Select Iberian Swine SA
+          value46: Iberian Swine SA
+          value47: Calle Mayor 44
+          value48: Huesca, 22001
+          value49: Spain
+          value50: '1'
+          value51: '2'
+          value52: Next
+          value53: Save and continue
+  - id: consignees-select
+    type: custom
+    template: germinal-products/consignees-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-5GQSMB
+          value3: Addresses
+          value4: Consignee
+          value5: >-
+            This is the receiver or buyer of the consignment being shipped or
+            transported.
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 2 out of 2 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select British Livestock Ltd
+          value15: British Livestock Ltd
+          value16: 10 Market Street
+          value17: Leeds, LS1 6HB
+          value18: United Kingdom
+          value19: Select Unclassified Traders Ltd
+          value20: Unclassified Traders Ltd
+          value21: 9 Quayside
+          value22: Hull, HU1 1TQ
+          value23: Save and continue
+  - id: importers-select
+    type: custom
+    template: germinal-products/importers-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-5GQSMB
+          value3: Addresses
+          value4: Importer
+          value5: >-
+            This is usually the same as the consignee. You can select a
+            different person if needed.
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 2 out of 2 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select Import Co UK
+          value15: Import Co UK
+          value16: 20 Trade Road
+          value17: London, EC1A 1BB
+          value18: United Kingdom
+          value19: Select Unclassified Traders Ltd
+          value20: Unclassified Traders Ltd
+          value21: 9 Quayside
+          value22: Hull, HU1 1TQ
+          value23: Save and continue
+  - id: destinations-select
+    type: custom
+    template: germinal-products/destinations-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-5GQSMB
+          value3: Addresses
+          value4: Place of destination
+          value5: >-
+            This is where the consignment will be unloaded. If a health
+            certificate is required, it will show this address.
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 2 out of 2 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select Tech Imports Ltd
+          value15: Tech Imports Ltd
+          value16: 18 Dockside Road
+          value17: London, E14 9GE
+          value18: United Kingdom
+          value19: Select Unclassified Traders Ltd
+          value20: Unclassified Traders Ltd
+          value21: 9 Quayside
+          value22: Hull, HU1 1TQ
+          value23: Save and continue
+  - id: hub
+    type: custom
+    template: germinal-products/hub
+    links:
+      - goto: origin
+        text: Where is this consignment coming from?
+      - goto: commodities
+        text: What are you importing?
+      - goto: import-reason
+        text: Main import reason
+      - goto: consignmentDetails
+        text: Commodity details
+      - goto: identification
+        text: Identification details
+      - goto: port-of-entry
+        text: Arrival details
+      - goto: transporters
+        text: Transport details
+      - goto: accompanying-documents
+        text: Upload documents
+      - goto: addresses
+        text: Consignment addresses
+      - goto: notification-view
+        text: Review and submit
+      - goto: dashboard
+        text: Return to dashboard
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-6CEVV5
+          value3: '40'
+          value4: '0'
+  - id: amend
+    type: custom
+    template: germinal-products/amend
+    links:
+      - goto: notification-view
+        text: No, cancel
+    preview:
+      data:
+        sampleView:
+          value1: GBN-AG-26-JG0P2V
+          value2: 05111000 (Bos taurus)
+          value3: '40'
+  - id: cancel-amend
+    type: custom
+    template: germinal-products/cancel-amend
+    links:
+      - goto: notification-view
+        text: Go back
+    preview:
+      data:
+        sampleView: {}
+  - id: delete
+    type: custom
+    template: germinal-products/delete
+    links:
+      - goto: notification-view
+        text: No, cancel
+    preview:
+      data:
+        sampleView:
+          value1: Delete this notification?
+          value2: Reference number
+          value3: GBN-AG-26-DBJ065
+          value4: Commodity
+          value5: 05111000 (Bos taurus)
+          value6: Number
+          value7: '40'
+          value8: Origin
+          value9: Confirm that you want to delete this notification.
+          value10: This action cannot be undone.
+          value11: Yes, delete
+          value12: No, cancel
+  - id: accompanying-documents-delete
+    type: custom
+    template: germinal-products/accompanying-documents-delete
+    links:
+      - goto: accompanying-documents
+        text: No, cancel
+    preview:
+      data:
+        sampleView:
+          value1: Delete this document?
+          value2: This will remove the document from this notification.
+          value3: Document reference
+          value4: ITAHC-001
+          value5: Document type
+          value6: ITAHC (Intra Trade Animal Health Certificate)
+          value7: Date of issue
+          value8: 3/1/2026
+          value9: File
+          value10: certificate.pdf
+          value11: This action cannot be undone.
+          value12: Yes, delete
+          value13: No, cancel
+  - id: transporters-add
+    type: custom
+    template: germinal-products/transporters-add
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Add a new transporter
+          value2: Choose a transporter type
+          value3: '!'
+          value4: Warning
+          value5: >-
+            Check the transporter list before adding new transporters to avoid
+            duplicates.
+          value6: Private transporter
+          value7: Commercial
+          value8: This can only be a commercial transporter from Northern Ireland.
+          value9: Continue
+  - id: transporters-add-commercial
+    type: custom
+    template: germinal-products/transporters-add-commercial
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: Germinal products - GBN-AG-26-VV8AW5
+          value3: Add a new transporter
+          value4: Add a commercial transporter
+          value5: Important
+          value6: Help with transporter authorisation
+          value7: >-
+            Your transporter must hold a valid transporter authorisation, issued
+            by DAERA or APHA in the UK if they are:
+          value8: >-
+            transporting any live vertebrate animals in, to, from or through
+            Great Britain (GB)
+          value9: travelling on journeys of over 65 km
+          value10: transporting as part of an economic (commercial) activity
+          value11: >-
+            Find out how to transport animals in connection with an economic
+            activity (opens in a new tab)
+          value12: Documents issued by DAERA are valid for use in GB.
+          value13: Documents issued in any EU member state are not valid for use in GB.
+          value14: Transporter authorisation number
+          value15: Name or organisation name
+          value16: Address line 1
+          value17: Address line 2 (optional)
+          value18: Town or city
+          value19: County (optional)
+          value20: Postcode or Zip code
+          value21: Country
+          value22: Northern Ireland
+          value23: Enter contact details
+          value24: Email address
+          value25: Phone number
+          value26: For international numbers include the country code
+          value27: Save and continue
+          value28: Cancel and return to dashboard
+  - id: transporters-add-private
+    type: custom
+    template: germinal-products/transporters-add-private
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Add a new transporter
+          value2: Add a private transporter
+          value3: Name or organisation name
+          value4: Address line 1
+          value5: Address line 2 (optional)
+          value6: Town or city
+          value7: County (optional)
+          value8: Postcode or Zip code
+          value9: Country
+          value10: United Kingdom
+          value11: Enter contact details
+          value12: Email address
+          value13: Phone number
+          value14: For international numbers include the country code
+          value15: Save and continue
+          value16: Cancel and return to dashboard

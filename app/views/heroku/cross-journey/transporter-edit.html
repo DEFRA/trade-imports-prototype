@@ -1,0 +1,78 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{% set pageName = "Change a private transporter" if isPrivate else "Change a commercial transporter from Northern Ireland" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% macro field(label, id, name, value, classes="", hint="", errs=none) %}
+  {{ govukInput({
+    label: { text: label },
+    hint: { text: hint } if hint,
+    id: id,
+    name: name,
+    value: value,
+    classes: classes,
+    errorMessage: errs[name] if errs and errs[name]
+  }) }}
+{% endmacro %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% include "heroku/partials/notification-status.html" %}
+
+    {% if data.errorList %}
+      {{ govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: data.errorList
+      }) }}
+    {% endif %}
+
+    <span class="govuk-caption-l">{{ "Private transporters" if isPrivate else "Commercial transporters" }}</span>
+    <h1 class="govuk-heading-l">{{ pageName }}</h1>
+
+    <form method="post" action="{{ formAction }}" novalidate>
+      {% if not isPrivate %}
+        {{ field("Transporter authorisation number", "transporter-edit-authorisation-number", "transporterEditAuthorisationNumber", formValues.authorisationNumber, "govuk-!-width-two-thirds", errs=data.errors) }}
+      {% endif %}
+      {{ field("Name" if isPrivate else "Name or organisation name", "transporter-edit-name", "transporterEditName", formValues.name, errs=data.errors) }}
+
+      <h2 class="govuk-heading-m">Address</h2>
+      {{ field("Address line 1", "transporter-edit-address-line-1", "transporterEditAddressLine1", formValues.addressLine1, errs=data.errors) }}
+      {{ field("Address line 2 (optional)", "transporter-edit-address-line-2", "transporterEditAddressLine2", formValues.addressLine2, errs=data.errors) }}
+      {{ field("Town or city", "transporter-edit-town-or-city", "transporterEditTownOrCity", formValues.townOrCity, "govuk-!-width-two-thirds", errs=data.errors) }}
+      {{ field("County (optional)", "transporter-edit-county", "transporterEditCounty", formValues.county, "govuk-!-width-two-thirds", errs=data.errors) }}
+      {{ field("Postcode", "transporter-edit-postcode", "transporterEditPostcode", formValues.postcode, "govuk-input--width-10", "" if isPrivate else "Must be a Northern Ireland postcode. For example, BT1 5GS", errs=data.errors) }}
+
+      <h2 class="govuk-heading-m">Contact details</h2>
+      {{ field("Email address (optional)", "transporter-edit-email", "transporterEditEmail", formValues.email, errs=data.errors) }}
+      {{ field("Phone number (optional)", "transporter-edit-phone", "transporterEditPhone", formValues.phone, "govuk-!-width-two-thirds", errs=data.errors) }}
+
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Save changes"
+        }) }}
+        <a class="govuk-link" href="{{ backLink }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "sign-in-to-dashboard/_notification-card.html" import notificationCard %}
+{% from "sign-in-to-dashboard/_dashboard-intro.html" import dashboardIntro %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-sign-in-dashboard-dashboard-page">
+  {{ dashboardIntro(words, content, "dashboard-changes-heading") }}
+
+  {% for section in sections %}
+    <section class="app-sign-in-dashboard-dashboard-changes-section" aria-labelledby="dashboard-changes-{{ section.id }}-heading">
+      <h2 class="app-sign-in-dashboard-dashboard-changes-section__heading" id="dashboard-changes-{{ section.id }}-heading">{{ section.heading }}</h2>
+
+      <div class="app-sign-in-dashboard-dashboard-notification-list">
+        {% for notification in section.notifications %}
+          {{ notificationCard(notification, words.dashboard.card) }}
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

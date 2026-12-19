@@ -1,0 +1,30 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-address-book-add-page">
+  <div class="app-address-book-add-page__header">
+    <p class="app-address-book-add-page__caption">{{ words.caption }}</p>
+    <h1 class="app-address-book-add-page__heading">{{ content.heading }}</h1>
+  </div>
+
+  <form method="post" action="{{ page.path }}" novalidate class="app-address-book-add-form">
+    {{ govukRadios({
+      idPrefix: "address-type",
+      name: "addressType",
+      fieldset: { legend: { text: content.heading, classes: "govuk-visually-hidden" } },
+      classes: "app-address-book-add-radios",
+      formGroup: { classes: "app-address-book-add-page__question" },
+      items: addressTypeItems
+    }) }}
+
+    {{ govukButton({
+      text: words.continue,
+      classes: "app-address-book-add-page__continue-button"
+    }) }}
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% set text = content.text.notificationStatus %}
+{% set notificationStatus = data.notificationStatus %}
+{% set typeName = content.text.notificationTypeNames[data.notificationType] if content.text.notificationTypeNames else '' %}
+{% set statusReference = (typeName + ' - ' + data.notificationReference) if typeName else data.notificationReference %}
+{% include "includes/converted-heroku/notification-status.html" %}

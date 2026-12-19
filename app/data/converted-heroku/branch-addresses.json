@@ -1,0 +1,26 @@
+[
+  {
+    "name": "Defra Liverpool Branch",
+    "type": "branch-address",
+    "addressLines": ["Government Buildings", "Water Street", "Liverpool L3 1AP"],
+    "country": "United Kingdom",
+    "email": "liverpool.branch@example.gov.uk",
+    "telephone": "+44 151 555 0800"
+  },
+  {
+    "name": "Defra Manchester Branch",
+    "type": "branch-address",
+    "addressLines": ["Piccadilly Gate", "Store Street", "Manchester M1 2WD"],
+    "country": "United Kingdom",
+    "email": "manchester.branch@example.gov.uk",
+    "telephone": "+44 161 555 0900"
+  },
+  {
+    "name": "Defra Birmingham Branch",
+    "type": "branch-address",
+    "addressLines": ["Alpha Tower, Suffolk Street, Birmingham B1 1TT"],
+    "country": "United Kingdom",
+    "email": "birmingham.branch@example.gov.uk",
+    "telephone": "+44 121 555 0910"
+  }
+]

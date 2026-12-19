@@ -1,0 +1,86 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.searchTitle }}</h1>
+
+  <div class="govuk-inset-text">
+  {{ content.text.searchInset }}
+</div>
+
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="2">
+
+  <div class="app-multi-select-search" data-module="app-multi-select-search" data-results-url="/germinal-products/notifications/GBN-AG-26-WN8EX8/commodities/results">
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="commoditySearch">
+    {{ content.text.searchSearchLabel }}
+  </label>
+  <div id="commoditySearch-hint" class="govuk-hint">
+    {{ content.text.searchSearchHint }}
+  </div>
+  <div class="govuk-input__wrapper moj-search__input-wrapper ">
+    <input class="govuk-input" id="commoditySearch" name="commoditySearch" type="search" value="" aria-describedby="commoditySearch-hint" aria-controls="commodity-search-results" autocomplete="off">
+    <button type="submit" value="search" name="action" class="govuk-button moj-search__button moj-search__button--icon app-submitted-search__button" data-module="govuk-button">
+      <span class="govuk-visually-hidden">{{ content.text.searchSearchButton }}</span>
+    </button>
+  </div>
+</div>
+
+
+    <div class="govuk-visually-hidden" role="status" data-multi-select-search-status=""></div>
+    <div id="commodity-search-results" data-multi-select-search-results="">
+            
+
+
+
+
+    </div>
+  </div>
+
+
+    <details class="govuk-details">
+  <summary class="govuk-details__summary">
+    <span class="govuk-details__summary-text">
+      {{ content.text.searchHelpSummary }}
+    </span>
+  </summary>
+  <div class="govuk-details__text">
+          <p class="govuk-body">{{ content.text.searchHelpReference }}</p>
+      <p class="govuk-body">{{ content.text.searchHelpDescribes }}</p>
+      <p class="govuk-body">{{ content.text.searchHelpLookupPrefix }} <a href="#" class="govuk-link" rel="noreferrer noopener" target="_blank">{{ content.text.searchHelpLookupLink }}<br>{{ content.text.searchHelpLookupNewTab }}</a>{{ data.snapshotView.value4 }}</p>
+
+  </div>
+</details>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value5 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value6 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value7 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

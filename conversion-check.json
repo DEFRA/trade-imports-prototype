@@ -1,0 +1,683 @@
+{
+  "pairs": [
+    {
+      "id": "postcode-lookup",
+      "title": "Find an address by postcode",
+      "walks": [
+        {
+          "name": "Find addresses at a postcode",
+          "liftedStart": "/postcode-lookup",
+          "convertedStart": "/heroku-pages/postcode-lookup",
+          "answers": {},
+          "postcodes": ["BB4 4AF", "BB4 4AQ", "BB4 0LH", "BB4 4AA"]
+        }
+      ]
+    },
+    {
+      "id": "heroku-intro",
+      "title": "Heroku intro and checker pages",
+      "walks": [
+        {
+          "name": "index",
+          "liftedStart": "/intro/index",
+          "convertedStart": "/heroku-intro/index",
+          "answers": {}
+        },
+        {
+          "name": "import-goods-into-uk",
+          "liftedStart": "/intro/import-goods-into-uk",
+          "convertedStart": "/heroku-intro/import-goods-into-uk",
+          "answers": {}
+        },
+        {
+          "name": "animals-and-animal-products",
+          "liftedStart": "/intro/animals-and-animal-products",
+          "convertedStart": "/heroku-intro/animals-and-animal-products",
+          "answers": {}
+        },
+        {
+          "name": "animals-and-animal-product-old",
+          "liftedStart": "/intro/animals-and-animal-product-old",
+          "convertedStart": "/heroku-intro/animals-and-animal-product-old",
+          "answers": {}
+        },
+        {
+          "name": "plants-and-plant-products",
+          "liftedStart": "/intro/plants-and-plant-products",
+          "convertedStart": "/heroku-intro/plants-and-plant-products",
+          "answers": {}
+        },
+        {
+          "name": "plants-and-plant-products-old",
+          "liftedStart": "/intro/plants-and-plant-products-old",
+          "convertedStart": "/heroku-intro/plants-and-plant-products-old",
+          "answers": {}
+        },
+        {
+          "name": "high-risk-food",
+          "liftedStart": "/intro/high-risk-food",
+          "convertedStart": "/heroku-intro/high-risk-food",
+          "answers": {}
+        },
+        {
+          "name": "high-risk-food-old",
+          "liftedStart": "/intro/high-risk-food-old",
+          "convertedStart": "/heroku-intro/high-risk-food-old",
+          "answers": {}
+        },
+        {
+          "name": "veterinary-medicines",
+          "liftedStart": "/intro/veterinary-medicines",
+          "convertedStart": "/heroku-intro/veterinary-medicines",
+          "answers": {}
+        },
+        {
+          "name": "human-medicine",
+          "liftedStart": "/intro/human-medicine",
+          "convertedStart": "/heroku-intro/human-medicine",
+          "answers": {}
+        },
+        {
+          "name": "controlled-drugs",
+          "liftedStart": "/intro/controlled-drugs",
+          "convertedStart": "/heroku-intro/controlled-drugs",
+          "answers": {}
+        },
+        {
+          "name": "tissues-and-cells-for-human-application",
+          "liftedStart": "/intro/tissues-and-cells-for-human-application",
+          "convertedStart": "/heroku-intro/tissues-and-cells-for-human-application",
+          "answers": {}
+        },
+        {
+          "name": "waste-shipments",
+          "liftedStart": "/intro/waste-shipments",
+          "convertedStart": "/heroku-intro/waste-shipments",
+          "answers": {}
+        },
+        {
+          "name": "products-containing-f-gas",
+          "liftedStart": "/intro/products-containing-f-gas",
+          "convertedStart": "/heroku-intro/products-containing-f-gas",
+          "answers": {}
+        },
+        {
+          "name": "precursor-chemicals",
+          "liftedStart": "/intro/precursor-chemicals",
+          "convertedStart": "/heroku-intro/precursor-chemicals",
+          "answers": {}
+        },
+        {
+          "name": "hazardous-chemicals",
+          "liftedStart": "/intro/hazardous-chemicals",
+          "convertedStart": "/heroku-intro/hazardous-chemicals",
+          "answers": {}
+        },
+        {
+          "name": "nuclear-material",
+          "liftedStart": "/intro/nuclear-material",
+          "convertedStart": "/heroku-intro/nuclear-material",
+          "answers": {}
+        },
+        {
+          "name": "guns-knives-swords-and-other-weapons",
+          "liftedStart": "/intro/guns-knives-swords-and-other-weapons",
+          "convertedStart": "/heroku-intro/guns-knives-swords-and-other-weapons",
+          "answers": {}
+        },
+        {
+          "name": "weapons-and-goods-for-torture-or-capital-punishment",
+          "liftedStart": "/intro/weapons-and-goods-for-torture-or-capital-punishment",
+          "convertedStart": "/heroku-intro/weapons-and-goods-for-torture-or-capital-punishment",
+          "answers": {}
+        },
+        {
+          "name": "checker-questions",
+          "liftedStart": "/intro/checker-questions",
+          "convertedStart": "/heroku-intro/checker-questions",
+          "answers": {}
+        },
+        {
+          "name": "checker-stop",
+          "liftedStart": "/intro/checker-stop",
+          "convertedStart": "/heroku-intro/checker-stop",
+          "answers": {}
+        },
+        {
+          "name": "ipaffs",
+          "liftedStart": "/intro/ipaffs",
+          "convertedStart": "/heroku-intro/ipaffs",
+          "answers": {}
+        },
+        {
+          "name": "ipaffs-closed",
+          "liftedStart": "/intro/ipaffs-closed",
+          "convertedStart": "/heroku-intro/ipaffs-closed",
+          "answers": {}
+        },
+        {
+          "name": "import-notification-start-old",
+          "liftedStart": "/intro/import-notification-start-old",
+          "convertedStart": "/heroku-intro/import-notification-start-old",
+          "answers": {}
+        },
+        {
+          "name": "checker-questions2",
+          "liftedStart": "/intro/checker-questions2",
+          "convertedStart": "/heroku-intro/checker-questions2",
+          "liftedEnd": "/intro/checker-answers2",
+          "convertedEnd": "/heroku-intro/checker-answers2",
+          "answers": {}
+        },
+        {
+          "name": "checker-answers2",
+          "liftedStart": "/intro/checker-answers2",
+          "convertedStart": "/heroku-intro/checker-answers2",
+          "liftedEnd": "/intro/checker-answers2",
+          "convertedEnd": "/heroku-intro/checker-answers2",
+          "answers": {}
+        },
+        {
+          "name": "ipaffs-old",
+          "liftedStart": "/intro/ipaffs-old",
+          "convertedStart": "/heroku-intro/ipaffs-old",
+          "liftedEnd": "/intro/ipaffs-old",
+          "convertedEnd": "/heroku-intro/ipaffs-old",
+          "answers": {}
+        },
+        {
+          "name": "check-notification-type",
+          "liftedStart": "/intro/check-notification-type",
+          "convertedStart": "/heroku-intro/check-notification-type",
+          "liftedEnd": "/intro/check-notification-type",
+          "convertedEnd": "/heroku-intro/check-notification-type",
+          "answers": {}
+        },
+        {
+          "name": "check-notification-type-marketing-standards",
+          "liftedStart": "/intro/check-notification-type-marketing-standards",
+          "convertedStart": "/heroku-intro/check-notification-type-marketing-standards",
+          "liftedEnd": "/intro/check-notification-type-marketing-standards",
+          "convertedEnd": "/heroku-intro/check-notification-type-marketing-standards",
+          "answers": {}
+        }
+      ]
+    },
+    {
+      "id": "heroku-first-notification",
+      "title": "Heroku first notification journey",
+      "walks": [
+        {
+          "name": "From the start to the consignment details",
+          "liftedStart": "/create-notification",
+          "convertedStart": "/heroku-first-notification/start",
+          "liftedEnd": "/consignment-details",
+          "convertedEnd": "/heroku-first-notification/consignment-details",
+          "answers": {
+            "commoditySearch": "Bos taurus"
+          }
+        },
+        {
+          "name": "From the reason for import to the consignment details",
+          "liftedStart": "/reason-for-import",
+          "convertedStart": "/heroku-first-notification/reason-for-import",
+          "liftedEnd": "/consignment-details",
+          "convertedEnd": "/heroku-first-notification/consignment-details",
+          "answers": {}
+        },
+        {
+          "name": "From the additional animal details to the transporter",
+          "liftedStart": "/additional-animal-details",
+          "convertedStart": "/heroku-first-notification/additional-animal-details",
+          "liftedEnd": "/transporter",
+          "convertedEnd": "/heroku-first-notification/transporter",
+          "answers": {
+            "certificationPurpose": "Further keeping",
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471"
+          }
+        },
+        {
+          "name": "From the upload documents to the review",
+          "liftedStart": "/upload-documents",
+          "convertedStart": "/heroku-first-notification/upload-documents",
+          "liftedEnd": "/review-notification",
+          "convertedEnd": "/heroku-first-notification/review-notification",
+          "answers": {
+            "documentReference": "DOC-001",
+            "documentType": "veterinary-health-certificate",
+            "dateOfIssue": {
+              "day": 1,
+              "month": 3,
+              "year": 2026
+            },
+            "contactAddressId": "aberdeen-livestock-union-street"
+          }
+        },
+        {
+          "name": "From the declaration to the notification submitted",
+          "liftedStart": "/declaration",
+          "convertedStart": "/heroku-first-notification/declaration",
+          "liftedEnd": "/notification-submitted",
+          "convertedEnd": "/heroku-first-notification/notification-submitted",
+          "answers": {
+            "declarationConfirmed": "yes"
+          }
+        },
+        {
+          "name": "The notification overview",
+          "liftedStart": "/notification-hub",
+          "convertedStart": "/heroku-first-notification/notification-hub",
+          "liftedEnd": "/notification-hub",
+          "convertedEnd": "/heroku-first-notification/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "The dashboard",
+          "liftedStart": "/live-animals",
+          "convertedStart": "/heroku-first-notification/dashboard",
+          "liftedEnd": "/live-animals",
+          "convertedEnd": "/heroku-first-notification/dashboard",
+          "answers": {}
+        },
+        {
+          "name": "The address book",
+          "liftedStart": "/address-book",
+          "convertedStart": "/heroku-first-notification/address-book",
+          "liftedEnd": "/address-book",
+          "convertedEnd": "/heroku-first-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The add address type page",
+          "liftedStart": "/address-book/add",
+          "convertedStart": "/heroku-first-notification/address-book-add",
+          "liftedEnd": "/address-book/add",
+          "convertedEnd": "/heroku-first-notification/address-book-add",
+          "answers": {}
+        },
+        {
+          "name": "Viewing one address",
+          "liftedStart": "/address-book/astra-rosales-0",
+          "convertedStart": "/heroku-first-notification/address-book-view?addressId=astra-rosales",
+          "liftedEnd": "/address-book/astra-rosales-0",
+          "convertedEnd": "/heroku-first-notification/address-book-view",
+          "answers": {}
+        },
+        {
+          "name": "Changing one address",
+          "liftedStart": "/address-book/astra-rosales-0/edit",
+          "convertedStart": "/heroku-first-notification/address-book-lookup?addressId=astra-rosales",
+          "liftedEnd": "/address-book/astra-rosales-0/edit",
+          "convertedEnd": "/heroku-first-notification/address-book-lookup",
+          "answers": {}
+        },
+        {
+          "name": "Deleting one address",
+          "liftedStart": "/address-book/astra-rosales-0/delete",
+          "convertedStart": "/heroku-first-notification/delete-address?addressId=astra-rosales",
+          "liftedEnd": "/address-book",
+          "convertedEnd": "/heroku-first-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of origin to the roles and addresses",
+          "liftedStart": "/place-of-origin",
+          "convertedStart": "/heroku-first-notification/consignment-address-select?section=place-of-origin",
+          "liftedEnd": "/roles-and-addresses",
+          "convertedEnd": "/heroku-first-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From the CPH number to the roles and addresses",
+          "liftedStart": "/cph-number",
+          "convertedStart": "/heroku-first-notification/cph-number",
+          "liftedEnd": "/roles-and-addresses",
+          "convertedEnd": "/heroku-first-notification/roles-and-addresses",
+          "answers": {
+            "cphNumber": "12/345/6789"
+          }
+        },
+        {
+          "name": "From adding a private transporter to the transporter",
+          "liftedStart": "/transporter/add",
+          "convertedStart": "/heroku-first-notification/transporter-add",
+          "liftedEnd": "/transporter",
+          "convertedEnd": "/heroku-first-notification/transporter",
+          "answers": {
+            "transporterType": "private",
+            "transporterPrivateName": "Jo Carter",
+            "transporterPrivateAddressLine1": "1 High Street",
+            "transporterPrivateTownOrCity": "Leeds",
+            "transporterPrivatePostcode": "LS1 1AA",
+            "transporterPrivateCountry": "United Kingdom",
+            "transporterPrivateEmail": "jo@example.com",
+            "transporterPrivatePhone": "01132 000000"
+          }
+        },
+        {
+          "name": "From adding a commercial transporter to the transporter",
+          "liftedStart": "/transporter/add",
+          "convertedStart": "/heroku-first-notification/transporter-add",
+          "liftedEnd": "/transporter",
+          "convertedEnd": "/heroku-first-notification/transporter",
+          "answers": {
+            "transporterType": "commercial",
+            "transporterCommercialAuthorisationNumber": "TRA-1234"
+          }
+        }
+      ]
+    },
+    {
+      "id": "heroku-index",
+      "title": "Heroku index of versions",
+      "walks": [
+        {
+          "name": "The index of versions",
+          "liftedStart": "/heroku",
+          "convertedStart": "/heroku-pages/index",
+          "answers": {}
+        }
+      ]
+    },
+    {
+      "id": "sign-in-to-dashboard",
+      "title": "Sign-in to dashboard",
+      "walks": [
+        {
+          "name": "The start page",
+          "liftedStart": "/entry/start",
+          "convertedStart": "/sign-in-to-dashboard/start",
+          "liftedEnd": "/entry/start",
+          "convertedEnd": "/sign-in-to-dashboard/start",
+          "answers": {}
+        },
+        {
+          "name": "The import types",
+          "liftedStart": "/entry/choose",
+          "convertedStart": "/sign-in-to-dashboard/choose",
+          "liftedEnd": "/entry/choose",
+          "convertedEnd": "/sign-in-to-dashboard/choose",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 2",
+          "liftedStart": "/entry/choose-2",
+          "convertedStart": "/sign-in-to-dashboard/choose-2",
+          "liftedEnd": "/entry/choose-2",
+          "convertedEnd": "/sign-in-to-dashboard/choose-2",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 3",
+          "liftedStart": "/entry/choose-3",
+          "convertedStart": "/sign-in-to-dashboard/choose-3",
+          "liftedEnd": "/entry/choose-3",
+          "convertedEnd": "/sign-in-to-dashboard/choose-3",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 4",
+          "liftedStart": "/entry/choose-4",
+          "convertedStart": "/sign-in-to-dashboard/choose-4",
+          "liftedEnd": "/entry/choose-4",
+          "convertedEnd": "/sign-in-to-dashboard/choose-4",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 5",
+          "liftedStart": "/entry/choose-5",
+          "convertedStart": "/sign-in-to-dashboard/choose-5",
+          "liftedEnd": "/entry/choose-5",
+          "convertedEnd": "/sign-in-to-dashboard/choose-5",
+          "answers": {}
+        },
+        {
+          "name": "The import types, layout 6",
+          "liftedStart": "/entry/choose-6",
+          "convertedStart": "/sign-in-to-dashboard/choose-6",
+          "liftedEnd": "/entry/choose-6",
+          "convertedEnd": "/sign-in-to-dashboard/choose-6",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard",
+          "liftedStart": "/entry/live-animals",
+          "convertedStart": "/sign-in-to-dashboard/live-animals",
+          "liftedEnd": "/entry/live-animals",
+          "convertedEnd": "/sign-in-to-dashboard/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard",
+          "liftedStart": "/entry/germinal-products",
+          "convertedStart": "/sign-in-to-dashboard/germinal-products",
+          "liftedEnd": "/entry/germinal-products",
+          "convertedEnd": "/sign-in-to-dashboard/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The wild marine fish dashboard",
+          "liftedStart": "/entry/marine-fish",
+          "convertedStart": "/sign-in-to-dashboard/marine-fish",
+          "liftedEnd": "/entry/marine-fish",
+          "convertedEnd": "/sign-in-to-dashboard/marine-fish",
+          "answers": {}
+        },
+        {
+          "name": "The high-risk plants dashboard",
+          "liftedStart": "/entry/high-risk-plants",
+          "convertedStart": "/sign-in-to-dashboard/high-risk-plants",
+          "liftedEnd": "/entry/high-risk-plants",
+          "convertedEnd": "/sign-in-to-dashboard/high-risk-plants",
+          "answers": {}
+        },
+        {
+          "name": "The service updates page",
+          "liftedStart": "/entry/service-updates",
+          "convertedStart": "/sign-in-to-dashboard/service-updates",
+          "liftedEnd": "/entry/service-updates",
+          "convertedEnd": "/sign-in-to-dashboard/service-updates",
+          "answers": {}
+        },
+        {
+          "name": "The templates list",
+          "liftedStart": "/entry/templates",
+          "convertedStart": "/sign-in-to-dashboard/templates",
+          "liftedEnd": "/entry/templates",
+          "convertedEnd": "/sign-in-to-dashboard/templates",
+          "answers": {}
+        },
+        {
+          "name": "Creating a template",
+          "liftedStart": "/entry/templates/create",
+          "convertedStart": "/sign-in-to-dashboard/create-template",
+          "liftedEnd": "/entry/templates/create",
+          "convertedEnd": "/sign-in-to-dashboard/create-template",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a template",
+          "liftedStart": "/entry/templates/arena-aintree",
+          "convertedStart": "/sign-in-to-dashboard/view-template?template=arena-aintree",
+          "liftedEnd": "/entry/templates/arena-aintree",
+          "convertedEnd": "/sign-in-to-dashboard/view-template",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a template",
+          "liftedStart": "/entry/templates/arena-aintree/delete",
+          "convertedStart": "/sign-in-to-dashboard/delete-template?template=arena-aintree",
+          "liftedEnd": "/entry/templates/arena-aintree/delete",
+          "convertedEnd": "/sign-in-to-dashboard/delete-template",
+          "answers": {}
+        },
+        {
+          "name": "The address book",
+          "liftedStart": "/entry/address-book",
+          "convertedStart": "/sign-in-to-dashboard/address-book",
+          "liftedEnd": "/entry/address-book",
+          "convertedEnd": "/sign-in-to-dashboard/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Tasks requiring attention",
+          "liftedStart": "/entry/actions",
+          "convertedStart": "/sign-in-to-dashboard/dashboard-actions",
+          "liftedEnd": "/entry/actions",
+          "convertedEnd": "/sign-in-to-dashboard/dashboard-actions",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours",
+          "liftedStart": "/entry/changes",
+          "convertedStart": "/sign-in-to-dashboard/dashboard-changes",
+          "liftedEnd": "/entry/changes",
+          "convertedEnd": "/sign-in-to-dashboard/dashboard-changes",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP",
+          "liftedStart": "/entry/inspection",
+          "convertedStart": "/sign-in-to-dashboard/dashboard-inspection",
+          "liftedEnd": "/entry/inspection",
+          "convertedEnd": "/sign-in-to-dashboard/dashboard-inspection",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a notification",
+          "liftedStart": "/entry/notifications/delete?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/sign-in-to-dashboard/delete-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/entry/notifications/delete",
+          "convertedEnd": "/sign-in-to-dashboard/delete-notification",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification",
+          "liftedStart": "/entry/notifications/amend?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/sign-in-to-dashboard/amend-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/entry/notifications/amend",
+          "convertedEnd": "/sign-in-to-dashboard/amend-notification",
+          "answers": {}
+        },
+        {
+          "name": "The service updates demo",
+          "liftedStart": "/entry/service-updates-demo",
+          "convertedStart": "/sign-in-to-dashboard/service-updates-demo",
+          "liftedEnd": "/entry/live-animals",
+          "convertedEnd": "/sign-in-to-dashboard/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "From Create new with no type to the consignment details",
+          "liftedStart": "/entry/create-notification",
+          "convertedStart": "/sign-in-to-dashboard/create-notification",
+          "liftedEnd": "/entry/consignment-details",
+          "convertedEnd": "/sign-in-to-dashboard/consignment-details",
+          "answers": {
+            "notificationType": "live-animals",
+            "commoditySearch": "Bos taurus"
+          }
+        },
+        {
+          "name": "From the reason for import to the consignment details",
+          "liftedStart": "/entry/reason-for-import",
+          "convertedStart": "/sign-in-to-dashboard/reason-for-import",
+          "liftedEnd": "/entry/consignment-details",
+          "convertedEnd": "/sign-in-to-dashboard/consignment-details",
+          "answers": {}
+        },
+        {
+          "name": "From the additional animal details to the transporter",
+          "liftedStart": "/entry/additional-animal-details",
+          "convertedStart": "/sign-in-to-dashboard/additional-animal-details",
+          "liftedEnd": "/entry/transporter",
+          "convertedEnd": "/sign-in-to-dashboard/transporter",
+          "answers": {
+            "certificationPurpose": "Further keeping",
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471"
+          }
+        },
+        {
+          "name": "From choosing a private transporter to the private transporter page",
+          "liftedStart": "/entry/transporter/add",
+          "convertedStart": "/sign-in-to-dashboard/transporter-add",
+          "liftedEnd": "/entry/transporter/add/private",
+          "convertedEnd": "/sign-in-to-dashboard/transporter-add-private",
+          "answers": {
+            "transporterType": "private"
+          }
+        },
+        {
+          "name": "From choosing a commercial transporter to the commercial transporter page",
+          "liftedStart": "/entry/transporter/add",
+          "convertedStart": "/sign-in-to-dashboard/transporter-add",
+          "liftedEnd": "/entry/transporter/add/commercial",
+          "convertedEnd": "/sign-in-to-dashboard/transporter-add-commercial",
+          "answers": {
+            "transporterType": "commercial"
+          }
+        },
+        {
+          "name": "From Create new on the live animals dashboard to the transporter",
+          "liftedStart": "/entry/create-notification?category=live-animals",
+          "convertedStart": "/sign-in-to-dashboard/create-notification?category=live-animals",
+          "liftedEnd": "/entry/transporter",
+          "convertedEnd": "/sign-in-to-dashboard/transporter",
+          "answers": {
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus",
+            "numberOfAnimals": {
+              "cattle-bos-taurus": "1"
+            },
+            "identifiers": {
+              "cattle-bos-taurus": {
+                "ear-tag": "UK123456789012",
+                "passport": "PASS-0001",
+                "identification-number": "ID-0001"
+              }
+            },
+            "certificationPurpose": "Further keeping",
+            "unweanedAnimals": "No",
+            "arrivalDateAtPort": {
+              "daysFromToday": 14
+            },
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471",
+            "transitCountrySearch": "Belgium"
+          }
+        },
+        {
+          "name": "From Create new on the germinal products dashboard to the gross weight",
+          "liftedStart": "/entry/create-notification?category=germinal-products",
+          "convertedStart": "/sign-in-to-dashboard/create-notification?category=germinal-products",
+          "liftedEnd": "/entry/consignment-gross-weight",
+          "convertedEnd": "/sign-in-to-dashboard/consignment-gross-weight",
+          "answers": {
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus",
+            "numberOfPackages": {
+              "cattle-embryos-ova-bos-taurus": "12",
+              "cattle-semen-bos-taurus": "12"
+            },
+            "germinalPackages": {
+              "cattle-embryos-ova-bos-taurus": "3",
+              "cattle-semen-bos-taurus": "3"
+            },
+            "storageTemperature": "Chilled",
+            "grossWeight": "12.5",
+            "germinalQuantity": {
+              "cattle-embryos-ova-bos-taurus": "12",
+              "cattle-semen-bos-taurus": "12"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "decisions": []
+}

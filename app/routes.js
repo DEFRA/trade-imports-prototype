@@ -8,15 +8,20 @@ const govukPrototypeKit = require('govuk-prototype-kit')
 const router = govukPrototypeKit.requests.setupRouter()
 const { JOURNEYS, setMountedIds } = require('./config/shared/journeys')
 const { createJourneyRouter, watchContent } = require('./lib/journey-engine')
-const { createPassThrough } = require('./lib/real-journeys/pass-through')
-const { runningOverlays } = require('./lib/real-journeys/runtime-record')
+const {
+  saveSessionBeforeRedirectAndRender
+} = require('./lib/save-session-before-sending')
 
 const indexRoutes = require('./routes/index.js')
 const toolsRoutes = require('./routes/tools.js')
-const realJourneysRoutes = require('./routes/real-journeys.js')
 const handoffsRoutes = require('./routes/handoffs.js')
 const researchRoutes = require('./routes/research.js')
 const vendorRoutes = require('./routes/vendor.js')
+const walkthroughsRoutes = require('./routes/walkthroughs.js')
+const snapshotToolsRoutes = require('./routes/snapshot-tools.js')
+const conversionCheckRoutes = require('./routes/conversion-check.js')
+
+router.use(saveSessionBeforeRedirectAndRender)
 
 router.use((req, res, next) => {
   res.locals.currentPath = req.path
@@ -31,26 +36,12 @@ router.use((req, res, next) => {
 router.use('/', researchRoutes)
 router.use('/', indexRoutes)
 router.use('/', toolsRoutes)
-router.use('/', realJourneysRoutes)
 router.use('/', vendorRoutes)
+router.use('/', walkthroughsRoutes)
+router.use('/', snapshotToolsRoutes)
+router.use('/', conversionCheckRoutes)
 
 const mounted = []
-
-JOURNEYS.filter(
-  (journey) => journey.source === 'legacy' && journey.mount
-).forEach((journey) => {
-  try {
-    const routeModule = require(`./routes/${journey.id}.js`)
-    router.use('/', routeModule)
-    mounted.push(journey.id)
-    console.log(`✓ Loaded journey: ${journey.name} (${journey.basePath})`)
-  } catch (error) {
-    console.warn(
-      `⚠ Warning: Could not load route file for journey ${journey.name} (${journey.basePath})`,
-      error
-    )
-  }
-})
 
 function hooksFor(id) {
   const file = path.join(__dirname, 'lib', id, 'hooks.js')
@@ -74,9 +65,23 @@ JOURNEYS.filter(
   }
 })
 
-router.use('/', handoffsRoutes)
+JOURNEYS.filter(
+  (journey) => journey.source === 'legacy' && journey.mount
+).forEach((journey) => {
+  try {
+    const routeModule = require(`./routes/${journey.id}.js`)
+    router.use('/', routeModule)
+    mounted.push(journey.id)
+    console.log(`✓ Loaded journey: ${journey.name} (${journey.basePath})`)
+  } catch (error) {
+    console.warn(
+      `⚠ Warning: Could not load route file for journey ${journey.name} (${journey.basePath})`,
+      error
+    )
+  }
+})
 
-router.use('/', createPassThrough(runningOverlays))
+router.use('/', handoffsRoutes)
 
 setMountedIds(mounted)
 

@@ -1,0 +1,110 @@
+{% extends "heroku/layouts/journey.html" %}
+
+{% set journeyPageClass = "app-additional-animal-details-page" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% set pageName = "Additional details" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block journeyContent %}
+
+    {% include "heroku/partials/notification-status.html" %}
+
+    {% if data.errorList %}
+      {{ govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: data.errorList
+      }) }}
+    {% endif %}
+
+    <div class="app-additional-animal-details-page__header">
+      <p class="app-additional-animal-details-page__caption">Commodity details</p>
+      <h1 class="app-additional-animal-details-page__heading">Additional details</h1>
+    </div>
+
+    <form method="post" action="/additional-animal-details" novalidate class="app-additional-animal-details-form">
+
+      {% if showCertificationPurposeQuestion %}
+        {{ govukRadios({
+          idPrefix: "certification-purpose",
+          name: "certificationPurpose",
+          fieldset: {
+            legend: {
+              text: "What are the animals certified for?",
+              classes: "govuk-fieldset__legend--m app-eu-heading-m"
+            }
+          },
+          hint: {
+            text: "This information can be found on the ITAHC."
+          },
+          errorMessage: data.errors.certificationPurpose if data.errors and data.errors.certificationPurpose,
+          classes: "app-origin-radios",
+          formGroup: {
+            classes: "app-origin-radios-block app-additional-animal-details-page__question"
+          },
+          items: certificationPurposeItems
+        }) }}
+      {% endif %}
+
+      {% if showUnweanedQuestion %}
+        {{ govukRadios({
+          idPrefix: "unweaned-animals",
+          name: "unweanedAnimals",
+          fieldset: {
+            legend: {
+              text: "Does the consignment contain any unweaned animals?",
+              classes: "govuk-fieldset__legend--m app-eu-heading-m"
+            }
+          },
+          hint: {
+            text: "These are animals that are still feeding from their mother."
+          },
+          errorMessage: data.errors.unweanedAnimals if data.errors and data.errors.unweanedAnimals,
+          classes: "app-origin-radios",
+          formGroup: {
+            classes: "app-origin-radios-block app-additional-animal-details-page__question"
+          },
+          items: unweanedItems
+        }) }}
+      {% endif %}
+
+      <div class="app-origin-form-actions">
+        <div class="app-origin-actions">
+          {{ govukButton({
+            text: "Save and continue",
+            name: "action",
+            value: "continue"
+          }) }}
+
+          {{ govukButton({
+            text: "Save and return to overview",
+            name: "action",
+            value: "hub",
+            classes: "govuk-button--secondary"
+          }) }}
+        </div>
+
+        <p class="app-origin-form-actions__cancel">
+          <a class="govuk-link" href="/notification-hub">Cancel and return to overview</a>
+        </p>
+      </div>
+
+    </form>
+
+{% endblock %}

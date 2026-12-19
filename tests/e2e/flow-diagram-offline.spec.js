@@ -3,7 +3,9 @@ const { getJourneys } = require('../../app/config/shared/journeys')
 const { LAYOUT_LIBRARY_PATH } = require('../../app/routes/vendor')
 
 test.describe('flow diagram', () => {
-  for (const journey of getJourneys().filter((item) => !item.error)) {
+  for (const journey of getJourneys().filter(
+    (item) => item.source === 'content' && !item.error
+  )) {
     test(`${journey.id} draws with every off-origin request blocked`, async ({
       page,
       baseURL

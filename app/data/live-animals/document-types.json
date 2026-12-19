@@ -1,0 +1,54 @@
+[
+  {
+    "value": "ITAHC",
+    "label": "ITAHC (Intra Trade Animal Health Certificate)"
+  },
+  {
+    "value": "VETERINARY_HEALTH_CERTIFICATE",
+    "label": "Other veterinary certificate / veterinary declaration"
+  },
+  {
+    "value": "SELF_DECLARATION",
+    "label": "Self-declaration"
+  },
+  {
+    "value": "JOURNEY_LOG",
+    "label": "Journey log"
+  },
+  {
+    "value": "IMPORT_PERMIT",
+    "label": "Import permit / authorisation"
+  },
+  {
+    "value": "CITES_PERMIT_OR_CERTIFICATE",
+    "label": "CITES permit/certificate"
+  },
+  {
+    "value": "AIR_WAYBILL",
+    "label": "Air waybill"
+  },
+  {
+    "value": "SEA_WAYBILL",
+    "label": "Sea waybill"
+  },
+  {
+    "value": "RAIL_WAYBILL",
+    "label": "Rail waybill"
+  },
+  {
+    "value": "BILL_OF_LADING",
+    "label": "Bill of lading"
+  },
+  {
+    "value": "COMMERCIAL_INVOICE",
+    "label": "Commercial invoice"
+  },
+  {
+    "value": "PACKING_OR_SPECIES_LIST",
+    "label": "Packing list / species list"
+  },
+  {
+    "value": "OTHER",
+    "label": "Other supporting documents"
+  }
+]

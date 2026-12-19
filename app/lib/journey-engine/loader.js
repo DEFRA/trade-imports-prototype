@@ -1,12 +1,4 @@
 // From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
-/**
- * Journey engine: loader
- *
- * Reads `content/<journey>/journey.yaml` (flow and logic) and
- * `content/<journey>/pages/*.md` (copy), merges them into a validated
- * JourneyDefinition and caches it keyed on file modification times so
- * edits to content files show up without restarting the server.
- */
 
 const fs = require('fs')
 const path = require('path')
@@ -14,17 +6,13 @@ const yaml = require('js-yaml')
 const { validateCondition } = require('./expressions')
 const { extractHeading, parseIfParams } = require('./markdown')
 const { isHandoffDate } = require('./history')
+const { limitsOf } = require('./limits')
+const pageTypes = require('./page-types')
+const revealType = require('./page-types/reveal')
 
 const CONTENT_DIR = path.join(__dirname, '../../../content')
-// Pages marked `shared: true` in journey.yaml read their copy from
-// shared/pages/, so several journeys can start on the same page without
-// duplicating it. `shared: <folder>` names another folder under shared/ (the
-// mock identity providers: one-login, government-gateway).
 const SHARED_DIR = path.join(CONTENT_DIR, 'shared')
 const SHARED_PAGES_DIR = path.join(SHARED_DIR, 'pages')
-// A journey normally loads from content/, but a frozen copy of a handoff
-// loads the same layout from a snapshot folder (see snapshots.js), so every
-// path below derives from the `contentDir` a journey was loaded with.
 
 const TYPES = [
   'start',
@@ -42,7 +30,8 @@ const TYPES = [
   'check-answers',
   'confirmation',
   'document',
-  'custom'
+  'custom',
+  ...pageTypes.TYPES
 ]
 
 const QUESTION_TYPES = [
@@ -55,7 +44,8 @@ const QUESTION_TYPES = [
   'password',
   'form',
   'select',
-  'file-upload'
+  'file-upload',
+  ...pageTypes.QUESTION_TYPES
 ]
 
 const TEMPLATE_BY_TYPE = {
@@ -73,28 +63,22 @@ const TEMPLATE_BY_TYPE = {
   'file-upload': 'journey-engine/file-upload',
   'check-answers': 'journey-engine/check-answers',
   confirmation: 'journey-engine/confirmation',
-  document: 'journey-engine/document'
+  document: 'journey-engine/document',
+  ...pageTypes.TEMPLATE_BY_TYPE
 }
 
-// How a page is dressed: the prototype header and phase banner (default), the
-// GOV.UK One Login look for the mock sign-in pages, the Government Gateway
-// look (a "Government Gateway" bar, no banner), a full-width document with a
-// bare crown header and no banner or back link (certificates, letters), or an
-// email: the same bare chrome at reading width, so it reads as something sent
-// rather than a page of the service; or staff: an internal case-work
-// service, with the service name, account and Menu in the header and a wider
-// page for tables. A journey can set its own default with `layout:` in
-// journey.yaml.
 const LAYOUTS = [
   'default',
   'staff',
   'one-login',
   'government-gateway',
+  'defra-id',
+  'defra-account',
   'document',
-  'email'
+  'email',
+  'converted-heroku'
 ]
 
-// A `goto` of `$summary` returns to whichever summary page the user came from
 const { SUMMARY_TARGET, findReferrer } = require('./back-link')
 
 const cache = new Map()
@@ -107,6 +91,10 @@ function upperSnake(value) {
   return String(value || '')
     .replace(/[^a-zA-Z0-9]+/g, '_')
     .toUpperCase()
+}
+
+function isDivider(option) {
+  return typeof option === 'object' && option.divider !== undefined
 }
 
 function isQuestionType(type) {
@@ -148,9 +136,6 @@ function journeyDir(journeyId, contentDir = CONTENT_DIR) {
   return path.join(contentDir, journeyId)
 }
 
-/**
- * Every folder under content/shared/ (pages, one-login, ...).
- */
 function sharedDirs(contentDir = CONTENT_DIR) {
   const sharedDir = path.join(contentDir, 'shared')
   if (!fs.existsSync(sharedDir)) {
@@ -165,8 +150,6 @@ function sharedDirs(contentDir = CONTENT_DIR) {
 function signatureFor(journeyId, contentDir = CONTENT_DIR) {
   const dir = journeyDir(journeyId, contentDir)
   const files = [path.join(dir, 'journey.yaml')]
-  // Shared pages count for every journey, so an edit to one reloads them all.
-  // Partials (rows several pages share) count for their journey.
   for (const pagesDir of [
     path.join(dir, 'pages'),
     path.join(dir, 'partials'),
@@ -189,11 +172,6 @@ function signatureFor(journeyId, contentDir = CONTENT_DIR) {
     .join('|')
 }
 
-/**
- * A rule list for `next`, `back` and the like. Every list ends with a
- * default except `back` (`options.noDefault`): when none of its rules match
- * the page has no Back link, as for a user who came from a link in an email.
- */
 function normaliseRules(raw, where, problems, options = {}) {
   if (raw === undefined || raw === null) {
     return undefined
@@ -222,16 +200,6 @@ function normaliseRules(raw, where, problems, options = {}) {
   return rules
 }
 
-/**
- * Normalise the `fields:` list of a `type: form` page. Each field becomes
- * { name, key, label, hint, optional, autocomplete, classes, type, maxLength,
- * rows, errors }; the answers are stored together as one object under the
- * page's sessionKey, keyed by `key` (camelCase of the field name). `type` is
- * text by default; `tel` and `email` set the input type, `textarea` (with an
- * optional `maxLength`, which adds a character count) gives a bigger box and
- * `password` a Show/Hide input whose value is never echoed back (pair it with
- * `remember: false` on the page and a field name starting `_`).
- */
 const FIELD_TYPES = ['text', 'tel', 'email', 'textarea', 'password']
 
 function buildFields(raw, type, where, problems) {
@@ -283,12 +251,6 @@ function buildFields(raw, type, where, problems) {
   })
 }
 
-/**
- * A page's summary rows, with every `- include: <name>` item replaced by the
- * rows of `partials/<name>.md` in the journey's folder (frontmatter `rows:`
- * only). Rows several pages show (the details of a commitment, say) are then
- * written once. A partial may not include another.
- */
 function expandRows(rows, journey, where, problems) {
   const expanded = []
   for (const row of rows || []) {
@@ -321,20 +283,11 @@ function expandRows(rows, journey, where, problems) {
   return expanded
 }
 
-/**
- * Build one page from its journey.yaml entry and its markdown file. With
- * `from.file` and `from.variantId` set, the same entry is built from a
- * copy variant's file instead (`pages/<id>~<variantId>.md`, see
- * buildCopyVariants): the page keeps its id, path and rules and only the
- * copy differs.
- */
 function buildPage(entry, journey, problems, from = {}) {
   const id = entry.id
   const variantId = from.variantId || null
   const fileName = variantId ? `${id}~${variantId}.md` : `${id}.md`
   const where = variantId ? `pages.${id}~${variantId}` : `pages.${id}`
-  // `shared: true` reads shared/pages/<id>.md; `shared: <folder>` reads
-  // shared/<folder>/<id>.md. `page.shared` keeps the value as written.
   const shared =
     typeof entry.shared === 'string' ? entry.shared : Boolean(entry.shared)
   const sharedFolder = shared === true ? 'pages' : shared
@@ -349,8 +302,6 @@ function buildPage(entry, journey, problems, from = {}) {
     (shared
       ? path.join(contentDir, 'shared', sharedFolder, `${id}.md`)
       : localFile)
-  // Relative to the folder holding content/, so a snapshot's pages keep the
-  // same `content/<journey>/pages/<id>.md` name git knows them by
   const contentFile = path.relative(path.dirname(contentDir), pageFile)
   let frontmatter = {}
   let body = ''
@@ -386,8 +337,6 @@ function buildPage(entry, journey, problems, from = {}) {
     )
   }
 
-  // `handoff: YYYY-MM-DD` marks the page as handed to development on that
-  // date; history.js works out whether the copy moved since
   const handoff =
     entry.handoff === undefined || entry.handoff === null
       ? null
@@ -422,14 +371,12 @@ function buildPage(entry, journey, problems, from = {}) {
     )
   }
 
-  // `remember: false` keeps an answer out of the session (passwords)
   const remember =
     entry.remember !== undefined
       ? entry.remember !== false
       : frontmatter.remember !== false
 
   const fields = buildFields(frontmatter.fields, type, where, problems)
-  // The journey's own research links come first on every page
   const research = (journey.research || []).concat(
     buildResearchLinks(entry.research, journey, where, problems)
   )
@@ -453,7 +400,6 @@ function buildPage(entry, journey, problems, from = {}) {
   }
 
   const { heading, body: bodyMarkdown } = extractHeading(body)
-  // An H1 further down the page (below an inset, say) still names the page
   const bodyHeading = (bodyMarkdown.match(/^#\s+(.+)$/m) || [])[1]
 
   const next = normaliseRules(entry.next, `${where}.next`, problems)
@@ -478,47 +424,65 @@ function buildPage(entry, journey, problems, from = {}) {
   }
 
   const errors = frontmatter.errors || {}
-  const options = (frontmatter.options || []).map((option) =>
-    typeof option === 'string'
-      ? { label: option, value: option }
-      : {
-          ...option,
-          value: option.value !== undefined ? option.value : option.label
-        }
+  const optionEntries = frontmatter.options || []
+  const options = optionEntries
+    .map((option, i) => ({ option, i }))
+    .filter(({ option }) => !isDivider(option))
+    .map(({ option, i }) => {
+      if (typeof option === 'string') {
+        return { label: option, value: option }
+      }
+      const { reveal, ...settings } = option
+      return {
+        ...settings,
+        value: option.value !== undefined ? option.value : option.label,
+        revealedFields: revealType.revealedFieldsOf(
+          option,
+          `${where}.options[${i}]`,
+          { buildFields, problems }
+        )
+      }
+    })
+  const dividers = optionEntries.flatMap((option, i) =>
+    isDivider(option)
+      ? [
+          {
+            text: String(option.divider),
+            beforeOption: optionEntries
+              .slice(0, i)
+              .filter((earlier) => !isDivider(earlier)).length
+          }
+        ]
+      : []
   )
+  const text = { ...journey.text, ...frontmatter.text }
+  const typeSettings = pageTypes.pageSettings(type, {
+    entry,
+    frontmatter,
+    text,
+    where,
+    problems
+  })
 
   const page = {
     id,
     path: `${journey.basePath}/${id}`,
     shared,
-    // Pages of the same group are drawn as one box on the tools page, with
-    // their own section below: every shared provider folder is a group, and
-    // `group: <name>` puts any other page in one
     group: entry.group || (typeof shared === 'string' ? shared : undefined),
     contentFile,
     handoff,
-    // Set on a page built from a copy variant's file: which one, the label
-    // the tools page shows for it (`variant:` in the frontmatter) and the
-    // page's preview variant its previews use unless one is asked for
-    // (`sample:`, for a variant whose difference only shows with certain
-    // sample answers)
     copyVariant: variantId
       ? {
           id: variantId,
           label: frontmatter.variant ? String(frontmatter.variant) : variantId,
-          // What the variant tries out, for the tools page's Scenarios tab
           description: frontmatter.description
             ? String(frontmatter.description)
             : null,
           sample: frontmatter.sample ? String(frontmatter.sample) : null
         }
       : null,
-    // The page's copy variants, [{ id, label, contentFile, page }]; filled
-    // in below for the default copy, always empty on a variant
     copyVariants: [],
     serviceName: entry.serviceName || frontmatter.serviceName,
-    // The page's own survey for the phase banner, in place of the journey's
-    // `feedbackUrl` (the shared start page's generic one)
     feedbackUrl: entry.feedbackUrl,
     type,
     layout,
@@ -536,36 +500,30 @@ function buildPage(entry, journey, problems, from = {}) {
     store: entry.store,
     accept: entry.accept || frontmatter.accept,
     maxSize: entry.maxSize,
-    min: entry.min !== undefined ? entry.min : frontmatter.min,
-    max: entry.max !== undefined ? entry.max : frontmatter.max,
+    ...limitsOf({ entry, frontmatter }),
     preview: entry.preview || frontmatter.preview || {},
     research,
-    // Pages a hand-written template links to (a Sign link in a table, say),
-    // so the flow diagram and screen wall can place them: [{ goto, text }]
     links: buildLinks(entry.links, `${where}.links`, problems),
+    endsWalkthrough: entry.endsWalkthrough === true,
+    ...typeSettings.page,
     content: {
       title: frontmatter.title || heading || bodyHeading || id,
       heading: heading || bodyHeading || frontmatter.title || id,
       headingInBody: heading === null && Boolean(bodyHeading),
-      // Grey text above the heading ("Apply for a licence")
       caption: frontmatter.caption,
-      // Radios: body copy sits between the heading and the options rather
-      // than after them (the heading leaves the fieldset legend)
       bodyFirst: Boolean(frontmatter.bodyFirst),
+      legend: frontmatter.legend,
       hint: frontmatter.hint,
-      // The label and placeholder of a `type: select` page's dropdown (the
-      // heading is an h1)
       label: frontmatter.label,
       placeholder: frontmatter.placeholder,
       options,
+      dividers,
       errors,
       button: frontmatter.button || 'Continue',
       inputType: frontmatter.inputType,
       width: frontmatter.width,
       autocomplete: frontmatter.autocomplete,
       spellcheck: frontmatter.spellcheck,
-      // A `type: textarea` page: the box may be left empty, how many lines
-      // it shows, and the most characters it takes (with a count)
       optional: Boolean(frontmatter.optional),
       lines: frontmatter.lines,
       maxLength: frontmatter.maxLength,
@@ -573,9 +531,9 @@ function buildPage(entry, journey, problems, from = {}) {
       rows: expandRows(frontmatter.rows, journey, where, problems),
       actions: frontmatter.actions || [],
       panel: frontmatter.panel,
-      // Named strings a hand-written template (type: custom) renders itself
-      text: frontmatter.text || {},
-      body: bodyMarkdown
+      text,
+      body: bodyMarkdown,
+      ...typeSettings.content
     }
   }
   if (!variantId) {
@@ -590,19 +548,8 @@ function buildPage(entry, journey, problems, from = {}) {
   return page
 }
 
-// What comes after `<id>~` in a copy variant's file name
 const COPY_VARIANT_ID = /^[a-z0-9-]+$/
 
-/**
- * The copy variants of a page: sibling files named `<id>~<variant>.md` in
- * the folder holding the page's own file (the journey's pages/, or the
- * shared folder for a shared page, which then varies in every journey
- * using it). Each is built from the same journey.yaml entry, so it keeps
- * the page's id, path, rules and session key and only the copy differs;
- * checkCopyOnly refuses a variant that would change the logic.
- *
- * @returns [{ id, label, contentFile, page }] in id order
- */
 function buildCopyVariants(entry, journey, problems, page, pageFile) {
   const dir = path.dirname(pageFile)
   if (!fs.existsSync(dir)) {
@@ -636,12 +583,6 @@ function buildCopyVariants(entry, journey, problems, page, pageFile) {
     })
 }
 
-/**
- * A copy variant may reword anything but must not change what the page
- * does: its type, the values its options store (journey.yaml rules compare
- * against those), the fields a form has, or the field and session key its
- * answer is kept under.
- */
 function checkCopyOnly(page, variant, where, problems) {
   const list = (items) => (items.length ? items.sort().join(', ') : 'none')
   if (variant.type !== page.type) {
@@ -650,9 +591,6 @@ function checkCopyOnly(page, variant, where, problems) {
     )
   }
   const values = (p) => p.content.options.map((option) => String(option.value))
-  // A check-answers variant may leave out the declaration checkbox, to try
-  // the declaration on a page of its own (rules on `copy` in journey.yaml
-  // route that variant through it)
   const dropsDeclaration =
     page.type === 'check-answers' && values(variant).length === 0
   if (!dropsDeclaration && list(values(variant)) !== list(values(page))) {
@@ -665,6 +603,10 @@ function checkCopyOnly(page, variant, where, problems) {
     problems.push(
       `${where}: a variant keeps the form's fields (${list(names(page))})`
     )
+  }
+  const revealProblem = revealType.copyOnlyProblem(page, variant, where)
+  if (revealProblem) {
+    problems.push(revealProblem)
   }
   if (variant.field !== page.field || variant.sessionKey !== page.sessionKey) {
     problems.push(
@@ -682,27 +624,6 @@ function checkCopyOnly(page, variant, where, problems) {
   }
 }
 
-/**
- * `research:` on a page lists user research aids: links the footer shows
- * in their own "User research" section, under the crown, that open in a
- * new tab. They are facilitator shortcuts (the confirmation email a participant
- * would have received), not part of the flow: the tools page draws one to
- * a page of this journey as a dashed link and ignores the rest. An `href`
- * is a page of this journey (`confirmation-email`,
- * with any query string), a path into another journey (`/other-journey/...`)
- * or a full URL. Links open in a new tab unless `newTab: false`, for one
- * the participant is meant to follow in place of the page's own button.
- *
- *   research:
- *     - text: Confirmation email
- *       href: /other-journey/confirmation-email?preview=1
- *     - text: Invitation email
- *       href: invitation-email
- *       newTab: false
- *
- * `research:` at the top of journey.yaml lists links every page of the
- * journey shows, before the page's own.
- */
 function buildResearchLinks(entries, journey, where, problems) {
   if (entries === undefined) {
     return []
@@ -728,11 +649,6 @@ function buildResearchLinks(entries, journey, where, problems) {
   })
 }
 
-/**
- * `links:` on a page entry: the pages its hand-written template links to,
- * each a page id or `{ goto, text }` (the text labels the arrow on the
- * flow diagram). They only draw the flow; the template makes the links.
- */
 function buildLinks(raw, where, problems) {
   if (raw === undefined) {
     return []
@@ -766,10 +682,6 @@ function validateTargets(journey, problems) {
       problems.push(`${where}: unknown page '${target}'`)
     }
   }
-  // `return: <page>` on a rule or action that leaves for another journey:
-  // the borrowed page comes back here, usually to a summary page but a
-  // Delete link can bring its Cancel back to the page it was on (see
-  // "Borrowing a page from another journey" in content/README.md)
   const checkReturn = (rule, where) => {
     if (!rule || rule.return === undefined) {
       return
@@ -828,16 +740,6 @@ function validateTargets(journey, problems) {
 
 /**
  * The answers a journey branches on must be answers its pages can give.
- *
- * Copy lives in the page files and logic in journey.yaml, so a reworded
- * option label must never change where the journey goes. Every option on a
- * radios or checkboxes page stores its `value` (through `store:` when there
- * is one), and here every condition that compares such an answer with a
- * literal (`equals`, `notEquals`, `in`, `notIn`, `includes`) is checked against the
- * values those pages can store, along with `store:` keys, `set:` values and
- * the preview's sample answers. Keys no choice page writes (hooks, `set:`
- * only, `$` engine values, dotted paths into objects) are left alone, as are
- * `select` pages: their lists are fixtures (addresses), not branches.
  */
 const CHOICE_TYPES = ['radios', 'checkboxes']
 const VALUE_OPERATORS = ['equals', 'notEquals', 'in', 'notIn', 'includes']
@@ -849,7 +751,6 @@ function validateChoiceValues(journey, problems) {
       ? page.store[value]
       : value
 
-  // sessionKey -> { values: Set<string>, pages: [id] }
   const choices = new Map()
   for (const page of journey.pages) {
     if (!CHOICE_TYPES.includes(page.type) || !page.sessionKey) {
@@ -875,7 +776,6 @@ function validateChoiceValues(journey, problems) {
     }
   }
 
-  // `set:` on a page or a rule can put other values in a tracked key
   for (const page of journey.pages) {
     const sets = [page.set, ...(page.next || []).map((rule) => rule.set)]
     for (const set of sets) {
@@ -970,7 +870,6 @@ function validateChoiceValues(journey, problems) {
     }
   }
 
-  // Where signing in leads, for the header (see signedInPages)
   const pageIds = new Set(journey.pages.map((page) => page.id))
   for (const id of (journey.preview && journey.preview.signedInFrom) || []) {
     if (!pageIds.has(id)) {
@@ -978,14 +877,12 @@ function validateChoiceValues(journey, problems) {
     }
   }
 
-  // The sample answers stand in for real ones in preview and ?errors=false
   const sample = (journey.preview && journey.preview.data) || {}
   for (const [key, value] of Object.entries(sample)) {
     if (!choices.has(key)) {
       continue
     }
     const { values, pages } = choices.get(key)
-    // A checkboxes answer is a list: each item must be one of the options
     for (const one of [].concat(value)) {
       if (!values.has(String(one))) {
         problems.push(
@@ -1006,8 +903,6 @@ function build(journeyId, options = {}) {
   const raw = yaml.load(fs.readFileSync(yamlFile, 'utf8')) || {}
   const problems = []
 
-  // One summary page (`summaryPage`) or several (`summaryPages`); the first
-  // stays on `summaryPage` for code and content that only know about one
   const summaryPages = []
     .concat(raw.summaryPages || raw.summaryPage || [])
     .filter(Boolean)
@@ -1027,47 +922,28 @@ function build(journeyId, options = {}) {
 
   const journey = {
     id: raw.id || journeyId,
-    // A frozen copy is mounted somewhere other than the journey's own path
     basePath: options.basePath || raw.basePath || `/${raw.id || journeyId}`,
-    // Where this definition was read from (content/, or a snapshot folder)
     contentDir,
     name: raw.name || journeyId,
     serviceName: raw.serviceName || raw.name || journeyId,
-    // The survey the phase banner links to (see prototype-phase-banner.html)
     feedbackUrl: raw.feedbackUrl,
     start: raw.start || 'start',
     summaryPage: summaryPages[0],
     summaryPages,
-    // Condition (see expressions.js) for showing the signed-in header state
     signedIn: raw.signedIn,
     session: raw.session || [],
+    text: raw.text || {},
     preview: raw.preview || { data: {} },
-    // Homepage card metadata (family, version, status, description, changes).
-    // Read by app/config/shared/journeys.js; the engine itself ignores it.
     homepage: raw.homepage || {},
-    // The layout every page wears unless it names its own (see LAYOUTS)
     layout: raw.layout,
-    // The staff layout's header: the organisation under the user's name, and
-    // the links in its account and Menu panels (see staff-header.html)
     header: raw.header || {},
-    // Who fills in the footer's Participant details box: the facilitator
-    // (left out) or, on a journey for staff, the participant themselves
-    // (`staff`; see includes/research-participant.html)
     participant: raw.participant,
-    // Titles for the groups the tools page carves out (`groups: { one-login:
-    // { title: GOV.UK One Login } }`); see flow.js journeyGroups()
     groups: raw.groups || {},
-    // Extra columns for the tools page's Scenarios tab, each showing one
-    // sample answer of every scenario (`scenarios: { columns: [{ label: NRL
-    // reference, key: recordReference, pages: [view-record] }] }`; every
-    // page when `pages` is left out). See app/routes/tools.js
     scenarios: raw.scenarios || {},
     pages: [],
     byId: new Map(),
     routes: {}
   }
-  // User research links every page shows in its footer (see
-  // buildResearchLinks)
   journey.research = buildResearchLinks(
     raw.research,
     journey,
@@ -1094,6 +970,8 @@ function build(journeyId, options = {}) {
     })
   }
 
+  pageTypes.linkJourney(journey)
+  pageTypes.checkJourney(journey, problems)
   validateTargets(journey, problems)
   ;[].concat(journey.scenarios.columns || []).forEach((column, i) => {
     const where = `scenarios.columns[${i}]`
@@ -1108,8 +986,6 @@ function build(journeyId, options = {}) {
     }
   })
   validateChoiceValues(journey, problems)
-  // A frozen handoff copy (mounted at its own basePath) keeps working as it
-  // was handed over
   if (!options.basePath) {
     validateEmailBackLinks(journey, problems)
   }
@@ -1121,7 +997,6 @@ function build(journeyId, options = {}) {
         continue
       }
       const id = name.replace(/\.md$/, '')
-      // `<id>~<variant>.md` is a copy variant of <id> (see buildCopyVariants)
       const [base, variant] = id.split('~')
       if (variant !== undefined && !journey.byId.has(base)) {
         console.warn(
@@ -1143,14 +1018,6 @@ function build(journeyId, options = {}) {
   return journey
 }
 
-/**
- * A user who follows a link in an email arrives with nothing of the
- * service's to go back to, so a Back link must never lead to an email page
- * (`layout: email`): the page they land on needs `back: []`, or a page of
- * the service the user really did come from. Checks the page's `back` and,
- * when it has none, the page whose `next` leads here (the default Back
- * link, see back-link.js).
- */
 function validateEmailBackLinks(journey, problems) {
   const isEmail = (id) => {
     const target = journey.byId.get(id)
@@ -1180,7 +1047,7 @@ function validateEmailBackLinks(journey, problems) {
 
 /**
  * Load (and cache) a journey definition. `options.contentDir` reads the
- * journey from another folder laid out like content/ (a handoff snapshot)
+ * journey from another folder laid out like content/ (a frozen copy)
  * and `options.basePath` mounts it somewhere other than its own path; both
  * are left out for the live journey.
  */
@@ -1192,21 +1059,14 @@ function loadJourney(journeyId, options = {}) {
   return outcome.journey
 }
 
-/**
- * What loading a journey came to, { journey } or { error }, remembered for
- * the content's signature so a journey that is refused is logged once and
- * not rebuilt until its files change.
- */
 function loadOutcome(journeyId, options) {
   const contentDir = options.contentDir || CONTENT_DIR
   const signature = signatureFor(journeyId, contentDir)
-  // Two handoff dates can share a commit, so the mount path is in the key
   const key = `${contentDir}::${options.basePath || ''}::${journeyId}`
   const cached = cache.get(key)
   if (cached && cached.signature === signature) {
     return cached
   }
-  // Preserve routes registered by hooks across content reloads
   const hookRoutes = cached && (cached.journey || cached).hookRoutes
   let outcome
   try {
@@ -1235,11 +1095,8 @@ function loadableJourneys(contentDir = CONTENT_DIR) {
 }
 
 /**
- * The option labels of every choice answer, across every journey that loads
- * (a page borrowed from another journey shows that journey's answers):
- * { planningType: { full: 'Full planning permission', … }, … }. The copy
- * renderer uses it so `{{ planningType }}` reads as the option the user
- * chose rather than the short value the session stores.
+ * The option labels of every choice answer, across every journey that loads:
+ * { planningType: { full: 'Full planning permission', … }, … }.
  */
 function answerLabels(contentDir = CONTENT_DIR) {
   const labels = {}
@@ -1303,30 +1160,20 @@ function resolveSummaryPath(target, contentDir = CONTENT_DIR) {
   return resolveFrozenSummaryPath(target)
 }
 
-/**
- * The same for a page of a frozen handoff copy
- * (/handoffs/<journey>/<date>/<page>), so its Change links to another
- * journey's pages come back to the frozen copy just as the live ones do
- */
 function resolveFrozenSummaryPath(target) {
   const match = /^\/handoffs\/([^/]+)\/([^/]+)\/([^/?#]+)$/.exec(target)
   if (!match || !getJourneyIds().includes(match[1])) {
     return null
   }
-  // Required here: snapshots.js requires this file
-  const { loadFrozenJourney } = require('./snapshots')
+  const { loadFrozenJourney } = require('./frozen-copies')
   const [, journeyId, date, pageId] = match
-  const { journey } = loadFrozenJourney(journeyId, date, pageId)
+  const { journey } = loadFrozenJourney(journeyId, date, { pageId })
   if (journey && journey.byId.has(pageId)) {
     return { journey, page: journey.byId.get(pageId) }
   }
   return null
 }
 
-/**
- * ROUTES / TEMPLATES constants in the shape the rest of the repo expects
- * (see app/config/<journey>/routes.js in hand-written journeys).
- */
 function getRouteConstants(journeyId) {
   const journey = loadJourney(journeyId)
   const ROUTES = { BASE: journey.basePath, ...journey.routes }

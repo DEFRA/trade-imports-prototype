@@ -8,11 +8,20 @@ Journey engine base page. Every generic page type extends this and fills
   one-login      the GOV.UK One Login look for the mock sign-in pages
   government-gateway  the Government Gateway look: bare header with a
                  "Government Gateway" bar, language toggle, no banner
-  document       full-width document (certificate, letter): bare header, no
+  defra-id       the Defra ID look for the mock "register a Defra account"
+                 pages: bare header with a Sign out bar, Defra footer
+  defra-account  as defra-id with the "Your Defra account" bar and the
+                 user's name (the business registration pages)
+  document      full-width document (certificate, letter): bare header, no
                  banner, no back link
   email          an email the service sent: bare header, no banner, no back
                  link, at the usual reading width
-  staff          an internal case-work service: the service
+  converted-heroku  a converted Heroku journey: crown header with the service
+                 name, the journey's header.menu.links or the request's
+                 headerItems as service navigation and header.account at the
+                 end of the bar, both only when signed in, Prototype banner,
+                 the converted pages' stylesheet
+  staff         an internal case-work service: the service
                  name, the user's account and a Menu in the header
                  (journey.header), Prototype banner, a wider page for tables
 
@@ -32,7 +41,7 @@ markdown.js). A maps add-on can draw it on a real basemap instead.
 {% endblock %}
 
 {% block pageTitle %}
-{% if error %}Error: {% endif %}{{ content.title }} - {% if page.layout == 'one-login' %}GOV.UK One Login{% elif page.layout == 'government-gateway' %}GOV.UK{% else %}{{ journey.serviceName }} - GOV.UK{% endif %}
+{% if error %}Error: {% endif %}{{ content.title }} - {% if page.layout == 'one-login' %}GOV.UK One Login{% elif page.layout == 'government-gateway' %}GOV.UK{% elif page.layout == 'defra-id' or page.layout == 'defra-account' %}Defra account - GOV.UK{% else %}{{ journey.serviceName }} - GOV.UK{% endif %}
 {% endblock %}
 
 {% block header %}
@@ -40,8 +49,14 @@ markdown.js). A maps add-on can draw it on a real basemap instead.
   {% include "includes/one-login-header.html" %}
 {% elif page.layout == 'government-gateway' %}
   {% include "includes/government-gateway-header.html" %}
+{% elif page.layout == 'defra-id' %}
+  {% include "includes/defra-id-header.html" %}
+{% elif page.layout == 'defra-account' %}
+  {% include "includes/defra-account-header.html" %}
 {% elif page.layout == 'staff' %}
   {% include "includes/staff-header.html" %}
+{% elif page.layout == 'converted-heroku' %}
+  {% include "includes/converted-heroku-header.html" %}
 {% elif page.layout in ['document', 'email'] %}
   {{ govukHeader({
     homepageUrl: "https://www.gov.uk/",
@@ -64,6 +79,8 @@ markdown.js). A maps add-on can draw it on a real basemap instead.
   <div class="app-one-login-banner app-one-login-banner--toggle-only">
     {% include "includes/language-toggle.html" %}
   </div>
+{% elif page.layout == 'defra-id' or page.layout == 'defra-account' %}
+  {# Defra ID shows no phase banner #}
 {% elif page.layout not in ['document', 'email'] %}
   {% if not frozen %}
     {% include "includes/prototype-phase-banner.html" %}
@@ -76,7 +93,7 @@ markdown.js). A maps add-on can draw it on a real basemap instead.
 {% if backLink and page.layout not in ['document', 'email'] %}
 <nav aria-label="Back">
 {{ govukBackLink({
-  text: "Back",
+  text: backLinkText or "Back",
   href: backLink
 }) }}
 </nav>
@@ -94,7 +111,8 @@ markdown.js). A maps add-on can draw it on a real basemap instead.
 {% block footer %}
 {% if page.layout == 'one-login' %}
   {% include "includes/one-login-footer.html" %}
-{% elif page.layout == 'government-gateway' %}
+{% elif page.layout in ['government-gateway', 'defra-id', 'defra-account'] %}
+  {# Defra ID runs on Government Gateway, so both share its footer #}
   {% include "includes/government-gateway-footer.html" %}
 {% elif page.layout == 'email' %}
   {# An email has no GOV.UK footer: a plain grey band instead #}

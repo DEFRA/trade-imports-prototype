@@ -1,0 +1,121 @@
+id: page-type-examples
+name: Page type examples
+serviceName: Page type examples
+start: start
+summaryPage: check-answers
+feedbackUrl: https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs
+
+homepage:
+  family: example
+  version: '1'
+  status: in-progress
+  title: Page type examples
+  description: >-
+    One page of each of the date, reveal, task list and add-another page types, reached from a task list, with a check answers page that shows what was entered.
+  changesTitle: What to look at
+  changes:
+    - A date page that uses the GOV.UK date input, and one that uses the MoJ date picker
+    - A radios page and a checkboxes page whose options reveal fields beneath them
+    - A task list whose rows show a status worked out from the answers stored
+    - An add-another list of transporters, with its item page
+
+session:
+  - arrivalDate
+  - collectionDate
+  - importReason
+  - otherReason
+  - documents
+  - documentOther
+  - transporters
+  - addAnotherTransporter
+
+preview:
+  data:
+    arrivalDate: '2027-01-20'
+    collectionDate: '2030-06-01'
+    importReason: other
+    otherReason: Breeding stock
+    documents:
+      - other
+    documentOther: Import licence
+    transporters:
+      - name: Acme Haulage
+        registration: AB12 CDE
+    addAnotherTransporter: 'no'
+
+pages:
+  - id: start
+    next: tasks
+
+  - id: tasks
+    tasks:
+      - { id: arrival-date, page: arrival-date, keys: [arrivalDate] }
+      - { id: collection-date, page: collection-date, keys: [collectionDate] }
+      - { id: import-reason, page: import-reason, keys: [importReason] }
+      - { id: documents, page: documents, keys: [documents] }
+      - id: transporters
+        page: transporters
+        keys: [transporters]
+        when: { key: importReason, isSet: true }
+      - id: check-answers
+        page: check-answers
+        keys:
+          [arrivalDate, collectionDate, importReason, documents, transporters]
+
+  - id: arrival-date
+    field: arrival-date
+    changeable: true
+    next:
+      - when: { key: $navFromSummary, truthy: true }
+        goto: $summary
+      - goto: tasks
+    preview:
+      variants:
+        - id: from-the-start
+          label: Start with no answers given
+          live: true
+          data: {}
+
+  - id: collection-date
+    field: collection-date
+    changeable: true
+    next:
+      - when: { key: $navFromSummary, truthy: true }
+        goto: $summary
+      - goto: tasks
+
+  - id: import-reason
+    field: import-reason
+    sessionKey: importReason
+    changeable: true
+    next:
+      - when: { key: $navFromSummary, truthy: true }
+        goto: $summary
+      - goto: tasks
+
+  - id: documents
+    field: documents
+    changeable: true
+    next:
+      - when: { key: $navFromSummary, truthy: true }
+        goto: $summary
+      - goto: tasks
+
+  - id: transporters
+    item: transporter
+    field: add-another-transporter
+    min: 1
+    max: 3
+    changeable: true
+    next:
+      - when: { key: $navFromSummary, truthy: true }
+        goto: $summary
+      - goto: tasks
+
+  - id: transporter
+    sessionKey: transporters
+
+  - id: check-answers
+    next: done
+
+  - id: done

@@ -44,6 +44,9 @@ describe('handoff tags', () => {
         'scripts/handoff-tags.js': projectFile('scripts/handoff-tags.js'),
         'app/lib/journey-engine/history.js': projectFile(
           'app/lib/journey-engine/history.js'
+        ),
+        'app/lib/journey-engine/handoff-changes.js': projectFile(
+          'app/lib/journey-engine/handoff-changes.js'
         )
       },
       'first handoff'

@@ -1,0 +1,914 @@
+id: sign-in-to-dashboard
+name: Sign-in to dashboard
+serviceName: Import notification service
+basePath: /sign-in-to-dashboard
+start: start
+layout: converted-heroku
+signedIn: { key: account, isSet: true }
+
+text:
+  errorSummaryTitle: There is a problem
+  notificationTypeNames:
+    live-animals: Live animals
+    germinal-products: Germinal products
+  notificationStatus:
+    template: Template
+    draft: Draft
+    amend: Amend
+    cancelAmend: Cancel amend
+  choose:
+    pageTitle: Choose which notifications to view or manage – Import notification service – GOV.UK
+    intro: Choose a type of notification to view or create.
+    notificationType: 'Notification type: '
+    nextSignInHeading: The next time you sign in, you'll go straight to the import type you used last.
+    nextSignInBody: You can change import type at any time.
+    nextSignInHide: Do not show this message again
+    importingSomethingElseHeading: Importing something else?
+    importingSomethingElseBody: You may not need to submit an import notification, or need to use a different service (TRACES).
+    notListedSummary: What to do if your goods are not listed
+    notListedRulesChanged: Since [date], the rules on import notifications have changed. What you need to do depends on what you're importing and where it's coming from.
+    notNeededHeading: Goods that do not need an import notification
+    notNeededIntro: 'You do not need to submit an import notification for these goods if they come from the EU:'
+    notNeededAbp: animal by-products (ABP), such as hides, wool, pet food and manure
+    notNeededHrfnao: high-risk food and feed not of animal origin (HRFNAO), such as some nuts, spices, dried fruit and peppers
+    notNeededPoao: products of animal origin (POAO), such as meat, dairy products, eggs and honey
+    notNeededComposite: composite food products, such as pizza, filled pasta and chocolate
+    notNeededPlants: medium-risk plants and plant products, such as cut flowers, some fresh fruit and vegetables, and seeds for sowing
+    notNeededFollowBefore: 'You must still follow all other import rules for these goods. Read '
+    notNeededFollowLink: Goods from the EU that do not need an import notification
+    nonEuHeading: Goods from non-EU countries
+    nonEuBefore: 'Only use this service for wild marine fish, cephalopods and crustaceans. For all other goods, '
+    nonEuLink: use TRACES
+    nonEuAfter: ', the EU system for imports and exports.'
+    stillNotSureHeading: If you're still not sure
+    stillNotSureLink: Check if you need to submit an import notification
+    relatedHeading: Related content
+    relatedCheck: Check if you need to submit an import notification
+    relatedEuGoods: Goods from the EU that do not need an import notification
+    relatedLiveAnimals: Import live animals and germinal products from the EU
+    relatedFish: Importing or moving fish to the UK
+    relatedPlants: Import plants and plant products from the EU to Great Britain
+  header:
+    dashboard: Dashboard
+    templates: Templates
+    addressBook: Address book
+    serviceUpdates: Service updates
+  deleteConfirmation:
+    cannotBeUndone: This action cannot be undone.
+    confirm: Yes, delete
+    cancel: No, cancel
+  dashboard:
+    caption: Dashboard
+    description: View, manage or create new import notifications
+    changeImportType: Change import type
+    createNew: Create new
+    useTemplate: Use template
+    successTitle: Success
+    deleted: '{reference} has been deleted.'
+    missingCertificate: ITAHC is missing
+    germinalQuantity: Quantity (unit/pieces)
+    delayed: Error message
+    notifications: Notifications
+    search:
+      label: Search by
+      hint: Keyword, notification number, commodity, consignee or consignor
+      button: Search
+    sortBy: 'Sort by:'
+    showing: 'Show {from}-{to} of {total} results'
+    showingNone: Show 0 of 0 results
+    previous: Previous
+    next: Next
+    additionalFilters: Additional filters
+    byArrivalDate: By arrival date
+    byDateRange: By date range
+    dateRangeExample: For example, 27/3/2026
+    startDate: Start date
+    endDate: End date
+    statusLabel: Status
+    needsAction: Needs action
+    needsActionOnly: Only show notifications that need action
+    applyFilters: Apply filters
+    noMatches: No notifications match your filters.
+    oneMatch: 1 notification matches your filters.
+    manyMatches: '{count} notifications match your filters.'
+    clearFilters: Clear filters
+    dateRangeItems:
+      - { value: today, text: Today }
+      - { value: tomorrow, text: Tomorrow }
+      - { value: next-seven-days, text: Next 7 days }
+    statusFilterItems:
+      - { value: '', text: All statuses }
+      - { value: draft, text: Draft }
+      - { value: amend, text: Amend }
+      - { value: submitted, text: Submitted }
+      - { value: past, text: Past }
+    tabs:
+      in-progress: Submitted
+      drafts: Draft and Amend
+      past: Past
+    sections:
+      in-progress:
+        heading: Submitted notifications
+        description: Notifications you have submitted. You can still change them and add documents.
+      drafts:
+        heading: Draft notifications
+        description: Notifications you have started but not submitted, and notifications that are being amended.
+      past:
+        heading: Past notifications
+        description: Notifications that have been processed. They move here 2 weeks after the commodity arrival date.
+      filtered:
+        heading: Filtered results
+    status:
+      submitted: Submitted
+      typeDashboardPast: Past
+      crossTypeCompleted: Completed
+      actionRequired: Action required
+      amend: Amend
+      draft: Draft
+    serviceUpdate:
+      markAsRead: Mark as read
+      viewAll: View all service updates
+      moreOne: 1 more service update
+      moreMany: '{count} more service updates'
+    card:
+      view: View
+      notification: Notification
+      commodity: Commodity
+      arrivalDate: Arrival date
+      consignee: Consignee
+      status: Notification status
+      origin: Origin
+      consignor: Consignor
+  addressTypeLabels:
+    place-of-origin: Place of origin
+    consignor: Consignor
+    consignor-or-exporter: Consignor
+    exporter: Consignor
+    consignee: Consignee
+    importer: Importer
+    place-of-destination: Place of destination
+    transporter: Transporter
+    branch-address: Branch
+    contact: Contact address
+    packer: Packer
+  addressTypeOptions:
+    - value: place-of-origin
+      text: Place of Origin
+    - value: consignor
+      text: Consignor
+    - value: consignee
+      text: Consignee
+    - value: importer
+      text: Importer
+    - value: place-of-destination
+      text: Place of Destination
+    - value: transporter
+      text: Transporter
+    - divider: or
+    - value: branch-address
+      text: Branch Address
+
+header:
+  account:
+    - { text: Manage account, href: "#" }
+    - { text: Sign out, href: $signOut }
+
+homepage:
+  family: other
+  status: experimental
+  title: Sign-in to dashboard
+  description: >-
+    A start page and a sign-in step lead to a dashboard for each notification
+    type, with a page for choosing the type in several layouts to compare.
+  changesTitle: Design changes
+  changes:
+    - A start page and a sign-in step
+    - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
+    - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
+    - Placeholder dashboards for wild marine fish and high-risk plants
+    - The notification from its type to the transporter is part of the journey: Create new starts it, and Save and continue after the transporter opens the lifted upload documents page
+    - Its answers sit in the prototype's one session, shared with the other journeys
+
+session:
+  - account
+  - notificationReference
+  - notificationStatus
+  - notificationType
+  - startedFromCategoryDashboard
+  - countryOfOrigin
+  - regionOfOriginRequired
+  - regionOfOriginCodeSuffix
+  - regionOfOriginCode
+  - internalReference
+  - selectedSpecies
+  - commoditySelections
+  - commodityId
+  - commodityCode
+  - commodityName
+  - needsAnimalIdentification
+  - germinalProductsOnly
+  - grossWeight
+  - germinalPackages
+  - germinalQuantity
+  - numberOfPackages
+  - storageTemperature
+  - unweanedAnimals
+  - numberOfAnimals
+  - animalIdentifiers
+  - certificationPurpose
+  - importReason
+  - internalMarketPurpose
+  - transhipmentDestinationCountry
+  - transitExitBorderControlPost
+  - transitDestinationCountry
+  - temporaryAdmissionExitDate
+  - temporaryAdmissionPortOfExit
+  - arrivalDateAtPort
+  - portOfEntry
+  - meansOfTransport
+  - transportIdentification
+  - transportDocumentReference
+  - needsTransitCountries
+  - transitCountries
+  - transporterId
+  - transporter
+  - addedTransporters
+  - transporterAddType
+  - transporterSuccessMessage
+  - deletedTemplateIds
+  - deletedTemplateName
+  - deletedNotificationReferences
+  - deletedNotificationReference
+
+preview:
+  data:
+    signInMethod: one-login
+    signInEmail: sam.smith@example.com
+    securityCodeMethod: sms
+    mobileNumber: '07700 900000'
+    governmentGatewayName: Sam Smith
+    governmentGatewayUserId: 43 93 78 15 57 40
+    defraPostcode: SW1A 1AA
+    defraHasCrn: 'Yes'
+    defraCrn: '01234567'
+    account:
+      accountType: individual
+      fullName: Sam Smith
+      email: sam.smith@example.com
+    countryOfOrigin: France
+    regionOfOriginRequired: 'No'
+    selectedSpecies:
+      - cattle-bos-taurus
+    needsAnimalIdentification: true
+    numberOfAnimals:
+      cattle-bos-taurus: '2'
+    animalIdentifiers:
+      cattle-bos-taurus:
+        - ear-tag: UK123456789012
+          passport: PP-0001
+        - ear-tag: UK123456789013
+          passport: PP-0002
+    certificationPurpose: Further keeping
+    importReason: Internal market
+    internalMarketPurpose: Breeding
+    unweanedAnimals: 'No'
+    arrivalDateAtPort: 16/6/2027
+    portOfEntry: Aberdeen Airport - GB DYC
+    meansOfTransport: Road
+    transportIdentification: AB12 CDE
+    transportDocumentReference: CMR-4471
+    needsTransitCountries: true
+    transitCountries:
+      - Belgium
+    transporterId: garcia-livestock-transport
+    transporter:
+      name: García Livestock Transport SL
+      address: 43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor, Quasoccaecat ut ear, 30055, Switzerland
+      approvalNumber: ES-T2-45001294
+      type: Commercial
+      status: Approved
+  signedInFrom:
+    - choose
+    - notification-type
+    - dashboard-actions
+    - dashboard-changes
+    - dashboard-inspection
+
+pages:
+  - id: start
+    template: sign-in-to-dashboard/start
+    handler: custom
+    links:
+      - { goto: sign-in-method, text: Start now }
+    next: sign-in-method
+
+  - id: sign-in-method
+    field: sign-in-method
+    sessionKey: signInMethod
+    back: start
+    next:
+      - when: { key: signInMethod, equals: government-gateway }
+        goto: government-gateway-sign-in
+      - goto: one-login-start
+
+  # Mock GOV.UK One Login
+  - id: one-login-start
+    shared: one-login
+    next: one-login-email
+
+  - id: one-login-email
+    shared: one-login
+    next: one-login-password
+
+  - id: one-login-password
+    shared: one-login
+    handler: custom
+    next: &signed-in
+      - when: { key: account.needsDefraAccount, truthy: true }
+        goto: defra-register
+      - goto: choose
+
+  - id: one-login-create-email
+    shared: one-login
+    next: one-login-check-email
+
+  - id: one-login-check-email
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    next: one-login-create-password
+
+  - id: one-login-create-password
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    next: one-login-security-codes
+
+  - id: one-login-security-codes
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    next:
+      - when: { key: securityCodeMethod, equals: sms }
+        goto: one-login-phone-number
+      - goto: one-login-authenticator
+
+  - id: one-login-phone-number
+    shared: one-login
+    guard: { key: securityCodeMethod, equals: sms, redirect: one-login-security-codes }
+    next: one-login-check-phone
+
+  - id: one-login-check-phone
+    shared: one-login
+    guard: { key: mobileNumber, isSet: true, redirect: one-login-phone-number }
+    next: one-login-created
+
+  - id: one-login-authenticator
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    next: one-login-created
+
+  - id: one-login-created
+    shared: one-login
+    guard: { key: signInEmail, isSet: true, redirect: one-login-create-email }
+    handler: custom
+    next: *signed-in
+
+  # Mock Government Gateway
+  - id: government-gateway-sign-in
+    shared: government-gateway
+    handler: custom
+    next: *signed-in
+
+  - id: government-gateway-email
+    shared: government-gateway
+    next: government-gateway-confirm-email
+
+  - id: government-gateway-confirm-email
+    shared: government-gateway
+    guard: { key: signInEmail, isSet: true, redirect: government-gateway-email }
+    next: government-gateway-email-confirmed
+
+  - id: government-gateway-email-confirmed
+    shared: government-gateway
+    guard: { key: signInEmail, isSet: true, redirect: government-gateway-email }
+    next: government-gateway-name
+
+  - id: government-gateway-name
+    shared: government-gateway
+    guard: { key: signInEmail, isSet: true, redirect: government-gateway-email }
+    next: government-gateway-create-password
+
+  - id: government-gateway-create-password
+    shared: government-gateway
+    guard: { key: governmentGatewayName, isSet: true, redirect: government-gateway-name }
+    next: government-gateway-user-id
+
+  - id: government-gateway-user-id
+    shared: government-gateway
+    guard: { key: governmentGatewayName, isSet: true, redirect: government-gateway-name }
+    handler: custom
+    next: *signed-in
+
+  # Mock Defra ID registration
+  - id: defra-register
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-terms
+
+  - id: defra-terms
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-what-we-need
+
+  - id: defra-what-we-need
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next:
+      - when: { key: account.invitedEmployee, truthy: true }
+        goto: defra-name
+      - goto: defra-registration-type
+
+  - id: defra-registration-type
+    shared: defra-id
+    field: registration-type
+    sessionKey: defraAccountType
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-name
+
+  - id: defra-name
+    shared: defra-id
+    sessionKey: defraName
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    back:
+      - when: { key: account.invitedEmployee, truthy: true }
+        goto: defra-what-we-need
+      - goto: defra-registration-type
+    next: defra-telephone
+
+  - id: defra-telephone
+    shared: defra-id
+    sessionKey: defraTelephone
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next:
+      - when: { key: defraAccountType, equals: business }
+        goto: defra-trading-uk
+      - goto: defra-postcode
+
+  - id: defra-postcode
+    shared: defra-id
+    sessionKey: defraPostcode
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-select-address
+
+  - id: defra-select-address
+    shared: defra-id
+    field: address
+    sessionKey: defraAddress
+    handler: custom
+    guard: { key: defraPostcode, isSet: true, redirect: defra-postcode }
+    next: defra-memorable-word
+
+  - id: defra-address-manual
+    shared: defra-id
+    sessionKey: defraAddressManual
+    handler: custom
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    back: defra-postcode
+    next: defra-memorable-word
+
+  - id: defra-memorable-word
+    shared: defra-id
+    sessionKey: defraMemorableWord
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-check-answers
+
+  - id: defra-check-answers
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    handler: custom
+    next:
+      - when: { key: account.invitedEmployee, truthy: true }
+        goto: defra-registered-employee
+      - goto: defra-registered-individual
+
+  - id: defra-trading-uk
+    shared: defra-id
+    field: trading-uk
+    sessionKey: defraTradingUk
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-has-crn
+
+  - id: defra-has-crn
+    shared: defra-id
+    field: has-crn
+    sessionKey: defraHasCrn
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next:
+      - when: { key: defraHasCrn, equals: 'No' }
+        goto: defra-business-contact
+      - goto: defra-crn
+
+  - id: defra-crn
+    shared: defra-id
+    sessionKey: defraCrn
+    guard: { key: defraHasCrn, equals: 'Yes', redirect: defra-has-crn }
+    next: defra-confirm-business
+
+  - id: defra-confirm-business
+    shared: defra-id
+    guard: { key: defraCrn, isSet: true, redirect: defra-crn }
+    next: defra-business-contact
+
+  - id: defra-business-contact
+    shared: defra-id
+    sessionKey: defraBusinessContact
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    next: defra-business-check-answers
+
+  - id: defra-business-check-answers
+    shared: defra-id
+    guard: { key: account, isSet: true, redirect: sign-in-method }
+    handler: custom
+    preview:
+      account:
+        accountType: agent
+        fullName: Sam Smith
+        email: new@example.com
+    next: defra-registered-business
+
+  - id: defra-registered-individual
+    shared: defra-id
+    guard: { key: defraAccountCreated, equals: 'Yes', redirect: defra-register }
+    preview:
+      account:
+        accountType: individual
+        fullName: Sam Smith
+        email: new-individual@example.com
+    next: choose
+
+  - id: defra-registered-business
+    shared: defra-id
+    guard: { key: defraAccountCreated, equals: 'Yes', redirect: defra-register }
+    preview:
+      account:
+        accountType: company
+        fullName: Sam Smith
+        businessName: Fenland Homes
+        email: new-company@example.com
+    next: choose
+
+  - id: defra-registered-employee
+    shared: defra-id
+    guard: { key: defraAccountCreated, equals: 'Yes', redirect: defra-register }
+    preview:
+      account:
+        accountType: company
+        fullName: Sam Smith
+        businessName: Fenland Homes
+        administratorName: Sam Smith
+        invitedEmployee: true
+        email: new-employee@example.com
+    next: choose
+
+  # Choosing the import type, in six layouts to compare
+  - id: choose
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: &dashboards
+      - { goto: live-animals, text: Live animals }
+      - { goto: germinal-products, text: Germinal products }
+      - { goto: high-risk-plants, text: High-risk plant products }
+      - { goto: marine-fish, text: Wild marine fish }
+
+  - id: choose-2
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  - id: choose-3
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  - id: choose-4
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  - id: choose-5
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  - id: choose-6
+    template: sign-in-to-dashboard/choose-links
+    handler: custom
+    links: *dashboards
+
+  # Types with no journey in the prototype yet get a placeholder dashboard
+  - id: marine-fish
+    template: sign-in-to-dashboard/placeholder-dashboard
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+
+  - id: high-risk-plants
+    template: sign-in-to-dashboard/placeholder-dashboard
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+
+  # The notification, from its type to the transporter
+  - id: notification-type
+    template: sign-in-to-dashboard/notification-type
+    handler: custom
+    back: dashboard-home
+    next: origin-of-the-import
+
+  - id: origin-of-the-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
+    handler: custom
+    back:
+      - when:
+          all:
+            - { key: startedFromCategoryDashboard, truthy: true }
+            - { key: notificationType, equals: germinal-products }
+        goto: germinal-products
+      - when: { key: startedFromCategoryDashboard, truthy: true }
+        goto: live-animals
+      - goto: notification-type
+    next: what-are-you-importing
+
+  - id: what-are-you-importing
+    type: custom
+    template: includes/converted-heroku/notification-pages/what-are-you-importing
+    handler: custom
+    back: origin-of-the-import
+    next: reason-for-import
+    preview:
+      data:
+        commoditySearch: Bos taurus
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: reason-for-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/reason-for-import
+    handler: custom
+    back: what-are-you-importing
+    next: consignment-details
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: consignment-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-details
+    handler: custom
+    back: what-are-you-importing
+    next:
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - what-are-you-importing
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: consignment-gross-weight
+    template: sign-in-to-dashboard/consignment-gross-weight
+    handler: custom
+    back: consignment-details
+    next:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: animal-identification-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/animal-identification-details
+    handler: custom
+    back:
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - goto: consignment-details
+    next: additional-animal-details
+    links:
+      - what-are-you-importing
+      - consignment-details
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: additional-animal-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/additional-animal-details
+    handler: custom
+    back:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - goto: consignment-details
+    next: arrival-details
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: arrival-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/arrival-details
+    handler: custom
+    back: additional-animal-details
+    next:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: transporter
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: transit-countries
+    type: custom
+    template: includes/converted-heroku/notification-pages/transit-countries
+    handler: custom
+    back: arrival-details
+    next: transporter
+    preview:
+      data:
+        transitCountrySearch: Belgium
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: transporter
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter
+    handler: custom
+    back:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: arrival-details
+    next: /entry/upload-documents
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+      - { goto: transporter-add, text: Add a transporter }
+      - { goto: /entry/address-book-view, text: View details }
+
+  - id: transporter-add
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add
+    handler: custom
+    back: transporter
+    next:
+      - when: { key: transporterAddType, equals: private }
+        goto: transporter-add-private
+      - goto: transporter-add-commercial
+
+  - id: transporter-add-private
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-private
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: private, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - live-animals
+      - germinal-products
+
+  - id: transporter-add-commercial
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-commercial
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: commercial, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - live-animals
+      - germinal-products
+
+  # Dashboards, templates and the address book
+  - id: live-animals
+    template: sign-in-to-dashboard/dashboard
+    handler: custom
+    links: &dashboard-links
+      - { goto: choose, text: Change import type }
+      - { goto: templates, text: Use template }
+      - { goto: service-updates, text: View all service updates }
+      - { goto: /sign-in-to-dashboard/hide-service-update, text: Mark as read }
+      - { goto: /sign-in-to-dashboard/create-notification, text: Create new }
+      - { goto: /entry/review-notification, text: View }
+
+  - id: germinal-products
+    template: sign-in-to-dashboard/dashboard
+    handler: custom
+    links: *dashboard-links
+
+  - id: dashboard-home
+    template: sign-in-to-dashboard/dashboard-home
+    handler: custom
+    links:
+      - { goto: live-animals, text: View dashboard }
+      - { goto: germinal-products, text: View dashboard }
+      - { goto: dashboard-actions, text: View tasks }
+      - { goto: dashboard-changes, text: View updates }
+      - { goto: templates, text: Use template }
+      - { goto: /sign-in-to-dashboard/create-notification, text: Create new }
+
+  - id: dashboard-actions
+    template: sign-in-to-dashboard/dashboard-actions
+    handler: custom
+    links: &notification-list-links
+      - { goto: dashboard-home, text: Back }
+      - { goto: live-animals, text: Back }
+      - { goto: germinal-products, text: Back }
+      - { goto: /entry/review-notification, text: View }
+
+  - id: dashboard-changes
+    template: sign-in-to-dashboard/dashboard-changes
+    handler: custom
+    links: *notification-list-links
+
+  - id: dashboard-inspection
+    template: sign-in-to-dashboard/dashboard-inspection
+    handler: custom
+    links: *notification-list-links
+
+  - id: delete-notification
+    template: sign-in-to-dashboard/delete-template
+    handler: custom
+    preview:
+      data:
+        reference: GBN-AG-26-7K8M2P
+    links:
+      - { goto: /entry/review-notification, text: 'No, cancel' }
+
+  - id: amend-notification
+    template: sign-in-to-dashboard/amend-notification
+    handler: custom
+    preview:
+      data:
+        reference: GBN-AG-26-7K8M2P
+    links:
+      - { goto: /entry/review-notification, text: 'No, cancel' }
+      - { goto: /entry/notifications/amend, text: 'Yes, amend' }
+
+  - id: templates
+    template: sign-in-to-dashboard/dashboard-templates
+    handler: custom
+    links: &templates-links
+      - { goto: choose, text: Change import type }
+      - { goto: view-template, text: Review template }
+      - { goto: /entry/templates/create, text: Create template }
+      - { goto: /entry/templates/:templateId/use, text: Use template }
+
+  - id: create-template
+    template: sign-in-to-dashboard/create-template
+    handler: custom
+    links:
+      - { goto: templates, text: Cancel and return to manage templates }
+      - { goto: /entry/templates/create, text: Save and continue }
+
+  - id: view-template
+    template: sign-in-to-dashboard/view-template
+    handler: custom
+    preview:
+      data:
+        template: arena-aintree
+    links:
+      - { goto: templates, text: Back }
+      - { goto: delete-template, text: Delete }
+      - { goto: /entry/templates/:templateId/use, text: Use template }
+      - { goto: /entry/templates/:templateId/change/origin-of-the-import, text: Origin of import }
+      - { goto: /entry/templates/:templateId/change/what-are-you-importing, text: What are you importing? }
+      - { goto: /entry/templates/:templateId/change/reason-for-import, text: Additional animal details }
+      - { goto: /entry/templates/:templateId/change/consignment-details, text: Commodity details }
+      - { goto: /entry/templates/:templateId/change/arrival-details, text: Arrival details }
+      - { goto: /entry/templates/:templateId/change/transporter, text: Transport details }
+      - { goto: /entry/templates/:templateId/change/roles-and-addresses, text: Import details }
+
+  - id: delete-template
+    template: sign-in-to-dashboard/delete-template
+    handler: custom
+    preview:
+      data:
+        template: arena-aintree
+    links:
+      - { goto: view-template, text: Back }
+
+  - id: discard-template
+    template: sign-in-to-dashboard/delete-template
+    handler: custom
+    links: *templates-links
+
+  - id: address-book
+    template: sign-in-to-dashboard/address-book
+    handler: custom
+    links:
+      - { goto: choose, text: Change import type }
+      - { goto: /entry/address-book/add, text: Add a new address }
+      - { goto: /entry/address-book/:addressId, text: View }
+
+  - id: service-updates
+    template: sign-in-to-dashboard/service-updates
+    handler: custom
+    links:
+      - { goto: live-animals, text: Back to dashboard }

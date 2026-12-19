@@ -1,0 +1,28 @@
+{% extends "journey-engine/_page.html" %}
+
+{% block pageBody %}
+{% set taskItems = [] %}
+{% for row in content.taskRows %}
+  {% set pushed = taskItems.push({
+    title: { text: row.title },
+    hint: { text: row.hint } if row.hint,
+    href: row.href,
+    status: { text: row.statusText } if row.status == 'complete' else {
+      tag: {
+        text: row.statusText,
+        classes: "govuk-tag--blue" if row.status == 'notStarted' else "govuk-tag--light-blue"
+      }
+    }
+  }) %}
+{% endfor %}
+
+<h1 class="govuk-heading-l">{% include "journey-engine/_caption.html" %}{{ content.heading }}</h1>
+{{ content.html | safe }}
+
+{{ govukTaskList({
+  idPrefix: "task-list",
+  items: taskItems
+}) }}
+
+{{ content.htmlAfter | safe }}
+{% endblock %}

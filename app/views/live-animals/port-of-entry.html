@@ -1,0 +1,188 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.portOfEntryTitle }}</h1>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="4">
+
+    
+
+
+
+<div class="moj-datepicker" data-module="moj-date-picker" data-min-date="9/12/2026" data-max-date="16/6/2027">
+    <div class="govuk-form-group app-date-picker">
+  <label class="govuk-label govuk-label--m" for="arrivalDateAtPort">
+    {{ content.text.portOfEntryArrivalDateLabel }}
+  </label>
+  <div id="arrivalDateAtPort-hint" class="govuk-hint">
+    {{ content.text.portOfEntryArrivalDateHint }}
+  </div>
+  <input class="govuk-input moj-js-datepicker-input  govuk-input--width-10" id="arrivalDateAtPort" name="arrivalDateAtPort" type="text" value="" aria-describedby="arrivalDateAtPort-hint" autocomplete="off">
+</div>
+
+</div>
+
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="portOfEntry">
+    {{ content.text.portOfEntryPortLabel }}
+  </label>
+  <div id="portOfEntry-hint" class="govuk-hint">
+    {{ content.text.portOfEntryPortHint }}
+  </div>
+  <select class="govuk-select" id="portOfEntry" name="portOfEntry" aria-describedby="portOfEntry-hint" data-module="app-accessible-autocomplete" data-min-length="0" data-language="en" data-show-all-values="true" data-auto-select="false" data-default-value="" data-no-results="No ports found" data-placeholder="Select a port">
+    <option value="">{{ content.text.portOfEntryPortSelectText }}</option>
+    <option value="GB DYC">{{ data.snapshotView.value4 }}</option>
+    <option value="GB BHM">{{ data.snapshotView.value5 }}</option>
+    <option value="GB CBG">{{ data.snapshotView.value6 }}</option>
+    <option value="GB CVT">{{ data.snapshotView.value7 }}</option>
+    <option value="GB EMA">{{ data.snapshotView.value8 }}</option>
+    <option value="GB EDI">{{ data.snapshotView.value9 }}</option>
+    <option value="GB FBO">{{ data.snapshotView.value10 }}</option>
+    <option value="GB LGW">{{ data.snapshotView.value11 }}</option>
+    <option value="GB GLW">{{ data.snapshotView.value12 }}</option>
+    <option value="GB PIK">{{ data.snapshotView.value13 }}</option>
+    <option value="GB LHR">{{ data.snapshotView.value14 }}</option>
+    <option value="GB HUY">{{ data.snapshotView.value15 }}</option>
+    <option value="GB LPL">{{ data.snapshotView.value16 }}</option>
+    <option value="GB LUT">{{ data.snapshotView.value17 }}</option>
+    <option value="GB MAN">{{ data.snapshotView.value18 }}</option>
+    <option value="GB NHP">{{ data.snapshotView.value19 }}</option>
+    <option value="GB STN">{{ data.snapshotView.value20 }}</option>
+    <option value="GB MME">{{ data.snapshotView.value21 }}</option>
+    <option value="GB ABD">{{ data.snapshotView.value22 }}</option>
+    <option value="GB AVO">{{ data.snapshotView.value23 }}</option>
+    <option value="GB AYR">{{ data.snapshotView.value24 }}</option>
+    <option value="GB BKG">{{ data.snapshotView.value25 }}</option>
+    <option value="GB CTM">{{ data.snapshotView.value26 }}</option>
+    <option value="GB DFD">{{ data.snapshotView.value27 }}</option>
+    <option value="GB DUN">{{ data.snapshotView.value28 }}</option>
+    <option value="GB FXT">{{ data.snapshotView.value29 }}</option>
+    <option value="GB FIS">{{ data.snapshotView.value30 }}</option>
+    <option value="GB FRB">{{ data.snapshotView.value31 }}</option>
+    <option value="GB GRG">{{ data.snapshotView.value32 }}</option>
+    <option value="GB GRK">{{ data.snapshotView.value33 }}</option>
+    <option value="GB IMM">{{ data.snapshotView.value34 }}</option>
+    <option value="GB HRW">{{ data.snapshotView.value35 }}</option>
+    <option value="GB HMR">{{ data.snapshotView.value36 }}</option>
+    <option value="GB HYM">{{ data.snapshotView.value37 }}</option>
+    <option value="GB HLY">{{ data.snapshotView.value38 }}</option>
+    <option value="GB HUL">{{ data.snapshotView.value39 }}</option>
+    <option value="GB HTH">{{ data.snapshotView.value40 }}</option>
+    <option value="GB IVG">{{ data.snapshotView.value41 }}</option>
+    <option value="GB KGH">{{ data.snapshotView.value42 }}</option>
+    <option value="GB LEI">{{ data.snapshotView.value43 }}</option>
+    <option value="GB LIV">{{ data.snapshotView.value44 }}</option>
+    <option value="GB LGP">{{ data.snapshotView.value45 }}</option>
+    <option value="GB THP">{{ data.snapshotView.value46 }}</option>
+    <option value="GB MTH">{{ data.snapshotView.value47 }}</option>
+    <option value="GB NHV">{{ data.snapshotView.value48 }}</option>
+    <option value="GB NTG">{{ data.snapshotView.value49 }}</option>
+    <option value="GB PED">{{ data.snapshotView.value50 }}</option>
+    <option value="GB PEM">{{ data.snapshotView.value51 }}</option>
+    <option value="GB PER">{{ data.snapshotView.value52 }}</option>
+    <option value="GB PHD">{{ data.snapshotView.value53 }}</option>
+    <option value="GB PLY">{{ data.snapshotView.value54 }}</option>
+    <option value="GB POO">{{ data.snapshotView.value55 }}</option>
+    <option value="GB BRK">{{ data.snapshotView.value56 }}</option>
+    <option value="GB BLY">{{ data.snapshotView.value57 }}</option>
+    <option value="GB BRS">{{ data.snapshotView.value58 }}</option>
+    <option value="GB CYN">{{ data.snapshotView.value59 }}</option>
+    <option value="GB DAG">{{ data.snapshotView.value60 }}</option>
+    <option value="GB DVR">{{ data.snapshotView.value61 }}</option>
+    <option value="GB DVRE">{{ data.snapshotView.value62 }}</option>
+    <option value="GB DVRW">{{ data.snapshotView.value63 }}</option>
+    <option value="GB GSY">{{ data.snapshotView.value64 }}</option>
+    <option value="GB IOG">{{ data.snapshotView.value65 }}</option>
+    <option value="GB MNC">{{ data.snapshotView.value66 }}</option>
+    <option value="GB MID">{{ data.snapshotView.value67 }}</option>
+    <option value="GB SHS">{{ data.snapshotView.value68 }}</option>
+    <option value="GBSHS">{{ data.snapshotView.value69 }}</option>
+    <option value="GB TYN">{{ data.snapshotView.value70 }}</option>
+    <option value="GB PME">{{ data.snapshotView.value71 }}</option>
+    <option value="GB PFT">{{ data.snapshotView.value72 }}</option>
+    <option value="GB PRU">{{ data.snapshotView.value73 }}</option>
+    <option value="GB SIL">{{ data.snapshotView.value74 }}</option>
+    <option value="GB SOU">{{ data.snapshotView.value75 }}</option>
+    <option value="GB STR">{{ data.snapshotView.value76 }}</option>
+    <option value="GB TEE">{{ data.snapshotView.value77 }}</option>
+    <option value="GB TIL">{{ data.snapshotView.value78 }}</option>
+    <option value="GB TILR">{{ data.snapshotView.value79 }}</option>
+    <option value="GB TILL">{{ data.snapshotView.value80 }}</option>
+    <option value="GB FOL">{{ data.snapshotView.value81 }}</option>
+  </select>
+</div>
+
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="meansOfTransport">
+    {{ content.text.portOfEntryMeansLabel }}
+  </label>
+  <select class="govuk-select" id="meansOfTransport" name="meansOfTransport">
+    <option value="">{{ content.text.portOfEntryMeansSelectText }}</option>
+    <option value="AIRPLANE">{{ content.text.portOfEntryMeansOptionsAIRPLANE }}</option>
+    <option value="RAILWAY">{{ content.text.portOfEntryMeansOptionsRAILWAY }}</option>
+    <option value="ROAD_VEHICLE">{{ content.text.portOfEntryMeansOptionsROADVEHICLE }}</option>
+    <option value="VESSEL">{{ content.text.portOfEntryMeansOptionsVESSEL }}</option>
+  </select>
+</div>
+<div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="transportIdentification">
+    {{ content.text.portOfEntryIdentificationLabel }}
+  </label>
+  <div id="transportIdentification-hint" class="govuk-hint">
+    <p class="govuk-hint govuk-!-margin-bottom-1">{{ content.text.portOfEntryIdentificationHintLead }}</p>
+          <ul class="govuk-hint govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              <li>{{ content.text.portOfEntryIdentificationHintItems0 }}</li>
+              <li>{{ content.text.portOfEntryIdentificationHintItems1 }}</li>
+              <li>{{ content.text.portOfEntryIdentificationHintItems2 }}</li>
+              <li>{{ content.text.portOfEntryIdentificationHintItems3 }}</li>
+          </ul>
+  </div>
+  <input class="govuk-input govuk-!-width-one-half" id="transportIdentification" name="transportIdentification" type="text" value="" aria-describedby="transportIdentification-hint">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="transportDocumentReference">
+    {{ content.text.portOfEntryDocumentReferenceLabel }}
+  </label>
+  <div id="transportDocumentReference-hint" class="govuk-hint">
+    {{ content.text.portOfEntryDocumentReferenceHint }}
+  </div>
+  <input class="govuk-input govuk-!-width-one-half" id="transportDocumentReference" name="transportDocumentReference" type="text" value="" aria-describedby="transportDocumentReference-hint">
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value82 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value83 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value84 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

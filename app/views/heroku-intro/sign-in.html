@@ -1,0 +1,34 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageBody %}
+<h1 class="govuk-heading-l">{{ content.heading }}</h1>
+
+<form action="{{ page.path }}" method="post" novalidate>
+  {{ govukInput({
+    id: "email",
+    name: "email",
+    type: "email",
+    spellcheck: false,
+    autocomplete: "email",
+    label: { text: content.text.emailLabel },
+    value: data.email
+  }) }}
+
+  {{ govukInput({
+    id: "password",
+    name: "password",
+    type: "password",
+    spellcheck: false,
+    autocomplete: "current-password",
+    label: { text: content.text.passwordLabel }
+  }) }}
+
+  {{ govukButton({ text: content.button }) }}
+</form>
+
+<p class="govuk-body"><a class="govuk-link" href="#">{{ content.text.forgottenPassword }}</a></p>
+<p class="govuk-body"><a class="govuk-link" href="#">{{ content.text.createAccount }}</a></p>
+{% endblock %}

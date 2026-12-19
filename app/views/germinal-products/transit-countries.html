@@ -1,0 +1,121 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.transitCountriesTitle }}</h1>
+
+  <p class="govuk-body">{{ content.text.transitCountriesBetweenCountries }}</p>
+  <p class="govuk-body">{{ content.text.transitCountriesExcludesUk }}</p>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="8">
+
+      <input type="hidden" name="transitedCountries" value="FR">
+      <input type="hidden" name="transitedCountries" value="BE">
+
+        <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="transitedCountry">
+    {{ content.text.transitCountriesCountryLabel }}
+  </label>
+  <div id="transitedCountry-hint" class="govuk-hint">
+    {{ content.text.transitCountriesCountryHint }}
+  </div>
+  <select class="govuk-select" id="transitedCountry" name="transitedCountry" aria-describedby="transitedCountry-hint" data-module="app-accessible-autocomplete" data-min-length="0" data-language="en" data-show-all-values="true" data-auto-select="false" data-default-value="" data-no-results="No countries found" data-placeholder="Search for a country">
+    <option value="">{{ content.text.transitCountriesCountrySelectText }}</option>
+    {% for entry in journey.id | snapshotList('origin-country-labels') %}<option value="{{ entry.code }}">{{ entry.name }}</option>{% endfor %}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+  </select>
+</div>
+
+
+
+      <button type="submit" value="add" name="action" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ content.text.transitCountriesAdd }}
+</button>
+
+
+        <table class="govuk-table">
+  <caption class="govuk-table__caption govuk-visually-hidden">{{ content.text.transitCountriesTableCaption }}</caption>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header">{{ content.text.transitCountriesTableCountry }}</th>
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ content.text.transitCountriesTableActionsHidden }}</span></th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">{{ data.snapshotView.answers.countryOfOrigin }}</td>
+      <td class="govuk-table__cell govuk-!-text-align-right"><button type="submit" class="govuk-link app-link-button" name="action" value="remove:FR">{{ content.text.transitCountriesRemove }}<span class="govuk-visually-hidden"> {{ data.snapshotView.answers.countryOfOrigin }}</span></button></td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">{{ data.snapshotView.value4 }}</td>
+      <td class="govuk-table__cell govuk-!-text-align-right"><button type="submit" class="govuk-link app-link-button" name="action" value="remove:BE">{{ content.text.transitCountriesRemove }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value4 }}</span></button></td>
+    </tr>
+  </tbody>
+</table>
+
+
+
+    <div id="transit-countries-status" class="govuk-visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-module="app-status-announcer" data-message=""></div>
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value5 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value6 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value7 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

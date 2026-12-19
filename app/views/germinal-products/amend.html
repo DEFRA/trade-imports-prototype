@@ -1,0 +1,57 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+  <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+
+  <dl class="govuk-summary-list">
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ content.text.referenceNumberLabel }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value1 }}
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ content.text.commodityLabel }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value2 }}
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ content.text.numberLabel }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value3 }}
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ content.text.originLabel }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.answers.countryOfOrigin }}
+    </dd>
+  </div>
+</dl>
+
+  <p class="govuk-body">{{ content.text.question }}</p>
+
+  <form method="post" action="{{ page.path }}" novalidate="">
+    
+    <div class="govuk-button-group">
+      <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ content.text.confirmButton }}
+</button>
+      <a class="govuk-link" href="{{ journey.basePath }}/notification-view">{{ content.text.goBackLink }}</a>
+    </div>
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

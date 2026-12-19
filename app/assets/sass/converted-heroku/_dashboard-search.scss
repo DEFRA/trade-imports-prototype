@@ -1,0 +1,107 @@
+.app-dashboard-notification-card__value--status .app-dr2-review-status__tag {
+  margin-left: auto;
+}
+.app-dashboard-page--testing
+  .app-dashboard-search__row--keywords
+  .app-dashboard-search__field--keywords {
+  grid-column: 1 / span 2;
+}
+.app-dashboard-page--testing
+  .app-dashboard-search__row--keywords
+  .app-dashboard-search__field--commodity {
+  grid-column: 3;
+}
+.app-dashboard-page--testing .app-dashboard-search__field.govuk-form-group {
+  width: 100%;
+  max-width: none;
+  margin-bottom: 0;
+}
+.app-dashboard-page--testing .app-dashboard-search__field .govuk-label,
+.app-dashboard-page--testing
+  .app-dashboard-search__field
+  .govuk-fieldset__legend {
+  max-width: none;
+}
+.app-dashboard-page--testing .app-dashboard-search__field .govuk-hint {
+  max-width: none;
+}
+.app-dashboard-page--testing .app-dashboard-search__field .govuk-select,
+.app-dashboard-page--testing .app-dashboard-search__field .govuk-input {
+  width: 100%;
+  max-width: none;
+}
+.app-dashboard-page--testing
+  .app-dashboard-search__field--date
+  .govuk-fieldset__legend {
+  margin-bottom: 15px;
+}
+.app-dashboard-page--testing .app-dashboard-date-input {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 20px;
+  align-items: flex-end;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__label {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+  white-space: nowrap;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__input {
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  border: 2px solid govuk-colour('black');
+  border-radius: 0;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__input--day,
+.app-dashboard-page--testing .app-dashboard-date-input__input--month {
+  width: 51px;
+  max-width: 51px;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__input--year {
+  width: 85px;
+  max-width: 85px;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__calendar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 39px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__calendar:focus {
+  outline: 3px solid govuk-colour('yellow');
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px govuk-colour('black');
+}
+.app-dashboard-page--testing .app-dashboard-date-input__calendar-icon {
+  display: block;
+  width: 38px;
+  height: 39px;
+}
+
+@media (max-width: 40.0625em) {
+  .app-dashboard-page--testing
+    .app-dashboard-search__row--keywords
+    .app-dashboard-search__field--keywords,
+  .app-dashboard-page--testing
+    .app-dashboard-search__row--keywords
+    .app-dashboard-search__field--commodity {
+    grid-column: auto;
+  }
+}

@@ -1,0 +1,130 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="1">
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="countryOfOrigin">
+    {{ content.text.countryLabel }}
+  </label>
+  <select class="govuk-select" id="countryOfOrigin" name="countryOfOrigin" data-module="app-accessible-autocomplete" data-min-length="0" data-language="en" data-show-all-values="true" data-auto-select="false" data-default-value="" data-no-results="No countries found" data-placeholder="Search for a country">
+    <option value="">{{ content.text.countrySelectText }}</option>
+    {% for entry in journey.id | snapshotList('origin-country-labels') %}<option value="{{ entry.code }}">{{ entry.name }}</option>{% endfor %}
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+  </select>
+</div>
+
+
+
+
+
+    <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset" aria-describedby="regionOfOriginCodeRequirement-hint">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+    {{ content.text.regionRequirementLegend }}
+  </legend>
+  <div id="regionOfOriginCodeRequirement-hint" class="govuk-hint">
+    {{ content.text.regionRequirementHint }}
+  </div>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="regionOfOriginCodeRequirement" name="regionOfOriginCodeRequirement" type="radio" value="yes" data-aria-controls="conditional-regionOfOriginCodeRequirement">
+      <label class="govuk-label govuk-radios__label" for="regionOfOriginCodeRequirement">
+        {{ content.text.regionRequirementYes }}
+      </label>
+    </div>
+    <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-regionOfOriginCodeRequirement">
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="regionOfOriginCodeSuffix">
+    {{ content.text.regionCodeLabel }}
+  </label>
+  <div id="regionOfOriginCodeSuffix-hint" class="govuk-hint">
+    {{ content.text.regionCodeHint }}
+  </div>
+  <div class="govuk-input__wrapper">
+    <div class="govuk-input__prefix app-js-only" aria-hidden="true" data-module="app-region-code-prefix" data-country-field-name="countryOfOrigin" data-prefixes-by-country="{&quot;AT&quot;:&quot;AT&quot;,&quot;PT-20&quot;:&quot;PT&quot;,&quot;BE&quot;:&quot;BE&quot;,&quot;BG&quot;:&quot;BG&quot;,&quot;ES-CN&quot;:&quot;ES&quot;,&quot;HR&quot;:&quot;HR&quot;,&quot;CY&quot;:&quot;CY&quot;,&quot;CZ&quot;:&quot;CZ&quot;,&quot;DK&quot;:&quot;DK&quot;,&quot;EE&quot;:&quot;EE&quot;,&quot;FI&quot;:&quot;FI&quot;,&quot;FR&quot;:&quot;FR&quot;,&quot;DE&quot;:&quot;DE&quot;,&quot;GR&quot;:&quot;GR&quot;,&quot;HU&quot;:&quot;HU&quot;,&quot;IS&quot;:&quot;IS&quot;,&quot;IE&quot;:&quot;IE&quot;,&quot;IT&quot;:&quot;IT&quot;,&quot;LV&quot;:&quot;LV&quot;,&quot;LI&quot;:&quot;LI&quot;,&quot;LT&quot;:&quot;LT&quot;,&quot;LU&quot;:&quot;LU&quot;,&quot;PT-30&quot;:&quot;PT&quot;,&quot;MT&quot;:&quot;MT&quot;,&quot;NL&quot;:&quot;NL&quot;,&quot;NO&quot;:&quot;NO&quot;,&quot;PL&quot;:&quot;PL&quot;,&quot;PT&quot;:&quot;PT&quot;,&quot;RO&quot;:&quot;RO&quot;,&quot;SK&quot;:&quot;SK&quot;,&quot;SI&quot;:&quot;SI&quot;,&quot;ES&quot;:&quot;ES&quot;,&quot;SE&quot;:&quot;SE&quot;,&quot;CH&quot;:&quot;CH&quot;}"><span data-region-code-prefix-text=""></span></div>
+    <input class="govuk-input govuk-input--width-5" id="regionOfOriginCodeSuffix" name="regionOfOriginCodeSuffix" type="text" spellcheck="false" value="" aria-describedby="regionOfOriginCodeSuffix-hint" autocomplete="off" maxlength="5">
+  </div>
+</div>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="regionOfOriginCodeRequirement-2" name="regionOfOriginCodeRequirement" type="radio" value="no">
+      <label class="govuk-label govuk-radios__label" for="regionOfOriginCodeRequirement-2">
+        {{ content.text.regionRequirementNo }}
+      </label>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="internalReferenceNumber">
+    {{ content.text.internalReferenceLabel }}
+  </label>
+  <div id="internalReferenceNumber-hint" class="govuk-hint">
+    {{ content.text.internalReferenceHint }}
+  </div>
+  <input class="govuk-input" id="internalReferenceNumber" name="internalReferenceNumber" type="text" value="" aria-describedby="internalReferenceNumber-hint">
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value4 }}
+</button>
+  </div>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

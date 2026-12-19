@@ -1,0 +1,26 @@
+{% extends "heroku/layouts/journey.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{% set pageName = pageName or "Delete this address?" %}
+{% set confirmText = confirmText or "This will not remove the address from existing notifications." %}
+{% set confirmAsInset = true %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block journeyContent %}
+  {% include "heroku/partials/testing4/delete-confirmation.html" %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% block pageBody %}
+{% set words = content.text %}
+{% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+
+<div class="app-additional-animal-details-page__header">
+  <p class="app-additional-animal-details-page__caption">{{ words.caption }}</p>
+  <h1 class="app-additional-animal-details-page__heading">{{ content.heading }}</h1>
+</div>
+
+<form method="post" action="{{ page.path }}" novalidate class="app-additional-animal-details-form">
+  {{ govukRadios({
+    idPrefix: "certification-purpose",
+    name: "certificationPurpose",
+    fieldset: {
+      legend: {
+        text: words.certificationPurpose.legend,
+        classes: "govuk-fieldset__legend--m app-eu-heading-m"
+      }
+    },
+    hint: { text: words.certificationPurpose.hint },
+    classes: "app-origin-radios",
+    formGroup: {
+      classes: "app-origin-radios-block app-additional-animal-details-page__question"
+    },
+    items: certificationPurposeItems
+  }) }}
+
+  {% if asksAboutUnweanedAnimals %}
+    {{ govukRadios({
+      idPrefix: "unweaned-animals",
+      name: "unweanedAnimals",
+      fieldset: {
+        legend: {
+          text: words.unweanedAnimals.legend,
+          classes: "govuk-fieldset__legend--m app-eu-heading-m"
+        }
+      },
+      hint: { text: words.unweanedAnimals.hint },
+      classes: "app-origin-radios",
+      formGroup: {
+        classes: "app-origin-radios-block app-additional-animal-details-page__question"
+      },
+      items: unweanedAnimalsItems
+    }) }}
+  {% endif %}
+
+  {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
+</form>
+{% endblock %}

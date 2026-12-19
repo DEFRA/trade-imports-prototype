@@ -1,0 +1,480 @@
+.app-additional-animal-details-page__question
+  .govuk-fieldset__legend.app-eu-heading-m {
+  margin-bottom: 10px;
+  line-height: 32px;
+}
+.app-internal-market-purpose-reveal {
+  width: 100%;
+}
+.app-internal-market-purpose-reveal__group.govuk-form-group {
+  margin-bottom: 0;
+}
+.app-internal-market-purpose-reveal .govuk-fieldset__legend {
+  margin-bottom: 15px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  color: govuk-colour('black');
+}
+.app-internal-market-purpose-reveal
+  .app-internal-market-purpose-radios.govuk-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.app-internal-market-purpose-reveal
+  .app-internal-market-purpose-radios
+  > .govuk-radios__item {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 15px;
+  row-gap: 5px;
+  align-items: start;
+  margin-bottom: 0;
+}
+.app-internal-market-purpose-reveal
+  .app-internal-market-purpose-radios
+  > .govuk-radios__item
+  > .govuk-radios__input {
+  grid-column: 1;
+  grid-row: 1/3;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+.app-internal-market-purpose-reveal
+  .app-internal-market-purpose-radios
+  > .govuk-radios__item
+  > .govuk-radios__label {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  max-width: none;
+  margin: 0;
+  padding: 8px 15px 0 0;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-internal-market-purpose-reveal
+  .app-internal-market-purpose-radios
+  > .govuk-radios__item
+  > .govuk-radios__label::before {
+  top: 2px;
+  left: 2px;
+  width: 40px;
+  height: 40px;
+}
+.app-internal-market-purpose-reveal
+  .app-internal-market-purpose-radios
+  > .govuk-radios__item
+  > .govuk-radios__hint {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  padding: 0 15px 0 0;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('dark-grey');
+}
+
+.app-transhipment-destination-reveal,
+.app-transit-options-reveal,
+.app-temporary-admission-horses-reveal {
+  width: 100%;
+}
+.app-transhipment-destination-reveal > .govuk-form-group,
+.app-transit-options-reveal > .govuk-form-group,
+.app-temporary-admission-horses-reveal > .govuk-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 0;
+}
+.app-transhipment-destination-reveal > .govuk-form-group .govuk-label,
+.app-transhipment-destination-reveal > .govuk-label,
+.app-transit-options-reveal > .govuk-form-group .govuk-label,
+.app-transit-options-reveal > .govuk-label,
+.app-temporary-admission-horses-reveal > .govuk-form-group .govuk-label,
+.app-temporary-admission-horses-reveal > .govuk-label {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-transhipment-destination-reveal > .govuk-form-group .govuk-select,
+.app-transhipment-destination-reveal > .govuk-select,
+.app-transit-options-reveal > .govuk-form-group .govuk-select,
+.app-transit-options-reveal > .govuk-select,
+.app-temporary-admission-horses-reveal > .govuk-form-group .govuk-select,
+.app-temporary-admission-horses-reveal > .govuk-select {
+  width: 100%;
+  max-width: 396px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+
+.app-transit-options-reveal,
+.app-temporary-admission-horses-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.app-temporary-admission-horses-reveal .app-arrival-details-page__field-label {
+  display: block;
+  margin: 0 0 5px;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-temporary-admission-horses-reveal .app-arrival-details-page__field-hint {
+  margin: 0 0 10px;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('dark-grey');
+}
+.app-origin-radios-block {
+  width: 100%;
+  margin: 0;
+}
+.app-origin-radios-block .govuk-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.app-origin-radios-block .govuk-fieldset__legend {
+  margin-bottom: 10px;
+  float: none;
+  max-width: 100%;
+}
+.app-origin-radios-block__hint {
+  margin: 0 0 15px;
+  padding-left: 0;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 25px;
+  color: govuk-colour('dark-grey');
+}
+.app-origin-radios-block .app-origin-radios-nested {
+  margin-bottom: 0;
+}
+.app-origin-radios-block .app-origin-radios-nested.govuk-form-group {
+  margin-bottom: 0;
+}
+.app-origin-radios-block .app-origin-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.app-origin-radios-block .app-origin-radios .govuk-radios__item {
+  margin-bottom: 0;
+}
+.app-origin-radios-block .app-origin-radios .govuk-radios__conditional {
+  margin-top: 0;
+  margin-bottom: 0;
+  margin-left: 18px;
+  padding-left: 34px;
+  border-left: 4px solid #b1b4b6;
+}
+.app-origin-radios-block .govuk-radios__label {
+  max-width: calc(100% - 70px);
+  padding: 8px 15px 0 11px;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+}
+
+.app-region-origin-code {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 0;
+}
+.app-region-origin-code .govuk-form-group {
+  margin-bottom: 0;
+}
+.app-region-origin-code__label {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 24px;
+  color: govuk-colour('black');
+}
+.app-region-origin-code__affix {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+}
+.app-region-origin-code__prefix.govuk-input__prefix {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 48px;
+  height: 40px;
+  padding: 8px 14px 7px 15px;
+  border: 0;
+  background-color: govuk-colour('light-grey');
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-region-origin-code__prefix.govuk-input__prefix::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 2px 0 0 govuk-colour('black'),
+    inset 0 2px 0 govuk-colour('black'),
+    inset 0 -2px 0 govuk-colour('black');
+}
+.app-region-origin-code__input.govuk-input {
+  flex: 0 0 105px;
+  width: 105px;
+  max-width: 105px;
+  height: 40px;
+  margin: 0;
+  padding: 5px 7px;
+  border: 2px solid govuk-colour('black');
+  border-radius: 0;
+  box-sizing: border-box;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+  background: govuk-colour('white');
+  box-shadow: none;
+}
+.app-region-origin-code__input.govuk-input:focus {
+  z-index: 1;
+  outline: 3px solid #fd0;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px govuk-colour('black');
+}
+.app-region-origin-code__hint {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 25px;
+  color: govuk-colour('dark-grey');
+}
+.app-region-origin-code.govuk-form-group--error
+  .app-region-origin-code__prefix.govuk-input__prefix::after {
+  box-shadow:
+    inset 2px 0 0 #d4351c,
+    inset 0 2px 0 #d4351c,
+    inset 0 -2px 0 #d4351c;
+}
+.app-region-origin-code.govuk-form-group--error
+  .app-region-origin-code__input.govuk-input {
+  border-color: #d4351c;
+}
+.app-animal-identification-page .app-notification-status {
+  margin-bottom: 30px;
+}
+.app-animal-identification-panel__saved {
+  margin-top: 30px;
+  width: 100%;
+}
+.app-animal-identification-panel__saved-row {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid #b1b4b6;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  line-height: 25px;
+  color: govuk-colour('black');
+  grid-template-columns: 260px repeat(2, minmax(0, 1fr)) 72px;
+}
+.app-animal-identification-panel__saved-row--header {
+  font-weight: 700;
+  padding-top: 0;
+}
+.app-animal-identification-panel__saved-row:not(
+  .app-animal-identification-panel__saved-row--header
+) {
+  padding-top: 17px;
+  padding-bottom: 17px;
+}
+.app-animal-identification-panel__saved[data-identifier-count='1']
+  .app-animal-identification-panel__saved-row {
+  grid-template-columns: 260px minmax(0, 1fr) 72px;
+}
+.app-animal-identification-panel__saved[data-identifier-count='3']
+  .app-animal-identification-panel__saved-row {
+  grid-template-columns: 180px repeat(3, minmax(0, 1fr)) 72px;
+}
+.app-animal-identification-panel__saved-key {
+  min-width: 0;
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+}
+.app-animal-identification-panel__saved-value {
+  min-width: 0;
+  font-weight: 300;
+  overflow-wrap: anywhere;
+}
+.app-animal-identification-panel__saved-row--header
+  .app-animal-identification-panel__saved-value {
+  font-weight: 700;
+}
+.app-animal-identification-panel__saved-action {
+  min-width: 0;
+  text-align: right;
+}
+.app-animal-identification-panel__saved-remove {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('blue');
+  text-decoration: underline;
+  cursor: pointer;
+}
+.app-animal-identification-panel__saved-remove:hover {
+  color: govuk-colour('dark-blue');
+}
+.app-animal-identification-panel__saved-remove:focus {
+  outline: 3px solid transparent;
+  color: govuk-colour('black');
+  background-color: #fd0;
+  box-shadow:
+    0 -2px #fd0,
+    0 4px govuk-colour('black');
+  text-decoration: none;
+}
+.app-arrival-details-page__field-label {
+  display: block;
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  color: govuk-colour('black');
+}
+.app-arrival-details-page__field-hint {
+  margin: 0 0 15px;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('dark-grey');
+}
+.app-arrival-details-page
+  .govuk-form-group
+  .govuk-hint:not(.app-arrival-details-page__field-hint) {
+  margin-bottom: 10px;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('dark-grey');
+}
+.app-cph-number-page__field {
+  max-width: 630px;
+  margin-bottom: 0;
+}
+.app-cph-number-page__field-label {
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  color: govuk-colour('black');
+}
+.app-cph-number-page__field-hint {
+  margin: 0 0 15px;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('dark-grey');
+}
+.app-cph-number-page__cph-input {
+  width: 100%;
+  max-width: 630px;
+}
+.app-cph-number-page__cph-input .govuk-fieldset__legend {
+  margin-bottom: 10px;
+}
+.app-cph-number-page__cph-input .govuk-date-input__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+.app-cph-number-page__cph-input .govuk-date-input {
+  margin-bottom: 0;
+}
+.app-cph-number-page__cph-input .govuk-date-input__label {
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 25px;
+}
+.app-cph-number-page__cph-input .govuk-error-message {
+  margin-bottom: 15px;
+}
+.app-consignment-add-address-page .app-notification-status {
+  margin-bottom: 0;
+}
+.app-consignment-add-address-page .app-notification-status__reference {
+  font-size: 24px;
+  line-height: 30px;
+}
+.app-consignment-add-address-page__address-form
+  .app-address-book-manual-address-fields {
+  width: 100%;
+}
+.app-consignment-add-address-page__address-form
+  .app-consignment-uk-contact-fields
+  .app-address-book-lookup-page__section-heading {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+}
+.app-transporter-authorisation-banner {
+  width: 100%;
+  max-width: 630px;
+}
+.app-transporter-authorisation-banner .govuk-notification-banner__heading {
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 24px;
+  line-height: 30px;
+}
+.app-transporter-authorisation-banner .govuk-body {
+  margin-bottom: 15px;
+}
+.app-transporter-authorisation-banner .govuk-body:last-child {
+  margin-bottom: 0;
+}
+.app-transporter-authorisation-banner__list {
+  margin-bottom: 15px;
+}

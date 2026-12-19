@@ -1,0 +1,218 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{% set pageName = "Transporter details" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-transporter-page">
+
+    {% include "heroku/partials/notification-status.html" %}
+
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: "Success",
+        text: successMessage,
+        classes: "app-transporter-page__success-banner"
+      }) }}
+    {% endif %}
+
+    <div class="app-transporter-page__title">
+      <p class="app-transporter-page__caption">Transport and arrival</p>
+      <h1 class="app-transporter-page__heading">Transporter details</h1>
+      <p class="app-transporter-page__intro">
+        This is the person or company responsible for transporting the consignment.
+      </p>
+    </div>
+
+    {% if data.notificationType == "live-animals" %}
+    <div class="app-transporter-page__guidance">
+      <p class="app-transporter-page__guidance-text">
+        Your transporter must hold a valid transporter authorisation, issued by DAERA or APHA in the UK if they are:
+      </p>
+      <ul class="govuk-list govuk-list--bullet app-transporter-page__guidance-list">
+        <li>transporting any live vertebrate animals in, to, from or through Great Britain (GB)</li>
+        <li>travelling on journeys of over 65 km</li>
+        <li>transporting as part of an economic (commercial) activity</li>
+      </ul>
+      <p class="app-transporter-page__guidance-link">
+        <a class="govuk-link" href="https://www.gov.uk/guidance/animal-welfare-in-transport?_gl=1*7jtiw*_ga*OTk4MzczMjM2LjE3ODI3Mzg0NDQ.*_ga_YM5VR1KENG*czE3ODM2ODgyNTkkbzI4JGcxJHQxNzgzNjkyMjE3JGoyMyRsMCRoMA..#transporting-animals-in-connection-with-an-economic-activity" rel="noreferrer noopener" target="_blank">Find out how to transport animals in connection with an economic activity (opens in a new tab)</a>
+      </p>
+      <p class="app-transporter-page__guidance-text">Documents issued by DAERA are valid for use in GB.</p>
+      <p class="app-transporter-page__guidance-text">Documents issued in any EU member state are not valid for use in GB.</p>
+    </div>
+    {% endif %}
+
+    <form method="post" action="/cross-journey/transporter" novalidate class="app-transporter-form">
+
+      {% if data.errorList %}
+        {{ govukErrorSummary({
+          titleText: "There is a problem",
+          errorList: data.errorList
+        }) }}
+      {% endif %}
+
+      {# Once a transporter is selected, show it as a summary with Change and Remove.
+         The table comes back when the user clicks Change, searches, or has nothing selected. #}
+      {% set showTransporterSummary = data.transporter and data.transporter.name and not showTransporterTable and not searchQuery and not data.errorList %}
+
+      {% if showTransporterSummary %}
+        <h2 class="app-transporter-page__results-heading">Selected transporter</h2>
+
+        <input type="hidden" name="transporterId" value="{{ selectedTransporterId }}">
+
+        <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
+          <p class="app-roles-and-addresses-page__selected-address-name">{{ data.transporter.name }}</p>
+          {% if data.transporter.address %}
+            <p class="app-roles-and-addresses-page__selected-address-line">{{ data.transporter.address }}</p>
+          {% endif %}
+          {% if data.transporter.approvalNumber %}
+            <p class="app-roles-and-addresses-page__selected-address-line">Approval number: {{ data.transporter.approvalNumber }}</p>
+          {% endif %}
+          {% if data.transporter.type %}
+            <p class="app-roles-and-addresses-page__selected-address-line">{{ data.transporter.type }}</p>
+          {% endif %}
+          <p class="app-roles-and-addresses-page__section-action app-roles-and-addresses-page__selected-address-action">
+            <a class="govuk-link" href="/cross-journey/transporter?change=1">Change<span class="govuk-visually-hidden"> transporter</span></a>
+            <button
+              type="submit"
+              name="action"
+              value="remove-transporter"
+              class="govuk-link app-roles-and-addresses-page__section-link-button govuk-!-margin-left-3"
+            >Remove<span class="govuk-visually-hidden"> transporter</span></button>
+          </p>
+        </div>
+      {% else %}
+
+      <h2 class="app-transporter-page__results-heading">Select a transporter</h2>
+
+      <div class="app-transporter-page__search-row">
+        <div class="app-transporter-page__search" data-module="app-transporter-search">
+          <label class="govuk-label app-transporter-page__search-label" for="transporter-search">
+            Search
+          </label>
+          <div id="transporter-search-hint" class="govuk-hint app-transporter-page__search-hint">
+            Name, address or approval number
+          </div>
+          <div class="app-transporter-page__search-field">
+            <input
+              class="govuk-input app-transporter-page__search-input"
+              id="transporter-search"
+              name="search"
+              type="search"
+              autocomplete="off"
+              value="{{ searchQuery or '' }}"
+              aria-describedby="transporter-search-hint"
+            >
+            <button class="app-transporter-page__search-button" type="button" aria-label="Search">
+              <span class="app-transporter-page__search-button-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        {{ govukButton({
+          text: "Add a transporter",
+          href: "/cross-journey/transporter/add",
+          classes: "govuk-button--secondary app-transporter-page__add-button"
+        }) }}
+      </div>
+
+      <div class="app-transporter-page__table-panel">
+        <fieldset class="govuk-fieldset app-transporter-page__fieldset">
+          <legend class="govuk-fieldset__legend govuk-visually-hidden">Select a transporter</legend>
+
+          {% if data.errors and data.errors.transporterId %}
+            <p class="govuk-error-message app-transporter-page__table-error">
+              <span class="govuk-visually-hidden">Error:</span> {{ data.errors.transporterId.text }}
+            </p>
+          {% endif %}
+
+          <table class="govuk-table app-transporter-table">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header app-transporter-table__header app-transporter-table__header--select">
+                  <span class="govuk-visually-hidden">Select</span>
+                </th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">Name</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">Address</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">Approval number</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">Type</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">Status</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header app-transporter-table__header--action">
+                  <span class="govuk-visually-hidden">Action</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body" data-transporter-results>
+              {% for transporter in transporterResults.transporters %}
+                <tr class="govuk-table__row app-transporter-table__row" data-transporter-row data-search-text="{{ transporter.searchText }}">
+                  <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--select">
+                    <div class="govuk-radios app-transporter-table__radio">
+                      <div class="govuk-radios__item">
+                        <input
+                          class="govuk-radios__input"
+                          id="transporter-{{ transporter.id }}"
+                          name="transporterId"
+                          type="radio"
+                          value="{{ transporter.id }}"
+                          {% if selectedTransporterId == transporter.id %}checked{% endif %}
+                        >
+                        <label class="govuk-radios__label" for="transporter-{{ transporter.id }}">
+                          <span class="govuk-visually-hidden">Select {{ transporter.name }}</span>
+                        </label>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.name }}</td>
+                  <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.address }}</td>
+                  <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.approvalNumber }}</td>
+                  <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.type }}</td>
+                  <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--status">
+                    <strong class="govuk-tag {{ transporter.statusTagClass }} app-transporter-table__tag">{{ transporter.status }}</strong>
+                  </td>
+                  <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--action">
+                    <a class="govuk-link" href="{{ transporter.viewHref }}">View details</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </fieldset>
+      </div>
+
+      {% endif %}
+
+      {% set journeyFormActionOptions = {
+        wrapperClass: "app-transporter-page__actions",
+        buttonsClass: "app-transporter-page__action-buttons",
+        cancelClass: "app-transporter-page__cancel",
+        continueClasses: "app-transporter-page__continue-button",
+        hubClasses: "govuk-button--secondary app-transporter-page__hub-button"
+      } %}
+      {% include "heroku/partials/cross-journey/journey-form-actions.html" %}
+
+    </form>
+
+  </div>
+</div>
+{% endblock %}

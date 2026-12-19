@@ -1,0 +1,93 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <div class="app-reason-for-import-shell">
+      {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+      {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+      {% set internalMarketHtml %}
+        {% set error = { text: errors.internalMarketPurpose.text } if errors.internalMarketPurpose %}
+        {% set text = { legend: words.internalMarket.legend } %}
+        {% include "includes/converted-heroku/internal-market-purpose-select.html" %}
+      {% endset %}
+
+      {% set transhipmentHtml %}
+        {% set destinationCountryItems = transhipmentCountryItems %}
+        {% set error = { text: errors.transhipmentDestinationCountry.text } if errors.transhipmentDestinationCountry %}
+        {% set text = { destinationCountry: words.destinationCountry } %}
+        {% include "includes/converted-heroku/transhipment-destination-country-select.html" %}
+      {% endset %}
+
+      {% set transitHtml %}
+        {% set exitBorderControlPostItems = transitPostItems %}
+        {% set destinationCountryItems = transitCountryItems %}
+        {% set portOfExitError = { text: errors.transitExitBorderControlPost.text } if errors.transitExitBorderControlPost %}
+        {% set destinationCountryError = { text: errors.transitDestinationCountry.text } if errors.transitDestinationCountry %}
+        {% set text = { portOfExit: words.portOfExit, destinationCountry: words.destinationCountry } %}
+        {% include "includes/converted-heroku/transit-options-select.html" %}
+      {% endset %}
+
+      {% set temporaryAdmissionHtml %}
+        {% set temporaryAdmissionExitDate = answers.temporaryAdmissionExitDate %}
+        {% set exitBorderControlPostItems = temporaryPostItems %}
+        {% set exitDateError = { text: errors.temporaryAdmissionExitDate.text } if errors.temporaryAdmissionExitDate %}
+        {% set portOfExitError = { text: errors.temporaryAdmissionPortOfExit.text } if errors.temporaryAdmissionPortOfExit %}
+        {% set text = {
+          exitDateLabel: words.temporaryAdmission.exitDateLabel,
+          exitDateHint: words.temporaryAdmission.exitDateHint,
+          portOfExit: words.portOfExit
+        } %}
+        {% include "includes/converted-heroku/temporary-admission-horses-select.html" %}
+      {% endset %}
+
+      {% set revealedHtmlOf = {
+        "Internal market": internalMarketHtml,
+        "Transhipment or onward travel": transhipmentHtml,
+        "Transit": transitHtml,
+        "Temporary admission horses": temporaryAdmissionHtml
+      } %}
+      {% set items = [] %}
+      {% for reason in reasonItems %}
+        {% set items = (items.push({
+          value: reason.value,
+          text: reason.text,
+          hint: reason.hint,
+          checked: reason.checked,
+          conditional: { html: revealedHtmlOf[reason.value] } if revealedHtmlOf[reason.value]
+        }), items) %}
+      {% endfor %}
+
+      <div class="app-reason-for-import-page">
+        <div class="app-reason-for-import-page__header">
+          <p class="app-reason-for-import-page__caption">{{ words.caption }}</p>
+          <h1 class="app-reason-for-import-page__heading">{{ content.heading }}</h1>
+        </div>
+
+        <form method="post" action="{{ page.path }}" novalidate class="app-reason-for-import-form" data-module="app-radio-reveal">
+          {{ govukRadios({
+            idPrefix: "import-reason",
+            name: "importReason",
+            fieldset: { legend: { text: words.legend, classes: "govuk-visually-hidden" } },
+            classes: "app-reason-for-import-radios",
+            formGroup: { classes: "app-reason-for-import-page__question" },
+            items: items
+          }) }}
+
+          {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/radio-reveal.js"></script>
+<script src="/public/javascripts/radios-without-aria-expanded.js"></script>
+{% endblock %}

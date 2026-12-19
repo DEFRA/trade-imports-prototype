@@ -4,20 +4,24 @@ One page for everyone who designs in this prototype. The full reference for the 
 
 ## Two kinds of designer
 
-| You are a            | You change                                                                                                  | You touch                                                                                     |
-| -------------------- | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Content designer     | The words and the flow: headings, hints, options, errors, buttons, page order, branching, which pages exist | The markdown pages in `content/<journey>/pages/` and `content/<journey>/journey.yaml`         |
-| Interaction designer | Pages the content files cannot say: custom pages and plain Kit pages                                        | Templates in `app/views/<journey>/` and hooks in `app/lib/<journey>/`, built with their agent |
+| You are a            | You change                                                                                                                                                    | You touch                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Content designer     | The words and the flow: headings, hints, options, errors, buttons, dates, reveals, task lists and add-another lists, page order, branching, which pages exist | The markdown pages in `content/<journey>/pages/` and `content/<journey>/journey.yaml`         |
+| Interaction designer | Pages the content files cannot say: custom pages and plain Kit pages                                                                                          | Templates in `app/views/<journey>/` and hooks in `app/lib/<journey>/`, built with their agent |
 
 ## A journey is a folder
 
 `content/<journey>/journey.yaml` holds the flow, and `content/<journey>/pages/<page>.md` holds each page's words. The example in `content/trade-imports-example/` is the smallest one to copy. Run `npm run dev` and open `http://localhost:3000/tools/journeys/<journey>` to see the flow diagram and the screen wall.
 
+## Dates, reveals, task lists and lists
+
+The content files also cover a date page, options that reveal fields, a task list and an add-another list. `content/page-type-examples/` shows each one, and [content/README.md](./content/README.md) has the settings for each.
+
 ## Handing a page over
 
-When a page is ready for developers, mark it from its card on the screen wall (Mark ready for dev), or add `handoff: <date>` to its entry in `journey.yaml`. The date is the day the design was handed over.
+When a page is ready for development, mark it from its card on the screen wall (Mark ready for development), or add `handoff: <date>` to its entry in `journey.yaml`. The date is the day the design was handed over.
 
-- The wall shows the page as **Ready for dev**. If its copy changes after the handoff, the tag turns yellow: **Changed since handoff**. Editing the copy and putting it back leaves it ready.
+- The wall shows the page as **Ready for development**. If its copy, its copy variants or its own rules in `journey.yaml` change after the handoff, the tag turns yellow: **Changed since handoff**. Editing the copy and putting it back leaves it ready.
 - Handing the same page over again on the same day adds a comment with the time to the line.
 - Once the handoff is committed and merged, a tag `handoff/<journey>/<date>` is created for it, and the frozen copy is served at `/handoffs/<journey>/<date>/<page>`. `/handoffs/<journey>/latest/<page>` is the most recent.
 
@@ -25,15 +29,49 @@ When a page is ready for developers, mark it from its card on the screen wall (M
 
 A journey has one live version: the one in `content/`. To keep an old design, do not copy the folder. The handoff tag and the frozen copy hold it. If you must work on a new version beside the old, give it its own id and set `homepage.family` and `homepage.version`.
 
+## Heroku's versions
+
+Heroku's prototype runs here as one journey, opened from its card on the homepage at `/heroku`. Each of its versions is at the path it has on Heroku, except that the index opens the root version at `/heroku-first-notification/start`, the converted start route. Heroku is frozen at the commit `heroku.json` records, and every converted journey comes from that commit. Make later changes in this design prototype, never in Heroku. A lifted page is Heroku's code and words until it is converted, so to change one, convert it. When a page is converted, the side-by-side wall at `/tools/conversion-check` shows each page whose words or picture differ from the lifted one, and you accept it or send it back. The latest version is the one `heroku.json` names. [docs/heroku-lift.md](./docs/heroku-lift.md) lists what differs from Heroku.
+
+These journeys are converted, each a content journey whose words are in its own folder under `content/`:
+
+- Sign-in to dashboard, at `/sign-in-to-dashboard`, with its words in `content/sign-in-to-dashboard/`.
+- Heroku's intro and checker pages, at `/heroku-intro`, with their words in `content/heroku-intro/`.
+- Heroku's index of versions, at `/heroku-pages`, with its words in `content/heroku-pages/`.
+- The root version's dashboard, notification overview and notification pages, at `/heroku-first-notification`, with their words in `content/heroku-first-notification/`. They are the origin of the import, what are you importing, reason for import, consignment details, animal identification, additional animal details, arrival details, transit countries, transporter, upload documents, roles and addresses, the address book (list, add, view, change and delete), the address pickers, the CPH number page, the permanent address page, the transporter add pages (type, private and commercial), contact address, review, declaration and the submitted page.
+
+Cross-journey dashboard, at `/cross-journey`, is still on the lifted layout, with its words in `content/cross-journey-dashboard/`. The rest of Heroku is lifted. The lifted copies of converted pages (such as `/entry`) are served only for the side-by-side wall.
+
 ## Trying things out
 
 - `?preview=1` shows any page with sample answers, without walking the journey. A preview never changes the answers of the person looking.
 - The footer's **Turn errors off** link lets a participant click through without filling anything in. It applies to every journey.
 - `?copy=<variant>` shows a variation of a page for the session.
 
-## Starting from a real journey
+## Watching every journey
 
-Run `npm run overlay:new -- <set>` (`high-risk-plants`, `live-animals` or `germinal-products`) to pin the journey as it is today. `npm run dev` then runs it behind the prototype with stub data, on the Node version it asks for. Open `/tools/real-journeys/<set>` for every page of the journey as a wall of screens and a flow diagram. Press **Add examples to your dashboard** to put example notifications on your own dashboard, and nobody else's.
+Run `npm run walkthrough` to walk every journey and the latest Heroku version page by page. It builds a demo page of pictures and videos, also served at `/walkthroughs`, locally and on the hosted prototype. Videos are made only when a push to `main` carries `[video]` in its message, or when the workflow is run by hand. Such a push publishes twice, and the published demo page with its videos and pictures is a public release asset. [docs/walkthroughs.md](./docs/walkthroughs.md) says what it walks.
+
+## Real services
+
+The prototype runs no real frontend. A real journey comes in as a snapshot: `tim prototype snapshot <journey> --at <commit>`, or the Take a snapshot page under tools, writes the real service at a commit as an ordinary content journey you change like any other. `snapshots/<journey>/snapshot.json` records where it came from, the real rules the engine cannot say ("real rule not modelled") and the pages the real frontend's own tests never reached ("not seen rendered"); both show on the page cards of the tools page, and so do the real page as the tests rendered it, and the error states the real frontend's tests showed, with a picture of each when the tests recorded one. "Not read from source" marks a field whose name, label or options the real template builds in code, and, when the tests never rendered it, its page is written as a custom page that shows what could be read. A snapshot journey's `journey.yaml` `preview.data` holds the last answer the frontend's own tests gave each question page, stored as the engine stores it. Where the tests showed that a page's answer decided the next page, the page gets one `next:` rule per answer, ahead of the flow order. A snapshot also brings the real frontend's stub data (its address book, countries, ports, transporters, document types and commodities) and its own styles at that commit, so the pickers and lists on its laid-out pages show that data and the pages look as the real ones do. The Heroku pages' data comes from the newest snapshots: the address book, transporters, origin countries and ports of entry from the newest animals snapshot, and commodity species or groups from the newest snapshot of each set. `tim prototype copy <journey> <name>` saves a copy of one under your own name, with its own address and the same source commit, and `tim prototype not-built-yet <journey>` lists, page by page, what your changes add or remove against the real frontend at that commit, with the requirement ids and titles each carries; both write into `snapshots/<journey>/`, never by hand, and `tim prototype real-changes <journey>` writes `snapshots/<journey>/real-changes/`, also never by hand. High-risk plants, live animals and germinal products are on the homepage as snapshots you change like any other journey. Contact addresses, branch addresses and the other rows that [the data table](docs/heroku-lift.md#data-from-the-real-services) marks as Heroku's stay Heroku's data. A converted Heroku journey's shared pieces are listed in [docs/heroku-lift.md](docs/heroku-lift.md#shared-pieces-for-converted-journeys). A page the tests rendered is laid out as the real page drew it: see [the content guide](content/README.md). The hub, the dashboard and check answers show the sample until the participant answers, then their own answers and statuses; a status word is changed in the page file. A page the tests rendered that the real flow does not list, such as the hub or an address picker, is written as a custom page after the flow pages, and shows on the flow diagram and screen wall through its links.
+
+### Moving your journey onto a newer snapshot
+
+`tim prototype real-changes <journey>`, or the Work out the real changes button on the real-changes page of the journey, shows what engineering changed on the real frontend since your journey was taken, page by page with pictures, and how many commits behind it is. The journey's tools page says how many commits behind the frontend's branch it is, or that this has not been worked out yet. It moves nothing, and a move removes the report. Commit the report it writes before you move the journey: a move refuses changes that are not committed, and removes the report.
+
+`tim prototype move <journey> --to <commit>` moves your journey onto a newer commit of the real frontend. Commit your changes to the journey first.
+
+- A page you did not change takes the new one, and a page only you changed stays as you left it.
+- Where you and engineering changed different words on one page, engineering's are taken and yours kept.
+- Both sides changed the same words: yours are kept, and the move lists each place with your version, engineering's and the exact `tim prototype take-theirs` command to run if you want engineering's instead (keep mine needs nothing run). Taking theirs changes only that place and commits nothing.
+- A page, field or option engineering removed that you changed is kept, and the move lists it as gone from the real journey.
+- A page you deleted that engineering changed stays deleted, and is listed with no take theirs.
+- A page you added is kept, and joins the new flow after the page it followed.
+- The move is one commit. Straight after the move, before you make another commit, `git revert -m 1 HEAD` undoes it.
+- The move works the Not built yet list out again, in the same commit. Items the real service now has move to Built, and the clashes are listed as Built differently.
+- The move keeps a report in `snapshots/<journey>/moves/`, in the same commit. The journey's page under tools links to its move page, which shows the latest move with the old page, the new page and your page side by side, and links to earlier moves. Your page there is as it is now, not as it was at the move.
+- Each copy of a journey is moved on its own, and has its own list and its own moves.
 
 ## Before you ask for a review
 

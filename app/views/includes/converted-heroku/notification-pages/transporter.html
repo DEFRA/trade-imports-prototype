@@ -1,0 +1,188 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-transporter-page">
+    {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+
+    {% if addedMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: words.addedBannerTitle,
+        text: addedMessage,
+        classes: "app-transporter-page__success-banner"
+      }) }}
+    {% endif %}
+
+    <div class="app-transporter-page__title">
+      <p class="app-transporter-page__caption">{{ words.caption }}</p>
+      <h1 class="app-transporter-page__heading">{{ content.heading }}</h1>
+      <p class="app-transporter-page__intro">{{ words.intro }}</p>
+    </div>
+
+    {% if showsGuidance %}
+    <div class="app-transporter-page__guidance">
+      <p class="app-transporter-page__guidance-text">{{ words.guidance.authorisation }}</p>
+      <ul class="govuk-list govuk-list--bullet app-transporter-page__guidance-list">
+        {% for condition in words.guidance.conditions %}
+          <li>{{ condition }}</li>
+        {% endfor %}
+      </ul>
+      <p class="app-transporter-page__guidance-link">
+        <a class="govuk-link" href="{{ words.guidance.linkAddress }}" rel="noreferrer noopener" target="_blank">{{ words.guidance.linkText }}</a>
+      </p>
+      <p class="app-transporter-page__guidance-text">{{ words.guidance.daera }}</p>
+      <p class="app-transporter-page__guidance-text">{{ words.guidance.eu }}</p>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ page.path }}" novalidate class="app-transporter-form">
+      {% if showsChosenTransporterSummary %}
+        <h2 class="app-transporter-page__results-heading">{{ words.selected.heading }}</h2>
+
+        <input type="hidden" name="transporterId" value="{{ selectedTransporterId }}">
+
+        <div class="govuk-inset-text app-transporter-page__selected">
+          <p class="app-transporter-page__selected-name">{{ chosenTransporter.name }}</p>
+          {% if chosenTransporter.address %}
+            <p class="app-transporter-page__selected-line">{{ chosenTransporter.address }}</p>
+          {% endif %}
+          {% if chosenTransporter.approvalNumber %}
+            <p class="app-transporter-page__selected-line">{{ words.selected.approvalNumber }} {{ chosenTransporter.approvalNumber }}</p>
+          {% endif %}
+          {% if chosenTransporter.type %}
+            <p class="app-transporter-page__selected-line">{{ chosenTransporter.type }}</p>
+          {% endif %}
+          <p class="app-transporter-page__selected-actions">
+            <a class="govuk-link" href="{{ changeTransporterHref }}">{{ words.selected.change }}<span class="govuk-visually-hidden"> {{ words.selected.noun }}</span></a>
+            <button type="submit" name="action" value="{{ removeAction }}" class="govuk-link app-transporter-page__selected-remove">{{ words.selected.remove }}<span class="govuk-visually-hidden"> {{ words.selected.noun }}</span></button>
+          </p>
+        </div>
+      {% else %}
+      <h2 class="app-transporter-page__results-heading">{{ words.selectHeading }}</h2>
+
+      <div class="app-transporter-page__search-row">
+      <div class="app-transporter-page__search" data-module="app-row-filter">
+        <label class="govuk-label app-transporter-page__search-label" for="transporter-search">{{ words.search.label }}</label>
+        <div id="transporter-search-hint" class="govuk-hint app-transporter-page__search-hint">{{ words.search.hint }}</div>
+        <div class="app-transporter-page__search-field">
+          <input
+            class="govuk-input app-transporter-page__search-input"
+            id="transporter-search"
+            data-row-filter-input
+            type="search"
+            autocomplete="off"
+            aria-describedby="transporter-search-hint"
+          >
+          <button class="app-transporter-page__search-button" data-row-filter-button type="button" aria-label="{{ words.search.label }}">
+            <span class="app-transporter-page__search-button-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+      {% if addButtonBesideSearch %}
+        {{ govukButton({
+          text: words.addTransporter,
+          href: addTransporterHref,
+          classes: "govuk-button--secondary app-transporter-page__add-button"
+        }) }}
+      {% endif %}
+      </div>
+
+      <div class="app-transporter-page__table-panel">
+        <fieldset class="govuk-fieldset app-transporter-page__fieldset">
+          <legend class="govuk-fieldset__legend govuk-visually-hidden">{{ words.selectHeading }}</legend>
+
+          <table class="govuk-table app-transporter-table">
+            <thead class="govuk-table__head">
+              <tr class="govuk-table__row">
+                <th scope="col" class="govuk-table__header app-transporter-table__header app-transporter-table__header--select">
+                  <span class="govuk-visually-hidden">{{ words.table.select }}</span>
+                </th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.name }}</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.address }}</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.approvalNumber }}</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.type }}</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.status }}</th>
+                <th scope="col" class="govuk-table__header app-transporter-table__header app-transporter-table__header--action">
+                  <span class="govuk-visually-hidden">{{ words.table.action }}</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="govuk-table__body" data-row-filter-results>
+              {% for transporter in transporters %}
+                <tr class="govuk-table__row app-transporter-table__row" data-row-filter-row data-search-text="{{ transporter.searchText }}">
+                  <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--select">
+                    <div class="govuk-radios app-transporter-table__radio">
+                      <div class="govuk-radios__item">
+                        <input
+                          class="govuk-radios__input"
+                          id="transporter-{{ transporter.id }}"
+                          name="transporterId"
+                          type="radio"
+                          value="{{ transporter.id }}"
+                          {% if selectedTransporterId == transporter.id %}checked{% endif %}
+                        >
+                        <label class="govuk-radios__label" for="transporter-{{ transporter.id }}">
+                          <span class="govuk-visually-hidden">{{ words.table.selectRow | replace("{name}", transporter.name) }}</span>
+                        </label>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.name }}</td>
+                  <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.address }}</td>
+                  <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.approvalNumber }}</td>
+                  <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.type }}</td>
+                  <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--status">
+                    <strong class="govuk-tag {{ transporter.statusTagClass }} app-transporter-table__tag">{{ transporter.status }}</strong>
+                  </td>
+                  <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--action">
+                    <a class="govuk-link" href="{{ transporter.viewHref }}">{{ words.table.viewDetails }}</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </fieldset>
+      </div>
+
+      {% if not addButtonBesideSearch %}
+        {{ govukButton({
+          text: words.addTransporter,
+          href: addTransporterHref,
+          classes: "govuk-button--secondary app-transporter-page__add-button"
+        }) }}
+      {% endif %}
+      {% endif %}
+
+      <div class="app-transporter-page__actions">
+        <div class="app-transporter-page__action-buttons">
+          {{ govukButton({
+            text: words.continue,
+            classes: "app-transporter-page__continue-button"
+          }) }}
+
+          {{ govukButton({
+            text: words.saveAndReturn,
+            name: "action",
+            value: "hub",
+            classes: "govuk-button--secondary app-transporter-page__hub-button"
+          }) }}
+        </div>
+
+        <p class="app-transporter-page__cancel">
+          <a class="govuk-link" href="{{ overviewAddress }}">{{ words.cancelAndReturn }}</a>
+        </p>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/row-filter.js"></script>
+{% endblock %}

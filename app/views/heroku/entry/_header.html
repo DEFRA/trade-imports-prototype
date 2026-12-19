@@ -1,0 +1,20 @@
+{# Header for the pages before a notification type is chosen: no Dashboard,
+   Templates or Address book until the user is inside a type #}
+{% from "govuk/components/header/macro.njk" import govukHeader %}
+{% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
+
+{{ govukHeader({
+  homepageUrl: "/index",
+  containerClasses: "govuk-width-container"
+}) }}
+
+{% if entryShowManageAccount %}
+  {# Manage account sits next to Sign out at the right-hand end, as on the
+     pages inside an import type (layouts/main.html) #}
+  {{ govukServiceNavigation({
+    serviceName: "Import notification service",
+    slots: {
+      navigationEnd: '<li class="govuk-service-navigation__item app-service-navigation__item--end"><a class="govuk-service-navigation__link" href="#">Manage account</a></li><li class="govuk-service-navigation__item app-service-navigation__item--last"><a class="govuk-service-navigation__link" href="/entry/start">Sign out</a></li>'
+    }
+  }) }}
+{% endif %}

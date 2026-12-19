@@ -1,0 +1,18 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block pageBody %}
+{% call govukNotificationBanner({ titleText: content.text.bannerTitle }) %}
+<p class="govuk-notification-banner__heading">
+  {{ content.text.bannerMessage }}
+  <a class="govuk-notification-banner__link" href="{{ journey.basePath }}/{{ content.text.bannerLinkPage }}">{{ content.text.bannerLinkText }}</a>.
+</p>
+{% endcall %}
+
+{% if content.text.caption %}<span class="govuk-caption-l">{{ content.text.caption }}</span>{% endif %}
+<h1 class="govuk-heading-l">{{ content.heading }}</h1>
+{{ content.html | safe }}
+{% include "journey-engine/_actions.html" %}
+{{ content.htmlAfter | safe }}
+{% endblock %}

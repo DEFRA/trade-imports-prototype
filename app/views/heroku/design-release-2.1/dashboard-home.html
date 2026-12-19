@@ -1,0 +1,58 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{% set pageName = "Dashboard" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+{% endblock %}
+
+{% block content %}
+{# Built from standard GOV.UK Design System styles only: typography, button
+   group, links and section breaks. No custom classes. #}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+
+    <span class="govuk-caption-xl">Dashboard</span>
+    <h1 class="govuk-heading-xl">Import notification service</h1>
+
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+    <h2 class="govuk-heading-m" id="live-animals-dashboard-heading">Live animals</h2>
+    <p class="govuk-body">
+      Includes livestock, horses, poultry and other birds, pets, bees, reptiles, shellfish and hatching eggs.
+    </p>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ liveAnimals.dashboardHref }}">View dashboard<span class="govuk-visually-hidden"> for live animals</span></a>
+    </p>
+
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+    <h2 class="govuk-heading-m" id="germinal-dashboard-heading">Germinal products</h2>
+    <p class="govuk-body">
+      Animal semen, ova and embryos.
+    </p>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ germinal.dashboardHref }}">View dashboard<span class="govuk-visually-hidden"> for germinal products</span></a>
+    </p>
+
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+
+    <h2 class="govuk-heading-m" id="plants-dashboard-heading">High-risk plants</h2>
+    <p class="govuk-body">
+      Plant products that can carry plant diseases: seed and ware potatoes, wood and bark, and plants for planting.
+    </p>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ plants.dashboardHref }}">View dashboard<span class="govuk-visually-hidden"> for high-risk plants</span></a>
+    </p>
+
+  </div>
+</div>
+{% endblock %}

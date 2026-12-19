@@ -1,0 +1,69 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-overall-dashboard">
+  <section class="app-sign-in-dashboard-dashboard-intro app-overall-dashboard__intro" aria-labelledby="overall-dashboard-heading">
+    <div class="app-sign-in-dashboard-dashboard-intro__header">
+      <p class="govuk-caption-xl app-sign-in-dashboard-dashboard-intro__caption govuk-!-margin-bottom-0">{{ words.caption }}</p>
+      <h1 class="govuk-heading-xl app-sign-in-dashboard-dashboard-intro__heading govuk-!-margin-bottom-0" id="overall-dashboard-heading">{{ content.heading }}</h1>
+    </div>
+
+    <p class="govuk-body app-overall-dashboard__messages govuk-!-margin-bottom-0">
+      <a class="govuk-link" href="{{ messagesHref }}">{{ words.messages }}</a>
+      <span class="app-overall-dashboard__message-count" aria-hidden="true">{{ words.messageCount }}</span>
+      <span class="govuk-visually-hidden">{{ words.messageCount }} {{ words.unreadMessages }}</span>
+    </p>
+
+    <div class="app-sign-in-dashboard-dashboard-intro__actions">
+      {{ govukButton({
+        text: words.createNew,
+        href: createNotificationHref
+      }) }}
+      {{ govukButton({
+        text: words.useTemplate,
+        href: templatesHref,
+        classes: "govuk-button--secondary"
+      }) }}
+    </div>
+  </section>
+
+  {% for section in sections %}
+    <section class="app-overall-dashboard-section{% if section.muted %} app-overall-dashboard-section--muted{% endif %}{% if section.inspectionRequired %} app-overall-dashboard-section--plants{% endif %}" aria-labelledby="{{ section.id }}-dashboard-heading">
+      <div class="app-overall-dashboard-section__header">
+        <h2 class="govuk-heading-l app-overall-dashboard-section__heading govuk-!-margin-bottom-0" id="{{ section.id }}-dashboard-heading">{{ section.heading }}</h2>
+        <p class="govuk-body govuk-!-margin-bottom-0 app-overall-dashboard-section__dashboard-link">
+          <a class="govuk-link" href="{{ section.dashboardHref }}">{{ words.viewDashboard }}</a>
+        </p>
+      </div>
+
+      <div class="app-overall-dashboard-section__cards">
+        <article class="app-sign-in-dashboard-dashboard-glance-card app-sign-in-dashboard-dashboard-glance-card--action">
+          <h3 class="govuk-heading-m app-sign-in-dashboard-dashboard-glance-card__title govuk-!-margin-bottom-0">{{ words.cards.actionNeeded.title }}</h3>
+          <p class="govuk-body app-sign-in-dashboard-dashboard-glance-card__description govuk-!-margin-bottom-0">{{ words.cards.actionNeeded.description }}</p>
+          <p class="app-sign-in-dashboard-dashboard-glance-card__count govuk-!-font-weight-bold">{{ section.actionNeeded }}</p>
+          <a class="govuk-link app-sign-in-dashboard-dashboard-glance-card__link" href="{{ section.tasksHref }}">{{ words.cards.actionNeeded.link }}</a>
+        </article>
+
+        <article class="app-sign-in-dashboard-dashboard-glance-card">
+          <h3 class="govuk-heading-m app-sign-in-dashboard-dashboard-glance-card__title govuk-!-margin-bottom-0">{{ words.cards.statusUpdates.title }}</h3>
+          <p class="govuk-body app-sign-in-dashboard-dashboard-glance-card__description govuk-!-margin-bottom-0">{{ words.cards.statusUpdates.description }}</p>
+          <p class="app-sign-in-dashboard-dashboard-glance-card__count app-sign-in-dashboard-dashboard-glance-card__count--blue govuk-!-font-weight-bold">{{ section.statusChange }}</p>
+          <a class="govuk-link app-sign-in-dashboard-dashboard-glance-card__link" href="{{ section.updatesHref }}">{{ words.cards.statusUpdates.link }}</a>
+        </article>
+
+        {% if section.inspectionRequired %}
+          <article class="app-sign-in-dashboard-dashboard-glance-card">
+            <h3 class="govuk-heading-m app-sign-in-dashboard-dashboard-glance-card__title govuk-!-margin-bottom-0">{{ words.cards.inspectionRequired.title }}</h3>
+            <p class="govuk-body app-sign-in-dashboard-dashboard-glance-card__description govuk-!-margin-bottom-0">{{ words.cards.inspectionRequired.description }}</p>
+            <p class="app-sign-in-dashboard-dashboard-glance-card__count app-sign-in-dashboard-dashboard-glance-card__count--blue govuk-!-font-weight-bold">{{ section.inspectionRequired }}</p>
+            <a class="govuk-link app-sign-in-dashboard-dashboard-glance-card__link" href="{{ section.inspectionHref }}">{{ words.cards.inspectionRequired.link }}</a>
+          </article>
+        {% endif %}
+      </div>
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}

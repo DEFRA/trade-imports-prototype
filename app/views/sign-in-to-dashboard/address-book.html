@@ -1,0 +1,152 @@
+{% extends "journey-engine/_page.html" %}
+{% from "sign-in-to-dashboard/_change-import-type-button.html" import changeImportTypeButton %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-address-book-page app-address-book-page--tabs">
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: content.text.dashboard.successTitle,
+        text: successMessage,
+        classes: "app-address-book-page__success-banner"
+      }) }}
+    {% endif %}
+
+    <div class="app-address-book-page__header">
+      {% if importTypeName %}<span class="govuk-caption-l">{{ importTypeName }}</span>{% endif %}
+      <div class="app-heading-row">
+        <h1 class="app-address-book-page__heading">{{ content.heading }}</h1>
+        {{ changeImportTypeButton(journey.basePath + "/choose", content.text.dashboard.changeImportType) }}
+      </div>
+      <p class="app-address-book-page__intro govuk-body-l">{{ words.intro }}</p>
+    </div>
+
+    {{ govukButton({
+      text: words.addAddress,
+      href: addAddressHref,
+      classes: "app-address-book-page__add-button"
+    }) }}
+
+    <form method="get" action="{{ page.path }}" class="app-address-book-page__filter" id="address-book-filter">
+      <input type="hidden" name="category" value="{{ categoryId }}">
+      <div class="app-address-book-page__search app-address-book-page__search--standalone">
+        <label class="govuk-label app-address-book-page__search-label" for="address-book-search">{{ words.searchLabel }}</label>
+        <div id="address-book-search-hint" class="govuk-hint app-address-book-page__search-hint">{{ words.searchHint }}</div>
+        <div class="app-address-book-page__search-field">
+          <input
+            class="govuk-input app-address-book-page__search-input"
+            id="address-book-search"
+            name="search"
+            type="search"
+            autocomplete="off"
+            aria-describedby="address-book-search-hint"
+            value="{{ searchText }}"
+          >
+          <button class="app-address-book-page__search-button" type="submit" aria-label="{{ words.searchButton }}">
+            <span class="app-address-book-page__search-button-icon" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="app-address-book-page__results" data-address-category="{{ categoryId }}">
+      <div class="govuk-tabs app-address-book-page__tabs">
+        <ul class="govuk-tabs__list" role="tablist">
+          {% for tab in categoryTabs %}
+            <li class="govuk-tabs__list-item{% if tab.selected %} govuk-tabs__list-item--selected{% endif %}" role="presentation">
+              <a
+                class="govuk-tabs__tab"
+                href="{{ tab.href }}"
+                role="tab"
+                aria-selected="{{ 'true' if tab.selected else 'false' }}"
+                data-address-book-tab="{{ tab.id }}"
+              >{{ tab.label }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="govuk-tabs__panel app-address-book-page__tabs-panel">
+          <h2 class="app-address-book-page__category-heading">{{ categoryHeading }}</h2>
+
+          <div class="app-address-book-page__panel-filter app-address-book-combined__panel-filter">
+            {{ govukSelect({
+              id: "address-book-type",
+              name: "type",
+              label: { text: words.typeLabel, classes: "app-address-book-page__type-label" },
+              classes: "app-address-book-page__type-select",
+              formGroup: { classes: "app-address-book-page__type-form-group" },
+              attributes: { form: "address-book-filter" },
+              items: typeItems
+            }) }}
+            {{ govukButton({
+              text: words.applyFilter,
+              classes: "govuk-button--secondary govuk-!-margin-bottom-0",
+              preventDoubleClick: true,
+              attributes: { form: "address-book-filter" }
+            }) }}
+          </div>
+
+          <p class="app-address-book-page__results-count">{{ resultsText }}</p>
+
+          <div class="app-address-book-page__table-panel">
+            <table class="govuk-table app-address-book-table{% if isTransporterCategory %} app-address-book-table--transporter{% endif %}">
+              <thead class="govuk-table__head">
+                <tr class="govuk-table__row">
+                  <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.name }}</th>
+                  {% if isTransporterCategory %}
+                    <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.address }}</th>
+                    <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.approvalNumber }}</th>
+                    <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.type }}</th>
+                  {% else %}
+                    <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.type }}</th>
+                    <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.address }}</th>
+                    <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.country }}</th>
+                  {% endif %}
+                  <th scope="col" class="govuk-table__header app-address-book-table__header app-address-book-table__header--action">
+                    <span class="govuk-visually-hidden">{{ words.table.action }}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="govuk-table__body">
+                {% for entry in rows %}
+                  <tr class="govuk-table__row app-address-book-table__row" data-address-row data-search-text="{{ entry.searchText }}">
+                    <td class="govuk-table__cell app-address-book-table__cell">{{ entry.name }}</td>
+                    {% if isTransporterCategory %}
+                      <td class="govuk-table__cell app-address-book-table__cell">{{ entry.address }}</td>
+                      <td class="govuk-table__cell app-address-book-table__cell">{{ entry.approvalNumber }}</td>
+                      <td class="govuk-table__cell app-address-book-table__cell">{{ entry.typeLabel }}</td>
+                    {% else %}
+                      <td class="govuk-table__cell app-address-book-table__cell">{{ entry.typeLabel }}</td>
+                      <td class="govuk-table__cell app-address-book-table__cell">{{ entry.address }}</td>
+                      <td class="govuk-table__cell app-address-book-table__cell">{{ entry.country }}</td>
+                    {% endif %}
+                    <td class="govuk-table__cell app-address-book-table__cell app-address-book-table__cell--action">
+                      <a class="govuk-link" href="{{ entry.viewHref }}">{{ words.table.view }}</a>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          {% if pagination.items %}
+            {{ govukPagination({
+              previous: pagination.previous,
+              next: pagination.next,
+              items: pagination.items,
+              classes: "app-address-book-page__pagination"
+            }) }}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+id: cross-journey-dashboard
+name: Cross-journey dashboard
+serviceName: Import notification service
+basePath: /cross-journey
+start: home
+
+homepage:
+  family: other
+  status: experimental
+  title: Cross-journey dashboard
+  description: >-
+    Design release 2 with one dashboard across all import types: summary cards
+    for each type, a Messages link and a Summary section on each type's
+    dashboard.
+  entryPath: ''
+  changesTitle: Design changes
+  changes:
+    - The home page Design release 2 had until 23 November 2026
+    - One dashboard across live animals, germinal products and plants, with "Action needed", "Status updates" and "Inspection required" cards
+    - A Messages link, and a Summary section on each type's dashboard
+    - Everything else as in Design release 2, with its own saved data
+
+pages:
+  - id: home
+    template: cross-journey-dashboard/dashboard-home
+    handler: custom
+    links:
+      - { goto: live-animals, text: Live animals dashboard }
+      - { goto: germinal-products, text: Germinal products dashboard }
+      - { goto: actions, text: Action needed }
+      - { goto: changes, text: Status updates }
+      - { goto: inspection, text: Inspection required }
+      - { goto: templates, text: Use template }
+
+  - id: live-animals
+    template: cross-journey-dashboard/dashboard
+    handler: custom
+    links: &type-dashboard-links
+      - { goto: home, text: Back }
+      - { goto: templates, text: Use template }
+      - { goto: actions, text: Action needed }
+      - { goto: changes, text: Status updates }
+
+  - id: germinal-products
+    template: cross-journey-dashboard/dashboard
+    handler: custom
+    links: *type-dashboard-links
+
+  - id: actions
+    template: cross-journey-dashboard/dashboard-actions
+    handler: custom
+    links:
+      - { goto: home, text: Back }
+
+  - id: changes
+    template: cross-journey-dashboard/dashboard-changes
+    handler: custom
+    links:
+      - { goto: home, text: Back }
+
+  - id: inspection
+    template: cross-journey-dashboard/dashboard-inspection
+    handler: custom
+    links:
+      - { goto: home, text: Back }
+
+  - id: templates
+    template: cross-journey-dashboard/dashboard-templates
+    handler: custom
+    links:
+      - { goto: home, text: Back }
+
+  - id: create-template
+    template: cross-journey-dashboard/create-template
+    handler: custom
+    links:
+      - { goto: templates, text: Cancel and return to manage templates }
+
+  - id: view-template
+    template: cross-journey-dashboard/view-template
+    handler: custom
+    links:
+      - { goto: templates, text: Back }
+      - { goto: delete-template, text: Delete }
+
+  - id: delete-template
+    template: cross-journey-dashboard/delete-template
+    handler: custom
+    links:
+      - { goto: view-template, text: Back }
+
+  - id: discard-template
+    template: cross-journey-dashboard/delete-template
+    handler: custom

@@ -1,0 +1,93 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% set pageName = "Select the transporter's Northern Ireland address" if lookupStep == "results" else "Add a new commercial transporter from Northern Ireland" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <div class="app-transporter-add-shell">
+      <div class="app-transporter-add-page">
+        {% include "heroku/partials/notification-status.html" %}
+
+        <div class="app-transporter-add-page__header">
+          <p class="app-transporter-add-page__caption">Commercial transporters</p>
+          <h1 class="app-transporter-add-page__heading">{{ pageName }}</h1>
+        </div>
+
+        {% if data.errorList %}
+          {{ govukErrorSummary({
+            titleText: "There is a problem",
+            errorList: data.errorList
+          }) }}
+        {% endif %}
+
+        {% if showDuplicateWarning and (lookupStep == "transporter" or not showAddressLookup) %}
+          {{ govukWarningText({
+            text: "Check the transporter list before adding new transporters to avoid duplicates.",
+            classes: "app-transporter-add-page__warning"
+          }) }}
+        {% endif %}
+
+        {# The full authorisation help now sits on the Commercial transporters list.
+           This step only needs the Northern Ireland part. #}
+        {% if lookupStep == "transporter" %}
+          <p class="govuk-body">
+            Only add transporters approved by DAERA in Northern Ireland. APHA-approved transporters are already in the <a class="govuk-link" href="/design-release-2.1/transporter?type=commercial">commercial transporters list</a>.
+          </p>
+          <p class="govuk-body">
+            Your transporter must hold a valid transporter authorisation, issued by APHA or DAERA, if they are:
+          </p>
+          <ul class="govuk-list govuk-list--bullet">
+            <li>transporting any live vertebrate animals in, to, from or through Great Britain (GB)</li>
+            <li>travelling on journeys of over 65 km</li>
+            <li>transporting as part of an economic (commercial) activity</li>
+          </ul>
+          <p class="govuk-body">
+            <a class="govuk-link" href="https://www.gov.uk/guidance/animal-welfare-in-transport?_gl=1*7jtiw*_ga*OTk4MzczMjM2LjE3ODI3Mzg0NDQ.*_ga_YM5VR1KENG*czE3ODM2ODgyNTkkbzI4JGcxJHQxNzgzNjkyMjE3JGoyMyRsMCRoMA..#transporting-animals-in-connection-with-an-economic-activity" rel="noreferrer noopener" target="_blank">Find out how to transport animals in connection with an economic activity (opens in a new tab)</a>
+          </p>
+        {% endif %}
+
+        <form method="post" action="/design-release-2.1/transporter/add/commercial" novalidate class="app-transporter-add-commercial-form">
+          {% include "heroku/partials/transporter-add-commercial-fields.html" %}
+
+          <div class="app-transporter-add-commercial-form__actions">
+            {% if lookupStep == "details" %}
+              {{ govukButton({
+                text: "Save and continue",
+                classes: "app-transporter-add-commercial-form__continue-button"
+              }) }}
+            {% endif %}
+
+            {{ govukButton({
+              text: cancelButtonText if cancelButtonText else "Cancel and return to dashboard",
+              name: "action",
+              value: "cancel",
+              classes: "govuk-button--secondary app-transporter-add-commercial-form__cancel-button"
+            }) }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

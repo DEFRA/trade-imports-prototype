@@ -1,0 +1,51 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "heroku-intro/_step-by-step-macros.njk" import chevron, stepList %}
+
+{% block pageBody %}
+{% set text = content.text %}
+<h1 class="govuk-heading-l">{{ content.heading }}</h1>
+{{ content.html | safe }}
+
+<nav class="step-nav" aria-label="{{ content.heading }}" data-show-all-text="{{ text.showAllSteps }}" data-hide-all-text="{{ text.hideAllSteps }}">
+  <div class="step-nav__controls">
+    <button type="button" class="step-nav__show-all" aria-expanded="false">{{ chevron() }}<span class="step-nav__show-all-text">{{ text.showAllSteps }}</span></button>
+  </div>
+
+  <ol class="step-nav__steps">
+    {% for step in text.steps %}
+    <li class="step-nav__step">
+      <h2 class="step-nav__header">
+        <button type="button" class="step-nav__toggle-button" aria-expanded="false" aria-controls="step-panel-{{ loop.index }}">
+          {% if step.number %}
+          <span class="step-nav__circle step-nav__circle--number"><span class="govuk-visually-hidden">{{ text.stepLabel }}</span>{{ step.number }}</span>
+          {% else %}
+          <span class="step-nav__circle step-nav__circle--logic">{{ step.joiner }}</span>
+          {% endif %}
+          <span class="step-nav__content">
+          <span class="step-nav__title">{{ step.title }}</span>
+          <span class="step-nav__toggle">{{ chevron(16.2) }}<span class="step-nav__toggle-text" aria-hidden="true"></span></span>
+          </span>
+        </button>
+      </h2>
+      <div class="step-nav__panel" id="step-panel-{{ loop.index }}" hidden>
+        {% for block in step.blocks %}
+        {% if block.paragraph %}
+        <p class="step-nav__paragraph">{{ block.paragraph }}</p>
+        {% elif block.choices %}
+        {{ stepList(block.choices, "step-nav__list step-nav__list--choice", journey.basePath) }}
+        {% else %}
+        {{ stepList(block.list, "step-nav__list", journey.basePath) }}
+        {% endif %}
+        {% endfor %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/step-by-step-navigation.js"></script>
+{% endblock %}

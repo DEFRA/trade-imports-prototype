@@ -1,0 +1,58 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% set pageName = "Delete this transporter?" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% include "heroku/partials/notification-status.html" %}
+
+    <span class="govuk-caption-l">{{ "Private transporters" if isPrivate else "Commercial transporters" }}</span>
+    <h1 class="govuk-heading-l">{{ pageName }}</h1>
+
+    {% set summaryRows = [
+      { key: { text: "Name" }, value: { text: transporter.name } },
+      { key: { text: "Address" }, value: { text: transporter.address } }
+    ] %}
+    {% if not isPrivate %}
+      {% set summaryRows = summaryRows.concat([
+        { key: { text: "Approval number" }, value: { text: transporter.approvalNumber } },
+        { key: { text: "Approved by" }, value: { text: "DAERA" } }
+      ]) %}
+    {% endif %}
+
+    {{ govukSummaryList({ rows: summaryRows }) }}
+
+    <p class="govuk-body">This will not remove the transporter from existing notifications.</p>
+
+    <form method="post" action="{{ formAction }}" novalidate>
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: "Delete transporter",
+          classes: "govuk-button--warning"
+        }) }}
+        <a class="govuk-link" href="{{ backLink }}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

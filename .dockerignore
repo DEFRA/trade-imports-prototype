@@ -10,3 +10,5 @@ npm-debug.log
 playwright-report
 test-results
 .real-frontends
+app/lib/heroku/lifted/data/generated/postcode-addresses
+.walkthroughs

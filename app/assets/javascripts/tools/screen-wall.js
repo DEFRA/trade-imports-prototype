@@ -1,6 +1,4 @@
 // From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
-// Zoom, export and copy-link controls for the journey screen wall
-// (/tools/journeys/<journey>)
 ;(function () {
   const slider = document.getElementById('wall-scale')
   const label = document.getElementById('wall-scale-value')
@@ -42,8 +40,6 @@
     }
   })
 
-  // The export drives a headless browser server-side, so hold the button
-  // while the zip is being built to stop a double click launching two
   const exportButton = document.getElementById('wall-export')
   if (exportButton) {
     const idleText = exportButton.textContent
@@ -65,9 +61,6 @@
     })
   }
 
-  // Copy the published URL of a screen to the clipboard, with a moment of
-  // feedback on the button. Falls back to execCommand for plain-http hosts,
-  // where navigator.clipboard is unavailable.
   function writeClipboard(text) {
     if (navigator.clipboard && window.isSecureContext) {
       return navigator.clipboard.writeText(text)
@@ -102,9 +95,6 @@
     'wall-card__copy--failed'
   ]
 
-  // A moment of feedback on a card button: the state colours it and the
-  // text appears in the tooltip beside it, then both clear. Pass no
-  // duration to hold the state until the next call (for "Exporting…")
   function feedback(button, state, text, idleTitle, duration) {
     window.clearTimeout(button.feedbackTimer)
     button.classList.remove.apply(button.classList, STATES)
@@ -135,9 +125,6 @@
     )
   }
 
-  // Export one screen as a JPG. The server drives a headless browser, so
-  // this takes a few seconds: fetch the file so the button can say so,
-  // then hand it to the browser as a download
   function exportScreen(button) {
     if (button.classList.contains('wall-card__copy--busy')) {
       return
@@ -173,7 +160,6 @@
       })
   }
 
-  // The card's "Stamp with today's date" box adds ?stamp=1 to the export
   function withStamp(button) {
     const box = button
       .closest('.wall-card__actions')
@@ -186,9 +172,6 @@
     return url.toString()
   }
 
-  // The route names the file in Content-Disposition, but a download from
-  // a blob URL needs a name of its own: use the journey, page, copy variant
-  // (page~b, as the file is named) and preview variant
   function fileName(href) {
     const url = new URL(href, window.location.href)
     const parts = url.pathname.split('/')
@@ -231,9 +214,6 @@
     return html.slice(0, end + 1) + base + html.slice(end + 1)
   }
 
-  // Cursor's browser blocks nested localhost documents (chrome-error).
-  // Fetch the preview as HTML and paint it with srcdoc. One card at a
-  // time, and only those in view, so the kit does not OOM.
   const fillQueue = []
   let filling = false
 
@@ -327,9 +307,6 @@
     })
   }
 
-  // A card's menu offers what to show in its preview: the live page, its
-  // error state or the copy as handed over. The preview swaps in place and
-  // Open, Copy link and Export follow the chosen view
   function showView(input) {
     const card = input.closest('.wall-card')
     if (!card) {
@@ -365,8 +342,6 @@
     card.setAttribute('data-view', input.value)
   }
 
-  // Picking an error in the select under "Error state" moves that radio's
-  // links to the chosen error and shows it
   function pickError(select) {
     const option = select.options[select.selectedIndex]
     const radio = select
@@ -397,7 +372,6 @@
     }
   })
 
-  // One menu open at a time, and a click anywhere else closes it
   document.addEventListener('click', function (event) {
     const inside = event.target.closest('.wall-card__menu')
     document
@@ -409,8 +383,6 @@
       })
   })
 
-  // The "Ready for dev" table: tick frozen pages and copy their links in
-  // one go, one per line in table order, to paste onto a story
   const copyFrozen = document.getElementById('handoffs-copy')
   const copyStatus = document.getElementById('handoffs-copy-status')
   const pickAll = document.getElementById('handoff-pick-all')
@@ -475,9 +447,6 @@
     refresh()
   }
 
-  // Marking a page ready for dev (local only) writes its journey.yaml and
-  // reloads the wall, which has to come back where it was: scrolled to the
-  // same place, each wall at the same sideways scroll, the card's menu open
   const RESTORE_KEY = 'journey-tools-wall-restore'
 
   function remember(card) {
@@ -556,7 +525,7 @@
       })
       .catch(function (error) {
         status.textContent = 'Could not save: ' + error.message
-        window.console.error('Marking ready for dev failed', error)
+        window.console.error('Marking ready for development failed', error)
         button.textContent = idleText
         section
           .querySelectorAll('[data-mark-action]')

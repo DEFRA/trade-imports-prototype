@@ -1,0 +1,138 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value1 }}</span>
+  <h1 class="govuk-heading-l">{{ data.snapshotView.value2 }}</h1>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="7">
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="nameOrOrganisationName">
+    {{ data.snapshotView.value3 }}
+  </label>
+  <input class="govuk-input" id="nameOrOrganisationName" name="nameOrOrganisationName" type="text" value="Zeta Haulage 2" autocomplete="name">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine1">
+    {{ data.snapshotView.value4 }}
+  </label>
+  <input class="govuk-input" id="addressLine1" name="addressLine1" type="text" value="10 Rue de la Ferme" autocomplete="address-line1">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine2">
+    {{ data.snapshotView.value5 }}
+  </label>
+  <input class="govuk-input" id="addressLine2" name="addressLine2" type="text" value="Bâtiment 2" autocomplete="address-line2">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="townOrCity">
+    {{ data.snapshotView.value6 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="townOrCity" name="townOrCity" type="text" value="Calais" autocomplete="address-level2">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="county">
+    {{ data.snapshotView.value7 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="county" name="county" type="text" value="Pas-de-Calais">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="postcode">
+    {{ data.snapshotView.value8 }}
+  </label>
+  <input class="govuk-input govuk-input--width-10" id="postcode" name="postcode" type="text" value="62100" autocomplete="postal-code">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="country">
+    {{ data.snapshotView.value9 }}
+  </label>
+  <select class="govuk-select" id="country" name="country">
+    <option value="Austria">{{ data.snapshotView.value10 }}</option>
+    <option value="Belgium">{{ data.snapshotView.value11 }}</option>
+    <option value="Bulgaria">{{ data.snapshotView.value12 }}</option>
+    <option value="Croatia">{{ data.snapshotView.value13 }}</option>
+    <option value="Cyprus">{{ data.snapshotView.value14 }}</option>
+    <option value="Czechia">{{ data.snapshotView.value15 }}</option>
+    <option value="Denmark">{{ data.snapshotView.value16 }}</option>
+    <option value="Estonia">{{ data.snapshotView.value17 }}</option>
+    <option value="Finland">{{ data.snapshotView.value18 }}</option>
+    <option value="France" selected="">{{ data.snapshotView.answers.countryOfOrigin }}</option>
+    <option value="Germany">{{ data.snapshotView.value19 }}</option>
+    <option value="Greece">{{ data.snapshotView.value20 }}</option>
+    <option value="Hungary">{{ data.snapshotView.value21 }}</option>
+    <option value="Iceland">{{ data.snapshotView.value22 }}</option>
+    <option value="Ireland">{{ data.snapshotView.value23 }}</option>
+    <option value="Italy">{{ data.snapshotView.value24 }}</option>
+    <option value="Latvia">{{ data.snapshotView.value25 }}</option>
+    <option value="Liechtenstein">{{ data.snapshotView.value26 }}</option>
+    <option value="Lithuania">{{ data.snapshotView.value27 }}</option>
+    <option value="Luxembourg">{{ data.snapshotView.value28 }}</option>
+    <option value="Malta">{{ data.snapshotView.value29 }}</option>
+    <option value="Netherlands (the)">{{ data.snapshotView.value30 }}</option>
+    <option value="Norway">{{ data.snapshotView.value31 }}</option>
+    <option value="Poland">{{ data.snapshotView.value32 }}</option>
+    <option value="Portugal">{{ data.snapshotView.value33 }}</option>
+    <option value="Romania">{{ data.snapshotView.value34 }}</option>
+    <option value="Slovakia">{{ data.snapshotView.value35 }}</option>
+    <option value="Slovenia">{{ data.snapshotView.value36 }}</option>
+    <option value="Spain">{{ data.snapshotView.value37 }}</option>
+    <option value="Sweden">{{ data.snapshotView.value38 }}</option>
+    <option value="Switzerland">{{ data.snapshotView.value39 }}</option>
+    <option value="United Kingdom">{{ data.snapshotView.value40 }}</option>
+  </select>
+</div>
+
+
+    <h2 class="govuk-heading-m">{{ data.snapshotView.value41 }}</h2>
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="email">
+    {{ data.snapshotView.value42 }}
+  </label>
+  <input class="govuk-input" id="email" name="email" type="email" value="jean.dupont@example.fr" autocomplete="email">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="phone">
+    {{ data.snapshotView.value43 }}
+  </label>
+  <div id="phone-hint" class="govuk-hint">
+    {{ data.snapshotView.value44 }}
+  </div>
+  <input class="govuk-input govuk-input--width-20" id="phone" name="phone" type="tel" value="+33 3 21 00 00 00" aria-describedby="phone-hint" autocomplete="tel">
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value45 }}
+</button>
+      <button type="submit" value="cancel" name="action" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value46 }}
+</button>
+  </div>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

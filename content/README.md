@@ -6,6 +6,7 @@ This folder holds the words and the logic for the prototype's journeys. The prot
 content/
   shared/
     one-login/          the mock GOV.UK One Login (sign in, create an account)
+    defra-id/           the mock Defra ID registration (register a Defra account)
     government-gateway/ the mock Government Gateway (sign in, create sign in details)
     pages/              screens shared by more than one journey (create it when you need it)
   apply-juggling-licence/
@@ -19,11 +20,14 @@ content/
 
 See the flow and every screen side by side at `/tools/journeys/apply-juggling-licence` while `npm run dev` is running. Save a page file or `journey.yaml` and the open browser tab reloads itself with the change; no refresh and no restart needed. The flow diagram keeps the default path (following each page's default `goto` from `start`) on a single row, with branches and exits hanging below it; nothing needs marking as "main" by hand.
 
-The three example journeys show everything below in use:
+The example journeys show everything below in use:
 
-- `apply-juggling-licence`: every question type, a branch out, check your answers, a confirmation and its email, a copy variant, scenarios and handoff dates
+- `apply-juggling-licence`: radios, input, number, email, form, file upload and check answers pages, a branch out, a confirmation and its email, a copy variant, scenarios and handoff dates
 - `renew-juggling-licence`: signing in with the mock One Login or Government Gateway, and an exit to another journey
 - `review-juggling-applications`: an internal service on the `staff` layout
+- `page-type-examples`: a date page (with the GOV.UK date input and with the MoJ date picker), a radios page and a checkboxes page that reveal fields, a task list and an add-another list with its item page
+- `trade-imports-example`: the smallest journey, with a hub that has its own template and a plain Kit page
+- `cross-journey-dashboard` and `sign-in-to-dashboard`: converted Heroku pages
 
 ## Editing a page
 
@@ -171,6 +175,9 @@ A link to `./$feedback` goes to the page's `feedbackUrl` (or the journey's), the
 | `password`      | `hint`, `errors`, `button`; has a Show/Hide toggle, never stored                                                 |
 | `form`          | `hint`, `fields`, `button`, `actions` (see "Several fields")                                                     |
 | `select`        | `label`, `placeholder`, `options`, `errors`, `button`, `actions`; a dropdown under the heading and body copy     |
+| `date`          | `hint`, `errors`, `button`, `component`, `earliest`, `latest` (see "Dates")                                      |
+| `task-list`     | `tasks` (copy of each row), `statuses`; the rows come from `journey.yaml` (see "Task lists")                     |
+| `add-another`   | `question`, `summary`, `options`, `text`, `errors`, `button` (see "Add-another lists")                           |
 | `file-upload`   | `hint`, `errors`, `button`                                                                                       |
 | `check-answers` | `rows`, `actions`                                                                                                |
 | `confirmation`  | `title`, `panel` (with `title` and `body`)                                                                       |
@@ -182,9 +189,12 @@ Every page can also set `layout` to change its chrome:
 - `default`: the prototype header and banner
 - `one-login`: the GOV.UK One Login look used by the shared sign-in pages
 - `government-gateway`: the Government Gateway look: a "Government Gateway" bar, the language toggle, no banner
+- `defra-id`: the Defra ID look used by the shared registration pages: a Defra header and the shared footer, no banner
+- `defra-account`: the signed-in Defra account look, with the account navigation
 - `document`: bare crown header, full width, no banner or back link; `type: document` pages get this automatically
 - `email`: the same bare header at the usual reading width, for the emails the service sends, so they do not look like a page of the service
 - `staff`: an internal service for the people who run it: a blue GOV.UK header with the service name and the signed-in user's account, a dropdown holding the menu and account links, the Prototype banner, and a page up to 1440px wide so tables have room
+- `converted-heroku`: a converted Heroku journey: the crown header with the service name and a service navigation of the journey's `header.menu.links`, or the items its hooks set for a request (`headerItems`) when the visitor is signed in, with the `header.account` items at the end of the bar when the visitor is signed in, the Prototype banner, and the converted pages' own stylesheet
 
 `layout:` at the top of `journey.yaml` sets the layout for every page of that journey that does not name its own; the shared sign-in pages keep theirs.
 
@@ -233,6 +243,122 @@ The error summary lists one link per field that is missing. A `link` or `destruc
 
 `title` is only needed when the browser tab title should differ from the heading.
 
+### Dates
+
+`type: date` asks for one date. The page file chooses the component with `component: govukDateInput` (the default: day, month and year boxes) or `component: mojDatePicker` (one box holding `d/m/yyyy`, with a calendar). `earliest` and `latest` are optional, each a date written `YYYY-MM-DD` (in quotes) or the word `today`. The loader refuses any other component, a bound that is neither, and an earliest date after a latest one.
+
+```markdown
+---
+type: date
+earliest: today
+latest: '2027-12-31'
+errors:
+  required: Enter the arrival date
+  invalid: The arrival date must be a real date
+  before: The arrival date must be today or later
+  after: The arrival date must be in 2027 or earlier
+---
+
+# When will the consignment arrive?
+```
+
+The date is stored as `YYYY-MM-DD`. Show it back with `{{ arrivalDate | date }}`, which writes "20 January 2027". In `preview.data` write it the same way, as `'2027-01-20'`.
+
+### Reveals
+
+An option on a `radios` or `checkboxes` page can show fields beneath it when it is chosen. List them under `reveal:` on the option, each written like a field of a `form` page (`name`, `label`, `hint`, `optional`, `width`, `autocomplete`, `type`, `errors`), and give each a `sessionKey`, the key its answer is stored under. The loader refuses a revealed field with no `sessionKey`.
+
+```markdown
+---
+type: radios
+options:
+  - label: Sale on the commercial market
+    value: commercial
+  - label: Another reason
+    value: other
+    reveal:
+      - name: other-reason
+        sessionKey: otherReason
+        label: Say what the reason is
+        width: 20
+        errors:
+          required: Enter the reason for importing
+errors:
+  required: Select why you are importing
+---
+```
+
+A revealed field is checked only while its option is chosen. Choosing a different option clears the answers of the fields revealed by the others. A copy variant keeps each option's revealed field names and session keys.
+
+### Task lists
+
+`type: task-list` shows a row for each task, with a status worked out from the answers stored: not started when none of the row's `keys` has an answer, in progress when some have, completed when all have. The rows are in the page's entry in `journey.yaml`; the words are in the page file.
+
+```yaml
+- id: tasks
+  tasks:
+    - id: arrival-date # keys the row's copy in the page file
+      page: arrival-date # the page the row opens
+      keys: [arrivalDate] # the session keys whose answers make up the status
+      when: { key: importReason, isSet: true } # optional: show the row only then
+```
+
+```markdown
+---
+type: task-list
+tasks:
+  arrival-date:
+    title: Enter the arrival date
+    hint: When the consignment reaches the border control post
+statuses:
+  notStarted: Not yet started
+  inProgress: In progress
+  complete: Completed
+---
+
+# Register your consignment
+```
+
+The loader refuses a row whose page does not exist, a row with no title, a missing status word and a key no page of the journey stores. Each row also draws an arrow on the flow diagram and the screen wall.
+
+### Add-another lists
+
+A list of items the user adds, changes and removes is two pages: a `type: add-another` page that lists them and asks "Do you need to add another?", and a `type: form` page for one item. The list's entry in `journey.yaml` names the item page and the smallest and largest number of items:
+
+```yaml
+- id: transporters
+  item: transporter # the page for one item
+  field: add-another-transporter
+  min: 1
+  max: 3
+  next: tasks
+- id: transporter
+  sessionKey: transporters # the list is stored under this key, one object for each item
+```
+
+```markdown
+---
+type: add-another
+question: Do you need to add another transporter?
+summary: '{{ item.name }}, registration {{ item.registration }}'
+options:
+  - label: Yes
+    value: 'yes'
+  - label: No
+    value: 'no'
+text:
+  change: Change
+  remove: Remove
+errors:
+  required: Select yes if you need to add another transporter
+  tooFew: Add at least one transporter
+---
+
+# Your transporters
+```
+
+`summary` is the line shown for each item; `{{ item.name }}` is the item page's field `name` (a field named `vehicle-registration` is `{{ item.vehicleRegistration }}`). "Yes" opens the item page, and saving an item returns to the list. At the largest number the question is not asked and Continue moves on. "No" below the smallest number shows the `tooFew` message. The answer to the question is never stored. In `preview.data`, write the list as an array of objects under the item page's `sessionKey`, and the question's own key (`addAnotherTransporter`) as `'no'`. The loader refuses a list page whose item page is missing, unknown, not a `form` page or without a `sessionKey`, and a `min` or `max` that is missing, not a whole number, or where `min` is above `max`.
+
 ### Error messages
 
 `errors:` is a small list of situations and the message to show. The message is used in both the error summary and next to the field.
@@ -248,8 +374,11 @@ The error summary lists one link per field that is missing. A `link` or `destruc
 | `tooLarge`    | file over the size limit               |
 | `wrongType`   | file extension not allowed             |
 | `empty`       | uploaded file has nothing in it        |
+| `before`      | a date earlier than `earliest`         |
+| `after`       | a date later than `latest`             |
+| `tooFew`      | "no" to another item below `min`       |
 
-Any key you leave out falls back to `required`.
+On a date page `invalid` means a date that does not exist. Any key you leave out falls back to `required`.
 
 ### Check your answers rows
 
@@ -294,7 +423,7 @@ Kinds: `submit`, `secondary` (grey button, submits the same form), `warning` (re
 
 ## Signing in
 
-The mock GOV.UK One Login and Government Gateway pages live once, in `content/shared/one-login/` and `content/shared/government-gateway/`, and any journey can use them. Any email, user ID and password are accepted. `renew-juggling-licence` is the worked example:
+The mock GOV.UK One Login, Government Gateway and Defra ID registration pages live once, in `content/shared/one-login/`, `content/shared/government-gateway/` and `content/shared/defra-id/`, and any journey can use them. A journey whose `mockSignIn({ registersDefraAccount: true })` hooks are in place sends an email with "new" in it to the Defra ID pages (`sign-in-to-dashboard` is the example). A journey that converts a Heroku version passes its hooks object to `convertVersion(...).withHooks`, as `app/lib/cross-journey-dashboard/hooks.js` does. A journey on the `converted-heroku` layout spreads the `mockSignIn` hooks into its own hooks map, as `app/lib/sign-in-to-dashboard/hooks.js` does. Hooks for a sign-in page the journey does not list are ignored. Any email, user ID and password are accepted. `renew-juggling-licence` is the worked example:
 
 1. List the pages in `journey.yaml` with `shared: one-login` or `shared: government-gateway` (copy the block from the example: the flow between them, and where signing in leads, is each journey's own).
 2. Add `signedIn: { key: account, isSet: true }` to `journey.yaml`, so the header shows Sign out once the user has signed in.
@@ -411,7 +540,7 @@ Seeing the variants:
 - The JPG export saves each variant beside the page as `<page>~b.jpg`.
 - The **Scenarios** tab on the tools page (also linked from the journey's homepage card) lists every page's variants, with a Copy link and **Use for the session**.
 
-Variants are for experiments, not handoffs. A variant never appears in a frozen handoff copy or in the "as handed over" export, and editing one does not turn the page's tag to **Changed since handoff**: only the page's own file counts. To keep a variant, move its words into the page's own file and delete the variant; to drop one, delete its file. Either shows up without a restart.
+Variants are for experiments, not handoffs. A variant never appears in a frozen handoff copy or in the "as handed over" export, and editing, adding or removing one turns the page's tag to **Changed since handoff**, as editing the page's own file does. To keep a variant, move its words into the page's own file and delete the variant; to drop one, delete its file. Either shows up without a restart.
 
 ## Sample answers and scenarios
 
@@ -433,7 +562,7 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
 
 ## User research aids
 
-- **Participant details**: the footer link on every page (or `?participant` on any URL) opens a box where the facilitator types the participant's name and organisation. The journeys' hooks use them wherever the prototype would otherwise make a name up: the example pre-fills the name on "Your details", and the mock sign in uses it for the account. On a journey for staff, `participant: staff` in `journey.yaml` makes the box speak to the participant, who fills it in themselves, and the staff header shows their name and organisation.
+- **Participant details**: the footer link on every page (or `?participant` on any URL) opens a box where the facilitator types the participant's name and organisation. The journeys' hooks use them wherever the prototype would otherwise make a name up: the example pre-fills the name on "Your details", and the mock sign in uses it for the account. On a journey for staff, `participant: staff` in `journey.yaml` makes the box speak to the participant, who fills it in themselves, and the staff header shows their name and organisation. An embedded preview (`?preview=1&embed=1`, as in the screen wall's iframes, screenshots and the JPG export) does not show the box.
 - **Research links**: `research:` on a page in `journey.yaml` adds facilitator shortcuts to a "User research" section at the top of the footer (the email the service would have sent, say):
 
   ```yaml
@@ -443,9 +572,10 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
         href: confirmation-email
   ```
 
-  Each opens in a new tab unless `newTab: false`. An `href` is a page of this journey (a query string is fine), a path into another journey when it starts with `/`, or a full URL. `?research=false` on any page hides the section for the session (`?research=true` shows it again).
+  Each opens in a new tab unless `newTab: false`. An `href` is a page of this journey (a query string is fine), a path into another journey when it starts with `/`, or a full URL. `?research=false` on any page hides the section for the session (`?research=true` shows it again). An embedded preview (`?preview=1&embed=1`) never shows the section; a page opened from the screen wall (`?preview=1`) does.
 
 - **Journey-wide research links**: `research:` at the top of `journey.yaml` shows its links on every page, before the page's own.
+
 - **Survey link**: `feedbackUrl:` at the top of `journey.yaml` (or on a page) adds a survey link to the phase banner.
 - **Turn errors off**: the footer link (or `?errors=false`) turns validation off for the session, so a participant can click through without filling anything in. Blank answers are then filled from `preview.data`, so keep the sample answers complete enough for every guard to pass.
 - **Seeing any screen**: `?preview=1` on any page shows it with the sample answers, without walking the journey. A summary page opened this way keeps its sample answers apart from the visitor's own: its Change links, and the pages they lead through, carry on with the sample answers and never change what the visitor gave. `?preview=1&error=1` shows a question page with its `required` error, and `?preview=1&error=<key>` any other error it defines.
@@ -469,27 +599,41 @@ When a page's design is ready to build, put the date on its entry in `journey.ya
 
 That one line is the handoff. Anyone can add it, in an editor or on GitHub, and it is fine to hand over one page while the rest of the journey is still moving.
 
-Running the prototype locally, the screen wall can write the line for you: open a card's ⋯ menu and choose **Mark ready for dev** (or **Hand over again** once the copy has changed since). The menu then says the handoff is not committed yet, with an **Undo** that puts the line back as it was in the last commit; **Remove** takes a committed date out. Nothing is handed over until you commit `journey.yaml` and push it to `main`, as with a date typed by hand. The deployed prototype has no such menu section. A shared page is stamped on the journey handing it over.
+Running the prototype locally, the screen wall can write the line for you: open a card's ⋯ menu and choose **Mark ready for development** (or **Hand over again** once the page has changed since). The menu then says the handoff is not committed yet, with an **Undo** that puts the line back as it was in the last commit; **Remove** takes a committed date out. Nothing is handed over until you commit `journey.yaml` and push it to `main`, as with a date typed by hand. The deployed prototype has no such menu section. A shared page is stamped on the journey handing it over.
 
 What happens next:
 
-- The journey's tools page (`/tools/journeys/<id>`) lists the handed-over pages at the top of the Screens tab and tags each screen **Ready for dev**. The homepage card shows how many pages are ready.
-- When the page's copy is edited after the handoff, the tag turns yellow, **Changed since handoff**, on its own: the prototype asks git whether the markdown moved after the commit that added the date. Put today's date on the page to hand the change over (when the page was already handed over today, the date cannot change, so add a comment after it, `handoff: 2026-10-23 # copy corrected`, and commit: the handoff is the commit that last wrote that line). Changes to the page's rules in `journey.yaml` (`next`, `guard`, `set`) are not spotted this way, so tell the developer about those.
+- The journey's tools page (`/tools/journeys/<id>`) lists the handed-over pages at the top of the Screens tab and tags each screen **Ready for development**. The homepage card shows how many pages are ready.
+- The tag turns yellow, **Changed since handoff**, on its own when the page's markdown, any of its copy variants, or its own `journey.yaml` entry (apart from the `handoff` line) differs from what the commit that wrote the date held. Layout, comments and other pages' entries never count. Put today's date on the page to hand the change over (when the page was already handed over today, the date cannot change, so add a comment after it, `handoff: 2026-10-23 # copy corrected`, and commit: the handoff is the commit that last wrote that line).
 - When the date lands on `main`, the Publish workflow tags that commit `handoff/<journey>/<date>`. Anyone can link to the copy as handed over on GitHub (the "Copy at handoff" link on the tools page), and developers can diff two handoffs: `git diff handoff/apply-juggling-licence/2026-10-01 handoff/apply-juggling-licence/2026-10-23 -- content/`.
 - Once the date is committed, the page has a frozen URL, `/handoffs/<journey>/latest/<page>` (the "Frozen page" link and the copy-link button on the tools page). It shows the page as handed over however much the live copy moves afterwards, and the whole journey works under it, so Back and Continue stay in the frozen copy: every page under `latest` comes from its own most recent handoff, with a **Frozen** banner in place of the Prototype one, and a page never handed over shows the live copy under a grey **Not handed over** banner so nobody builds it. `/handoffs/<journey>/<date>/<page>` pins the whole journey to that one handoff's commit. Templates and behaviour are always today's: only the content is frozen, and a copy variant is never shown in a frozen copy.
 
 Developers looking for what to build can search the content for `handoff:`.
 
+## Taking a real journey as a snapshot
+
+`tim prototype snapshot <journey> --at <commit>`, or the Take a snapshot page under tools, writes a real journey at a commit as an ordinary content journey in `content/<journey>/`. Change it like any other: nothing in it is read-only.
+
+`snapshots/<journey>/snapshot.json` holds where it came from. The page cards on the journey's tools page show "Not seen rendered" for a page the real frontend's own tests never reach, and "Real rule not modelled" for a real rule the engine cannot say. The cards also list the error states the tests showed, each with its messages and a picture. "Not read from source" marks a field whose name, label or options the real template builds in code, and, when the tests never rendered it, its page is written as a custom page that shows what could be read.
+
+A page the tests rendered that is not a question the engine draws itself is laid out as the real page drew it: a custom page whose words are in its page file `text:` (keyed by their copy keys in the record), whose other text is sample view data in the page entry's `preview.data` (`sampleView`), and whose journey links are listed in `links:`. Its answers, and the status words of a hub row and of the participant's dashboard row, follow the participant: the take's `app/lib/<journey>/hooks.js` shows the sample in preview and before any answer, then the participant's answers and the statuses they give. A status word is changed in the page file's `text:`. A hub row's page that stores nothing, or that a branch rule skips, is counted as done through a `set:` of a done key the take writes on its entry and on the rule. A page the tests rendered that the real flow does not list, such as the hub or an address picker, is written the same way after the flow pages, with no `next:`. It shows on the flow diagram and the screen wall through its own `links:` and the `links:` of the pages that link to it.
+
+The page cards on the tools page show the picture the tests took of each page the real frontend rendered, as well as its error states. The take also writes the frontend's stub data at the commit into `app/data/<journey>/`, and its own stylesheet and images into `app/assets/<journey>/`, which every page of the journey links after the prototype's own styles. A laid-out page that shows a whole list, such as a picker of countries or a table of transporters, loops over the journey's own data, and a check answers page shows a laid-out picker's label for the answer. A page whose data file is missing fails with an error naming the journey, the list and the file.
+
+`tim prototype copy <journey> <name>`, or the Copy this journey button on the journey's tools page, saves a copy of a snapshot journey under a name of your own. The copy has its own address and the same source commit, and its record names the journey it was copied from. `tim prototype not-built-yet <journey>`, or the Work out what is not built yet button, compares the journey with the real frontend at that commit and lists what your changes add or remove, grouped by page, with the requirement ids and titles each one carries. After a move the list also shows what is now built and what was built differently. Both write into `snapshots/<journey>/`, so never edit what they write by hand. `tim prototype real-changes <journey>`, or the Work out the real changes button on the journey's real-changes page, lists what engineering changed on the real frontend since the recorded commit, page by page with a picture before and after, and says how many commits behind the journey is. It writes `snapshots/<journey>/real-changes/`, never edit it by hand; a move removes it and a copy does not take it. The journey's tools page says how many commits behind the branch it is and when that was worked out, or that it has not been worked out yet.
+
+A snapshot journey's `journey.yaml` `preview.data` holds the last answer the frontend's own tests gave each question page, stored as the engine stores it. Where the tests showed that a page's answer decided the next page, the page gets one `next:` rule per answer, ahead of the flow order.
+
 ## Adding a new journey
 
 1. Copy `content/apply-juggling-licence/` to `content/<id>/` (the id becomes the URL, `/<id>/...`) and change `id`, `name` and `serviceName` at the top of `journey.yaml`. Delete the pages you do not need from `pages/` and from `journey.yaml`, and take out the `handoff:` dates. The example's hooks (the reference number made on check your answers) live in `app/lib/apply-juggling-licence/hooks.js`: copy that to `app/lib/<id>/hooks.js` too if you keep the page.
-2. Give it a `homepage:` block so it lands in the right tab on the homepage:
+2. Give it a `homepage:` block so it lands in the right section on the homepage:
 
    ```yaml
    homepage:
-     family: example # a tab: families in app/config/shared/journeys.yaml
+     family: example # groups versions of one journey: families in app/config/shared/journeys.yaml
      version: 2 # in a versioned family, the highest version is the main card
-     status: in-progress # tested | in-progress | spike
+     status: in-progress # error | in-design | in-progress | in-production | testing | tested | experimental | spike; the status picks the homepage section (Latest design, Build, Testing, Experimental versions)
      title: Apply for a juggling licence (V2)
      description: One paragraph shown on the card.
      changes: # optional "Design changes" bullets; { heading, items } groups are allowed
@@ -498,7 +642,9 @@ Developers looking for what to build can search the content for `handoff:`.
 
 3. Restart `npm run dev`. The journey mounts at `/<id>` (or `basePath` if set), appears on the homepage and at `/tools/journeys/<id>`. Until the restart the homepage shows the card with a "Restart to mount" tag.
 
-Nothing else needs registering: no route file and no entry in `app/config/shared/journeys.yaml` (that file holds the homepage tabs, and hand-coded journeys if you have any). Bespoke page behaviour goes in `app/lib/<id>/hooks.js`, which is picked up automatically on the next restart.
+The card shows "Last updated": the date of the newest commit in the journey's `content/<id>/`, `app/views/<id>/` and `app/lib/<id>/` folders, kept in the content history manifest for the deployed prototype. A hand-coded journey sets `lastUpdated` in `journeys.yaml`.
+
+Nothing else needs registering: no route file and no entry in `app/config/shared/journeys.yaml` (that file holds the families, and hand-coded journeys if you have any). Bespoke page behaviour goes in `app/lib/<id>/hooks.js`, which is picked up automatically on the next restart.
 
 To try a new version of a journey alongside the old one, copy its folder to a new id (`apply-juggling-licence-2`) and give it the next `version` in the same family.
 
@@ -528,7 +674,7 @@ pages:
       - goto: juggling-objects
 ```
 
-Journey keys beside `pages`: `id`, `name`, `serviceName`, `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` layout:
+Journey keys beside `pages`: `id`, `name`, `serviceName`, `text` (words every page of the journey shares, keyed as a page file's own `text:` is; a page file's `text:` overrides one), `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` and `converted-heroku` layouts (the second reads `menu.links` as the items of its service navigation, the items a journey's hooks set for a request (`res.locals.headerItems`) in their place when the visitor is signed in, `account` (shown when signed in) at the end of the bar, and `homePage` as the service name's link):
 
 ```yaml
 header:
@@ -559,7 +705,8 @@ Other page keys:
 - `clears`: a list of keys, or `$session`
 - `handler: custom`: marks a page that has hooks
 - `template`: a hand-written view for `type: custom`
-- `links`: the pages a hand-written template links to, each a page id or `{ goto, text }`; they draw arrows on the flow diagram and the screen wall, and the template makes the links itself
+- `links`: the pages a hand-written template links to, each a page id, a path that starts with `/`, or `{ goto, text }`; they draw arrows on the flow diagram and the screen wall, and the template makes the links itself
+- `endsWalkthrough: true`: the walkthrough's standard story ends on this page; [docs/walkthroughs.md](../docs/walkthroughs.md) says when to set it
 - `feedbackUrl`: the survey the phase banner links to (also a journey key)
 - `layout`: see "Settings by page type"
 - `remember: false`: never write the answer to the session; pair it with a field name starting `_` so the kit's own auto-store skips it too, as the password pages do
@@ -569,7 +716,24 @@ Other page keys:
 
 A `next` rule or an action whose `goto` leaves for another journey can add `return: <page id>` so that journey's page comes back here (see "Borrowing a page from another journey"). `$summary` is allowed wherever a `goto` is: `next`, `back` and `actions`.
 
-Hooks (`app/lib/<journey>/hooks.js`) are per journey, so a shared page such as `one-login-password` only does something in the journeys that give it a hook. Every key is a page id, with `load(ctx)` (before the page is built; may put data in the session), `get(ctx, model)` (after; can add to the render model), `validate(ctx)`, `process(ctx, value)` (after validation, on submit) and `routes(router, journey)` (extra endpoints). Journey-wide keys: `context(ctx)` on every page, `scenario(ctx)` after a live scenario starts, `preview(ctx)` on a `?preview=1` page, and `routes(router, journey)`. The full list is at the top of `app/lib/journey-engine/router.js`.
+- `component`, `earliest`, `latest`: a `date` page's component and bounds (see "Dates")
+- `tasks`: a `task-list` page's rows (see "Task lists")
+- `item`: an `add-another` page's item page; its `min` and `max` are the smallest and largest number of items, and the list is stored under the item page's `sessionKey` (see "Add-another lists")
+
+Hooks (`app/lib/<journey>/hooks.js`) are per journey, so a shared page such as `one-login-password` only does something in the journeys that give it a hook. Every key is a page id, with:
+
+- `routes(router, journey)`: extra endpoints, run once
+- `load(ctx)`: before the page is built; may put data in the session and return `{ redirect }`
+- `get(ctx, model)`: after; can add to the render model and return `{ redirect }`
+- `getOnError: true`: runs `get` on a failed post's page too
+- `validate(ctx)`: returns `{ ok, value }` or `{ ok: false, error }`
+- `process(ctx, value)`: after validation, on submit; returns `{ redirect }` or `{ error }`
+
+Journey-wide keys are `context(ctx)` on every page before anything else, `routes(router, journey)` for endpoints that belong to no page (the sign-out route), `scenario(ctx)` after a live scenario has put its answers in the session, and `preview(ctx)` when a page opens with `?preview=1`, with the preview's answers as `data` and the sample answers as `sample`.
+
+The engine mounts one dispatcher under the journey's `basePath`. Every request loads the definition again (cached by file modification time) and finds the page by path, so edits to `content/` show up without a restart; only the `basePath` and hook routes are fixed at boot.
+
+The page types `date`, `task-list` and `add-another`, and reveals on radios and checkboxes, live in `app/lib/journey-engine/page-types/`, one file for each, behind one `index.js` the loader, validation and router ask. The `longDate` function there is the one owner of showing a stored date as "1 January 2027".
 
 `?preview=1` on a summary page (one listed in `summaryPage` or `summaryPages`) seeds a preview store with the sample answers, kept apart from the visitor's own. Its Change links, and the pages they lead through, carry the preview marker, so someone opening a shared link to check your answers can follow a Change link, find the page already answered and come back with the row updated, and the visitor's own answers are never touched. Any other page leaves the session alone, as does an embedded preview.
 
