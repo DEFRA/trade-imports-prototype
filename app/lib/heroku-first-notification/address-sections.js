@@ -1,5 +1,5 @@
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
-const commodities = require('./commodities')
+const commodities = require('../converted-heroku/commodities')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { pickerAddressOfSection } = require('./picker-address')
 const { trimmed } = require('../converted-heroku/posted-values')

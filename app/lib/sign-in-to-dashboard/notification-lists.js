@@ -7,7 +7,10 @@ const { trimmed } = require('../converted-heroku/posted-values')
 const { filled } = require('../converted-heroku/filled-text')
 const { listedExamples } = require('./notification-examples')
 const { crossTypeNotificationCardOf } = require('./notification-cards')
-const { addressWithQuery, linkAddressOf } = require('./page-links')
+const {
+  addressWithQuery,
+  linkAddressOf
+} = require('../converted-heroku/page-links')
 
 const CATEGORY_PAGE_IDS = ['live-animals', 'germinal-products']
 const PLACEHOLDER_ADDRESS = '#'

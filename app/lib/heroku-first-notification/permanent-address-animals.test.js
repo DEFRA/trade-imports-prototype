@@ -7,7 +7,9 @@ import {
 } from '../../../test-support/heroku-first-notification-context'
 
 const { permanentAddressAnimalsPage } = require('./permanent-address-animals')
-const { speciesAskingForPermanentAddress } = require('./commodities')
+const {
+  speciesAskingForPermanentAddress
+} = require('../converted-heroku/commodities')
 const { filled } = require('../converted-heroku/filled-text')
 
 const PAGE_ID = 'permanent-address-animals'

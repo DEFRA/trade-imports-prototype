@@ -1,6 +1,6 @@
 const { filled } = require('../converted-heroku/filled-text')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
-const { errorListOf, refusal } = require('./page-errors')
+const { errorListOf, refusal } = require('../converted-heroku/page-errors')
 const { listedAnswer } = require('../converted-heroku/posted-values')
 const { takeBannerName } = require('../converted-heroku/success-banner')
 const {

@@ -1,5 +1,5 @@
-const { refusal } = require('./page-errors')
-const { overviewAddressOf } = require('./save-and-return')
+const { refusal } = require('../converted-heroku/page-errors')
+const { overviewAddressOf } = require('../converted-heroku/save-and-return')
 const { reviewOf } = require('./review-cards')
 
 const reviewNotificationPage = {

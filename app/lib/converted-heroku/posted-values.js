@@ -4,6 +4,9 @@ const isWholeNumberOfAtLeastOne = (answer) =>
   /^\d+$/.test(String(answer ?? '')) && Number(answer) >= 1
 
 const listOf = (value, field) => {
+  if (value == null || trimmed(value) === '') {
+    return []
+  }
   if (Array.isArray(value)) {
     return value.filter(Boolean)
   }

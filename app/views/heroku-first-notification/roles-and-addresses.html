@@ -5,7 +5,7 @@
 {% block pageBody %}
 {% set words = content.text %}
 <div class="app-roles-and-addresses-page">
-  {% include "heroku-first-notification/_notification-status.html" %}
+  {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
 
   <div class="app-roles-and-addresses-page__header">
     <p class="app-roles-and-addresses-page__caption">{{ words.caption }}</p>
@@ -66,7 +66,7 @@
       </section>
     {% endfor %}
 
-    {% include "heroku-first-notification/_form-actions.html" %}
+    {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
   </form>
 </div>
 {% endblock %}

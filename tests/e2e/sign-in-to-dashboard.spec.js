@@ -1,6 +1,7 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
 const { signInOf } = require('./helpers/sign-in')
+const { expectConvertedLayout } = require('./helpers/converted-layout')
 const { exampleParameter } = require('./helpers/heroku')
 const dashboardTemplates = require('../../app/data/converted-heroku/dashboard-templates.json')
 
@@ -14,6 +15,22 @@ const { chooseSignIn, signInWithOneLogin, registerDefraAccount } = present
   : {}
 
 const IMPORT_TYPE_LINK_COUNT = 4
+const NOTIFICATION_PAGE_IDS = [
+  'notification-type',
+  'origin-of-the-import',
+  'what-are-you-importing',
+  'reason-for-import',
+  'consignment-details',
+  'consignment-gross-weight',
+  'animal-identification-details',
+  'additional-animal-details',
+  'arrival-details',
+  'transit-countries',
+  'transporter',
+  'transporter-add',
+  'transporter-add-private',
+  'transporter-add-commercial'
+]
 const NOTIFICATION_CARD = '.app-sign-in-dashboard-dashboard-notification-card'
 const SERVICE_NAVIGATION_ITEM = '.govuk-service-navigation__item'
 
@@ -328,4 +345,92 @@ test.describe('sign-in to dashboard', () => {
 
     await expectOnPage(page, 'sign-in-method')
   })
+
+  test.describe('starting a notification', () => {
+    const header = journey?.text.header ?? {}
+
+    test('Create new on the live animals dashboard opens the origin page under the type navigation', async ({
+      page
+    }) => {
+      await signInWithOneLogin(page, 'jo@example.com')
+      await page.goto(`${base}/go/live-animals`)
+      await expectOnPage(page, 'live-animals')
+
+      await page
+        .getByRole('button', { name: journey.text.dashboard.createNew })
+        .click()
+
+      await expectOnPage(page, 'origin-of-the-import')
+      await expectHeading(page, 'origin-of-the-import')
+      await expect(page.locator(SERVICE_NAVIGATION_ITEM)).toContainText([
+        header.dashboard,
+        header.templates,
+        header.addressBook
+      ])
+    })
+
+    test('Create new on the cross-type home opens the notification type page, which refuses no answer with its page file error', async ({
+      page
+    }) => {
+      await page.goto(`${base}/dashboard-home`)
+
+      await page
+        .getByRole('button', { name: text('dashboard-home', 'createNew') })
+        .first()
+        .click()
+
+      await expectOnPage(page, 'notification-type')
+      await expectHeading(page, 'notification-type')
+      await page
+        .getByRole('button', { name: text('notification-type', 'continue') })
+        .click()
+      await expect(page.locator('.govuk-error-summary')).toContainText(
+        text('notification-type', 'errors').notificationType
+      )
+    })
+
+    test('choosing germinal products on the notification type page opens the origin page', async ({
+      page
+    }) => {
+      await page.goto(`${base}/create-notification`)
+      const germinal = text('notification-type', 'options').find(
+        ({ value }) => value === 'germinal-products'
+      )
+
+      await page.getByLabel(germinal.text).check()
+      await page
+        .getByRole('button', { name: text('notification-type', 'continue') })
+        .click()
+
+      await expectOnPage(page, 'origin-of-the-import')
+    })
+
+    test('Cancel on adding a private transporter opens the dashboard of the chosen import type', async ({
+      page
+    }) => {
+      await page.goto(`${base}/go/germinal-products`)
+      await page.goto(`${base}/transporter-add`)
+      await page.getByLabel(text('transporter-add', 'options')[0].text).check()
+      await page
+        .getByRole('button', { name: text('transporter-add', 'continue') })
+        .click()
+      await expectOnPage(page, 'transporter-add-private')
+
+      await page
+        .getByRole('button', {
+          name: text('transporter-add-private', 'cancel')
+        })
+        .click()
+
+      await expectOnPage(page, 'germinal-products')
+    })
+  })
+
+  for (const pageId of NOTIFICATION_PAGE_IDS) {
+    test(`${pageId} answers on the converted layout with no lifted stylesheet or script`, async ({
+      page
+    }) => {
+      await expectConvertedLayout(page, `${base}/${pageId}`)
+    })
+  }
 })

@@ -1,4 +1,4 @@
-const { linkAddressOf } = require('./page-links')
+const { linkAddressOf } = require('../converted-heroku/page-links')
 
 const isMissing = (value) => value == null || String(value).trim() === ''
 

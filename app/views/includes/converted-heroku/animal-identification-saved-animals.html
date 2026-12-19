@@ -1,9 +1,9 @@
 {#
-  Model: panel { identifierFields, savedAnimals, speciesId }, text { animal, remove }
+  Model: panel { identifierFields, savedAnimals, speciesId }, savedAnimalsText { animal, remove }
 #}
 <div class="app-animal-identification-panel__saved" data-identifier-count="{{ panel.identifierFields.length }}">
   <div class="app-animal-identification-panel__saved-row app-animal-identification-panel__saved-row--header">
-    <div class="app-animal-identification-panel__saved-key">{{ text.animal }}</div>
+    <div class="app-animal-identification-panel__saved-key">{{ savedAnimalsText.animal }}</div>
     {% for field in panel.identifierFields %}
       <div class="app-animal-identification-panel__saved-value">{{ field.label }}</div>
     {% endfor %}
@@ -23,7 +23,7 @@
           value="remove:{{ panel.speciesId }}:{{ animal.index }}"
           class="app-animal-identification-panel__saved-remove"
         >
-          {{ text.remove }}
+          {{ savedAnimalsText.remove }}
         </button>
       </div>
     </div>

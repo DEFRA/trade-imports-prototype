@@ -6,8 +6,8 @@
 {% block pageBody %}
 {% set words = content.text %}
 <div class="app-permanent-address-animals-page">
-  {% include "heroku-first-notification/_notification-status.html" %}
-  {% include "heroku-first-notification/_error-summary.html" %}
+  {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+  {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
   <div class="app-permanent-address-animals-page__header">
     <p class="app-permanent-address-animals-page__caption">{{ words.caption }}</p>
@@ -83,7 +83,7 @@
       </p>
     {% endif %}
 
-    {% include "heroku-first-notification/_form-actions.html" %}
+    {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
   </form>
 </div>
 {% endblock %}

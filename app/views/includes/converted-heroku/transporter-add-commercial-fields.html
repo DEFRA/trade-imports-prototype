@@ -2,7 +2,7 @@
   Model: formValues, errors, countryItems, commercialTransporterCountry,
   showAddressLookup, lookupStep ('transporter', 'postcode',
   'results' or 'details'), selectedLookupAddressId.
-  text { authorisationNumber, continue,
+  transporterFieldText { authorisationNumber, continue,
   nameOrOrganisation, addressLine1, addressLine2, townOrCity, county,
   postcode, country, contactHeading, email, phone, phoneHint }
 #}
@@ -24,7 +24,7 @@
   {% if lookupStep == "transporter" or not showAddressLookup %}
   {{ govukInput({
     label: {
-      text: text.authorisationNumber
+      text: transporterFieldText.authorisationNumber
     },
     id: "transporter-commercial-authorisation-number",
     name: "transporterCommercialAuthorisationNumber",
@@ -43,7 +43,7 @@
   {% if lookupStep == "transporter" %}
     <div>
       {{ govukButton({
-        text: text.continue,
+        text: transporterFieldText.continue,
         name: "action",
         value: "transporter-continue",
         classes: "govuk-!-margin-bottom-0"
@@ -61,7 +61,7 @@
   {% if lookupStep == "details" %}
   {{ govukInput({
     label: {
-      text: text.nameOrOrganisation
+      text: transporterFieldText.nameOrOrganisation
     },
     id: "transporter-commercial-name",
     name: "transporterCommercialName",
@@ -77,7 +77,7 @@
     {% for field in addressFields %}
     {{ govukInput({
       label: {
-        text: text[field.key]
+        text: transporterFieldText[field.key]
       },
       id: "transporter-commercial-" + field.id,
       name: field.fieldName,
@@ -91,7 +91,7 @@
       id: "transporter-commercial-country",
       name: "transporterCommercialCountryDisplay",
       label: {
-        text: text.country
+        text: transporterFieldText.country
       },
       disabled: true,
       classes: "app-transporter-add-commercial-fields__select",
@@ -110,11 +110,11 @@
     id="transporter-commercial-contact-details"
     class="app-transporter-add-commercial-fields__contact"
   >
-    <h2 class="app-transporter-add-commercial-fields__section-heading">{{ text.contactHeading }}</h2>
+    <h2 class="app-transporter-add-commercial-fields__section-heading">{{ transporterFieldText.contactHeading }}</h2>
 
     {{ govukInput({
       label: {
-        text: text.email
+        text: transporterFieldText.email
       },
       id: "transporter-commercial-email",
       name: "transporterCommercialEmail",
@@ -125,10 +125,10 @@
 
     {{ govukInput({
       label: {
-        text: text.phone
+        text: transporterFieldText.phone
       },
       hint: {
-        text: text.phoneHint
+        text: transporterFieldText.phoneHint
       },
       id: "transporter-commercial-phone",
       name: "transporterCommercialPhone",

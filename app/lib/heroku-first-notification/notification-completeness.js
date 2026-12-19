@@ -1,26 +1,30 @@
 const addressSections = require('./address-sections')
-const commodities = require('./commodities')
+const commodities = require('../converted-heroku/commodities')
 const { hasContactAddress } = require('./contact-addresses')
 const {
   isIdentificationComplete,
   meetsIdentifierMinimum
-} = require('./identification-entries')
+} = require('../converted-heroku/identification-entries')
 const { wordsOfPage } = require('../converted-heroku/journey-pages')
 const {
   isWholeNumberOfAtLeastOne,
   listOf,
   trimmed
 } = require('../converted-heroku/posted-values')
-const { isImportReasonComplete } = require('./reason-for-import')
+const {
+  isImportReasonComplete
+} = require('../converted-heroku/reason-for-import')
 const {
   certificationPurposeOptionsOf,
   unweanedOptionsOf
-} = require('./additional-animal-details')
-const { meansOfTransportOptionsOf } = require('./arrival-details')
+} = require('../converted-heroku/additional-animal-details')
+const {
+  meansOfTransportOptionsOf
+} = require('../converted-heroku/arrival-details')
 const {
   isArrivalDateWithinPickerBounds,
   portOfEntryLabels
-} = require('./transport')
+} = require('../converted-heroku/transport')
 
 const isOriginComplete = (data) =>
   trimmed(data.countryOfOrigin) !== '' &&

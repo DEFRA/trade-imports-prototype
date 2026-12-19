@@ -7,7 +7,7 @@ const {
   dashboardNotificationExample
 } = require('../converted-heroku/heroku-only-data')
 
-const { liveCommodities } = require('../heroku-first-notification/commodities')
+const { liveCommodities } = require('../converted-heroku/commodities')
 const { searchOptions } = require('../converted-heroku/address-search')
 
 const liftedData = (name) => require(`./lifted/data/${name}`)
@@ -31,6 +31,48 @@ describe('the committed Heroku-only data against the lifted data modules it was 
   it('holds the live commodity rows the lifted generated file holds', () => {
     expect(readHerokuOnlyData('live-commodity-rows')).toEqual(
       liftedData('generated/commodities-live.json')
+    )
+  })
+
+  it('holds the germinal commodity rows the lifted generated file holds', () => {
+    expect(readHerokuOnlyData('germinal-commodity-rows')).toEqual(
+      liftedData('generated/commodities-germinal.json')
+    )
+  })
+
+  it('holds the added live commodity rows the lifted live search adds', () => {
+    expect(readHerokuOnlyData('added-live-commodity-rows')).toEqual(
+      liftedData('commodities-testing3')
+    )
+  })
+
+  it('holds the identification fields the lifted entry identifiers give each commodity and species', () => {
+    const { getTesting3Identification } = liftedData(
+      'commodity-identifiers-testing3'
+    )
+    const { fieldSets, fieldSetOfCommodityId, fieldSetOfSpeciesId } =
+      readHerokuOnlyData('identification-field-definitions')
+    const withoutCountsAsIdentifier = ({ perAnimal, fields }) => ({
+      perAnimal,
+      fields: fields.map(({ countsAsIdentifier, ...definition }) => definition)
+    })
+
+    Object.entries(fieldSetOfCommodityId).forEach(([commodityId, setName]) => {
+      expect(fieldSets[setName]).toEqual(
+        withoutCountsAsIdentifier(
+          getTesting3Identification({ id: commodityId })
+        )
+      )
+    })
+    Object.entries(fieldSetOfSpeciesId).forEach(([speciesId, setName]) => {
+      expect(fieldSets[setName]).toEqual(
+        withoutCountsAsIdentifier(
+          getTesting3Identification({ id: 'unlisted' }, { id: speciesId })
+        )
+      )
+    })
+    expect(fieldSets.default).toEqual(
+      withoutCountsAsIdentifier(getTesting3Identification({ id: 'unlisted' }))
     )
   })
 
@@ -117,7 +159,7 @@ describe('the committed Heroku-only data against the lifted data modules it was 
     ).toEqual(askingForPermanentAddress)
   })
 
-  it('merges the live commodities as the lifted export does, leaving out the curated fields the first notification journey does not copy', () => {
+  it('merges the live commodities as the lifted export does, leaving out the curated fields the converted journeys do not copy', () => {
     const projectionOf = ({
       identifiers,
       certificationPurposeOptions,

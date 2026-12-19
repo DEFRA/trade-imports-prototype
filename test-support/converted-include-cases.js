@@ -61,8 +61,13 @@ const internalMarketPurposeItems = [
   { value: 'gift', text: 'Gift' }
 ]
 
-const bothContexts = ({ shared, errors, text, extra }) => ({
-  context: { ...shared, ...(errors && { errors }), text, ...extra },
+const bothContexts = ({ shared, errors, text, textName = 'text', extra }) => ({
+  context: {
+    ...shared,
+    ...(errors && { errors }),
+    [textName]: text,
+    ...extra
+  },
   herokuContext: {
     ...shared,
     ...(errors && { data: { errors } }),
@@ -97,6 +102,7 @@ const commercialCase = (name, extra) =>
         addressPostcode: { text: 'Enter a postcode' },
         addressBookLookupAddressId: { text: 'Pick an address from the list' }
       },
+      textName: 'transporterFieldText',
       text: {
         authorisationNumber: 'Transporter authorisation number',
         ...addressWords,
@@ -125,6 +131,7 @@ const privateCase = (name, extra) =>
         addressPostcode: { text: 'Enter a postcode' },
         transporterPrivateEmail: { text: 'Enter an email' }
       },
+      textName: 'transporterFieldText',
       text: {
         ...addressWords,
         ...lookupWords,
@@ -239,6 +246,7 @@ const includeCases = [
           ]
         }
       },
+      textName: 'savedAnimalsText',
       text: { animal: 'Animal', remove: 'Remove' }
     })
   }),
@@ -530,7 +538,7 @@ const includeCases = [
     name: 'transporter authorisation banner',
     include: 'transporter-authorisation-banner',
     context: {
-      text: {
+      authorisationBanner: {
         title: 'Important',
         heading: 'Help with transporter authorisation',
         intro:

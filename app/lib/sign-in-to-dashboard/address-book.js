@@ -4,7 +4,7 @@ const {
   successMessageOf
 } = require('../converted-heroku/address-book-entries')
 const { trimmed } = require('../converted-heroku/posted-values')
-const { linkAddressOf } = require('./page-links')
+const { linkAddressOf } = require('../converted-heroku/page-links')
 
 const FIRST_CATEGORY_ID = 'origin-and-consignor'
 const CATEGORY_QUERY_NAME = 'category'

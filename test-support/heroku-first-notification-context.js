@@ -1,12 +1,13 @@
 import { vi } from 'vitest'
-import commodities from '../app/lib/heroku-first-notification/commodities'
+import commodities from '../app/lib/converted-heroku/commodities'
 import { submitNotification } from '../app/lib/heroku-first-notification/submission'
 import { expectOneLog, journeyContext } from './converted-journey-context'
 
 export const JOURNEY_ID = 'heroku-first-notification'
 
+const rootJourney = journeyContext(JOURNEY_ID)
+
 export const {
-  contextWith,
   journeySession,
   pageWordsOf,
   pageLinksOf,
@@ -14,7 +15,18 @@ export const {
   contextForPage,
   withPageWords,
   pageAddressOf
-} = journeyContext(JOURNEY_ID)
+} = rootJourney
+
+const OVERVIEW_LINK = {
+  goto: 'notification-hub',
+  text: 'Notification overview'
+}
+
+export const contextWith = (options = {}) =>
+  rootJourney.contextWith({
+    links: options.pageId ? undefined : [OVERVIEW_LINK],
+    ...options
+  })
 
 export const expectUnlistedAnswerWarning = (warn, field, ctx) =>
   expectOneLog(warn, 'Unlisted answer ignored', { field }, ctx ?? contextWith())

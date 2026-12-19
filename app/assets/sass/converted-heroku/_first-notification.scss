@@ -911,7 +911,14 @@ $commodity-search-stripe-colour: #f3f2f1;
     font-weight: 300;
   }
 
-  &__summary-row--header &__summary-value {
+  &__summary-species {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 300;
+  }
+
+  &__summary-row--header &__summary-value,
+  &__summary-row--header &__summary-species {
     font-weight: 700;
   }
 
@@ -1723,6 +1730,35 @@ $commodity-search-stripe-colour: #f3f2f1;
     font-weight: 700;
     line-height: 30px;
     color: #0b0c0c;
+  }
+
+  &__search-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  &__selected-name {
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+
+  &__selected-line {
+    margin: 0 0 5px;
+  }
+
+  &__selected-actions {
+    margin: 15px 0 0;
+  }
+
+  &__selected-remove {
+    margin-left: 15px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
   }
 
   &__search {

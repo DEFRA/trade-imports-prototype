@@ -1,7 +1,7 @@
 {#
   Model: formValues, errors, countryItems, showAddressLookup, lookupStep
   ('postcode', 'results' or 'details').
-  text { nameOrOrganisation,
+  transporterFieldText { nameOrOrganisation,
   addressLine1, addressLine2, townOrCity, county, postcode, country,
   contactHeading, email, phone, phoneHint }
 #}
@@ -22,7 +22,7 @@
   {% if lookupStep != "results" %}
   {{ govukInput({
     label: {
-      text: text.nameOrOrganisation
+      text: transporterFieldText.nameOrOrganisation
     },
     id: "transporter-private-name",
     name: "transporterPrivateName",
@@ -40,7 +40,7 @@
   {% for field in addressFields %}
   {{ govukInput({
     label: {
-      text: text[field.key]
+      text: transporterFieldText[field.key]
     },
     id: "transporter-private-" + field.id,
     name: field.fieldName,
@@ -54,7 +54,7 @@
     id: "transporter-private-country",
     name: "transporterPrivateCountry",
     label: {
-      text: text.country
+      text: transporterFieldText.country
     },
     classes: "app-transporter-add-private-fields__select",
     formGroup: {
@@ -64,11 +64,11 @@
     errorMessage: errors.transporterPrivateCountry if errors and errors.transporterPrivateCountry
   }) }}
 
-  <h2 class="app-transporter-add-private-fields__section-heading">{{ text.contactHeading }}</h2>
+  <h2 class="app-transporter-add-private-fields__section-heading">{{ transporterFieldText.contactHeading }}</h2>
 
   {{ govukInput({
     label: {
-      text: text.email
+      text: transporterFieldText.email
     },
     id: "transporter-private-email",
     name: "transporterPrivateEmail",
@@ -79,10 +79,10 @@
 
   {{ govukInput({
     label: {
-      text: text.phone
+      text: transporterFieldText.phone
     },
     hint: {
-      text: text.phoneHint
+      text: transporterFieldText.phoneHint
     },
     id: "transporter-private-phone",
     name: "transporterPrivatePhone",

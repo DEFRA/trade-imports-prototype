@@ -141,6 +141,7 @@ const placeholderDashboardPage = (type) => ({
 
 module.exports = {
   IMPORT_TYPE_COOKIE,
+  isImportType,
   FALLBACK_IMPORT_TYPE,
   CHOOSE_PAGE_IDS,
   applyChosenImportType,

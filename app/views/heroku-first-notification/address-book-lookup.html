@@ -1,12 +1,12 @@
 {% extends "journey-engine/_page.html" %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "heroku-first-notification/_search-macros.njk" import searchBox %}
+{% from "includes/converted-heroku/notification-pages/_search-macros.njk" import searchBox %}
 
 {% block pageBody %}
 {% set words = content.text %}
 <div class="app-address-book-lookup-page">
-  {% include "heroku-first-notification/_error-summary.html" %}
+  {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
   <div class="app-address-book-lookup-page__header">
     <h1 class="app-address-book-lookup-page__heading">{{ heading }}</h1>

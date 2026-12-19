@@ -1,0 +1,457 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  expectOneLog,
+  journeyContext
+} from '../../../test-support/converted-journey-context'
+import { expectUnlistedAnswerWarning } from '../../../test-support/heroku-first-notification-context'
+
+const {
+  transporterAddPage,
+  transporterAddPrivatePageOf: buildTransporterAddPrivatePage,
+  transporterAddCommercialPageOf: buildTransporterAddCommercialPage
+} = require('./transporter-add')
+
+const { contextForPage } = journeyContext('sign-in-to-dashboard')
+
+const dashboardAddressOf = (ctx) => `${ctx.journey.basePath}/a-dashboard`
+
+const transporterAddPrivatePage = buildTransporterAddPrivatePage({
+  dashboardAddressOf
+})
+const transporterAddCommercialPage = buildTransporterAddCommercialPage({
+  dashboardAddressOf
+})
+
+const privateForm = {
+  transporterPrivateName: 'Jo Haulier',
+  transporterPrivateAddressLine1: '2 Mill Lane',
+  transporterPrivateTownOrCity: 'York',
+  transporterPrivatePostcode: 'YO1 1AA',
+  transporterPrivateCountry: 'United Kingdom',
+  transporterPrivateEmail: 'jo@example.com',
+  transporterPrivatePhone: '01904 000000'
+}
+
+const commercialForm = {
+  transporterCommercialAuthorisationNumber: 'NI-1234',
+  transporterCommercialName: 'Acme Hauliers',
+  transporterCommercialAddressLine1: '5 Quay Street',
+  transporterCommercialTownOrCity: 'Belfast',
+  transporterCommercialPostcode: 'BT1 5GS',
+  transporterCommercialEmail: 'acme@example.com',
+  transporterCommercialPhone: '02890 000000'
+}
+
+const submitted = async (pageId, page, body, data = {}) => {
+  const ctx = contextForPage(pageId, { body, data })
+  const result = await page.validate(ctx)
+  return { ctx, result }
+}
+
+describe('the transporter type page', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('stores a listed type', async () => {
+    const data = {}
+    const { ctx, result } = await submitted(
+      'transporter-add',
+      transporterAddPage,
+      { transporterType: 'commercial' },
+      data
+    )
+
+    transporterAddPage.process(ctx, result.value)
+
+    expect(data.transporterAddType).toBe('commercial')
+  })
+
+  it('refuses no type with the page file error', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add',
+      transporterAddPage,
+      {}
+    )
+
+    expect(result.errors.transporterType.text).toBe(
+      ctx.page.content.text.errors.transporterType
+    )
+  })
+
+  it('refuses and warns once for an unlisted type', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const { ctx, result } = await submitted(
+      'transporter-add',
+      transporterAddPage,
+      {
+        transporterType: 'airline'
+      }
+    )
+
+    expect(result.ok).toBe(false)
+    expectUnlistedAnswerWarning(warn, 'transporterType', ctx)
+  })
+})
+
+describe('the private transporter page', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('refuses a missing field with its page file error', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      transporterAddPrivatePage,
+      { ...privateForm, transporterPrivateEmail: '' }
+    )
+
+    expect(result.errors.transporterPrivateEmail).toEqual({
+      text: ctx.page.content.text.errors.email,
+      href: '#transporter-private-email'
+    })
+  })
+
+  it('adds the transporter first, chooses it, keeps its name for the banner and logs once', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const data = { addedTransporters: [{ id: 'earlier' }] }
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      transporterAddPrivatePage,
+      privateForm,
+      data
+    )
+
+    transporterAddPrivatePage.process(ctx, result.value)
+
+    const [added] = data.addedTransporters
+    expect(added).toMatchObject({
+      name: 'Jo Haulier',
+      type: 'Private',
+      status: 'New',
+      address: '2 Mill Lane, York, YO1 1AA, United Kingdom'
+    })
+    expect(data.transporterId).toBe(added.id)
+    expect(data.transporterSuccessMessage).toBe('Jo Haulier')
+    expectOneLog(info, 'Transporter added', { transporterId: added.id }, ctx)
+  })
+
+  it('goes to the address the dashboard option gives on cancel, logs once and adds nothing', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const data = { notificationReference: 'GBN-AG-26-ABC123' }
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      transporterAddPrivatePage,
+      { action: 'cancel' },
+      data
+    )
+
+    expect(transporterAddPrivatePage.process(ctx, result.value)).toEqual({
+      redirect: `${ctx.journey.basePath}/a-dashboard`
+    })
+    expect(data.addedTransporters).toBeUndefined()
+    expectOneLog(
+      info,
+      'Adding a transporter cancelled',
+      {
+        reference: 'GBN-AG-26-ABC123',
+        dashboardAddress: `${ctx.journey.basePath}/a-dashboard`
+      },
+      ctx
+    )
+  })
+})
+
+describe('the commercial transporter page', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it('refuses a missing authorisation number', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-commercial',
+      transporterAddCommercialPage,
+      { ...commercialForm, transporterCommercialAuthorisationNumber: '' }
+    )
+
+    expect(result.errors.transporterCommercialAuthorisationNumber.text).toBe(
+      ctx.page.content.text.errors.authorisationNumber
+    )
+  })
+
+  it('adds a Northern Ireland transporter with the authorisation number as its approval number', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const data = {}
+    const { ctx, result } = await submitted(
+      'transporter-add-commercial',
+      transporterAddCommercialPage,
+      commercialForm,
+      data
+    )
+
+    transporterAddCommercialPage.process(ctx, result.value)
+
+    expect(data.addedTransporters[0]).toMatchObject({
+      type: 'Commercial',
+      approvalNumber: 'NI-1234',
+      address: '5 Quay Street, Belfast, BT1 5GS, Northern Ireland'
+    })
+  })
+})
+
+describe('the transporter pages with an address lookup', () => {
+  const privatePage = buildTransporterAddPrivatePage({
+    dashboardAddressOf,
+    addressLookup: true
+  })
+  const commercialPage = buildTransporterAddCommercialPage({
+    dashboardAddressOf,
+    addressLookup: true
+  })
+
+  const modelOf = (ctx, page, result) => {
+    const model = { errors: result.errors, values: result.values }
+    page.get(ctx, model)
+    return model
+  }
+
+  it('opens the private page on the postcode step', () => {
+    const ctx = contextForPage('transporter-add-private')
+    const model = {}
+
+    privatePage.get(ctx, model)
+
+    expect(model.lookupStep).toBe('postcode')
+  })
+
+  it('opens the commercial page on the authorisation number step with the authorisation guidance', () => {
+    const ctx = contextForPage('transporter-add-commercial')
+    const model = {}
+
+    commercialPage.get(ctx, model)
+
+    expect(model.lookupStep).toBe('transporter')
+    expect(model.authorisationBanner.heading).toBe(
+      ctx.page.content.text.authorisationBanner.heading
+    )
+  })
+
+  it('shows the authorisation guidance for a plants for planting notification', () => {
+    const ctx = contextForPage('transporter-add-commercial', {
+      data: { notificationType: 'plants-for-planting' }
+    })
+    const model = {}
+
+    commercialPage.get(ctx, model)
+
+    expect(model.authorisationBanner.heading).toBe(
+      ctx.page.content.text.authorisationBanner.heading
+    )
+  })
+
+  it('leaves the authorisation guidance off a germinal products notification', () => {
+    const ctx = contextForPage('transporter-add-commercial', {
+      data: { notificationType: 'germinal-products' }
+    })
+    const model = {}
+
+    commercialPage.get(ctx, model)
+
+    expect(model.authorisationBanner).toBeUndefined()
+  })
+
+  it('lists the addresses found for a postcode on the results step', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      privatePage,
+      {
+        action: 'find',
+        transporterPrivateName: 'Jo Haulier',
+        addressPostcode: 'ab10 1al'
+      }
+    )
+
+    const model = modelOf(ctx, privatePage, result)
+
+    expect(model).toMatchObject({
+      lookupStep: 'results',
+      lookupPostcode: 'AB10 1AL',
+      heading: ctx.page.content.text.selectAddressHeading,
+      lookupResultItems: [
+        { value: '0', text: 'SHOE LANE, MARISCHAL COLLEGE, ABERDEEN, AB10 1AL' }
+      ]
+    })
+    expect(model.formValues.name).toBe('Jo Haulier')
+  })
+
+  it.each([
+    ['', 'lookupPostcodeMissing'],
+    ['nonsense', 'lookupPostcodeInvalid']
+  ])(
+    'refuses the postcode %j with the page file error',
+    async (postcode, errorKey) => {
+      const { ctx, result } = await submitted(
+        'transporter-add-private',
+        privatePage,
+        {
+          action: 'find',
+          addressPostcode: postcode
+        }
+      )
+
+      expect(result.errors.addressPostcode.text).toBe(
+        ctx.page.content.text.errors[errorKey]
+      )
+    }
+  )
+
+  it('refuses a postcode with no addresses and names it', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      privatePage,
+      {
+        action: 'find',
+        addressPostcode: 'ZZ99 9ZZ'
+      }
+    )
+
+    expect(result.errors.addressPostcode.text).toBe(
+      ctx.page.content.text.errors.lookupNoAddresses.replace(
+        '{postcode}',
+        'ZZ99 9ZZ'
+      )
+    )
+  })
+
+  it('refuses choosing no address with the page file error and keeps the results', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      privatePage,
+      {
+        action: 'choose',
+        addressPostcode: 'AB10 1AL',
+        addressBookLookupAddressId: ''
+      }
+    )
+
+    const model = modelOf(ctx, privatePage, result)
+
+    expect(model.errorList[0].text).toBe(
+      ctx.page.content.text.errors.lookupAddressNotSelected
+    )
+    expect(model.lookupStep).toBe('results')
+  })
+
+  it('fills the address fields from the chosen address on the details step', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      privatePage,
+      {
+        action: 'choose',
+        addressPostcode: 'AB10 1AL',
+        addressBookLookupAddressId: '0'
+      }
+    )
+
+    const model = modelOf(ctx, privatePage, result)
+
+    expect(model.lookupStep).toBe('details')
+    expect(model.formValues).toMatchObject({
+      addressLine1: 'SHOE LANE',
+      addressLine2: 'MARISCHAL COLLEGE',
+      townOrCity: 'ABERDEEN',
+      postcode: 'AB10 1AL',
+      country: 'United Kingdom'
+    })
+  })
+
+  it('opens the details step with no address when the visitor enters it manually', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      privatePage,
+      {
+        action: 'manual',
+        transporterPrivateName: 'Jo Haulier'
+      }
+    )
+
+    const model = modelOf(ctx, privatePage, result)
+
+    expect(model.lookupStep).toBe('details')
+    expect(model.formValues).toMatchObject({
+      name: 'Jo Haulier',
+      addressLine1: ''
+    })
+  })
+
+  it('returns to the postcode step when the visitor changes the postcode', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      privatePage,
+      {
+        action: 'change'
+      }
+    )
+
+    expect(modelOf(ctx, privatePage, result).lookupStep).toBe('postcode')
+  })
+
+  it('refuses a postcode outside Northern Ireland on the commercial page', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-commercial',
+      commercialPage,
+      {
+        action: 'find',
+        addressPostcode: 'AB10 1AL'
+      }
+    )
+
+    expect(result.errors.addressPostcode.text).toBe(
+      ctx.page.content.text.errors.lookupPostcodeInvalid
+    )
+  })
+
+  it('moves the commercial page from the authorisation number to the postcode step', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-commercial',
+      commercialPage,
+      {
+        action: 'transporter-continue',
+        transporterCommercialAuthorisationNumber: 'NI-1234'
+      }
+    )
+
+    expect(modelOf(ctx, commercialPage, result).lookupStep).toBe('postcode')
+  })
+
+  it('keeps the commercial page on the authorisation number step when it is missing', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-commercial',
+      commercialPage,
+      {
+        action: 'transporter-continue',
+        transporterCommercialAuthorisationNumber: ''
+      }
+    )
+
+    const model = modelOf(ctx, commercialPage, result)
+
+    expect(model.lookupStep).toBe('transporter')
+    expect(model.errorList[0].text).toBe(
+      ctx.page.content.text.errors.authorisationNumber
+    )
+  })
+
+  it('shows the details step with the errors when the final save is missing a field', async () => {
+    const { ctx, result } = await submitted(
+      'transporter-add-private',
+      privatePage,
+      {
+        ...privateForm,
+        transporterPrivateEmail: ''
+      }
+    )
+
+    const model = modelOf(ctx, privatePage, result)
+
+    expect(model.lookupStep).toBe('details')
+    expect(model.errors.transporterPrivateEmail.text).toBe(
+      ctx.page.content.text.errors.email
+    )
+  })
+})

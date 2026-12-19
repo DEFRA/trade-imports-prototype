@@ -1,5 +1,5 @@
 const { isGerminalCategory } = require('./categories')
-const { linkAddressOf } = require('./page-links')
+const { linkAddressOf } = require('../converted-heroku/page-links')
 const { REFERENCE_QUERY_NAME } = require('./notification-actions')
 
 function typeDashboardStatusOf(notification, words) {

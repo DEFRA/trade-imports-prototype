@@ -1,5 +1,5 @@
 const { listedAnswer, trimmed } = require('../converted-heroku/posted-values')
-const { isRealDate } = require('./real-date')
+const { isRealDate } = require('../converted-heroku/real-date')
 
 const MAXIMUM_DOCUMENTS = 15
 

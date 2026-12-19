@@ -8,9 +8,9 @@ export const journeyContext = (journeyId) => {
     body = {},
     data = {},
     words = {},
-    links = [],
     query = {},
-    pageId = 'page-id'
+    pageId = 'page-id',
+    links = journey.byId.get(pageId)?.links ?? []
   } = {}) => ({
     body,
     query,
@@ -123,4 +123,9 @@ export const withLinkAddresses = (ctx, addressesByText) => ({
         : link
     )
   }
+})
+
+export const requestWithCookie = (cookie = '') => ({
+  headers: { cookie },
+  query: {}
 })

@@ -7,7 +7,7 @@
 {% set words = content.text %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full app-consignment-address-select-page">
-    {% include "heroku-first-notification/_notification-status.html" %}
+    {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
 
     {% if addedMessage %}
       {{ govukNotificationBanner({

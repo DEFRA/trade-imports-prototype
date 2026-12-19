@@ -1,18 +1,31 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useFixedClock } from '../../../test-support/converted-journey-context'
 
-const { whatAreYouImportingPage } = require('./what-are-you-importing')
-const { reasonForImportPage } = require('./reason-for-import')
-const { consignmentDetailsPage } = require('./consignment-details')
 const {
-  animalIdentificationDetailsPage
-} = require('./animal-identification-details')
-const { additionalAnimalDetailsPage } = require('./additional-animal-details')
-const { arrivalDetailsPage } = require('./arrival-details')
-const { transitCountriesPage } = require('./transit-countries')
-const { transporterPage } = require('./transporter')
+  whatAreYouImportingPageOf
+} = require('../converted-heroku/what-are-you-importing')
+const { reasonForImportPage } = require('../converted-heroku/reason-for-import')
+const {
+  consignmentDetailsPageOf
+} = require('../converted-heroku/consignment-details')
+const {
+  animalIdentificationDetailsPageOf
+} = require('../converted-heroku/animal-identification-details')
+const {
+  additionalAnimalDetailsPage
+} = require('../converted-heroku/additional-animal-details')
+const { arrivalDetailsPage } = require('../converted-heroku/arrival-details')
+const {
+  transitCountriesPage
+} = require('../converted-heroku/transit-countries')
+const { transporterPageOf } = require('../converted-heroku/transporter')
+
+const transporterPage = transporterPageOf()
+const whatAreYouImportingPage = whatAreYouImportingPageOf()
+const consignmentDetailsPage = consignmentDetailsPageOf()
+const animalIdentificationDetailsPage = animalIdentificationDetailsPageOf()
 const { filled } = require('../converted-heroku/filled-text')
-const commodities = require('./commodities')
+const commodities = require('../converted-heroku/commodities')
 const realData = require('../converted-heroku/real-data')
 const { uploadDocumentsPage } = require('./upload-documents')
 const { rolesAndAddressesPage } = require('./roles-and-addresses')
@@ -26,7 +39,9 @@ const { notificationSubmittedPage } = require('./notification-submitted')
 const { notificationHubPage } = require('./notification-hub')
 const { dashboardPage } = require('./dashboard')
 const { declarationDate } = require('./submission')
-const { isArrivalDateWithinPickerBounds } = require('./transport')
+const {
+  isArrivalDateWithinPickerBounds
+} = require('../converted-heroku/transport')
 const { isNotificationComplete } = require('./notification-completeness')
 import {
   completeSession,
@@ -339,8 +354,8 @@ describe('animal identification details', () => {
 
     expect(panel.activeAnimal.headingText).toBe('Details Bos taurus 1 of 2')
     expect(panel.identifierFields).toEqual([
-      { id: 'ear-tag', label: 'Ear tag words' },
-      { id: 'passport', label: 'Passport words' }
+      { id: 'ear-tag', label: 'Ear tag words', kind: 'text' },
+      { id: 'passport', label: 'Passport words', kind: 'text' }
     ])
     expect(panel.saveButtonText).toBe('Add another words')
   })

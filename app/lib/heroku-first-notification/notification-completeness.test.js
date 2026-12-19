@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { useFixedClock } from '../../../test-support/converted-journey-context'
 
-const commodities = require('./commodities')
+const commodities = require('../converted-heroku/commodities')
 const {
   completenessOf,
   isNotificationComplete,

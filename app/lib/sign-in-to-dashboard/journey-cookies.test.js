@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { recordedResponse } from '../../../test-support/converted-journey-context'
+import {
+  recordedResponse,
+  requestWithCookie
+} from '../../../test-support/converted-journey-context'
 
 const { applyChosenImportType, dashboardPathOf } = require('./import-type')
 const { readCookie } = require('./journey-cookies')
 
-const requestWithCookie = (cookie) => ({ headers: { cookie } })
 const MALFORMED_CHOICE = 'entry-type=%E0%A4%A'
 
 afterEach(() => {

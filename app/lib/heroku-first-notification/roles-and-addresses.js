@@ -5,7 +5,10 @@ const {
 } = require('./address-sections')
 const { isNotificationComplete } = require('./notification-completeness')
 const { trimmed } = require('../converted-heroku/posted-values')
-const { overviewAddressOf, returnToOverview } = require('./save-and-return')
+const {
+  overviewAddressOf,
+  returnToOverview
+} = require('../converted-heroku/save-and-return')
 
 const rolesAndAddressesPage = {
   get(ctx, model) {

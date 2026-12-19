@@ -7,7 +7,10 @@ const { trimmed } = require('../converted-heroku/posted-values')
 const { filled } = require('../converted-heroku/filled-text')
 const { listedExamples } = require('./notification-examples')
 const { notificationCardOf } = require('./notification-cards')
-const { addressWithQuery, linkAddressOf } = require('./page-links')
+const {
+  addressWithQuery,
+  linkAddressOf
+} = require('../converted-heroku/page-links')
 
 const TABS = [
   { id: 'in-progress', variants: ['submitted', 'action-required'] },

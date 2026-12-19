@@ -1,6 +1,8 @@
 const addressSections = require('./address-sections')
-const commodities = require('./commodities')
-const { identificationCards } = require('./identification-entries')
+const commodities = require('../converted-heroku/commodities')
+const {
+  identificationCards
+} = require('../converted-heroku/identification-entries')
 const { completenessOf } = require('./notification-completeness')
 const { filled } = require('../converted-heroku/filled-text')
 const {
@@ -11,12 +13,14 @@ const { listOf, trimmed } = require('../converted-heroku/posted-values')
 const {
   certificationPurposeOptionsOf,
   unweanedOptionsOf
-} = require('./additional-animal-details')
-const { meansOfTransportOptionsOf } = require('./arrival-details')
+} = require('../converted-heroku/additional-animal-details')
+const {
+  meansOfTransportOptionsOf
+} = require('../converted-heroku/arrival-details')
 const {
   internalMarketPurposeOptionsOf,
   reasonOptionsOf
-} = require('./reason-for-import')
+} = require('../converted-heroku/reason-for-import')
 const { documentTypeOptionsOf } = require('./uploaded-documents')
 
 const titleCased = (text) =>
@@ -127,7 +131,7 @@ function importReasonRows(data, words, owners) {
   return [
     row(
       words.reason,
-      optionTextOf(reasonOptionsOf(reasonPageWords), data.importReason)
+      optionTextOf(reasonOptionsOf(reasonPageWords, data), data.importReason)
     ),
     ...(followUpRows[data.importReason] ?? [])
   ]

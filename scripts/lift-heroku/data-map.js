@@ -147,7 +147,7 @@ const DATA_MAP = [
   {
     subject: 'Commodity identifiers and curated fields',
     source: HEROKU,
-    why: "The real commodity stubs hold a code and species only. Converted journeys read the prototype's own committed copies in app/data/converted-heroku/live-commodity-rows.json, commodities-asking-for-packages.json, commodities-asking-about-unweaned-animals.json, identifier-fields-by-commodity-code.json and identifier-fields-by-commodity.json, the lifted merge of Heroku's curated rows with the real species"
+    why: "The real commodity stubs hold a code and species only. Converted journeys read the prototype's own committed copies in app/data/converted-heroku/live-commodity-rows.json, added-live-commodity-rows.json, germinal-commodity-rows.json, identification-field-definitions.json, commodities-asking-for-packages.json, commodities-asking-about-unweaned-animals.json, identifier-fields-by-commodity-code.json and identifier-fields-by-commodity.json, the lifted merge of Heroku's curated rows with the real species"
   },
   {
     subject:

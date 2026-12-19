@@ -24,4 +24,12 @@ describe('a posted list', () => {
 
     expect(listOf('[not json', 'field')).toEqual([])
   })
+
+  it('is empty and logs nothing when nothing was posted or stored', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    expect(listOf(undefined, 'field')).toEqual([])
+    expect(listOf('', 'field')).toEqual([])
+    expect(warn).not.toHaveBeenCalled()
+  })
 })

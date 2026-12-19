@@ -18,7 +18,7 @@ const {
 } = require('./address-sections')
 const { chooseContactAddress } = require('./contact-addresses')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
-const { errorListOf, refusal } = require('./page-errors')
+const { errorListOf, refusal } = require('../converted-heroku/page-errors')
 const {
   ADDRESS_ID_QUERY_NAME,
   FROM_QUERY_NAME,

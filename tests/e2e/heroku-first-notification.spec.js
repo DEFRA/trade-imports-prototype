@@ -22,7 +22,7 @@ const {
 } = require('../../app/lib/converted-heroku/address-search')
 const {
   liveCommodities
-} = require('../../app/lib/heroku-first-notification/commodities')
+} = require('../../app/lib/converted-heroku/commodities')
 
 const JOURNEY_ID = 'heroku-first-notification'
 const copy = copyOf(JOURNEY_ID)

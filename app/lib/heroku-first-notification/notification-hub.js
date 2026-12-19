@@ -1,4 +1,4 @@
-const commodities = require('./commodities')
+const commodities = require('../converted-heroku/commodities')
 const { overviewStatusesOf } = require('./notification-completeness')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
 

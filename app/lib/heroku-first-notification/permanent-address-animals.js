@@ -1,4 +1,4 @@
-const commodities = require('./commodities')
+const commodities = require('../converted-heroku/commodities')
 const {
   permanentAddressAnimals,
   storeAddressInSection
@@ -10,13 +10,16 @@ const {
   missingRequiredFieldErrors
 } = require('../converted-heroku/address-fields')
 const { filled } = require('../converted-heroku/filled-text')
-const { refusal } = require('./page-errors')
+const { refusal } = require('../converted-heroku/page-errors')
 const { trimmed } = require('../converted-heroku/posted-values')
 const {
   addressOfPage,
   wordsOfPage
 } = require('../converted-heroku/journey-pages')
-const { overviewAddressOf, returnToOverview } = require('./save-and-return')
+const {
+  overviewAddressOf,
+  returnToOverview
+} = require('../converted-heroku/save-and-return')
 
 const SAME_AS_DESTINATION = 'same-as-pod'
 const NEW_ADDRESS = 'new-address'

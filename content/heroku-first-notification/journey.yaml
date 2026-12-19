@@ -87,9 +87,13 @@ session:
   - commodityCode
   - commodityName
   - needsAnimalIdentification
+  - germinalProductsOnly
   - unweanedAnimals
   - numberOfAnimals
   - numberOfPackages
+  - germinalQuantity
+  - germinalPackages
+  - storageTemperature
   - animalIdentifiers
   - certificationPurpose
   - importReason
@@ -238,14 +242,14 @@ preview:
 pages:
   - id: origin-of-the-import
     type: custom
-    template: heroku-first-notification/origin-of-the-import
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
     handler: custom
     back: dashboard
     next: what-are-you-importing
 
   - id: what-are-you-importing
     type: custom
-    template: heroku-first-notification/what-are-you-importing
+    template: includes/converted-heroku/notification-pages/what-are-you-importing
     handler: custom
     back: origin-of-the-import
     next: reason-for-import
@@ -257,7 +261,7 @@ pages:
 
   - id: reason-for-import
     type: custom
-    template: heroku-first-notification/reason-for-import
+    template: includes/converted-heroku/notification-pages/reason-for-import
     handler: custom
     back: what-are-you-importing
     next: consignment-details
@@ -266,7 +270,7 @@ pages:
 
   - id: consignment-details
     type: custom
-    template: heroku-first-notification/consignment-details
+    template: includes/converted-heroku/notification-pages/consignment-details
     handler: custom
     back: what-are-you-importing
     next:
@@ -279,7 +283,7 @@ pages:
 
   - id: animal-identification-details
     type: custom
-    template: heroku-first-notification/animal-identification-details
+    template: includes/converted-heroku/notification-pages/animal-identification-details
     handler: custom
     back: consignment-details
     next: additional-animal-details
@@ -290,7 +294,7 @@ pages:
 
   - id: additional-animal-details
     type: custom
-    template: heroku-first-notification/additional-animal-details
+    template: includes/converted-heroku/notification-pages/additional-animal-details
     handler: custom
     back:
       - when: { key: needsAnimalIdentification, truthy: true }
@@ -302,7 +306,7 @@ pages:
 
   - id: arrival-details
     type: custom
-    template: heroku-first-notification/arrival-details
+    template: includes/converted-heroku/notification-pages/arrival-details
     handler: custom
     back: notification-hub
     next:
@@ -314,7 +318,7 @@ pages:
 
   - id: transit-countries
     type: custom
-    template: heroku-first-notification/transit-countries
+    template: includes/converted-heroku/notification-pages/transit-countries
     handler: custom
     back: arrival-details
     next: transporter
@@ -326,7 +330,7 @@ pages:
 
   - id: transporter
     type: custom
-    template: heroku-first-notification/transporter
+    template: includes/converted-heroku/notification-pages/transporter
     handler: custom
     back: notification-hub
     next: upload-documents
@@ -388,6 +392,7 @@ pages:
       - upload-documents
       - roles-and-addresses
       - contact-address-for-consignment
+      - { goto: notification-hub, text: Notification overview }
 
   - id: declaration
     type: custom
@@ -455,7 +460,7 @@ pages:
 
   - id: transporter-add
     type: custom
-    template: heroku-first-notification/transporter-add
+    template: includes/converted-heroku/notification-pages/transporter-add
     handler: custom
     back: transporter
     next:
@@ -465,7 +470,7 @@ pages:
 
   - id: transporter-add-private
     type: custom
-    template: heroku-first-notification/transporter-add-private
+    template: includes/converted-heroku/notification-pages/transporter-add-private
     handler: custom
     guard:
       { key: transporterAddType, equals: private, redirect: transporter-add }
@@ -476,7 +481,7 @@ pages:
 
   - id: transporter-add-commercial
     type: custom
-    template: heroku-first-notification/transporter-add-commercial
+    template: includes/converted-heroku/notification-pages/transporter-add-commercial
     handler: custom
     guard:
       { key: transporterAddType, equals: commercial, redirect: transporter-add }
@@ -493,7 +498,7 @@ pages:
     next: roles-and-addresses
     links:
       - consignment-details
-      - notification-hub
+      - { goto: notification-hub, text: Notification overview }
 
   - id: address-book
     type: custom

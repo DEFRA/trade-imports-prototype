@@ -1,0 +1,40 @@
+/**
+ * Whether a notification of the type searches the live animals commodities:
+ * a live animals notification, or one with no type yet.
+ */
+const searchesLiveAnimals = (notificationType) =>
+  !notificationType || notificationType === 'live-animals'
+
+/**
+ * Whether a notification of the type searches the germinal products
+ * commodities.
+ */
+const searchesGerminalProducts = (notificationType) =>
+  notificationType === 'germinal-products'
+
+/**
+ * Whether the transporter pages show the authorisation guidance for a
+ * notification of the type. With `needsChosenLiveAnimals` set, a notification
+ * with no type yet does not show it.
+ */
+const showsAuthorisationGuidance = (
+  notificationType,
+  { needsChosenLiveAnimals = false } = {}
+) =>
+  needsChosenLiveAnimals
+    ? notificationType === 'live-animals'
+    : searchesLiveAnimals(notificationType)
+
+/**
+ * Whether the add transporter page shows its banner for a notification of the
+ * type: every type except germinal products.
+ */
+const showsAddTransporterBanner = (notificationType) =>
+  !searchesGerminalProducts(notificationType)
+
+module.exports = {
+  searchesLiveAnimals,
+  searchesGerminalProducts,
+  showsAuthorisationGuidance,
+  showsAddTransporterBanner
+}

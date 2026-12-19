@@ -7,6 +7,15 @@ layout: converted-heroku
 signedIn: { key: account, isSet: true }
 
 text:
+  errorSummaryTitle: There is a problem
+  notificationTypeNames:
+    live-animals: Live animals
+    germinal-products: Germinal products
+  notificationStatus:
+    template: Template
+    draft: Draft
+    amend: Amend
+    cancelAmend: Cancel amend
   choose:
     pageTitle: Choose which notifications to view or manage – Import notification service – GOV.UK
     intro: Choose a type of notification to view or create.
@@ -177,10 +186,55 @@ homepage:
     - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
     - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
     - Placeholder dashboards for wild marine fish and high-risk plants
+    - The notification from its type to the transporter is part of the journey: Create new starts it, and Save and continue after the transporter opens the lifted upload documents page
     - Its answers sit in the prototype's one session, shared with the other journeys
 
 session:
   - account
+  - notificationReference
+  - notificationStatus
+  - notificationType
+  - startedFromCategoryDashboard
+  - countryOfOrigin
+  - regionOfOriginRequired
+  - regionOfOriginCodeSuffix
+  - regionOfOriginCode
+  - internalReference
+  - selectedSpecies
+  - commoditySelections
+  - commodityId
+  - commodityCode
+  - commodityName
+  - needsAnimalIdentification
+  - germinalProductsOnly
+  - grossWeight
+  - germinalPackages
+  - germinalQuantity
+  - numberOfPackages
+  - storageTemperature
+  - unweanedAnimals
+  - numberOfAnimals
+  - animalIdentifiers
+  - certificationPurpose
+  - importReason
+  - internalMarketPurpose
+  - transhipmentDestinationCountry
+  - transitExitBorderControlPost
+  - transitDestinationCountry
+  - temporaryAdmissionExitDate
+  - temporaryAdmissionPortOfExit
+  - arrivalDateAtPort
+  - portOfEntry
+  - meansOfTransport
+  - transportIdentification
+  - transportDocumentReference
+  - needsTransitCountries
+  - transitCountries
+  - transporterId
+  - transporter
+  - addedTransporters
+  - transporterAddType
+  - transporterSuccessMessage
   - deletedTemplateIds
   - deletedTemplateName
   - deletedNotificationReferences
@@ -201,8 +255,41 @@ preview:
       accountType: individual
       fullName: Sam Smith
       email: sam.smith@example.com
+    countryOfOrigin: France
+    regionOfOriginRequired: 'No'
+    selectedSpecies:
+      - cattle-bos-taurus
+    needsAnimalIdentification: true
+    numberOfAnimals:
+      cattle-bos-taurus: '2'
+    animalIdentifiers:
+      cattle-bos-taurus:
+        - ear-tag: UK123456789012
+          passport: PP-0001
+        - ear-tag: UK123456789013
+          passport: PP-0002
+    certificationPurpose: Further keeping
+    importReason: Internal market
+    internalMarketPurpose: Breeding
+    unweanedAnimals: 'No'
+    arrivalDateAtPort: 16/6/2027
+    portOfEntry: Aberdeen Airport - GB DYC
+    meansOfTransport: Road
+    transportIdentification: AB12 CDE
+    transportDocumentReference: CMR-4471
+    needsTransitCountries: true
+    transitCountries:
+      - Belgium
+    transporterId: garcia-livestock-transport
+    transporter:
+      name: García Livestock Transport SL
+      address: 43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor, Quasoccaecat ut ear, 30055, Switzerland
+      approvalNumber: ES-T2-45001294
+      type: Commercial
+      status: Approved
   signedInFrom:
     - choose
+    - notification-type
     - dashboard-actions
     - dashboard-changes
     - dashboard-inspection
@@ -529,6 +616,175 @@ pages:
     links:
       - { goto: choose, text: Change import type }
 
+  # The notification, from its type to the transporter
+  - id: notification-type
+    template: sign-in-to-dashboard/notification-type
+    handler: custom
+    back: dashboard-home
+    next: origin-of-the-import
+
+  - id: origin-of-the-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
+    handler: custom
+    back:
+      - when:
+          all:
+            - { key: startedFromCategoryDashboard, truthy: true }
+            - { key: notificationType, equals: germinal-products }
+        goto: germinal-products
+      - when: { key: startedFromCategoryDashboard, truthy: true }
+        goto: live-animals
+      - goto: notification-type
+    next: what-are-you-importing
+
+  - id: what-are-you-importing
+    type: custom
+    template: includes/converted-heroku/notification-pages/what-are-you-importing
+    handler: custom
+    back: origin-of-the-import
+    next: reason-for-import
+    preview:
+      data:
+        commoditySearch: Bos taurus
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: reason-for-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/reason-for-import
+    handler: custom
+    back: what-are-you-importing
+    next: consignment-details
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: consignment-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-details
+    handler: custom
+    back: what-are-you-importing
+    next:
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - what-are-you-importing
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: consignment-gross-weight
+    template: sign-in-to-dashboard/consignment-gross-weight
+    handler: custom
+    back: consignment-details
+    next:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: animal-identification-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/animal-identification-details
+    handler: custom
+    back:
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - goto: consignment-details
+    next: additional-animal-details
+    links:
+      - what-are-you-importing
+      - consignment-details
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: additional-animal-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/additional-animal-details
+    handler: custom
+    back:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - goto: consignment-details
+    next: arrival-details
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: arrival-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/arrival-details
+    handler: custom
+    back: additional-animal-details
+    next:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: transporter
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: transit-countries
+    type: custom
+    template: includes/converted-heroku/notification-pages/transit-countries
+    handler: custom
+    back: arrival-details
+    next: transporter
+    preview:
+      data:
+        transitCountrySearch: Belgium
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+
+  - id: transporter
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter
+    handler: custom
+    back:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: arrival-details
+    next: /entry/upload-documents
+    links:
+      - { goto: /entry/notification-hub, text: Notification overview }
+      - { goto: transporter-add, text: Add a transporter }
+      - { goto: /entry/address-book-view, text: View details }
+
+  - id: transporter-add
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add
+    handler: custom
+    back: transporter
+    next:
+      - when: { key: transporterAddType, equals: private }
+        goto: transporter-add-private
+      - goto: transporter-add-commercial
+
+  - id: transporter-add-private
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-private
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: private, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - live-animals
+      - germinal-products
+
+  - id: transporter-add-commercial
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-commercial
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: commercial, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - live-animals
+      - germinal-products
+
   # Dashboards, templates and the address book
   - id: live-animals
     template: sign-in-to-dashboard/dashboard
@@ -538,7 +794,7 @@ pages:
       - { goto: templates, text: Use template }
       - { goto: service-updates, text: View all service updates }
       - { goto: /sign-in-to-dashboard/hide-service-update, text: Mark as read }
-      - { goto: /entry/create-notification, text: Create new }
+      - { goto: /sign-in-to-dashboard/create-notification, text: Create new }
       - { goto: /entry/review-notification, text: View }
 
   - id: germinal-products
@@ -555,7 +811,7 @@ pages:
       - { goto: dashboard-actions, text: View tasks }
       - { goto: dashboard-changes, text: View updates }
       - { goto: templates, text: Use template }
-      - { goto: /entry/create-notification, text: Create new }
+      - { goto: /sign-in-to-dashboard/create-notification, text: Create new }
 
   - id: dashboard-actions
     template: sign-in-to-dashboard/dashboard-actions

@@ -3,7 +3,8 @@ import {
   expectOneLog,
   journeyContext,
   recordedResponse,
-  recordedRoutes
+  recordedRoutes,
+  requestWithCookie
 } from '../../../test-support/converted-journey-context'
 
 const {
@@ -17,7 +18,6 @@ const {
 const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
 
 const types = pageWordsOf('choose').types
-const requestWithCookie = (cookie = '') => ({ headers: { cookie }, query: {} })
 
 const routeOf = (method, path) => {
   const { router, handlerOf } = recordedRoutes()

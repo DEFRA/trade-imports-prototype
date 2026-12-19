@@ -1,9 +1,9 @@
-const commodities = require('./commodities')
+const commodities = require('../converted-heroku/commodities')
 const {
   isIdentificationComplete,
   meetsIdentifierMinimum
-} = require('./identification-entries')
-const { dateOfText } = require('./real-date')
+} = require('../converted-heroku/identification-entries')
+const { dateOfText } = require('../converted-heroku/real-date')
 
 const dayMonthNameYear = (date) =>
   date.toLocaleDateString('en-GB', {

@@ -10,7 +10,7 @@
 {% set words = content.text %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full app-upload-documents-page">
-    {% include "heroku-first-notification/_notification-status.html" %}
+    {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
 
     <div class="app-upload-documents-page__header">
       <p class="app-upload-documents-page__caption">{{ words.caption }}</p>
@@ -58,7 +58,7 @@
     }) }}
 
     <form method="post" action="{{ page.path }}" novalidate class="app-upload-documents-form">
-      {% include "heroku-first-notification/_error-summary.html" %}
+      {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
       <section class="app-upload-documents-card" aria-labelledby="file-upload-heading">
         <div class="app-upload-documents-card__header">
@@ -189,7 +189,7 @@
         </div>
       </section>
 
-      {% include "heroku-first-notification/_form-actions.html" %}
+      {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
     </form>
   </div>
 </div>

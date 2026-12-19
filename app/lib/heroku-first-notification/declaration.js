@@ -1,4 +1,4 @@
-const { errorListOf, refusal } = require('./page-errors')
+const { errorListOf, refusal } = require('../converted-heroku/page-errors')
 const { declarationDate, submitNotification } = require('./submission')
 
 const isTicked = (value) => [].concat(value ?? []).includes('yes')

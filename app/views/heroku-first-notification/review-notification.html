@@ -8,8 +8,8 @@
 {% set words = content.text %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full app-review-notification-page">
-    {% include "heroku-first-notification/_notification-status.html" %}
-    {% include "heroku-first-notification/_error-summary.html" %}
+    {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+    {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
     <h1 class="app-review-notification-page__title">{{ content.heading }}</h1>
 

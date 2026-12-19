@@ -35,4 +35,4 @@ function everyPageIsOnTheConvertedLayout(journeyIds) {
   }
 }
 
-module.exports = { everyPageIsOnTheConvertedLayout }
+module.exports = { expectConvertedLayout, everyPageIsOnTheConvertedLayout }

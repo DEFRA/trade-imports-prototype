@@ -8,7 +8,7 @@ const {
 } = require('../converted-heroku/heroku-only-data')
 const { trimmed } = require('../converted-heroku/posted-values')
 const { listedExamples } = require('./notification-examples')
-const { linkAddressOf } = require('./page-links')
+const { linkAddressOf } = require('../converted-heroku/page-links')
 
 const REFERENCE_QUERY_NAME = 'reference'
 

@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+
+const {
+  searchesLiveAnimals,
+  searchesGerminalProducts,
+  showsAuthorisationGuidance,
+  showsAddTransporterBanner
+} = require('./notification-types')
+
+describe('searchesGerminalProducts', () => {
+  it('searches germinal products for a germinal products notification', () => {
+    expect(searchesGerminalProducts('germinal-products')).toBe(true)
+  })
+
+  it('does not search germinal products for a live animals notification', () => {
+    expect(searchesGerminalProducts('live-animals')).toBe(false)
+  })
+
+  it('does not search germinal products for a notification with no type yet', () => {
+    expect(searchesGerminalProducts(undefined)).toBe(false)
+  })
+})
+
+describe('searchesLiveAnimals', () => {
+  it('searches live animals for a live animals notification', () => {
+    expect(searchesLiveAnimals('live-animals')).toBe(true)
+  })
+
+  it('searches live animals for a notification with no type yet', () => {
+    expect(searchesLiveAnimals(undefined)).toBe(true)
+  })
+
+  it('does not search live animals for a germinal products notification', () => {
+    expect(searchesLiveAnimals('germinal-products')).toBe(false)
+  })
+})
+
+describe('showsAuthorisationGuidance', () => {
+  it('shows the guidance for a live animals notification', () => {
+    expect(showsAuthorisationGuidance('live-animals')).toBe(true)
+  })
+
+  it('shows the guidance for a notification with no type yet', () => {
+    expect(showsAuthorisationGuidance(undefined)).toBe(true)
+  })
+
+  it('does not show the guidance for a germinal products notification', () => {
+    expect(showsAuthorisationGuidance('germinal-products')).toBe(false)
+  })
+
+  describe('when it needs live animals chosen as the type', () => {
+    const needsChosenLiveAnimals = { needsChosenLiveAnimals: true }
+
+    it('shows the guidance for a live animals notification', () => {
+      expect(
+        showsAuthorisationGuidance('live-animals', needsChosenLiveAnimals)
+      ).toBe(true)
+    })
+
+    it('does not show the guidance for a notification with no type yet', () => {
+      expect(
+        showsAuthorisationGuidance(undefined, needsChosenLiveAnimals)
+      ).toBe(false)
+    })
+
+    it('does not show the guidance for a germinal products notification', () => {
+      expect(
+        showsAuthorisationGuidance('germinal-products', needsChosenLiveAnimals)
+      ).toBe(false)
+    })
+  })
+})
+
+describe('showsAddTransporterBanner', () => {
+  it.each(['live-animals', 'plants-for-planting', undefined])(
+    'shows the banner for the type %j',
+    (notificationType) => {
+      expect(showsAddTransporterBanner(notificationType)).toBe(true)
+    }
+  )
+
+  it('does not show the banner for a germinal products notification', () => {
+    expect(showsAddTransporterBanner('germinal-products')).toBe(false)
+  })
+})

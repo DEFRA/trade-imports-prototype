@@ -2,7 +2,7 @@ const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 const { filled } = require('../converted-heroku/filled-text')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { trimmed } = require('../converted-heroku/posted-values')
-const { linkAddressOf } = require('./page-links')
+const { linkAddressOf } = require('../converted-heroku/page-links')
 const { isGerminalCategory } = require('./categories')
 const { templateReviewOf } = require('./template-review')
 
