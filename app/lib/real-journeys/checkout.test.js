@@ -132,6 +132,21 @@ describe('#prepareOverlay', { timeout: 30000 }, () => {
     )
   })
 
+  it("runs a pin on the overlay's Node in place of the Node its .nvmrc names", async () => {
+    const { repoDir } = initStandInFrontend()
+    const pin = commitFiles(repoDir, { '.nvmrc': 'v1.2.3\n' }, 'older node')
+    const cacheRoot = tempDir('cache')
+    const ownVersion = placeOwnNodeInCache(cacheRoot)
+
+    const { runtime } = await prepareOverlay({
+      overlay: { ...overlayAt(pin), node: ownVersion },
+      registry: registryFor(repoDir),
+      cacheRoot
+    })
+
+    expect(runtime.version).toBe(ownVersion)
+  })
+
   it('does not fetch again once a pin is ready', async () => {
     const { repoDir, head } = initStandInFrontend()
     const cacheRoot = cacheWithOwnNode()

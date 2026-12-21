@@ -123,7 +123,9 @@ const resolveRuntimeFor = async ({
   try {
     return await resolveNodeRuntime({
       cacheDir: cacheRoot,
-      nvmrcText: fs.readFileSync(path.join(checkoutDir, '.nvmrc'), 'utf8'),
+      nvmrcText:
+        overlay.node ??
+        fs.readFileSync(path.join(checkoutDir, '.nvmrc'), 'utf8'),
       distUrl
     })
   } catch (error) {
