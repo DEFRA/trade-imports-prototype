@@ -4,7 +4,7 @@ import {
   journeyContext
 } from '../../../test-support/converted-journey-context'
 import { dashboardNotificationExample } from '../converted-heroku/heroku-only-data'
-import { listedExamples } from './notification-examples'
+import { listedExamples } from '../converted-heroku/notification-examples'
 
 const hooks = require('./hooks')
 

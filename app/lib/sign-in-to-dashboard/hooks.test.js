@@ -1,11 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  expectOneLog,
   journeyContext,
   recordedResponse,
   requestWithCookie
 } from '../../../test-support/converted-journey-context'
+import { listedExamples } from '../converted-heroku/notification-examples'
 
 const hooks = require('./hooks')
+const { loadJourney } = require('../journey-engine/loader')
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 
 const { contextForPage, pageAddressOf, pageWordsOf } = journeyContext(
@@ -14,6 +17,58 @@ const { contextForPage, pageAddressOf, pageWordsOf } = journeyContext(
 
 afterEach(() => {
   vi.restoreAllMocks()
+})
+
+describe('deleting a notification in the sign-in journey', () => {
+  const notificationTypeNames = () =>
+    loadJourney('sign-in-to-dashboard').text.notificationTypeNames
+  const liveAnimalsName = notificationTypeNames()['live-animals']
+  const [example] = listedExamples(
+    {},
+    pageWordsOf('live-animals').dashboard,
+    liveAnimalsName
+  )
+
+  const deleted = () => {
+    const data = {}
+    const ctx = {
+      ...contextForPage('delete-notification', {
+        query: { reference: example.reference },
+        data
+      }),
+      res: { locals: {} }
+    }
+    const page = hooks['delete-notification']
+    return { ctx, outcome: page.process(ctx, page.validate(ctx).value) }
+  }
+
+  afterEach(() => {
+    notificationTypeNames()['live-animals'] = liveAnimalsName
+  })
+
+  it('returns to the dashboard of the notification type', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+
+    expect(deleted().outcome).toEqual({
+      redirect: pageAddressOf('live-animals')
+    })
+  })
+
+  it('returns to the home and warns once with the notification when no type dashboard has its type name', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    delete notificationTypeNames()['live-animals']
+
+    const { ctx, outcome } = deleted()
+
+    expect(outcome).toEqual({ redirect: pageAddressOf('dashboard-home') })
+    expectOneLog(
+      warn,
+      'No type dashboard for the deleted notification, returning to the home',
+      { reference: example.reference, categoryLabel: liveAnimalsName },
+      ctx
+    )
+  })
 })
 
 const withImportType = (ctx, importType) => {
@@ -156,4 +211,30 @@ describe('the notification overview of the sign-in journey', () => {
       overviewModelOf('entry-type=germinal-products').dashboardAddress
     ).toBe(pageAddressOf('germinal-products'))
   })
+})
+
+describe('the import type of the sign-in journey on the templates and address book', () => {
+  it.each(['templates', 'address-book'])(
+    'captions %s with the import type the cookie chose and links to the choose page to change it',
+    (pageId) => {
+      const ctx = {
+        ...contextForPage(pageId),
+        req: requestWithCookie('entry-type=germinal-products'),
+        res: recordedResponse()
+      }
+      const words = pageWordsOf(pageId)
+      const model = {}
+
+      hooks.context(ctx)
+      hooks[pageId].get(ctx, model)
+
+      expect(model.typeCaption).toBe(
+        words.notificationTypeNames['germinal-products']
+      )
+      expect(model.changeImportType).toEqual({
+        href: pageAddressOf('choose'),
+        text: words.dashboard.changeImportType
+      })
+    }
+  )
 })

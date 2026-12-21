@@ -49,17 +49,7 @@
       "indexName": "Round 1 (Germinals)"
     }
   ],
-  "converted": [
-    "app/views/heroku/cross-journey/create-template.html",
-    "app/views/heroku/cross-journey/dashboard-actions.html",
-    "app/views/heroku/cross-journey/dashboard-changes.html",
-    "app/views/heroku/cross-journey/dashboard-home.html",
-    "app/views/heroku/cross-journey/dashboard-inspection.html",
-    "app/views/heroku/cross-journey/dashboard-templates.html",
-    "app/views/heroku/cross-journey/dashboard.html",
-    "app/views/heroku/cross-journey/delete-template.html",
-    "app/views/heroku/cross-journey/view-template.html"
-  ],
+  "converted": [],
   "demoStartPaths": {
     "design-release-2.1": "transporter-redesign-start"
   },

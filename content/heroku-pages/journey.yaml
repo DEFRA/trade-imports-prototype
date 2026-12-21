@@ -43,7 +43,7 @@ pages:
       - { goto: /sign-in-to-dashboard/choose-6, text: 'Choose import type: cards, stacked' }
       - { goto: /sign-in-to-dashboard/service-updates-demo, text: Service updates on the dashboard }
       - { goto: /design-release-2.1/address-book, text: Address book }
-      - { goto: /cross-journey, text: Cross-journey dashboard }
+      - { goto: /cross-journey-dashboard/home, text: Cross-journey dashboard }
       - { goto: /design-release-2.1/transporter-redesign-start, text: Commercial transporter redesign }
 
   - id: postcode-lookup

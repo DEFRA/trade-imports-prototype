@@ -86,7 +86,7 @@ sections:
       - title: Cross-journey dashboard
         description: 'Design release 2 with one dashboard across all import types: summary cards for each type, a Messages link and a Summary section on each type''s dashboard.'
         updated: 9 December 2026
-        href: /cross-journey
+        href: /cross-journey-dashboard/home
         status: Experimental
         statusColour: blue
       - title: Commercial transporter redesign

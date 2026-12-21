@@ -17,9 +17,6 @@ const { mockSignIn } = require('../mock-sign-in')
 const dashboardTemplates = require('./lifted/data/dashboard-templates')
 
 require('../../routes/heroku')
-require('../cross-journey-dashboard/hooks')
-
-const crossJourney = convertedVersionOf('cross-journey-dashboard')
 
 const JOURNEY_ID = 'converted-test'
 const FORM = 'application/x-www-form-urlencoded'
@@ -173,21 +170,22 @@ afterEach(async () => {
 })
 
 describe('what a converting journey answers', () => {
-  it('answers the version base path through its table', () => {
-    expect(crossJourney.answers({ method: 'GET', relativePath: '/' })).toBe(
-      true
-    )
-  })
+  it('answers a path through its table', async () => {
+    const fixture = await startedFixtureVersion()
 
-  it('answers a page of the journey', () => {
     expect(
-      crossJourney.answers({ method: 'GET', relativePath: '/live-animals' })
+      fixture.answers({
+        method: 'GET',
+        relativePath: `/templates/${templateId}/delete`
+      })
     ).toBe(true)
   })
 
-  it('leaves a path that is no page, table entry or hook route to Heroku', () => {
+  it('leaves a path that is no page, table entry or hook route to Heroku', async () => {
+    const fixture = await startedFixtureVersion()
+
     expect(
-      crossJourney.answers({ method: 'GET', relativePath: '/notification-hub' })
+      fixture.answers({ method: 'GET', relativePath: '/notification-hub' })
     ).toBe(false)
   })
 

@@ -36,16 +36,18 @@ describe('the lifted pages of every converted Heroku journey, against the journe
     )
   })
 
-  it.each(['heroku-intro', 'heroku-pages', 'heroku-first-notification'])(
-    'sets the converted layout for every page of %s',
-    (journeyId) => {
-      const { pages } = loadJourney(journeyId)
+  it.each([
+    'heroku-intro',
+    'heroku-pages',
+    'heroku-first-notification',
+    'cross-journey-dashboard'
+  ])('sets the converted layout for every page of %s', (journeyId) => {
+    const { pages } = loadJourney(journeyId)
 
-      expect(new Set(pages.map(({ layout }) => layout))).toEqual(
-        new Set(['converted-heroku'])
-      )
-    }
-  )
+    expect(new Set(pages.map(({ layout }) => layout))).toEqual(
+      new Set(['converted-heroku'])
+    )
+  })
 })
 
 describe('the lifted entry pages, against the sign-in-to-dashboard journey', () => {
@@ -136,5 +138,80 @@ describe('the layouts of the sign-in-to-dashboard journey', () => {
           .map(({ layout }) => layout)
       )
     ).toEqual(new Set(['converted-heroku']))
+  })
+})
+
+describe('the lifted cross-journey pages, against the cross-journey-dashboard journey', () => {
+  const CROSS_JOURNEY_VIEWS = path.join(VIEWS, 'cross-journey')
+  const PAGE_VIEWS = {
+    home: 'dashboard-home',
+    actions: 'dashboard-actions',
+    changes: 'dashboard-changes',
+    inspection: 'dashboard-inspection',
+    'live-animals': 'dashboard',
+    templates: 'dashboard-templates'
+  }
+
+  const coveredViews = () => {
+    const { pages } = loadJourney('cross-journey-dashboard')
+    const namedViews = pages.flatMap(({ id, template }) => [
+      id,
+      PAGE_VIEWS[id],
+      ...(template ? [path.basename(template)] : [])
+    ])
+    return htmlIdsIn(CROSS_JOURNEY_VIEWS).filter((view) =>
+      namedViews.includes(view)
+    )
+  }
+
+  it('leaves lifted only the cross-journey views the version never renders', () => {
+    const covered = coveredViews()
+
+    expect(
+      htmlIdsIn(CROSS_JOURNEY_VIEWS)
+        .filter((view) => !covered.includes(view))
+        .sort()
+    ).toEqual([
+      'contact-address-for-consignment',
+      'permanent-address',
+      'transporter-add-commercial-redesign',
+      'transporter-add-private-redesign',
+      'transporter-delete',
+      'transporter-edit',
+      'transporter-redesign',
+      'transporter-type'
+    ])
+  })
+
+  it('covers the dashboard and template views the version renders', () => {
+    expect(coveredViews()).toEqual(
+      expect.arrayContaining([
+        'create-template',
+        'dashboard-actions',
+        'dashboard-changes',
+        'dashboard-home',
+        'dashboard-inspection',
+        'dashboard-templates',
+        'dashboard',
+        'delete-template',
+        'view-template'
+      ])
+    )
+  })
+
+  it('has a page for each root view the address book renders', () => {
+    const addressBookViews = [
+      'address-book',
+      'address-book-add',
+      'address-book-lookup',
+      'address-book-view',
+      'find-address',
+      'find-address-select'
+    ]
+
+    expect(htmlIdsIn(VIEWS)).toEqual(expect.arrayContaining(addressBookViews))
+    expect(pageIdsOf('cross-journey-dashboard')).toEqual(
+      expect.arrayContaining(addressBookViews)
+    )
   })
 })

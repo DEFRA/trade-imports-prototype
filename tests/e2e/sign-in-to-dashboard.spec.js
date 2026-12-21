@@ -63,7 +63,7 @@ const CONVERTED_LAYOUT_PAGE_IDS = [
   'address-book-view',
   'delete-address'
 ]
-const NOTIFICATION_CARD = '.app-sign-in-dashboard-dashboard-notification-card'
+const NOTIFICATION_CARD = '.app-notification-dashboard-notification-card'
 const SERVICE_NAVIGATION_ITEM = '.govuk-service-navigation__item'
 
 const findAddressCopy = () => ({

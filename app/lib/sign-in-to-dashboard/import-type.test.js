@@ -12,12 +12,14 @@ const {
   applyChosenImportType,
   choosePage,
   placeholderDashboardPage,
-  dashboardPathOf
+  dashboardPathOf,
+  typeDashboardPageIdOf
 } = require('./import-type')
 
 const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
 
 const types = pageWordsOf('choose').types
+const { notificationTypeNames } = pageWordsOf('choose')
 
 const routeOf = (method, path) => {
   const { router, handlerOf } = recordedRoutes()
@@ -169,7 +171,7 @@ describe('the chosen import type', () => {
 
     expect(res.locals.importType).toBe('germinal-products')
     expect(res.locals.importTypeName).toBe(
-      types['germinal-products'].dashboardName
+      notificationTypeNames['germinal-products']
     )
   })
 
@@ -197,11 +199,38 @@ describe('the chosen import type', () => {
 })
 
 describe('a placeholder dashboard', () => {
-  it('takes its type name from the choose page', () => {
+  it("takes its type name from the journey's notification type names", () => {
     const model = {}
 
-    placeholderDashboardPage('marine-fish').get({}, model)
+    placeholderDashboardPage('marine-fish').get(
+      contextForPage('marine-fish'),
+      model
+    )
 
-    expect(model.placeholderTypeName).toBe(types['marine-fish'].dashboardName)
+    expect(model.placeholderTypeName).toBe(notificationTypeNames['marine-fish'])
+  })
+
+  it('offers the change import type link to the choose page', () => {
+    const model = {}
+
+    placeholderDashboardPage('marine-fish').get(
+      contextForPage('marine-fish'),
+      model
+    )
+
+    expect(model.changeImportType).toEqual({
+      href: '/sign-in-to-dashboard/choose',
+      text: pageWordsOf('marine-fish').dashboard.changeImportType
+    })
+  })
+})
+
+describe('the type dashboard of a notification type name', () => {
+  it('is the import type with that name, in any case', () => {
+    expect(typeDashboardPageIdOf('GERMINAL PRODUCTS')).toBe('germinal-products')
+  })
+
+  it('is none for a name no import type has', () => {
+    expect(typeDashboardPageIdOf('Bees')).toBeUndefined()
   })
 })

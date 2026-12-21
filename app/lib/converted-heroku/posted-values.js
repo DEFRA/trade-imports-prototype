@@ -1,5 +1,7 @@
 const trimmed = (value) => String(value ?? '').trim()
 
+const queryValueOf = (query, name) => trimmed(query[name])
+
 const isWholeNumberOfAtLeastOne = (answer) =>
   /^\d+$/.test(String(answer ?? '')) && Number(answer) >= 1
 
@@ -55,6 +57,7 @@ function listedAnswers(ctx, { field, listed }) {
 
 module.exports = {
   trimmed,
+  queryValueOf,
   checkedValuesOf,
   listOf,
   listedAnswer,

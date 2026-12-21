@@ -27,7 +27,7 @@ The example journeys show everything below in use:
 - `review-juggling-applications`: an internal service on the `staff` layout
 - `page-type-examples`: a date page (with the GOV.UK date input and with the MoJ date picker), a radios page and a checkboxes page that reveal fields, a task list and an add-another list with its item page
 - `trade-imports-example`: the smallest journey, with a hub that has its own template and a plain Kit page
-- `cross-journey-dashboard` and `sign-in-to-dashboard`: converted Heroku pages
+- `cross-journey-dashboard` and `sign-in-to-dashboard`: converted Heroku journeys on the converted layout
 
 ## Editing a page
 
@@ -423,7 +423,7 @@ Kinds: `submit`, `secondary` (grey button, submits the same form), `warning` (re
 
 ## Signing in
 
-The mock GOV.UK One Login, Government Gateway and Defra ID registration pages live once, in `content/shared/one-login/`, `content/shared/government-gateway/` and `content/shared/defra-id/`, and any journey can use them. A journey whose `mockSignIn({ registersDefraAccount: true })` hooks are in place sends an email with "new" in it to the Defra ID pages (`sign-in-to-dashboard` is the example). A journey that converts a Heroku version passes its hooks object to `convertVersion(...).withHooks`, as `app/lib/cross-journey-dashboard/hooks.js` does. A journey on the `converted-heroku` layout spreads the `mockSignIn` hooks into its own hooks map, as `app/lib/sign-in-to-dashboard/hooks.js` does. Hooks for a sign-in page the journey does not list are ignored. Any email, user ID and password are accepted. `renew-juggling-licence` is the worked example:
+The mock GOV.UK One Login, Government Gateway and Defra ID registration pages live once, in `content/shared/one-login/`, `content/shared/government-gateway/` and `content/shared/defra-id/`, and any journey can use them. A journey whose `mockSignIn({ registersDefraAccount: true })` hooks are in place sends an email with "new" in it to the Defra ID pages (`sign-in-to-dashboard` is the example). A journey on the `converted-heroku` layout spreads the `mockSignIn` hooks into its own hooks map, as `app/lib/sign-in-to-dashboard/hooks.js` does. Hooks for a sign-in page the journey does not list are ignored. Any email, user ID and password are accepted. `renew-juggling-licence` is the worked example:
 
 1. List the pages in `journey.yaml` with `shared: one-login` or `shared: government-gateway` (copy the block from the example: the flow between them, and where signing in leads, is each journey's own).
 2. Add `signedIn: { key: account, isSet: true }` to `journey.yaml`, so the header shows Sign out once the user has signed in.

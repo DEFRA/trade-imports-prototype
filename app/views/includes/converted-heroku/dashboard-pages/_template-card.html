@@ -1,0 +1,36 @@
+{% macro templateCard(template, words) %}
+<article class="app-notification-dashboard-template-card" aria-label="{{ template.title }}">
+  <div class="app-notification-dashboard-template-card__header">
+    <div class="app-notification-dashboard-template-card__heading">
+      <p class="app-notification-dashboard-template-card__category">{{ template.categoryLabel }}</p>
+      <h3 class="app-notification-dashboard-template-card__title">{{ template.title }}</h3>
+    </div>
+
+    <div class="app-notification-dashboard-template-card__actions">
+      <a class="govuk-link app-notification-dashboard-template-card__action-link" href="{{ template.viewHref }}">{{ words.reviewTemplate }}</a>
+      <a class="govuk-link app-notification-dashboard-template-card__action-link" href="{{ template.useHref }}">{{ words.useTemplate }}</a>
+    </div>
+  </div>
+
+  <dl class="app-notification-dashboard-template-card__details">
+    <div class="app-notification-dashboard-template-card__row">
+      <div class="app-notification-dashboard-template-card__field">
+        <dt class="app-notification-dashboard-template-card__key">{{ words.commodity }}</dt>
+        <dd class="app-notification-dashboard-template-card__value">{{ template.commodityLabel }}</dd>
+      </div>
+      <div class="app-notification-dashboard-template-card__field">
+        <dt class="app-notification-dashboard-template-card__key">{{ words.origin }}</dt>
+        <dd class="app-notification-dashboard-template-card__value">{{ template.origin }}</dd>
+      </div>
+      <div class="app-notification-dashboard-template-card__field">
+        <dt class="app-notification-dashboard-template-card__key">{{ words.consignee }}</dt>
+        <dd class="app-notification-dashboard-template-card__value">{{ template.consignee }}</dd>
+      </div>
+      <div class="app-notification-dashboard-template-card__field">
+        <dt class="app-notification-dashboard-template-card__key">{{ words.consignor }}</dt>
+        <dd class="app-notification-dashboard-template-card__value">{{ template.consignor }}</dd>
+      </div>
+    </div>
+  </dl>
+</article>
+{% endmacro %}

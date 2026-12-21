@@ -1,4 +1,20 @@
 /**
+ * Whether the value names a type a notification can be started with.
+ */
+function isNotificationType(value) {
+  const notificationTypes = ['live-animals', 'germinal-products']
+  return notificationTypes.includes(value)
+}
+
+/**
+ * Whether the notification type name, in any case, names germinal products.
+ */
+const isGerminalNotificationType = (notificationTypeName) =>
+  String(notificationTypeName || '')
+    .toLowerCase()
+    .includes('germinal')
+
+/**
  * Whether a notification of the type searches the live animals commodities:
  * a live animals notification, or one with no type yet.
  */
@@ -33,6 +49,8 @@ const showsAddTransporterBanner = (notificationType) =>
   !searchesGerminalProducts(notificationType)
 
 module.exports = {
+  isNotificationType,
+  isGerminalNotificationType,
   searchesLiveAnimals,
   searchesGerminalProducts,
   showsAuthorisationGuidance,

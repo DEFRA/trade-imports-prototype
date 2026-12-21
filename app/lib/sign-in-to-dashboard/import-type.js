@@ -1,4 +1,5 @@
 const { loadJourney } = require('../journey-engine/loader')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { JOURNEY_ID, BASE_PATH } = require('./journey')
 const {
   sessionCookieOptions,
@@ -31,9 +32,29 @@ const CHOOSE_LAYOUTS = {
 const importTypes = () =>
   loadJourney(JOURNEY_ID).byId.get('choose').content.text.types
 
+const notificationTypeNames = () =>
+  loadJourney(JOURNEY_ID).text.notificationTypeNames
+
 const isImportType = (type) => Object.hasOwn(importTypes(), type)
 
-function chosenImportType(req) {
+function typeDashboardPageIdOf(notificationTypeName) {
+  const names = notificationTypeNames()
+  return Object.keys(names).find(
+    (type) => names[type].toLowerCase() === notificationTypeName.toLowerCase()
+  )
+}
+
+const changeImportTypeLinkOf = ({ journey, page }) => ({
+  href: addressOfPage(journey, 'choose'),
+  text: page.content.text.dashboard.changeImportType
+})
+
+function chosenImportTypeOf({ res }) {
+  const { importType, importTypeName } = res.locals
+  return importType ? { id: importType, name: importTypeName } : undefined
+}
+
+function importTypeIdFromCookie(req) {
   const type = readCookie(req, IMPORT_TYPE_COOKIE)
   return isImportType(type) ? type : ''
 }
@@ -54,10 +75,10 @@ function chooseImportType(res, type) {
 }
 
 function applyChosenImportType(req, res) {
-  const type = chosenImportType(req)
+  const type = importTypeIdFromCookie(req)
   if (type) {
     res.locals.importType = type
-    res.locals.importTypeName = importTypes()[type].dashboardName
+    res.locals.importTypeName = notificationTypeNames()[type]
   }
 }
 
@@ -135,13 +156,17 @@ const choosePage = {
 
 const placeholderDashboardPage = (type) => ({
   get(ctx, model) {
-    model.placeholderTypeName = importTypes()[type].dashboardName
+    model.placeholderTypeName = notificationTypeNames()[type]
+    model.changeImportType = changeImportTypeLinkOf(ctx)
   }
 })
 
 module.exports = {
   IMPORT_TYPE_COOKIE,
   isImportType,
+  typeDashboardPageIdOf,
+  changeImportTypeLinkOf,
+  chosenImportTypeOf,
   FALLBACK_IMPORT_TYPE,
   CHOOSE_PAGE_IDS,
   applyChosenImportType,

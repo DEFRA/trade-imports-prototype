@@ -1,11 +1,42 @@
 import { describe, expect, it } from 'vitest'
 
 const {
+  isNotificationType,
+  isGerminalNotificationType,
   searchesLiveAnimals,
   searchesGerminalProducts,
   showsAuthorisationGuidance,
   showsAddTransporterBanner
 } = require('./notification-types')
+
+describe('isNotificationType', () => {
+  it.each(['live-animals', 'germinal-products'])(
+    'is a notification type for %s',
+    (value) => {
+      expect(isNotificationType(value)).toBe(true)
+    }
+  )
+
+  it.each(['marine-fish', '', undefined])(
+    'is not a notification type for %j',
+    (value) => {
+      expect(isNotificationType(value)).toBe(false)
+    }
+  )
+})
+
+describe('isGerminalNotificationType', () => {
+  it('names germinal products in any case', () => {
+    expect(isGerminalNotificationType('GERMINAL Products')).toBe(true)
+  })
+
+  it.each(['Live animals', '', undefined])(
+    'does not name germinal products for %j',
+    (notificationTypeName) => {
+      expect(isGerminalNotificationType(notificationTypeName)).toBe(false)
+    }
+  )
+})
 
 describe('searchesGerminalProducts', () => {
   it('searches germinal products for a germinal products notification', () => {

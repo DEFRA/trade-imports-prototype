@@ -1,40 +1,86 @@
-const { convertVersion } = require('../heroku/converted-versions')
+const { ensureDraftReference } = require('../converted-heroku/draft-reference')
+const { addressOfPage } = require('../converted-heroku/journey-pages')
+const {
+  REVIEW_OPTIONS,
+  notificationPagesOf
+} = require('../converted-heroku/notification-pages')
+const { addressBookAddPageOf } = require('../converted-heroku/address-book-add')
+const {
+  addressBookLookupPageOf
+} = require('../converted-heroku/address-book-lookup')
+const {
+  addressBookViewPageOf
+} = require('../converted-heroku/address-book-view')
+const {
+  findAddressPage,
+  findAddressSelectPage
+} = require('../converted-heroku/find-address')
+const { deleteAddressPageOf } = require('../converted-heroku/delete-address')
+const { exampleRecordOf } = require('../converted-heroku/notification-examples')
+const { addressBookPageOf } = require('../converted-heroku/address-book')
+const { typeDashboardPageOf } = require('../converted-heroku/type-dashboard')
+const {
+  dashboardHomePage,
+  dashboardActionsPage,
+  dashboardChangesPage,
+  dashboardInspectionPage
+} = require('../converted-heroku/notification-lists')
+const {
+  notificationActionPagesOf
+} = require('../converted-heroku/notification-actions')
+const {
+  templatesPageOf,
+  viewTemplatePageOf,
+  createTemplatePage,
+  deleteTemplatePage,
+  discardTemplatePage
+} = require('../converted-heroku/templates')
 
-const converted = convertVersion({
-  journeyId: 'cross-journey-dashboard',
-  basePath: '/cross-journey',
-  table: [
-    { path: '/', page: 'home' },
-    {
-      path: '/templates/create',
-      page: 'create-template',
-      methods: ['GET', 'POST']
-    },
-    {
-      path: '/templates/discard',
-      page: 'discard-template',
-      methods: ['GET', 'POST']
-    },
-    {
-      path: '/templates/:templateId/delete',
-      page: 'delete-template',
-      methods: ['GET', 'POST']
-    },
-    { path: '/templates/:templateId', page: 'view-template' }
-  ]
-})
-const viaHeroku = converted.viaHeroku()
+const homeAddressOf = (ctx) => addressOfPage(ctx.journey, 'home')
 
-module.exports = converted.withHooks({
-  home: viaHeroku,
-  'live-animals': viaHeroku,
-  'germinal-products': viaHeroku,
-  actions: viaHeroku,
-  changes: viaHeroku,
-  inspection: viaHeroku,
-  templates: viaHeroku,
-  'create-template': viaHeroku,
-  'view-template': viaHeroku,
-  'delete-template': viaHeroku,
-  'discard-template': viaHeroku
+const { pages: notificationPages, isNotificationPage } = notificationPagesOf({
+  dashboardAddressOf: homeAddressOf,
+  recordOf: (ctx, reference) =>
+    exampleRecordOf(ctx.data, ctx.page.content.text.dashboard, reference)
 })
+
+const { deleteNotificationPage, amendNotificationPage } =
+  notificationActionPagesOf({
+    unknownReferenceAddressOf: homeAddressOf,
+    deletedNotificationAddressOf: homeAddressOf
+  })
+
+const typeDashboardPage = typeDashboardPageOf({
+  showsSummary: true,
+  showsBackLink: true
+})
+
+module.exports = {
+  context(ctx) {
+    if (isNotificationPage(ctx)) {
+      ensureDraftReference(ctx.data)
+    }
+  },
+
+  ...notificationPages,
+  home: dashboardHomePage,
+  'live-animals': typeDashboardPage,
+  'germinal-products': typeDashboardPage,
+  actions: dashboardActionsPage,
+  changes: dashboardChangesPage,
+  inspection: dashboardInspectionPage,
+  'delete-notification': deleteNotificationPage,
+  'amend-notification': amendNotificationPage,
+  templates: templatesPageOf(),
+  'view-template': viewTemplatePageOf(REVIEW_OPTIONS),
+  'create-template': createTemplatePage,
+  'delete-template': deleteTemplatePage,
+  'discard-template': discardTemplatePage,
+  'address-book': addressBookPageOf(),
+  'address-book-add': addressBookAddPageOf({ choosesCategory: true }),
+  'find-address': findAddressPage,
+  'find-address-select': findAddressSelectPage,
+  'address-book-lookup': addressBookLookupPageOf({ changesUses: true }),
+  'address-book-view': addressBookViewPageOf({ showsUses: true }),
+  'delete-address': deleteAddressPageOf({ summarisesAddress: true })
+}

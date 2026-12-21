@@ -1,0 +1,274 @@
+{% extends "journey-engine/_page.html" %}
+{% from "includes/converted-heroku/dashboard-pages/_secondary-button-link.html" import secondaryButtonLink %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+{% from "includes/converted-heroku/dashboard-pages/_notification-card.html" import notificationCard %}
+
+{% block content %}
+{% set words = content.text.dashboard %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-notification-dashboard-page">
+
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: words.successTitle,
+        text: successMessage,
+        classes: "app-notification-dashboard__success-banner",
+        attributes: {
+          "data-auto-dismiss-ms": "5000"
+        }
+      }) }}
+    {% endif %}
+
+    {% if serviceUpdate %}
+      {% set serviceUpdateHtml %}
+        <p class="govuk-notification-banner__heading">{{ serviceUpdate.heading }}</p>
+        <p class="govuk-body">{{ serviceUpdate.text }}</p>
+        <p class="govuk-body govuk-!-margin-bottom-0">
+          <a class="govuk-notification-banner__link" href="{{ markServiceUpdateReadHref }}">{{ words.serviceUpdate.markAsRead }}<span class="govuk-visually-hidden">: {{ serviceUpdate.heading }}</span></a>
+          <a class="govuk-notification-banner__link govuk-!-margin-left-4" href="{{ serviceUpdatesHref }}">{{ moreServiceUpdatesText }}</a>
+        </p>
+      {% endset %}
+      {{ govukNotificationBanner({
+        html: serviceUpdateHtml
+      }) }}
+    {% endif %}
+
+    <section class="app-notification-dashboard-intro" aria-labelledby="dashboard-page-heading">
+      <div class="app-notification-dashboard-intro__header">
+        <p class="app-notification-dashboard-intro__caption">{{ words.caption }}</p>
+        <div class="app-heading-row">
+          <h1 class="app-notification-dashboard-intro__heading" id="dashboard-page-heading">{{ dashboardPageHeading }}</h1>
+          {% if changeImportType %}{{ secondaryButtonLink(changeImportType) }}{% endif %}
+        </div>
+        {% if words.description %}<p class="app-notification-dashboard-intro__description">{{ words.description }}</p>{% endif %}
+      </div>
+
+      <div class="app-notification-dashboard-intro__actions">
+        {{ govukButton({
+          text: words.createNew,
+          href: createNotificationHref
+        }) }}
+        {{ govukButton({
+          text: words.useTemplate,
+          href: useTemplateHref,
+          classes: "govuk-button--secondary"
+        }) }}
+      </div>
+    </section>
+
+    {% if summary %}
+      <section class="app-notification-dashboard-glance" aria-labelledby="dashboard-summary-heading">
+        <h2 class="govuk-heading-m" id="dashboard-summary-heading">{{ words.summary.heading }}</h2>
+        <div class="app-notification-dashboard-glance__cards">
+          <article class="app-notification-dashboard-glance-card app-notification-dashboard-glance-card--action">
+            <h3 class="govuk-heading-m app-notification-dashboard-glance-card__title govuk-!-margin-bottom-0">{{ words.summary.actionNeeded.title }}</h3>
+            <p class="govuk-body app-notification-dashboard-glance-card__description govuk-!-margin-bottom-0">{{ words.summary.actionNeeded.description }}</p>
+            <p class="app-notification-dashboard-glance-card__count govuk-!-font-weight-bold">{{ summary.actionNeededCount }}</p>
+            <a class="govuk-link app-notification-dashboard-glance-card__link" href="{{ summary.actionNeededHref }}">{{ words.summary.actionNeeded.link }}</a>
+          </article>
+          <article class="app-notification-dashboard-glance-card">
+            <h3 class="govuk-heading-m app-notification-dashboard-glance-card__title govuk-!-margin-bottom-0">{{ words.summary.statusUpdated.title }}</h3>
+            <p class="govuk-body app-notification-dashboard-glance-card__description govuk-!-margin-bottom-0">{{ words.summary.statusUpdated.description }}</p>
+            <p class="app-notification-dashboard-glance-card__count app-notification-dashboard-glance-card__count--blue govuk-!-font-weight-bold">{{ summary.statusUpdatedCount }}</p>
+            <a class="govuk-link app-notification-dashboard-glance-card__link" href="{{ summary.statusUpdatedHref }}">{{ words.summary.statusUpdated.link }}</a>
+          </article>
+        </div>
+      </section>
+    {% endif %}
+
+    <section class="app-notification-dashboard-notifications" aria-labelledby="dashboard-notifications-heading">
+      <h2 class="app-notification-dashboard-notifications__heading" id="dashboard-notifications-heading">{{ words.notifications }}</h2>
+
+      <form method="get" action="{{ dashboardListPath }}" class="app-notification-dashboard-search">
+        {% if activeTab and activeTab != "in-progress" %}
+          <input type="hidden" name="tab" value="{{ activeTab }}">
+        {% endif %}
+        {% if currentPage > 1 %}
+          <input type="hidden" name="page" value="{{ currentPage }}">
+        {% endif %}
+
+        <div class="app-notification-dashboard-search__row">
+          <div class="app-notification-dashboard-search__field">
+            {{ govukInput({
+              id: "dashboard-search",
+              name: "search",
+              label: {
+                text: words.search.label,
+                classes: "app-notification-dashboard-search__label"
+              },
+              hint: {
+                text: words.search.hint
+              },
+              value: search,
+              classes: "app-notification-dashboard-search__input"
+            }) }}
+            <button class="app-notification-dashboard-search__button" type="submit" aria-label="{{ words.search.button }}">
+              <span class="app-notification-dashboard-search__icon" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="app-notification-dashboard-search__sort">
+            {{ govukSelect({
+              id: "dashboard-sort",
+              name: "sort",
+              label: {
+                text: words.sortBy,
+                classes: "app-notification-dashboard-search__sort-label"
+              },
+              classes: "app-notification-dashboard-search__sort-select",
+              items: sortItems
+            }) }}
+          </div>
+        </div>
+
+        <details class="app-notification-dashboard-filters"{% if additionalFiltersOpen %} open{% endif %}>
+          <summary class="app-notification-dashboard-filters__summary">
+            <span class="app-notification-dashboard-filters__summary-text">{{ words.additionalFilters }}</span>
+            <span class="app-notification-dashboard-filters__chevron" aria-hidden="true"></span>
+          </summary>
+
+          <div class="app-notification-dashboard-filters__panel">
+            <div class="app-notification-dashboard-filters__column app-notification-dashboard-filters__column--date">
+              <p class="app-notification-dashboard-filters__column-heading" id="dashboard-by-date-heading">{{ words.byArrivalDate }}</p>
+              {{ govukRadios({
+                idPrefix: "dashboard-date-range",
+                name: "dateRange",
+                classes: "govuk-radios--small app-notification-dashboard-filters__date-radios",
+                fieldset: {
+                  describedBy: "dashboard-by-date-heading",
+                  legend: {
+                    text: words.byArrivalDate,
+                    classes: "govuk-visually-hidden"
+                  }
+                },
+                items: dateRangeItems
+              }) }}
+            </div>
+
+            <div class="app-notification-dashboard-filters__column app-notification-dashboard-filters__column--range">
+              <div class="app-notification-dashboard-filters__date-range-intro">
+                <p class="app-notification-dashboard-filters__column-heading">{{ words.byDateRange }}</p>
+                <p class="app-notification-dashboard-filters__hint">{{ words.dateRangeExample }}</p>
+              </div>
+
+              <div class="app-notification-dashboard-filters__date-picker">
+                {{ mojDatePicker({
+                  id: "dashboard-start-date",
+                  name: "startDate",
+                  value: startDate,
+                  label: {
+                    text: words.startDate,
+                    classes: "app-notification-dashboard-filters__date-label"
+                  }
+                }) }}
+              </div>
+
+              <div class="app-notification-dashboard-filters__date-picker">
+                {{ mojDatePicker({
+                  id: "dashboard-end-date",
+                  name: "endDate",
+                  value: endDate,
+                  label: {
+                    text: words.endDate,
+                    classes: "app-notification-dashboard-filters__date-label"
+                  }
+                }) }}
+              </div>
+            </div>
+
+            <div class="app-notification-dashboard-filters__column app-notification-dashboard-filters__column--selects">
+              {{ govukSelect({
+                id: "dashboard-filter-status",
+                name: "status",
+                label: {
+                  text: words.statusLabel,
+                  classes: "app-notification-dashboard-filters__select-label"
+                },
+                classes: "app-notification-dashboard-filters__select",
+                items: statusFilterItems
+              }) }}
+
+              {{ govukCheckboxes({
+                idPrefix: "dashboard-filter-needs-action",
+                name: "needsAction",
+                classes: "govuk-checkboxes--small",
+                fieldset: {
+                  legend: {
+                    text: words.needsAction,
+                    classes: "govuk-visually-hidden"
+                  }
+                },
+                items: [
+                  {
+                    value: "1",
+                    text: words.needsActionOnly,
+                    checked: needsActionFilter
+                  }
+                ]
+              }) }}
+
+              {{ govukButton({
+                text: words.applyFilters,
+                classes: "govuk-!-margin-bottom-0"
+              }) }}
+            </div>
+          </div>
+        </details>
+
+      </form>
+
+      {% if not filtersActive %}
+      <div class="govuk-tabs app-notification-dashboard-tabs">
+        <ul class="govuk-tabs__list" role="tablist">
+          {% for tabItem in tabItems %}
+            <li class="govuk-tabs__list-item{% if tabItem.id == activeTab %} govuk-tabs__list-item--selected{% endif %}" role="presentation">
+              <a class="govuk-tabs__tab" href="{{ tabItem.href }}" role="tab" aria-selected="{{ 'true' if tabItem.id == activeTab else 'false' }}">
+                {{ tabItem.text }}{% if tabItem.id == "in-progress" or tabItem.id == "drafts" %} <strong>({{ tabItem.count }})</strong>{% endif %}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <h3 class="app-notification-dashboard-notifications__subheading{% if notificationSectionDescription %} app-notification-dashboard-notifications__subheading--with-description{% endif %}">{{ notificationSectionHeading }}</h3>
+      {% if notificationSectionDescription %}
+        <p class="app-notification-dashboard-notifications__description">{{ notificationSectionDescription }}</p>
+      {% endif %}
+
+      {% if filtersActive and not search %}
+        <p class="govuk-body govuk-!-margin-bottom-4" role="status">
+          {{ filterMatchesText }}
+          <a class="govuk-link" href="{{ clearFiltersHref }}">{{ words.clearFilters }}</a>
+        </p>
+      {% endif %}
+
+      <div class="app-notification-dashboard-notification-list">
+        {% for notification in notifications %}
+          {{ notificationCard(notification, words.card) }}
+        {% endfor %}
+      </div>
+
+      {% if pagination.items %}
+        {{ govukPagination({
+          previous: pagination.previous,
+          next: pagination.next,
+          items: pagination.items,
+          classes: "app-notification-dashboard-results__pagination"
+        }) }}
+      {% endif %}
+
+    </section>
+
+  </div>
+</div>
+{% endblock %}
