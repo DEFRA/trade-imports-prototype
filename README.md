@@ -35,7 +35,7 @@ the [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend).
 
 ### Node.js
 
-Install [Node.js](http://nodejs.org/) `>= v24` and [npm](https://nodejs.org/) `>= v11`. You will find it easier to use
+Install [Node.js](http://nodejs.org/) `>= v26` and [npm](https://nodejs.org/) `>= v11`. You will find it easier to use
 the Node Version Manager [nvm](https://github.com/creationix/nvm)
 
 To use the correct version of Node.js for this application, via nvm:
