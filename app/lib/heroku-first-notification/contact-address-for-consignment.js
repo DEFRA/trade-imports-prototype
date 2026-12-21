@@ -7,7 +7,7 @@ const {
   chooseContactAddress,
   contactAddressItems,
   listedContactAddresses
-} = require('./contact-addresses')
+} = require('../converted-heroku/contact-addresses')
 
 const contactAddressForConsignmentPage = {
   getOnError: true,

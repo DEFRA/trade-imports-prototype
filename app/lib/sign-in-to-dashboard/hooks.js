@@ -32,7 +32,49 @@ const {
   transporterAddCommercialPageOf
 } = require('../converted-heroku/transporter-add')
 const { ensureDraftReference } = require('../converted-heroku/draft-reference')
+const {
+  uploadDocumentsPageOf
+} = require('../converted-heroku/upload-documents')
+const { deleteDocumentPage } = require('../converted-heroku/delete-document')
+const {
+  rolesAndAddressesPageOf
+} = require('../converted-heroku/roles-and-addresses')
+const {
+  reviewNotificationPageOf
+} = require('../converted-heroku/review-notification')
+const { declarationPageOf } = require('../converted-heroku/declaration')
+const {
+  notificationSubmittedPageOf
+} = require('../converted-heroku/notification-submitted')
+const {
+  notificationHubPageOf
+} = require('../converted-heroku/notification-hub')
+const { cphNumberPageOf } = require('../converted-heroku/cph-number')
+const {
+  permanentAddressAnimalsPageOf
+} = require('../converted-heroku/permanent-address-animals')
+const {
+  consignmentAddressSelectPageOf
+} = require('../converted-heroku/consignment-address-select')
+const {
+  consignmentAddAddressPage
+} = require('../converted-heroku/consignment-add-address')
+const { addressBookAddPageOf } = require('../converted-heroku/address-book-add')
+const {
+  addressBookLookupPageOf
+} = require('../converted-heroku/address-book-lookup')
+const {
+  addressBookViewPageOf
+} = require('../converted-heroku/address-book-view')
+const {
+  findAddressPage,
+  findAddressSelectPage
+} = require('../converted-heroku/find-address')
+const { deleteAddressPageOf } = require('../converted-heroku/delete-address')
+const { linkAddressOf } = require('../converted-heroku/page-links')
+const { SECTION_QUERY_NAME } = require('../converted-heroku/picker-address')
 const { notificationTypePage } = require('./notification-type')
+const { exampleRecordOf } = require('./notification-examples')
 const { grossWeightPage } = require('./gross-weight')
 const {
   serviceUpdatesPage,
@@ -54,7 +96,7 @@ const {
 } = require('./notification-actions')
 const {
   templatesPage,
-  viewTemplatePage,
+  viewTemplatePageOf,
   createTemplatePage,
   deleteTemplatePage,
   discardTemplatePage
@@ -62,9 +104,18 @@ const {
 
 const dashboardAddressOf = (ctx) => dashboardPathOf(ctx.res, ctx.page.id)
 
+const exampleReviewRecordOf = (ctx, reference) =>
+  exampleRecordOf(ctx.data, ctx.page.content.text.dashboard, reference)
+
 const identificationOptions = {
   speciesWithCommonName: true,
   identificationByFieldSet: true
+}
+
+const reviewOptions = {
+  asksForContactAddress: false,
+  layout: 'by-commodity',
+  identificationOptions
 }
 
 const notificationPages = {
@@ -96,7 +147,52 @@ const notificationPages = {
   'transporter-add-commercial': transporterAddCommercialPageOf({
     dashboardAddressOf,
     addressLookup: true
+  }),
+  'upload-documents': uploadDocumentsPageOf({ confirmsRemoval: true }),
+  'delete-document': deleteDocumentPage,
+  'roles-and-addresses': rolesAndAddressesPageOf({
+    asksForContactAddress: false,
+    offersRemove: true,
+    identificationOptions
+  }),
+  'review-notification': reviewNotificationPageOf({
+    ...reviewOptions,
+    offersDelete: true,
+    recordOf: exampleReviewRecordOf,
+    dashboardAddressOf
+  }),
+  declaration: declarationPageOf({ identificationOptions }),
+  'notification-submitted': notificationSubmittedPageOf({
+    dashboardAddressOf,
+    startNotificationAddressOf: (ctx) =>
+      linkAddressOf(ctx, ctx.page.content.text.amend.newNotification),
+    showsStayOnlyForLiveAnimals: true,
+    identificationOptions
+  }),
+  'notification-hub': notificationHubPageOf({
+    dashboardAddressOf,
+    asksForContactAddress: false,
+    identificationOptions
+  }),
+  'consignment-address-select': consignmentAddressSelectPageOf({
+    addsThroughSectionPages: true,
+    addButtonBesideHeading: true,
+    offersSaveAndReturn: true
+  }),
+  'consignment-add-address': consignmentAddAddressPage,
+  'cph-number': cphNumberPageOf({ offersSaveAndReturn: true }),
+  'permanent-address-animals': permanentAddressAnimalsPageOf({
+    speciesWithCommonName: identificationOptions.speciesWithCommonName
   })
+}
+
+function isNotificationPage(ctx) {
+  const findAddressPageIds = ['find-address', 'find-address-select']
+  return (
+    Object.hasOwn(notificationPages, ctx.page.id) ||
+    (findAddressPageIds.includes(ctx.page.id) &&
+      Boolean(ctx.query[SECTION_QUERY_NAME]))
+  )
 }
 
 const hooks = {
@@ -107,7 +203,7 @@ const hooks = {
   }),
 
   context(ctx) {
-    if (Object.hasOwn(notificationPages, ctx.page.id)) {
+    if (isNotificationPage(ctx)) {
       ensureDraftReference(ctx.data)
     }
     applyChosenImportType(ctx.req, ctx.res)
@@ -119,11 +215,17 @@ const hooks = {
   start: startPage,
   'service-updates': serviceUpdatesPage,
   templates: templatesPage,
-  'view-template': viewTemplatePage,
+  'view-template': viewTemplatePageOf(reviewOptions),
   'create-template': createTemplatePage,
   'delete-template': deleteTemplatePage,
   'discard-template': discardTemplatePage,
   'address-book': addressBookPage,
+  'address-book-add': addressBookAddPageOf({ choosesCategory: true }),
+  'find-address': findAddressPage,
+  'find-address-select': findAddressSelectPage,
+  'address-book-lookup': addressBookLookupPageOf({ changesUses: true }),
+  'address-book-view': addressBookViewPageOf({ showsUses: true }),
+  'delete-address': deleteAddressPageOf({ summarisesAddress: true }),
   'dashboard-home': dashboardHomePage,
   'dashboard-actions': dashboardActionsPage,
   'dashboard-changes': dashboardChangesPage,

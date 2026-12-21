@@ -105,8 +105,12 @@ function speciesMatchOf(speciesId) {
 const commonNameOf = ({ commodity, species }) =>
   species.commonName || commodity.name
 
-const speciesSortLabelOf = (commodity, species) =>
-  `${commonNameOf({ commodity, species })} (${species.label})`
+/**
+ * A chosen species' common name, else its commodity's name, followed by its
+ * Latin name in brackets: "Domestic dog (Canis familiaris)".
+ */
+const commonAndLatinNameOf = (match) =>
+  `${commonNameOf(match)} (${match.species.label})`
 
 const searchableSpeciesOf = ({ id, label, commonName, searchTerms }) => ({
   id,
@@ -138,8 +142,8 @@ function commoditySearchData(
       species: commodity.species
         .slice()
         .sort((a, b) =>
-          speciesSortLabelOf(commodity, a).localeCompare(
-            speciesSortLabelOf(commodity, b),
+          commonAndLatinNameOf({ commodity, species: a }).localeCompare(
+            commonAndLatinNameOf({ commodity, species: b }),
             'en',
             { sensitivity: 'base' }
           )
@@ -367,7 +371,7 @@ function speciesNameOf({ commodity, species }, { speciesWithCommonName }) {
         .toLowerCase() === commonName.toLowerCase()
   )
   return speciesWithCommonName && commonName && !repeatsAName
-    ? `${commonName} (${species.label})`
+    ? commonAndLatinNameOf({ commodity, species: { ...species, commonName } })
     : species.label
 }
 
@@ -565,7 +569,9 @@ module.exports = {
   hasChosenCommodity,
   chosenSpeciesIds,
   speciesMatchOf,
+  hasGerminalProductsOnly,
   commonNameOf,
+  commonAndLatinNameOf,
   chosenCommoditiesOf,
   identifierFieldIdsOf,
   identificationOf,

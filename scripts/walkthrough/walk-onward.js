@@ -36,7 +36,8 @@ const walkOnward = async (
     answersFor,
     stopAt = () => false,
     stopBefore = () => false,
-    onArrive = () => {}
+    onArrive = () => {},
+    step = pageStep
   }
 ) => {
   const seen = new Set()
@@ -58,7 +59,7 @@ const walkOnward = async (
     onArrive(here)
     const button = await primaryButton(walk.page)
     const last = button === null || stopAt(here)
-    await pageStep(walk, {
+    await step(walk, {
       role: last ? 'final' : 'page',
       action: last
         ? undefined

@@ -1,7 +1,6 @@
 {% extends "journey-engine/_page.html" %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "includes/converted-heroku/review-summary-card.html" import reviewCard %}
 
 {% block content %}
 {% set words = content.text %}
@@ -25,14 +24,7 @@
         </div>
       </div>
 
-      {% for section in sections %}
-        <section class="app-review-notification-page__section" aria-labelledby="review-section-{{ section.id }}">
-          <h2 class="app-review-notification-page__section-heading" id="review-section-{{ section.id }}">{{ section.heading }}</h2>
-          {% for card in section.cards %}
-            {{ reviewCard(card, words) }}
-          {% endfor %}
-        </section>
-      {% endfor %}
+      {% include "includes/converted-heroku/notification-pages/_review-sections.html" %}
     </div>
   </div>
 </div>

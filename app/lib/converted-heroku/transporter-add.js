@@ -11,9 +11,7 @@ const { showsAddTransporterBanner } = require('./notification-types')
 const { errorListOf, refusal } = require('./page-errors')
 const { listedAnswer, trimmed } = require('./posted-values')
 const { chooseTransporter } = require('./transporters')
-const { BLANK_ADDRESS, lookupStepOf } = require('./transporter-address-lookup')
-
-const COMMERCIAL_COUNTRY = 'Northern Ireland'
+const { BLANK_ADDRESS, lookupStepOf } = require('./address-lookup-step')
 
 const addressTextOf = (form) =>
   [
@@ -276,7 +274,7 @@ const transporterAddCommercialPageOf = ({
   transporterFormPage({
     prefix: 'transporterCommercial',
     fields: ['authorisationNumber', ...MANUAL_ADDRESS_FIELDS],
-    fixedCountry: COMMERCIAL_COUNTRY,
+    fixedCountry: 'Northern Ireland',
     approvalNumberOf: (form) => form.authorisationNumber,
     dashboardAddressOf,
     addressLookup,

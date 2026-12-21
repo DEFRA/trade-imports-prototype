@@ -27,38 +27,45 @@ const animalIdentificationDetailsPage = animalIdentificationDetailsPageOf()
 const { filled } = require('../converted-heroku/filled-text')
 const commodities = require('../converted-heroku/commodities')
 const realData = require('../converted-heroku/real-data')
-const { uploadDocumentsPage } = require('./upload-documents')
-const { rolesAndAddressesPage } = require('./roles-and-addresses')
+const hooks = require('./hooks')
+
+const uploadDocumentsPage = hooks['upload-documents']
 const {
   contactAddressForConsignmentPage
 } = require('./contact-address-for-consignment')
-const { listedContactAddresses } = require('./contact-addresses')
-const { reviewNotificationPage } = require('./review-notification')
-const { declarationPage } = require('./declaration')
-const { notificationSubmittedPage } = require('./notification-submitted')
-const { notificationHubPage } = require('./notification-hub')
+const {
+  listedContactAddresses
+} = require('../converted-heroku/contact-addresses')
+const declarationPage = hooks.declaration
 const { dashboardPage } = require('./dashboard')
-const { declarationDate } = require('./submission')
+const { declarationDate } = require('../converted-heroku/submission')
 const {
   isArrivalDateWithinPickerBounds
 } = require('../converted-heroku/transport')
-const { isNotificationComplete } = require('./notification-completeness')
+const {
+  isNotificationComplete
+} = require('../converted-heroku/notification-completeness')
 import {
   completeSession,
   dogSession,
   pageWordsOf,
   contextForPage,
   contextWith,
-  expectUnlistedAnswerWarning,
   JOURNEY_ID,
   journeySession,
   sessionWithSubmittedNotifications,
   pageAddressOf,
-  quietSubmissionLog,
-  speciesIdOf,
   withPageWords
 } from '../../../test-support/heroku-first-notification-context'
-import { recordedRoutes } from '../../../test-support/converted-journey-context'
+import {
+  expectUnlistedAnswerWarning,
+  quietSubmissionLog,
+  recordedRoutes,
+  speciesIdOf
+} from '../../../test-support/converted-journey-context'
+
+const rolesAndAddressesPage = hooks['roles-and-addresses']
+const reviewNotificationPage = hooks['review-notification']
 
 const reasonWords = {
   selectOne: 'Choose one',
@@ -533,7 +540,7 @@ describe('additional animal details', () => {
     validated(additionalAnimalDetailsPage, ctx)
 
     expect(ctx.data.certificationPurpose).toBeNull()
-    expectUnlistedAnswerWarning(warn, 'certificationPurpose')
+    expectUnlistedAnswerWarning(warn, 'certificationPurpose', ctx)
   })
 
   it.each(['continue', 'hub'])(
@@ -621,7 +628,7 @@ describe('arrival details', () => {
     expect(outcome.errors.meansOfTransport.text).toBe(
       ctx.page.content.text.errors.meansOfTransport
     )
-    expectUnlistedAnswerWarning(warn, 'meansOfTransport')
+    expectUnlistedAnswerWarning(warn, 'meansOfTransport', ctx)
   })
 
   it('stores no means of transport the page does not list on save and return and warns once', () => {
@@ -634,7 +641,7 @@ describe('arrival details', () => {
     validated(arrivalDetailsPage, ctx)
 
     expect(ctx.data.meansOfTransport).toBeNull()
-    expectUnlistedAnswerWarning(warn, 'meansOfTransport')
+    expectUnlistedAnswerWarning(warn, 'meansOfTransport', ctx)
   })
 
   it('lists in the journey session every answer the arrival details page stores', () => {
@@ -1130,7 +1137,9 @@ describe('roles and addresses', () => {
         data: sessionWithAnUnidentifiedSpecies()
       })
 
-      expect(isNotificationComplete(ctx)).toBe(false)
+      expect(isNotificationComplete(ctx, { asksForContactAddress: true })).toBe(
+        false
+      )
     })
 
     it('is complete once that species has an identifier', () => {
@@ -1138,7 +1147,9 @@ describe('roles and addresses', () => {
       data.animalIdentifiers = completeSession().animalIdentifiers
       const ctx = contextForPage('roles-and-addresses', { data })
 
-      expect(isNotificationComplete(ctx)).toBe(true)
+      expect(isNotificationComplete(ctx, { asksForContactAddress: true })).toBe(
+        true
+      )
     })
   })
 
@@ -1653,7 +1664,7 @@ describe('notification submitted', () => {
     data.uploadedDocuments = documents
     const ctx = contextForPage('notification-submitted', { data })
     const model = {}
-    notificationSubmittedPage.get(ctx, model)
+    hooks['notification-submitted'].get(ctx, model)
     return { model, words: ctx.page.content.text }
   }
 
@@ -1673,13 +1684,14 @@ describe('notification submitted', () => {
 })
 
 describe('notification submitted dashboard link', () => {
-  it('puts the dashboard page address in the model', () => {
+  it('puts the dashboard page and the start of a new notification in the model', () => {
     const ctx = contextForPage('notification-submitted')
     const model = {}
 
-    notificationSubmittedPage.get(ctx, model)
+    hooks['notification-submitted'].get(ctx, model)
 
     expect(model.dashboardAddress).toBe(pageAddressOf('dashboard'))
+    expect(model.startNotificationAddress).toBe(`${ctx.journey.basePath}/start`)
   })
 })
 
@@ -1687,7 +1699,7 @@ describe('notification hub', () => {
   const hubOf = (data) => {
     const ctx = contextForPage('notification-hub', { data })
     const model = {}
-    notificationHubPage.get(ctx, model)
+    hooks['notification-hub'].get(ctx, model)
     return { model, words: ctx.page.content.text }
   }
   const tasksOf = (model) => model.sections.flatMap(({ items }) => items)
@@ -1778,6 +1790,7 @@ describe('notification hub', () => {
 
 describe('dashboard', () => {
   useFixedClock()
+  afterEach(() => vi.restoreAllMocks())
 
   const dashboardOf = (data, query = {}) => {
     const ctx = contextForPage('dashboard', { data })
@@ -1787,6 +1800,7 @@ describe('dashboard', () => {
   }
 
   it('opens the lifted read-only review for a notification submitted in the session', () => {
+    quietSubmissionLog()
     const model = dashboardOf(sessionWithSubmittedNotifications(1))
 
     const [submitted] = model.notifications
@@ -1796,6 +1810,7 @@ describe('dashboard', () => {
   })
 
   it('opens the review whatever the View link of the card says', () => {
+    quietSubmissionLog()
     const ctx = withPageWords(
       contextForPage('dashboard', {
         data: sessionWithSubmittedNotifications(1)

@@ -303,6 +303,57 @@ describe('the comparison plan', () => {
     })
   })
 
+  it('gives each side its own set-up walk with the set-up answers, and the link to follow', () => {
+    const [journey] = buildComparisonPlan([
+      {
+        id: 'notification',
+        walks: [
+          {
+            name: 'Deleting a document',
+            liftedStart: '/lifted/documents',
+            convertedStart: '/converted/documents',
+            follow: 'Remove',
+            setUp: {
+              liftedStart: '/lifted/documents',
+              liftedEnd: '/lifted/addresses',
+              convertedStart: '/converted/documents',
+              convertedEnd: '/converted/addresses',
+              answers: { documentReference: 'DOC-001' }
+            }
+          }
+        ]
+      }
+    ])
+
+    expect(journey.stories[0]).toMatchObject({
+      lifted: {
+        start: '/lifted/documents',
+        follow: 'Remove',
+        setUp: {
+          start: '/lifted/documents',
+          end: '/lifted/addresses',
+          answers: { documentReference: 'DOC-001' }
+        }
+      },
+      converted: {
+        start: '/converted/documents',
+        follow: 'Remove',
+        setUp: {
+          start: '/converted/documents',
+          end: '/converted/addresses',
+          answers: { documentReference: 'DOC-001' }
+        }
+      }
+    })
+  })
+
+  it('gives a side no set-up walk and no link to follow when the walk names neither', () => {
+    const [journey] = buildComparisonPlan([pair])
+
+    expect(journey.stories[0].lifted.setUp).toBeUndefined()
+    expect(journey.stories[0].converted.follow).toBeUndefined()
+  })
+
   it('answers the postcode field with the walk postcode on both sides of each postcode story', () => {
     const [journey] = buildComparisonPlan([pair])
 

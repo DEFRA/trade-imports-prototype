@@ -18,33 +18,54 @@ const {
   transitCountriesPage
 } = require('../converted-heroku/transit-countries')
 const { transporterPageOf } = require('../converted-heroku/transporter')
-const { uploadDocumentsPage } = require('./upload-documents')
-const { rolesAndAddressesPage } = require('./roles-and-addresses')
+const {
+  uploadDocumentsPageOf
+} = require('../converted-heroku/upload-documents')
+const {
+  rolesAndAddressesPageOf
+} = require('../converted-heroku/roles-and-addresses')
 const {
   contactAddressForConsignmentPage
 } = require('./contact-address-for-consignment')
-const { reviewNotificationPage } = require('./review-notification')
-const { declarationPage } = require('./declaration')
-const { notificationSubmittedPage } = require('./notification-submitted')
+const {
+  reviewNotificationPageOf
+} = require('../converted-heroku/review-notification')
+const { declarationPageOf } = require('../converted-heroku/declaration')
+const {
+  notificationSubmittedPageOf
+} = require('../converted-heroku/notification-submitted')
 const { startNotification } = require('../converted-heroku/start-notification')
-const { notificationHubPage } = require('./notification-hub')
+const {
+  notificationHubPageOf
+} = require('../converted-heroku/notification-hub')
 const { dashboardPage } = require('./dashboard')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
-const { cphNumberPage } = require('./cph-number')
+const { cphNumberPageOf } = require('../converted-heroku/cph-number')
 const {
   transporterAddPage,
   transporterAddPrivatePageOf,
   transporterAddCommercialPageOf
 } = require('../converted-heroku/transporter-add')
-const { permanentAddressAnimalsPage } = require('./permanent-address-animals')
-const { consignmentAddressSelectPage } = require('./consignment-address-select')
+const {
+  permanentAddressAnimalsPageOf
+} = require('../converted-heroku/permanent-address-animals')
+const {
+  consignmentAddressSelectPageOf
+} = require('../converted-heroku/consignment-address-select')
 const { addressBookPage } = require('./address-book')
-const { addressBookAddPage } = require('./address-book-add')
-const { addressBookLookupPage } = require('./address-book-lookup')
-const { addressBookViewPage } = require('./address-book-view')
-const { deleteAddressPage } = require('./delete-address')
+const { addressBookAddPageOf } = require('../converted-heroku/address-book-add')
+const {
+  addressBookLookupPageOf
+} = require('../converted-heroku/address-book-lookup')
+const {
+  addressBookViewPageOf
+} = require('../converted-heroku/address-book-view')
+const { deleteAddressPageOf } = require('../converted-heroku/delete-address')
 
 const dashboardAddressOf = (ctx) => addressOfPage(ctx.journey, 'dashboard')
+const startPathOf = (journey) => `${journey.basePath}/start`
+const startNotificationAddressOf = (ctx) => startPathOf(ctx.journey)
+const asksForContactAddress = true
 
 const hooks = {
   context(ctx) {
@@ -52,7 +73,7 @@ const hooks = {
   },
 
   routes(router, journey) {
-    const startPath = `${journey.basePath}/start`
+    const startPath = startPathOf(journey)
     router.get(startPath, (req, res) => {
       startNotification(req.session.data, { sessionKeys: journey.session })
       res.redirect(addressOfPage(journey, journey.start))
@@ -69,10 +90,10 @@ const hooks = {
   'arrival-details': arrivalDetailsPage,
   'transit-countries': transitCountriesPage,
   transporter: transporterPageOf(),
-  'upload-documents': uploadDocumentsPage,
-  'roles-and-addresses': rolesAndAddressesPage,
-  'consignment-address-select': consignmentAddressSelectPage,
-  'cph-number': cphNumberPage,
+  'upload-documents': uploadDocumentsPageOf({ confirmsRemoval: false }),
+  'roles-and-addresses': rolesAndAddressesPageOf({ asksForContactAddress }),
+  'consignment-address-select': consignmentAddressSelectPageOf(),
+  'cph-number': cphNumberPageOf(),
   'transporter-add': transporterAddPage,
   'transporter-add-private': transporterAddPrivatePageOf({
     dashboardAddressOf
@@ -80,18 +101,24 @@ const hooks = {
   'transporter-add-commercial': transporterAddCommercialPageOf({
     dashboardAddressOf
   }),
-  'permanent-address-animals': permanentAddressAnimalsPage,
+  'permanent-address-animals': permanentAddressAnimalsPageOf(),
   'contact-address-for-consignment': contactAddressForConsignmentPage,
-  'review-notification': reviewNotificationPage,
-  declaration: declarationPage,
-  'notification-submitted': notificationSubmittedPage,
-  'notification-hub': notificationHubPage,
+  'review-notification': reviewNotificationPageOf({ asksForContactAddress }),
+  declaration: declarationPageOf(),
+  'notification-submitted': notificationSubmittedPageOf({
+    dashboardAddressOf,
+    startNotificationAddressOf
+  }),
+  'notification-hub': notificationHubPageOf({
+    dashboardAddressOf,
+    asksForContactAddress
+  }),
   dashboard: dashboardPage,
   'address-book': addressBookPage,
-  'address-book-add': addressBookAddPage,
-  'address-book-lookup': addressBookLookupPage,
-  'address-book-view': addressBookViewPage,
-  'delete-address': deleteAddressPage
+  'address-book-add': addressBookAddPageOf(),
+  'address-book-lookup': addressBookLookupPageOf({ asksForContactAddress }),
+  'address-book-view': addressBookViewPageOf(),
+  'delete-address': deleteAddressPageOf()
 }
 
 module.exports = hooks

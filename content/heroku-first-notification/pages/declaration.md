@@ -30,6 +30,8 @@ text:
   record:
     category: Live animals
     quantityLabel: Number of animals
+    categoryGerminal: Germinal products
+    quantityLabelGerminal: Quantity (unit/pieces)
     statusActionRequired: Submitted action required
     statusSubmitted: Submitted
 ---

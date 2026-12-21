@@ -1,7 +1,7 @@
 {#
-  Model: manualAddress, countryItems, errors, text { addressHeading,
-  nameOrOrganisation, addressLine1, addressLine2, townOrCity, county,
-  postcode, country, contactDetailsHeading, email, phone, phoneHint }
+  Model: manualAddress, countryItems, errors, omitsCounty, text {
+  addressHeading, nameOrOrganisation, addressLine1, addressLine2, townOrCity,
+  county, postcode, country, contactDetailsHeading, email, phone, phoneHint }
 #}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/select/macro.njk" import govukSelect %}
@@ -19,6 +19,7 @@
   <h2 class="app-address-book-lookup-page__section-heading">{{ text.addressHeading }}</h2>
 
   {% for field in addressFields %}
+  {% if not (omitsCounty and field.key == "county") %}
   {{ govukInput({
     label: { text: text[field.key] },
     id: field.id,
@@ -28,6 +29,7 @@
     classes: "app-address-book-manual-address-fields__input app-address-book-manual-address-fields__input--" + field.width,
     errorMessage: errors[field.name] if errors and errors[field.name]
   }) }}
+  {% endif %}
   {% endfor %}
 
   {{ govukSelect({

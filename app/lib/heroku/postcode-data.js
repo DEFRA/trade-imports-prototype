@@ -48,7 +48,12 @@ const prepareHerokuPostcodeData = async ({
     )
     fs.writeFileSync(path.join(targetDir, READY_MARKER), `${record.commit}\n`)
   } finally {
-    fs.rmSync(workDir, { recursive: true, force: true })
+    fs.rmSync(workDir, {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+      retryDelay: 100
+    })
   }
 }
 

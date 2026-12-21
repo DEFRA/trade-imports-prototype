@@ -52,7 +52,7 @@ describe('the pairs in the record', () => {
         decisions: []
       })
     ).toEqual([
-      'Pair "notification" walk "Standard walk" needs a convertedStart path that starts with "/".'
+      'Pair "notification" walk "Standard walk" needs convertedStart to be a path that starts with "/".'
     ])
   })
 
@@ -65,7 +65,7 @@ describe('the pairs in the record', () => {
         decisions: []
       })
     ).toEqual([
-      'Pair "notification" walk "Standard walk" needs a liftedStart path that starts with "/".'
+      'Pair "notification" walk "Standard walk" needs liftedStart to be a path that starts with "/".'
     ])
   })
 
@@ -127,6 +127,68 @@ describe('the pairs in the record', () => {
     ).toEqual([
       'Pair "notification" walk "Standard walk" needs convertedEnd to be a path that starts with "/".'
     ])
+  })
+
+  it('refuses a walk whose set-up walk lacks a path on either side, naming each one', () => {
+    expect(
+      recordProblems({
+        pairs: [
+          {
+            id: 'notification',
+            walks: [
+              {
+                ...walk,
+                setUp: {
+                  liftedStart: '/lifted/documents',
+                  liftedEnd: '/lifted/addresses',
+                  convertedStart: 'converted/documents'
+                }
+              }
+            ]
+          }
+        ],
+        decisions: []
+      })
+    ).toEqual([
+      'Pair "notification" walk "Standard walk" needs setUp.convertedStart to be a path that starts with "/".',
+      'Pair "notification" walk "Standard walk" needs setUp.convertedEnd to be a path that starts with "/".'
+    ])
+  })
+
+  it('refuses a walk whose link to follow is blank', () => {
+    expect(
+      recordProblems({
+        pairs: [{ id: 'notification', walks: [{ ...walk, follow: ' ' }] }],
+        decisions: []
+      })
+    ).toEqual([
+      'Pair "notification" walk "Standard walk" needs follow to be the text of a link.'
+    ])
+  })
+
+  it('accepts a walk with a set-up walk on both sides and a link to follow', () => {
+    expect(
+      recordProblems({
+        pairs: [
+          {
+            id: 'notification',
+            walks: [
+              {
+                ...walk,
+                follow: 'Remove',
+                setUp: {
+                  liftedStart: '/lifted/documents',
+                  liftedEnd: '/lifted/addresses',
+                  convertedStart: '/converted/documents',
+                  convertedEnd: '/converted/addresses'
+                }
+              }
+            ]
+          }
+        ],
+        decisions: []
+      })
+    ).toEqual([])
   })
 
   it('accepts a pair whose walks name both start paths', () => {

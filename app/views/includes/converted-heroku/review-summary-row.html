@@ -1,5 +1,5 @@
 {#
-  Macros: reviewRow(row, text) with text { missing }
+  Macros: reviewRow(row, text) with text { missing, change }; reviewAnimalTable(table, heading, headingLevel, text) with table { headers, rows, changeHref }
 #}
 {% macro reviewValue(value) %}
   {% if value.isAddress %}
@@ -15,7 +15,7 @@
 {% endmacro %}
 
 {% macro reviewRow(row, text) %}
-  <div class="app-review-card__row{% if row.isMissing %} app-review-card__row--missing{% endif %}">
+  <div class="app-review-card__row{% if row.changeHref %} app-review-card__row--with-action{% endif %}{% if row.isMissing %} app-review-card__row--missing{% endif %}">
     <dt class="app-review-card__key">{{ row.key }}</dt>
     <dd class="app-review-card__value{% if row.isMissing %} app-review-card__value--missing{% endif %}">
       {% if row.isMissing %}
@@ -24,5 +24,43 @@
         {{ reviewValue(row.value) }}
       {% endif %}
     </dd>
+    {% if row.changeHref %}
+      <dd class="app-review-card__action">
+        <a class="govuk-link" href="{{ row.changeHref }}">{{ text.change }}</a>
+      </dd>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro reviewAnimalTable(table, heading, headingLevel, text) %}
+  <div class="app-review-card__animal-details">
+    <h{{ headingLevel }} class="app-review-card__animal-details-heading">{{ heading }}</h{{ headingLevel }}>
+    {% if caller %}{{ caller() }}{% endif %}
+    {% if table %}
+      <table class="govuk-table app-review-card__animal-table">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            {% for header in table.headers %}
+              <th scope="col" class="govuk-table__header">{{ header }}</th>
+            {% endfor %}
+            {% if table.changeHref %}
+              <td class="govuk-table__cell govuk-table__cell--numeric">
+                <a class="govuk-link" href="{{ table.changeHref }}">{{ text.change }}</a>
+              </td>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for animal in table.rows %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell">{{ animal.label }}</td>
+              {% for value in animal.values %}
+                <td class="govuk-table__cell">{{ value }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
   </div>
 {% endmacro %}

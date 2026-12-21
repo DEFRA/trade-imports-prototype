@@ -178,13 +178,19 @@ function listedEntries(
   }
 }
 
-const addressLinesOf = ({
-  addressLine1,
-  addressLine2,
-  townOrCity,
-  county,
-  postcode
-}) => [addressLine1, addressLine2, townOrCity, county, postcode].filter(Boolean)
+/**
+ * The non-empty lines of a manual address: its two address lines, then its
+ * town, county and postcode, each on its own line, or joined into one line
+ * with `placeOnOneLine`.
+ */
+function addressLinesOf(
+  { addressLine1, addressLine2, townOrCity, county, postcode },
+  { placeOnOneLine = false } = {}
+) {
+  const placeParts = [townOrCity, county, postcode].filter(Boolean)
+  const placeLines = placeOnOneLine ? [placeParts.join(', ')] : placeParts
+  return [addressLine1, addressLine2, ...placeLines].filter(Boolean)
+}
 
 const fieldsOfManualAddress = (manualAddress) => ({
   name: manualAddress.nameOrOrganisation,
@@ -207,11 +213,15 @@ function addEntry(data, record) {
 }
 
 /**
- * Replaces the entry's address with the manual address, keeping its types:
- * an added entry in place, a base entry as a session update.
+ * Replaces the entry's address with the manual address, and its types with
+ * the types given, else keeping its own: an added entry in place, a base
+ * entry as a session update.
  */
-function changeEntry(data, addressId, manualAddress) {
-  const changes = fieldsOfManualAddress(manualAddress)
+function changeEntry(data, addressId, manualAddress, types) {
+  const changes = {
+    ...fieldsOfManualAddress(manualAddress),
+    ...(types ? { types } : {})
+  }
   const added = data.addressBookAddedAddresses ?? []
   if (added.some(({ id }) => id === addressId)) {
     data.addressBookAddedAddresses = added.map((record) =>
@@ -251,6 +261,7 @@ function successMessageOf(words, { kind, name }) {
 
 module.exports = {
   addressBookEntries,
+  addressLinesOf,
   addEntry,
   changeEntry,
   deleteEntry,

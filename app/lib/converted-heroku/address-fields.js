@@ -34,6 +34,10 @@ const countryItemsOf = (selected) =>
       selected: selected === value
     }))
 
+const homeCountryItems = () => [
+  { value: HOME_COUNTRY, text: HOME_COUNTRY, selected: true }
+]
+
 const isMissingRequiredField = (field, posted) =>
   !OPTIONAL_ADDRESS_FIELDS.includes(field) && !posted[field]
 
@@ -55,6 +59,7 @@ module.exports = {
   MANUAL_ADDRESS_FIELDS,
   OPTIONAL_ADDRESS_FIELDS,
   countryItemsOf,
+  homeCountryItems,
   kebabCased,
   missingRequiredFieldErrors,
   upperFirst

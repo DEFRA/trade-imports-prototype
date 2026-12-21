@@ -44,6 +44,17 @@
         </dl>
       {% endif %}
 
+      {% for subsection in card.subsections %}
+        <div class="app-review-card__subsection">
+          <h4 class="app-review-card__document-heading">{{ subsection.heading }}</h4>
+          <dl class="app-review-card__rows app-review-card__rows--nested">
+            {% for row in subsection.rows %}
+              {{ reviewRow(row, text) }}
+            {% endfor %}
+          </dl>
+        </div>
+      {% endfor %}
+
       {% if card.permanentAddressSection %}
         <div class="app-review-card__permanent-address">
           <h4 class="app-review-card__document-heading">{{ card.permanentAddressSection.title }}</h4>

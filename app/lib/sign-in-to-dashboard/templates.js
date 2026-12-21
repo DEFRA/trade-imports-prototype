@@ -1,10 +1,15 @@
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 const { filled } = require('../converted-heroku/filled-text')
-const { addressOfPage } = require('../converted-heroku/journey-pages')
+const {
+  addressOfPage,
+  wordsOfPage
+} = require('../converted-heroku/journey-pages')
 const { trimmed } = require('../converted-heroku/posted-values')
 const { linkAddressOf } = require('../converted-heroku/page-links')
+const { requestedValue } = require('../converted-heroku/page-subject')
+const { chooseSpecies } = require('../converted-heroku/commodities')
+const { reviewOf } = require('../converted-heroku/review-cards')
 const { isGerminalCategory } = require('./categories')
-const { templateReviewOf } = require('./template-review')
 
 const TEMPLATE_QUERY_NAME = 'template'
 const TEMPLATE_DATA_FILES = [
@@ -35,11 +40,7 @@ const availableTemplates = (data) =>
     (template) => !deletedIdsOf(data).includes(template.id)
   )
 
-const requestedTemplateId = (ctx) =>
-  trimmed(
-    ctx.query[TEMPLATE_QUERY_NAME] ??
-      (ctx.preview ? ctx.sample?.[TEMPLATE_QUERY_NAME] : undefined)
-  )
+const requestedTemplateId = (ctx) => requestedValue(ctx, TEMPLATE_QUERY_NAME)
 
 const templateRequestedBy = (ctx) =>
   availableTemplates(ctx.data).find(
@@ -97,25 +98,122 @@ const templatesPage = {
   }
 }
 
-const viewTemplatePage = {
-  load(ctx) {
-    return templateRequestedBy(ctx)
-      ? undefined
-      : redirectForUnknownTemplate(ctx)
-  },
+function addressAnswersOf(review) {
+  const addressSectionNames = [
+    'placeOfOrigin',
+    'consignor',
+    'consignee',
+    'importer',
+    'placeOfDestination'
+  ]
+  const place = review.placeOfOrigin
+  if (!place?.name) {
+    return {}
+  }
+  return Object.fromEntries(
+    addressSectionNames.map((sectionName) => [
+      `${sectionName}Address`,
+      { name: place.name, addressLines: [...(place.lines ?? [])], country: '' }
+    ])
+  )
+}
 
-  get(ctx, model) {
-    const template = templateRequestedBy(ctx)
-    Object.assign(model, {
-      template,
-      dateCreated: template.dateCreated,
-      sections: templateReviewOf(ctx, template),
-      useHref: linkAddressOf(ctx, ctx.page.content.text.useTemplate, {
-        params: { templateId: template.id }
-      }),
-      deleteHref: addressOfTemplatePage(ctx, 'delete-template', template),
-      backLink: addressOfPage(ctx.journey, 'templates')
-    })
+function quantityAnswersOf(answers, review) {
+  return answers.germinalProductsOnly
+    ? {
+        germinalQuantity: { ...review.numberOfPackagesBySpecies },
+        germinalPackages: { ...review.germinalPackagesBySpecies }
+      }
+    : {
+        numberOfAnimals: { ...review.numberOfAnimalsBySpecies },
+        numberOfPackages: { ...review.numberOfPackagesBySpecies }
+      }
+}
+
+const transporterAnswerOf = (transporter) =>
+  transporter && {
+    name: transporter.name,
+    address: Array.isArray(transporter.address)
+      ? transporter.address.join(', ')
+      : transporter.address,
+    approvalNumber: transporter.approvalNumber,
+    type: transporter.type
+  }
+
+function templateAnswersOf(template, identificationOptions) {
+  const review = template.review ?? {}
+  const internalReference = trimmed(review.internalReferenceNumber)
+  const answers = {}
+  chooseSpecies(answers, review.selectedSpecies ?? [], identificationOptions)
+  return Object.assign(answers, quantityAnswersOf(answers, review), {
+    countryOfOrigin: review.countryOfOrigin,
+    regionOfOriginCode: trimmed(review.regionOfOriginCode),
+    internalReference:
+      internalReference.toUpperCase() === 'N/A' ? '' : internalReference,
+    grossWeight: review.grossWeight,
+    storageTemperature: review.storageTemperature,
+    animalIdentifiers: structuredClone(review.animalIdentifiers ?? {}),
+    importReason: review.reasonForImport,
+    internalMarketPurpose:
+      review.reasonForImport === 'Internal market'
+        ? review.purposeInTheMarket
+        : undefined,
+    portOfEntry: review.portOfEntry,
+    meansOfTransport: review.meansOfTransport,
+    transportIdentification: review.transportIdentification,
+    transportDocumentReference: review.transportDocumentReference,
+    transitCountries: [...(review.transitCountries ?? [])],
+    transporter: transporterAnswerOf(review.transporter),
+    cphNumber: review.cphNumber,
+    ...addressAnswersOf(review)
+  })
+}
+
+/**
+ * The view template page's hooks: the template reviewed as a notification
+ * with the options given, each Change link opening the page's change link for
+ * that part of the template.
+ * @param {object} reviewOptions The options reviewOf takes, identificationOptions included.
+ */
+function viewTemplatePageOf(reviewOptions) {
+  return {
+    load(ctx) {
+      return templateRequestedBy(ctx)
+        ? undefined
+        : redirectForUnknownTemplate(ctx)
+    },
+
+    get(ctx, model) {
+      const template = templateRequestedBy(ctx)
+      const words = ctx.page.content.text
+      const templateReviewContext = {
+        ...ctx,
+        data: templateAnswersOf(template, reviewOptions.identificationOptions)
+      }
+      const { sections } = reviewOf(templateReviewContext, {
+        ...reviewOptions,
+        showsErrors: false,
+        includesShipment: false,
+        changeAddressOf: (pageId) =>
+          linkAddressOf(ctx, words.change, {
+            params: { templateId: template.id, section: pageId }
+          })
+      })
+      Object.assign(model, {
+        template,
+        dateCreated: template.dateCreated,
+        reviewWords: wordsOfPage(ctx.journey, 'review-notification'),
+        sections: sections.map((section) => ({
+          ...section,
+          heading: words.sections[section.id]
+        })),
+        useHref: linkAddressOf(ctx, words.useTemplate, {
+          params: { templateId: template.id }
+        }),
+        deleteHref: addressOfTemplatePage(ctx, 'delete-template', template),
+        backLink: addressOfPage(ctx.journey, 'templates')
+      })
+    }
   }
 }
 
@@ -185,7 +283,7 @@ const discardTemplatePage = {
 module.exports = {
   TEMPLATE_QUERY_NAME,
   templatesPage,
-  viewTemplatePage,
+  viewTemplatePageOf,
   createTemplatePage,
   deleteTemplatePage,
   discardTemplatePage

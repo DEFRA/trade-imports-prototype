@@ -23,4 +23,14 @@ function dateOfText(value) {
  */
 const isRealDate = (value) => dateOfText(value) !== null
 
-module.exports = { dateOfText, isRealDate }
+/**
+ * A date as day, month name and year, such as 4 May 2026.
+ */
+const dayMonthNameYear = (date) =>
+  date.toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  })
+
+module.exports = { dateOfText, dayMonthNameYear, isRealDate }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { journeyContext } from '../../../test-support/converted-journey-context'
-import { speciesIdOf } from '../../../test-support/heroku-first-notification-context'
+import { speciesIdOf } from '../../../test-support/converted-journey-context'
 
 const commodities = require('./commodities')
 const {

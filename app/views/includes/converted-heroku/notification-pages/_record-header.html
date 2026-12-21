@@ -1,0 +1,58 @@
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+{% from "moj/components/button-menu/macro.njk" import mojButtonMenu %}
+{% set headerWords = content.text.recordHeader %}
+
+<div class="app-record-header">
+  <h1 class="app-record-header__reference">{{ recordHeader.reference }}</h1>
+
+  {% set text = content.text.notificationStatus or {} %}
+  {% set notificationStatus = recordHeader.statusText %}
+  {% set statusStyle = "compact" %}
+  {% set statusTagModifier = recordHeader.statusModifier %}
+  {% set statusReference = "" %}
+  {% include "includes/converted-heroku/notification-status.html" %}
+
+  <div class="app-record-header__actions">
+    {{ mojButtonMenu({
+      button: { text: headerWords.actionsMenu },
+      items: recordHeader.actions
+    }) }}
+  </div>
+
+  {% if recordHeader.warning %}
+    {{ govukWarningText({
+      text: recordHeader.warning,
+      iconFallbackText: headerWords.warningFallback
+    }) }}
+  {% endif %}
+
+  <p class="app-record-header__date">
+    <span class="app-record-header__date-label">{{ recordHeader.dateLabel }}</span>
+    {{ recordHeader.dateValue }}
+  </p>
+</div>
+
+<section class="app-import-reference" aria-labelledby="import-reference-heading" data-module="app-copy-text">
+  <h2 class="app-import-reference__title" id="import-reference-heading">{{ headerWords.importReference.title }}</h2>
+
+  {{ govukWarningText({
+    text: headerWords.importReference.warning,
+    iconFallbackText: headerWords.warningFallback,
+    classes: "app-import-reference__warning"
+  }) }}
+
+  <div class="app-import-reference__row">
+    <p class="app-import-reference__key">{{ headerWords.importReference.notificationReference }}</p>
+    <p class="app-import-reference__value">{{ recordHeader.reference }}</p>
+    <button
+      class="govuk-button govuk-button--secondary app-import-reference__copy-button"
+      type="button"
+      data-copy-text="{{ recordHeader.reference }}"
+      data-copied-label="{{ headerWords.importReference.copied }}"
+      data-copied-status="{{ headerWords.importReference.copiedStatus }}"
+      data-copy-failed="{{ headerWords.importReference.copyFailed }}"
+      hidden
+    ><span data-copy-button-text>{{ headerWords.importReference.copy }}</span><span class="govuk-visually-hidden"> {{ headerWords.importReference.copyHidden }}</span></button>
+  </div>
+  <div class="govuk-visually-hidden" role="status" aria-live="polite" data-copy-status></div>
+</section>

@@ -5,9 +5,11 @@ const {
 } = require('../converted-heroku/address-book-entries')
 const { trimmed } = require('../converted-heroku/posted-values')
 const { linkAddressOf } = require('../converted-heroku/page-links')
+const {
+  ADDRESS_CATEGORY_QUERY_NAME
+} = require('../converted-heroku/page-subject')
 
 const FIRST_CATEGORY_ID = 'origin-and-consignor'
-const CATEGORY_QUERY_NAME = 'category'
 const TRANSPORTER_CATEGORY_ID = 'transporter'
 
 const TYPES_OF_CATEGORY = {
@@ -29,7 +31,7 @@ const TYPES_OF_CATEGORY = {
 }
 
 const categoryIdOf = (query) => {
-  const requested = trimmed(query[CATEGORY_QUERY_NAME])
+  const requested = trimmed(query[ADDRESS_CATEGORY_QUERY_NAME])
   return Object.hasOwn(TYPES_OF_CATEGORY, requested)
     ? requested
     : FIRST_CATEGORY_ID
@@ -58,7 +60,7 @@ const tabsOf = (words, categoryId, { path, search }) =>
     label,
     selected: id === categoryId,
     href: `${path}?${new URLSearchParams({
-      [CATEGORY_QUERY_NAME]: id,
+      [ADDRESS_CATEGORY_QUERY_NAME]: id,
       ...(search ? { search } : {})
     })}`
   }))
@@ -82,7 +84,7 @@ const addressBookPage = {
       {
         basePath: page.path,
         words,
-        extraQuery: { [CATEGORY_QUERY_NAME]: categoryId }
+        extraQuery: { [ADDRESS_CATEGORY_QUERY_NAME]: categoryId }
       }
     )
     const change = takeBannerChange(ctx.data)
@@ -99,7 +101,7 @@ const addressBookPage = {
       rows: rows.map((entry) => ({
         ...entry,
         viewHref: linkAddressOf(ctx, words.table.view, {
-          params: { addressId: entry.id }
+          query: { addressId: entry.id }
         })
       })),
       resultsText,

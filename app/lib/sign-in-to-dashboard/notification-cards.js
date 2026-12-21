@@ -1,6 +1,6 @@
 const { isGerminalCategory } = require('./categories')
 const { linkAddressOf } = require('../converted-heroku/page-links')
-const { REFERENCE_QUERY_NAME } = require('./notification-actions')
+const { REFERENCE_QUERY_NAME } = require('../converted-heroku/page-subject')
 
 function typeDashboardStatusOf(notification, words) {
   const { reviewVariant, isAmend } = notification
@@ -34,24 +34,33 @@ const quantityLabelOf = (notification, words) =>
     ? words.germinalQuantity
     : notification.quantityLabel
 
+const viewHrefOf = (ctx, { reference, isAmend }, words) =>
+  isAmend
+    ? linkAddressOf(ctx, words.card.resumeAmend, {
+        query: { [REFERENCE_QUERY_NAME]: reference, resume: '1' }
+      })
+    : linkAddressOf(ctx, words.card.view, {
+        query: { [REFERENCE_QUERY_NAME]: reference }
+      })
+
 const cardBuilderOf = (statusOf) => (ctx, notification, words) => ({
   ...notification,
   quantityLabel: quantityLabelOf(notification, words),
   statusDisplay: statusOf(notification, words),
-  viewHref: linkAddressOf(ctx, words.card.view, {
-    query: { [REFERENCE_QUERY_NAME]: notification.reference }
-  })
+  viewHref: viewHrefOf(ctx, notification, words)
 })
 
 /**
  * The notification with the status a type dashboard shows and the address
- * its View link opens, taken from the View link of ctx.page.
+ * its View link opens: the amend page's link of ctx.page for a notification
+ * being amended, else its View link.
  */
 const notificationCardOf = cardBuilderOf(typeDashboardStatusOf)
 
 /**
  * The notification with the status the cross-type lists show and the address
- * its View link opens, taken from the View link of ctx.page.
+ * its View link opens: the amend page's link of ctx.page for a notification
+ * being amended, else its View link.
  */
 const crossTypeNotificationCardOf = cardBuilderOf(crossTypeStatusOf)
 

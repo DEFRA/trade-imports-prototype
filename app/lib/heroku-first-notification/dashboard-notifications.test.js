@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { useFixedClock } from '../../../test-support/converted-journey-context'
+import {
+  quietSubmissionLog,
+  useFixedClock
+} from '../../../test-support/converted-journey-context'
 import {
   pageAddressOf,
   pageWordsOf,
@@ -14,13 +17,15 @@ describe('the notifications the dashboard lists', () => {
 
   const words = pageWordsOf('dashboard')
   const address = pageAddressOf('dashboard')
-  const listingOf = (recordCount, query = {}) =>
-    dashboardListingOf({
+  const listingOf = (recordCount, query = {}) => {
+    quietSubmissionLog()
+    return dashboardListingOf({
       data: sessionWithSubmittedNotifications(recordCount),
       query,
       words,
       address
     })
+  }
 
   it('lists the two live animals example notifications in file order when the session has none', () => {
     const { notifications, resultsText } = listingOf(0)

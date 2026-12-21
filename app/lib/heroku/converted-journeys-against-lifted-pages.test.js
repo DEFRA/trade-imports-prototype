@@ -71,8 +71,14 @@ describe('the lifted entry pages, against the sign-in-to-dashboard journey', () 
       ...(template ? [path.basename(template)] : [])
     ])
 
-    expect(stillLiftedViews().length).toBeGreaterThan(0)
     stillLiftedViews().forEach((view) => expect(ownedNames).not.toContain(view))
+  })
+
+  it('leaves lifted only the entry views the entry version never renders', () => {
+    expect(stillLiftedViews().sort()).toEqual([
+      'contact-address-for-consignment',
+      'permanent-address'
+    ])
   })
 
   it('covers the dashboard and notification action pages the journey adds', () => {
@@ -85,6 +91,28 @@ describe('the lifted entry pages, against the sign-in-to-dashboard journey', () 
         'delete-notification',
         'amend-notification'
       ])
+    )
+  })
+
+  it('has a page for each root view the entry address book renders, none of which the entry folder holds', () => {
+    const entryAddressBookViews = [
+      'address-book-add',
+      'address-book-lookup',
+      'address-book-view',
+      'find-address',
+      'find-address-select'
+    ]
+
+    expect(htmlIdsIn(VIEWS)).toEqual(
+      expect.arrayContaining(entryAddressBookViews)
+    )
+    expect(
+      htmlIdsIn(ENTRY_VIEWS).filter((view) =>
+        entryAddressBookViews.includes(view)
+      )
+    ).toEqual([])
+    expect(pageIdsOf('sign-in-to-dashboard')).toEqual(
+      expect.arrayContaining(entryAddressBookViews)
     )
   })
 })

@@ -8,7 +8,9 @@ import {
 const hooks = require('./hooks')
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 
-const { contextForPage, pageAddressOf } = journeyContext('sign-in-to-dashboard')
+const { contextForPage, pageAddressOf, pageWordsOf } = journeyContext(
+  'sign-in-to-dashboard'
+)
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -87,5 +89,71 @@ describe('the draft reference of the sign-in journey', () => {
     hooks.context(ctx)
 
     expect(ctx.data.notificationReference).toBeUndefined()
+  })
+
+  it.each(['notification-hub', 'review-notification'])(
+    'is given on %s',
+    (pageId) => {
+      const ctx = withImportType(contextForPage(pageId), 'live-animals')
+
+      hooks.context(ctx)
+
+      expect(ctx.data.notificationReference).toMatch(/^GBN-AG-26-/)
+    }
+  )
+
+  it.each(['find-address', 'find-address-select'])(
+    'is given on %s when it finds an address for a section',
+    (pageId) => {
+      const ctx = withImportType(
+        contextForPage(pageId, { query: { section: 'consignee' } }),
+        'live-animals'
+      )
+
+      hooks.context(ctx)
+
+      expect(ctx.data.notificationReference).toMatch(/^GBN-AG-26-/)
+    }
+  )
+
+  it.each(['find-address', 'address-book-add'])(
+    'is not given on %s for the address book',
+    (pageId) => {
+      const ctx = withImportType(contextForPage(pageId), 'live-animals')
+
+      hooks.context(ctx)
+
+      expect(ctx.data.notificationReference).toBeUndefined()
+    }
+  )
+})
+
+describe('the notification overview of the sign-in journey', () => {
+  const overviewModelOf = (cookie) => {
+    const ctx = {
+      ...contextForPage('notification-hub'),
+      req: requestWithCookie(cookie),
+      res: recordedResponse()
+    }
+    hooks.context(ctx)
+    const model = {}
+    hooks['notification-hub'].get(ctx, model)
+    return model
+  }
+
+  it('lists the sections its page words name, leaving out the contact section', () => {
+    const sectionWords = pageWordsOf('notification-hub').sections
+
+    expect(
+      overviewModelOf('entry-type=live-animals').sections.map(
+        ({ title }) => title
+      )
+    ).toEqual(Object.values(sectionWords).map(({ title }) => title))
+  })
+
+  it('returns to the germinal products dashboard when that import type is chosen', () => {
+    expect(
+      overviewModelOf('entry-type=germinal-products').dashboardAddress
+    ).toBe(pageAddressOf('germinal-products'))
   })
 })

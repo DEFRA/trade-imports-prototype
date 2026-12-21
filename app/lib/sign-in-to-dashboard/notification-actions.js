@@ -6,21 +6,18 @@ const {
   dashboardNotificationExample,
   readHerokuOnlyData
 } = require('../converted-heroku/heroku-only-data')
-const { trimmed } = require('../converted-heroku/posted-values')
-const { listedExamples } = require('./notification-examples')
+const { exampleByReference } = require('./notification-examples')
 const { linkAddressOf } = require('../converted-heroku/page-links')
-
-const REFERENCE_QUERY_NAME = 'reference'
-
-const requestedReference = (ctx) =>
-  trimmed(
-    ctx.query[REFERENCE_QUERY_NAME] ??
-      (ctx.preview ? ctx.sample?.[REFERENCE_QUERY_NAME] : undefined)
-  )
+const {
+  REFERENCE_QUERY_NAME,
+  requestedValue
+} = require('../converted-heroku/page-subject')
 
 const notificationRequestedBy = (ctx) =>
-  listedExamples(ctx.data, ctx.page.content.text.dashboard).find(
-    ({ reference }) => reference === requestedReference(ctx)
+  exampleByReference(
+    ctx.data,
+    ctx.page.content.text.dashboard,
+    requestedValue(ctx, REFERENCE_QUERY_NAME)
   )
 
 function typeDashboardOf({ journey }, notification) {
@@ -36,7 +33,7 @@ function redirectForUnknownNotification(ctx) {
   console.warn('Notification not found, redirected to the dashboard', {
     journeyId: ctx.journey.id,
     pageId: ctx.page.id,
-    reference: requestedReference(ctx)
+    reference: requestedValue(ctx, REFERENCE_QUERY_NAME)
   })
   return { redirect: addressOfPage(ctx.journey, 'dashboard-home') }
 }
@@ -189,7 +186,6 @@ const amendNotificationPage = {
 }
 
 module.exports = {
-  REFERENCE_QUERY_NAME,
   speciesGroupsOf,
   deleteNotificationPage,
   amendNotificationPage

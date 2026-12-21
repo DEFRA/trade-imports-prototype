@@ -161,6 +161,21 @@ describe('a type dashboard', () => {
     )
   })
 
+  it('opens a notification being amended on the amend link, resuming it', () => {
+    const ctx = dashboardContext('live-animals', { query: { tab: 'drafts' } })
+    const amendGoto = ctx.page.links.find(
+      ({ text }) => text === dashboardWords('live-animals').card.resumeAmend
+    ).goto
+    const model = {}
+
+    typeDashboardPage.get(ctx, model)
+
+    const amendCard = model.notifications.find(({ isAmend }) => isAmend)
+    expect(amendCard.viewHref).toBe(
+      `${amendGoto}?reference=${amendCard.reference}&resume=1`
+    )
+  })
+
   it('names the next service update and how many more there are', () => {
     const serviceUpdate = { id: 'one', heading: 'Heading', text: 'Text' }
     const model = modelOf('live-animals', {

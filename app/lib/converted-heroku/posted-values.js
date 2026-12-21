@@ -19,6 +19,12 @@ const listOf = (value, field) => {
   }
 }
 
+const checkedValuesOf = (value) =>
+  [].concat(value ?? []).filter((checked) => {
+    const posted = trimmed(checked)
+    return posted !== '' && posted !== '_unchecked'
+  })
+
 function listedAnswer(ctx, { field, options }) {
   const answer = trimmed(ctx.body[field])
   if (options.some(({ value }) => value === answer)) {
@@ -34,9 +40,24 @@ function listedAnswer(ctx, { field, options }) {
   return null
 }
 
+function listedAnswers(ctx, { field, listed }) {
+  const answers = checkedValuesOf(ctx.body[field])
+  const listedAnswersOnly = answers.filter((answer) => listed.includes(answer))
+  if (listedAnswersOnly.length < answers.length) {
+    console.warn('Unlisted answer ignored', {
+      journeyId: ctx.journey.id,
+      pageId: ctx.page.id,
+      field
+    })
+  }
+  return listedAnswersOnly
+}
+
 module.exports = {
   trimmed,
+  checkedValuesOf,
   listOf,
   listedAnswer,
+  listedAnswers,
   isWholeNumberOfAtLeastOne
 }

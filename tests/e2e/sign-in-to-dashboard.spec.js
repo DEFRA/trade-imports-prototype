@@ -1,21 +1,36 @@
 const { test, expect } = require('@playwright/test')
-const { copyOf, hasJourney } = require('./helpers/journey')
+const { addressToOpen, copyOf, hasJourney } = require('./helpers/journey')
 const { signInOf } = require('./helpers/sign-in')
 const { expectConvertedLayout } = require('./helpers/converted-layout')
 const { exampleParameter } = require('./helpers/heroku')
+const { attachFile } = require('./helpers/file-upload')
+const realData = require('../../app/lib/converted-heroku/real-data')
+const {
+  FOUND_ADDRESS_CONTACT,
+  POSTCODE_WITH_ADDRESSES,
+  chooseFoundAddress
+} = require('./helpers/postcode-lookup')
 const dashboardTemplates = require('../../app/data/converted-heroku/dashboard-templates.json')
 
 const journeyId = 'sign-in-to-dashboard'
 const present = hasJourney(journeyId)
 const copy = present ? copyOf(journeyId) : {}
-const { base, text, expectHeading, journey, expectOnPage, submit, fillField } =
-  copy
+const {
+  base,
+  text,
+  pageOf,
+  expectHeading,
+  journey,
+  expectOnPage,
+  submit,
+  fillField
+} = copy
 const { chooseSignIn, signInWithOneLogin, registerDefraAccount } = present
   ? signInOf(journeyId)
   : {}
 
 const IMPORT_TYPE_LINK_COUNT = 4
-const NOTIFICATION_PAGE_IDS = [
+const CONVERTED_LAYOUT_PAGE_IDS = [
   'notification-type',
   'origin-of-the-import',
   'what-are-you-importing',
@@ -29,10 +44,53 @@ const NOTIFICATION_PAGE_IDS = [
   'transporter',
   'transporter-add',
   'transporter-add-private',
-  'transporter-add-commercial'
+  'transporter-add-commercial',
+  'upload-documents',
+  'delete-document',
+  'roles-and-addresses',
+  'consignment-address-select',
+  'consignment-add-address',
+  'find-address',
+  'find-address-select',
+  'cph-number',
+  'permanent-address-animals',
+  'review-notification',
+  'declaration',
+  'notification-submitted',
+  'notification-hub',
+  'address-book-add',
+  'address-book-lookup',
+  'address-book-view',
+  'delete-address'
 ]
 const NOTIFICATION_CARD = '.app-sign-in-dashboard-dashboard-notification-card'
 const SERVICE_NAVIGATION_ITEM = '.govuk-service-navigation__item'
+
+const findAddressCopy = () => ({
+  postcodeLabel: text('find-address', 'postcodeLabel'),
+  find: text('find-address', 'find'),
+  selectLabel: text('find-address-select', 'selectLabel'),
+  continue: text('find-address-select', 'continue')
+})
+
+const openFirstActionReview = async (page) => {
+  await page.goto(`${base}/dashboard-actions`)
+  await expectHeading(page, 'dashboard-actions')
+  const viewLink = page
+    .getByRole('link', { name: journey.text.dashboard.card.view })
+    .first()
+  const reference = new URL(
+    await viewLink.getAttribute('href'),
+    'http://prototype'
+  ).searchParams.get('reference')
+  await viewLink.click()
+  await expectOnPage(
+    page,
+    'review-notification',
+    new URLSearchParams({ reference }).toString()
+  )
+  return reference
+}
 
 test.describe('sign-in to dashboard', () => {
   test.skip(!present, `the ${journeyId} journey has been removed`)
@@ -213,15 +271,49 @@ test.describe('sign-in to dashboard', () => {
     await expectOnPage(page, 'live-animals')
   })
 
-  test('the actions list opens with its heading and a View link into the lifted review', async ({
+  test('a View link on the actions list opens the journey review of that notification, read only', async ({
     page
   }) => {
-    await page.goto(`${base}/dashboard-actions`)
+    const reference = await openFirstActionReview(page)
 
-    await expectHeading(page, 'dashboard-actions')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(reference)
     await expect(
-      page.getByRole('link', { name: journey.text.dashboard.card.view }).first()
-    ).toHaveAttribute('href', /^\/entry\/review-notification\?reference=.+/)
+      page.getByRole('link', {
+        name: text('review-notification', 'cardText').change
+      })
+    ).toHaveCount(0)
+  })
+
+  test('the copy button on a reviewed notification copies its reference and says so', async ({
+    page,
+    context
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    const importReference = text(
+      'review-notification',
+      'recordHeader'
+    ).importReference
+    const reference = await openFirstActionReview(page)
+    const copyButton = page.locator('.app-import-reference__copy-button')
+
+    await page
+      .getByRole('button', {
+        name: `${importReference.copy} ${importReference.copyHidden}`
+      })
+      .click()
+
+    await expect(copyButton).toHaveText(
+      `${importReference.copied} ${importReference.copyHidden}`
+    )
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      reference
+    )
+    await expect(page.locator('[data-copy-status]')).toHaveText(
+      importReference.copiedStatus
+    )
+    await expect(copyButton).toHaveText(
+      `${importReference.copy} ${importReference.copyHidden}`
+    )
   })
 
   test('deleting a notification returns to its type dashboard without it', async ({
@@ -306,6 +398,187 @@ test.describe('sign-in to dashboard', () => {
     await page.goto(`${base}/address-book`)
 
     await expectHeading(page, 'address-book')
+  })
+
+  test('adding a destination address through find address shows the added banner in the address book and saves the consignee use', async ({
+    page
+  }) => {
+    const destination = text('address-book-add', 'categoryOptions').find(
+      ({ value }) => value === 'destination-consignee-importer'
+    )
+    const details = text('address-book-lookup', 'foundAddressFields')
+    const { name } = FOUND_ADDRESS_CONTACT
+    await page.goto(`${base}/address-book-add`)
+
+    await page.getByLabel(destination.text).check()
+    await page
+      .getByRole('button', { name: text('address-book-add', 'continue') })
+      .click()
+    await expectHeading(page, 'find-address')
+    await chooseFoundAddress(page, findAddressCopy())
+    await expectHeading(page, 'address-book-lookup')
+    await expect(page.getByLabel(details.postcode)).toHaveValue(
+      POSTCODE_WITH_ADDRESSES
+    )
+    await page.getByLabel(details.nameOrOrganisation).fill(name)
+    await page.getByLabel(details.email).fill(FOUND_ADDRESS_CONTACT.email)
+    await page.getByLabel(details.phone).fill(FOUND_ADDRESS_CONTACT.phone)
+    await page
+      .getByLabel(text('address-book-lookup', 'uses').options.consignee)
+      .check()
+    await page
+      .getByRole('button', { name: text('address-book-lookup', 'save').add })
+      .click()
+
+    await expectHeading(page, 'address-book')
+    await expect(page.getByRole('cell', { name, exact: true })).toBeVisible()
+    await expect(page.locator('.govuk-notification-banner')).toContainText(
+      text('address-book', 'banner').added.replace('{name}', name)
+    )
+
+    await page
+      .getByRole('row')
+      .filter({ hasText: name })
+      .getByRole('link', { name: text('address-book', 'table').view })
+      .click()
+    await expect(
+      page.getByRole('heading', { level: 1, name, exact: true })
+    ).toBeVisible()
+    await expect(
+      page
+        .locator('.govuk-summary-list__row')
+        .filter({ hasText: text('address-book-view', 'usesLabel') })
+    ).toContainText(text('address-book-view', 'useLabels').consignee)
+  })
+
+  test.describe('from the transporter to the submitted page', () => {
+    const DOCUMENT_REFERENCE = 'DOC-001'
+
+    test('Save and continue on the transporter opens the journey upload documents page, then roles and addresses, then the review', async ({
+      page
+    }) => {
+      const documents = pageOf('upload-documents').content.text
+      const [listedTransporter] = realData.transporters()
+      await page.goto(`${base}/go/live-animals`)
+      await page.goto(`${base}/transporter`)
+      await page
+        .getByRole('radio', {
+          name: text('transporter', 'table').selectRow.replace(
+            '{name}',
+            listedTransporter.name
+          )
+        })
+        .check()
+      await page
+        .getByRole('button', { name: text('transporter', 'continue') })
+        .click()
+
+      await expectOnPage(page, 'upload-documents')
+      await expectHeading(page, 'upload-documents')
+      await page
+        .getByLabel(documents.documentReference.label)
+        .fill(DOCUMENT_REFERENCE)
+      await page
+        .getByLabel(documents.documentTypes.label)
+        .selectOption({ label: documents.documentTypes.options[0].text })
+      await page.getByLabel(documents.dateOfIssue.label).fill('1/3/2026')
+      await attachFile(page, {
+        input: page.getByLabel(documents.attachment.label),
+        file: {
+          name: 'certificate.pdf',
+          mimeType: 'application/pdf',
+          buffer: Buffer.from('certificate')
+        }
+      })
+      await page
+        .getByRole('button', { name: documents.saveAndAddAnother })
+        .click()
+      await expect(
+        page.getByRole('cell', { name: DOCUMENT_REFERENCE, exact: true })
+      ).toBeVisible()
+      await page.getByRole('button', { name: documents.continue }).click()
+
+      await expectOnPage(page, 'roles-and-addresses')
+      await expectHeading(page, 'roles-and-addresses')
+      await page
+        .getByRole('button', { name: text('roles-and-addresses', 'continue') })
+        .click()
+
+      await expectOnPage(page, 'review-notification')
+      await expectHeading(page, 'review-notification')
+      await expect(page.getByText(DOCUMENT_REFERENCE)).toBeVisible()
+    })
+
+    test('Save and return on upload documents opens the journey notification overview', async ({
+      page
+    }) => {
+      await page.goto(`${base}/go/live-animals`)
+      await page.goto(`${base}/upload-documents`)
+
+      await page
+        .getByRole('button', {
+          name: text('upload-documents', 'saveAndReturn')
+        })
+        .click()
+
+      await expectOnPage(page, 'notification-hub')
+      await expectHeading(page, 'notification-hub')
+    })
+
+    test('a place of destination added through find address is chosen on roles and addresses', async ({
+      page
+    }) => {
+      const sectionId = 'place-of-destination'
+      const details = pageOf('consignment-add-address').content.text
+      const fields = details.foundAddressFields
+      const { name } = FOUND_ADDRESS_CONTACT
+      await page.goto(`${base}/go/live-animals`)
+      await page.goto(`${base}/consignment-address-select?section=${sectionId}`)
+
+      await page
+        .getByRole('button', {
+          name: text('consignment-address-select', 'addAddress')
+        })
+        .click()
+      await expectHeading(page, 'find-address')
+      await chooseFoundAddress(page, findAddressCopy())
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        details.headings[sectionId]
+      )
+      await expect(page.getByLabel(fields.postcode)).toHaveValue(
+        POSTCODE_WITH_ADDRESSES
+      )
+      await page.getByLabel(fields.nameOrOrganisation).fill(name)
+      await page.getByLabel(fields.email).fill(FOUND_ADDRESS_CONTACT.email)
+      await page.getByLabel(fields.phone).fill(FOUND_ADDRESS_CONTACT.phone)
+      await page.getByRole('button', { name: details.save.select }).click()
+
+      await expectOnPage(page, 'roles-and-addresses')
+      await expect(page.getByText(name, { exact: true })).toBeVisible()
+    })
+
+    test('a ticked declaration opens the submitted page, whose dashboard link opens the live animals dashboard', async ({
+      page
+    }) => {
+      await page.goto(`${base}/go/live-animals`)
+      await page.goto(`${base}/declaration`)
+      await expectHeading(page, 'declaration')
+
+      await page.getByRole('checkbox').check()
+      await page
+        .getByRole('button', { name: text('declaration', 'continue') })
+        .click()
+
+      await expectOnPage(page, 'notification-submitted')
+      await expectHeading(page, 'notification-submitted')
+      await page
+        .getByRole('link', {
+          name: text('notification-submitted', 'amend').dashboard
+        })
+        .click()
+      await expectOnPage(page, 'live-animals')
+    })
   })
 
   test('the service updates demo shows the banner and marking read moves the update to the Read tab', async ({
@@ -426,11 +699,11 @@ test.describe('sign-in to dashboard', () => {
     })
   })
 
-  for (const pageId of NOTIFICATION_PAGE_IDS) {
+  for (const pageId of CONVERTED_LAYOUT_PAGE_IDS) {
     test(`${pageId} answers on the converted layout with no lifted stylesheet or script`, async ({
       page
     }) => {
-      await expectConvertedLayout(page, `${base}/${pageId}`)
+      await expectConvertedLayout(page, addressToOpen(pageOf(pageId)))
     })
   }
 })

@@ -16,24 +16,48 @@ const readConversionRecord = (file = RECORD_FILE) => {
   return { pairs: record.pairs ?? [], decisions: record.decisions ?? [] }
 }
 
+const isPath = (value) => typeof value === 'string' && value.startsWith('/')
+
+const pathProblems = (named, object, keys, { prefix = '', required }) =>
+  keys
+    .filter(
+      (key) => (required || object[key] !== undefined) && !isPath(object[key])
+    )
+    .map(
+      (key) =>
+        `${named} needs ${prefix}${key} to be a path that starts with "/".`
+    )
+
+const setUpProblems = (named, setUp) =>
+  setUp === undefined
+    ? []
+    : pathProblems(
+        named,
+        setUp,
+        ['liftedStart', 'liftedEnd', 'convertedStart', 'convertedEnd'],
+        { prefix: 'setUp.', required: true }
+      )
+
+const followProblems = (named, follow) =>
+  follow === undefined || (typeof follow === 'string' && follow.trim() !== '')
+    ? []
+    : [`${named} needs follow to be the text of a link.`]
+
 const walkProblems = (pair, walk) => {
   const named = `Pair "${pair.id}" walk "${walk.name}"`
   return [
     ...(walk.name ? [] : [`Pair "${pair.id}" has a walk with no name.`]),
-    ...(walk.liftedStart?.startsWith('/')
-      ? []
-      : [`${named} needs a liftedStart path that starts with "/".`]),
-    ...(walk.convertedStart?.startsWith('/')
-      ? []
-      : [`${named} needs a convertedStart path that starts with "/".`]),
-    ...['liftedEnd', 'convertedEnd'].flatMap((key) =>
-      walk[key] === undefined || walk[key].startsWith('/')
-        ? []
-        : [`${named} needs ${key} to be a path that starts with "/".`]
-    ),
+    ...pathProblems(named, walk, ['liftedStart', 'convertedStart'], {
+      required: true
+    }),
+    ...pathProblems(named, walk, ['liftedEnd', 'convertedEnd'], {
+      required: false
+    }),
     ...(walk.postcodes === undefined || Array.isArray(walk.postcodes)
       ? []
-      : [`${named} needs postcodes to be a list.`])
+      : [`${named} needs postcodes to be a list.`]),
+    ...setUpProblems(named, walk.setUp),
+    ...followProblems(named, walk.follow)
   ]
 }
 

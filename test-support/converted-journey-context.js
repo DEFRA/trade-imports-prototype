@@ -1,5 +1,22 @@
 import { afterEach, beforeEach, expect, vi } from 'vitest'
+import commodities from '../app/lib/converted-heroku/commodities'
+import { submitNotification } from '../app/lib/converted-heroku/submission'
 import { loadJourney } from '../app/lib/journey-engine/loader'
+
+export const speciesIdOf = (commodityId) =>
+  commodities.liveCommodities().find(({ id }) => id === commodityId).species[0]
+    .id
+
+export const UK_ADDRESS_CATEGORY = 'destination-consignee-importer'
+
+export const ukCategorySession = (extra = {}) => ({
+  addressBookAddressCategory: UK_ADDRESS_CATEGORY,
+  addressBookAddressType: 'place-of-destination',
+  ...extra
+})
+
+export const quietSubmissionLog = () =>
+  vi.spyOn(console, 'info').mockImplementation(() => {})
 
 export const journeyContext = (journeyId) => {
   const journey = loadJourney(journeyId)
@@ -18,7 +35,8 @@ export const journeyContext = (journeyId) => {
     journey: {
       id: journey.id,
       basePath: journey.basePath,
-      byId: journey.byId
+      byId: journey.byId,
+      session: journey.session
     },
     page: {
       id: pageId,
@@ -57,6 +75,19 @@ export const journeyContext = (journeyId) => {
     return { ...ctx, journey: { ...ctx.journey, byId } }
   }
 
+  const sessionWithSubmittedNotifications = (count) => {
+    const data = completeSession()
+    const ctx = contextWith({ data })
+    const declarationWords = pageWordsOf('declaration')
+    for (let number = 1; number <= count; number++) {
+      data.notificationReference = `GBN-TEST-${number}`
+      submitNotification(ctx, declarationWords, {
+        now: new Date(2026, 11, 17, 10, number)
+      })
+    }
+    return data
+  }
+
   return {
     journeySession: () => journey.session,
     contextWith,
@@ -65,6 +96,7 @@ export const journeyContext = (journeyId) => {
     completeSession,
     contextForPage,
     withPageWords,
+    sessionWithSubmittedNotifications,
     pageAddressOf: (pageId) => journey.byId.get(pageId).path
   }
 }
@@ -86,6 +118,9 @@ export const expectOneLog = (spy, message, details, ctx) => {
     ...details
   })
 }
+
+export const expectUnlistedAnswerWarning = (warn, field, ctx) =>
+  expectOneLog(warn, 'Unlisted answer ignored', { field }, ctx)
 
 export const recordedRoutes = () => {
   const registered = new Map()

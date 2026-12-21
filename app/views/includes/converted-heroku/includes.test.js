@@ -81,6 +81,28 @@ describe('the converted Heroku includes', () => {
 
     expect(fields).toEqual(['12', '345', '6789'])
   })
+
+  it('asks for every address field but the county when the caller omits the county', () => {
+    const [{ template, context }] = casesWithWords.filter(
+      ({ name }) => name === 'address book manual address fields'
+    )
+
+    const fieldsShown = load(
+      renderWith(template, { ...context, omitsCounty: true })
+    )('input[data-manual-field]')
+      .map((_, input) => input.attribs['data-manual-field'])
+      .get()
+
+    expect(fieldsShown).toEqual([
+      'nameOrOrganisation',
+      'addressLine1',
+      'addressLine2',
+      'townOrCity',
+      'postcode',
+      'email',
+      'phone'
+    ])
+  })
 })
 
 describe('the notification status include', () => {
@@ -117,18 +139,22 @@ describe('the notification status include', () => {
     expect(status('.govuk-tag').hasClass('govuk-tag--purple')).toBe(true)
   })
 
-  it('shows the release 2 style with the status as its modifier and no cancel control unless amending', () => {
-    const status = statusOf('a submitted notification in the release 2 style')
+  it('shows the compact style with the status as its modifier and no cancel control unless amending', () => {
+    const status = statusOf('a submitted notification in the compact style')
 
-    expect(status('.app-dr2-review-status__tag--action-needed').text()).toBe(
+    expect(status('.app-status-tag--action-needed').text()).toBe(
       'Action needed'
     )
     expect(status('.app-notification-status__cancel-link')).toHaveLength(0)
   })
 
-  it('shows an amend as a cancel link to the address the caller gives', () => {
+  it('shows an amend in the compact style as its tag, its reference and a cancel link to the address the caller gives', () => {
     const status = statusOf('an amend with a cancel link')
 
+    expect(status('.app-status-tag--amend').text()).toBe('Amend')
+    expect(status('.app-notification-status__reference').text()).toBe(
+      'GBN-AG-3'
+    )
     expect(status('a.app-notification-status__cancel-link').attr('href')).toBe(
       '/testing3/notifications/cancel-amend?returnTo=%2Ftesting3%2Freview'
     )

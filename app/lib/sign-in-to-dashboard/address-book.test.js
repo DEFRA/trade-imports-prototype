@@ -103,11 +103,11 @@ describe('the address book page', () => {
   it('opens each row at the address its view link declares', () => {
     const ctx = contextForPage('address-book')
     ctx.page.links = ctx.page.links.map((link) =>
-      link.text === 'View' ? { ...link, goto: '/elsewhere/:addressId' } : link
+      link.text === 'View' ? { ...link, goto: '/elsewhere' } : link
     )
     const [row] = modelFor(ctx).rows
 
-    expect(row.viewHref).toBe(`/elsewhere/${row.id}`)
+    expect(row.viewHref).toBe(`/elsewhere?addressId=${row.id}`)
   })
 
   it('shows the type filter with the page words options and keeps the chosen type selected', () => {

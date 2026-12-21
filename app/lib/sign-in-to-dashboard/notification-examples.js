@@ -1,4 +1,8 @@
-const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
+const {
+  dashboardNotificationExample,
+  readHerokuOnlyData
+} = require('../converted-heroku/heroku-only-data')
+const { dayMonthNameYear } = require('../converted-heroku/real-date')
 
 const ACTION_REQUIRED_POSITIONS = new Set([2, 8, 14, 20])
 const STATUS_CHANGES_BY_POSITION = {
@@ -24,7 +28,24 @@ const slashedDateOf = (date) =>
     .concat(date.getFullYear())
     .join('/')
 
-function withArrivalDates(notifications, today) {
+function datesOf(variant, position, today, arrivalOffset) {
+  const arrival = daysFrom(today, arrivalOffset)
+  if (variant === 'draft') {
+    return {
+      arrivalDate: dayMonthNameYear(arrival),
+      dateCreated: dayMonthNameYear(daysFrom(today, -3 - position)),
+      documentDateOfIssue: slashedDateOf(daysFrom(today, -5 - position))
+    }
+  }
+  const submittedOffset = Math.min(arrivalOffset - 4, -1 - (position % 5))
+  return {
+    arrivalDate: dayMonthNameYear(arrival),
+    dateSubmitted: dayMonthNameYear(daysFrom(today, submittedOffset)),
+    documentDateOfIssue: slashedDateOf(daysFrom(today, submittedOffset - 2))
+  }
+}
+
+function withDates(notifications, today) {
   const arrivalDayOffsets = {
     'submission-complete': [-15, -18, -22, -27, -33, -40, -48, -57, -67, -78],
     submitted: [3, 9, -4, 16, -10, 24],
@@ -44,6 +65,7 @@ function withArrivalDates(notifications, today) {
       offsets[Math.min(position, offsets.length - 1)] + overflow * 7 * direction
     return {
       ...notification,
+      ...datesOf(variant, position, today, arrivalOffset),
       arrivalDateDisplay: slashedDateOf(daysFrom(today, arrivalOffset))
     }
   })
@@ -108,7 +130,7 @@ function exampleNotifications(words, today = new Date()) {
     ...readHerokuOnlyData('dashboard-notifications').notifications,
     ...readHerokuOnlyData('dashboard-notifications-testing3')
   ]
-  return withDemoOutcomes(withArrivalDates(examples, today), words)
+  return withDemoOutcomes(withDates(examples, today), words)
 }
 
 const isInCategory = (notification, categoryName) =>
@@ -132,4 +154,42 @@ function listedExamples(data, words, categoryName) {
   )
 }
 
-module.exports = { listedExamples }
+/**
+ * The listed example notification of the reference given. Nothing when no
+ * listed example has that reference.
+ *
+ * @param {object} data the journey's session answers
+ * @param {object} words the journey's dashboard words
+ * @param {string} reference a notification reference
+ * @returns {object|undefined}
+ */
+const exampleByReference = (data, words, reference) =>
+  listedExamples(data, words).find(
+    (notification) => notification.reference === reference
+  )
+
+/**
+ * The listed example notification of the reference given: its reference,
+ * review variant, dates and its notification answers. Nothing when no listed
+ * example has that reference, or when that example is being amended.
+ *
+ * @param {object} data the journey's session answers
+ * @param {object} words the journey's dashboard words
+ * @param {string} reference a notification reference
+ * @returns {object|undefined}
+ */
+function exampleRecordOf(data, words, reference) {
+  const example = exampleByReference(data, words, reference)
+  if (!example || example.isAmend) {
+    return undefined
+  }
+  return {
+    reference: example.reference,
+    variant: example.reviewVariant,
+    dateCreated: example.dateCreated,
+    dateSubmitted: example.dateSubmitted,
+    answers: dashboardNotificationExample(example)
+  }
+}
+
+module.exports = { listedExamples, exampleByReference, exampleRecordOf }

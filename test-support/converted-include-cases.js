@@ -172,11 +172,11 @@ const dashboardDateRangeValues = {
   legend: 'Date created from'
 }
 
-const notificationStatusCase = (name, { converted, heroku }) =>
+const notificationStatusCase = (name, { converted, heroku, asHerokuMarkup }) =>
   includeCase({
     name: `notification status, ${name}`,
     include: 'notification-status',
-    herokuTemplate: `{% set partialMarkup %}${partialOf('notification-status')}{% endset %}{{ partialMarkup | replace('<div class="app-dr2-notification-status', '<div class="app-notification-status app-notification-status--compact') | replace('app-dr2-notification-status', 'app-notification-status') | safe }}`,
+    herokuTemplate: `{% set partialMarkup %}${partialOf('notification-status')}{% endset %}{{ partialMarkup | replace('<div class="app-dr2-notification-status', '<div class="app-notification-status app-notification-status--compact') | replace('app-dr2-notification-status', 'app-notification-status') | replace('app-dr2-review-status__tag', 'app-status-tag') | safe }}`,
     context: {
       text: {
         template: 'Template',
@@ -186,7 +186,8 @@ const notificationStatusCase = (name, { converted, heroku }) =>
       },
       ...converted
     },
-    herokuContext: heroku
+    herokuContext: heroku,
+    asHerokuMarkup
   })
 
 const includeCases = [
@@ -364,11 +365,11 @@ const includeCases = [
     },
     heroku: { data: { isCreatingTemplate: true, templateName: 'My template' } }
   }),
-  notificationStatusCase('a submitted notification in the release 2 style', {
+  notificationStatusCase('a submitted notification in the compact style', {
     converted: {
       notificationStatus: 'Action needed',
       statusReference: 'GBN-AG-2',
-      statusStyle: 'release-2'
+      statusStyle: 'compact'
     },
     heroku: {
       isDesignRelease2Version: true,
@@ -376,11 +377,32 @@ const includeCases = [
       data: { notificationStatus: 'Action needed' }
     }
   }),
+  notificationStatusCase(
+    'a record header status, its tag styled by the modifier given',
+    {
+      converted: {
+        notificationStatus: 'Submitted',
+        statusTagModifier: 'action-required',
+        statusReference: '',
+        statusStyle: 'compact'
+      },
+      heroku: {
+        isDesignRelease2Version: true,
+        notificationReference: '',
+        data: { notificationStatus: 'Submitted' }
+      },
+      asHerokuMarkup: (html) =>
+        html.replace(
+          'app-status-tag--action-required',
+          'app-status-tag--submitted'
+        )
+    }
+  ),
   notificationStatusCase('an amend with a cancel link', {
     converted: {
       notificationStatus: 'Amend',
       statusReference: 'GBN-AG-3',
-      statusStyle: 'release-2',
+      statusStyle: 'compact',
       cancelAmendAs: 'link',
       cancelAmendHref:
         '/testing3/notifications/cancel-amend?returnTo=%2Ftesting3%2Freview'
@@ -398,7 +420,7 @@ const includeCases = [
     converted: {
       notificationStatus: 'Amend',
       statusReference: 'GBN-AG-3',
-      statusStyle: 'release-2',
+      statusStyle: 'compact',
       cancelAmendAs: 'modal'
     },
     heroku: {

@@ -675,6 +675,173 @@
               "cattle-semen-bos-taurus": "12"
             }
           }
+        },
+        {
+          "name": "From the upload documents to the review",
+          "liftedStart": "/entry/upload-documents",
+          "convertedStart": "/sign-in-to-dashboard/upload-documents",
+          "liftedEnd": "/entry/review-notification",
+          "convertedEnd": "/sign-in-to-dashboard/review-notification",
+          "answers": {
+            "documentReference": "DOC-001",
+            "documentType": "veterinary-health-certificate",
+            "dateOfIssue": {
+              "day": 1,
+              "month": 3,
+              "year": 2026
+            }
+          }
+        },
+        {
+          "name": "From the declaration to the notification submitted",
+          "liftedStart": "/entry/declaration",
+          "convertedStart": "/sign-in-to-dashboard/declaration",
+          "liftedEnd": "/entry/notification-submitted",
+          "convertedEnd": "/sign-in-to-dashboard/notification-submitted",
+          "answers": {
+            "declarationConfirmed": "yes"
+          }
+        },
+        {
+          "name": "The notification overview",
+          "liftedStart": "/entry/notification-hub",
+          "convertedStart": "/sign-in-to-dashboard/notification-hub",
+          "liftedEnd": "/entry/notification-hub",
+          "convertedEnd": "/sign-in-to-dashboard/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of origin to the roles and addresses",
+          "liftedStart": "/entry/place-of-origin",
+          "convertedStart": "/sign-in-to-dashboard/consignment-address-select?section=place-of-origin",
+          "liftedEnd": "/entry/roles-and-addresses",
+          "convertedEnd": "/sign-in-to-dashboard/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From the CPH number to the roles and addresses",
+          "liftedStart": "/entry/cph-number",
+          "convertedStart": "/sign-in-to-dashboard/cph-number",
+          "liftedEnd": "/entry/roles-and-addresses",
+          "convertedEnd": "/sign-in-to-dashboard/roles-and-addresses",
+          "answers": {
+            "cphNumber": "12/345/6789"
+          }
+        },
+        {
+          "name": "The add address type page",
+          "liftedStart": "/entry/address-book/add",
+          "convertedStart": "/sign-in-to-dashboard/address-book-add",
+          "liftedEnd": "/entry/address-book/add",
+          "convertedEnd": "/sign-in-to-dashboard/address-book-add",
+          "answers": {}
+        },
+        {
+          "name": "Viewing one address",
+          "liftedStart": "/entry/address-book/astra-rosales-0",
+          "convertedStart": "/sign-in-to-dashboard/address-book-view?addressId=astra-rosales",
+          "liftedEnd": "/entry/address-book/astra-rosales-0",
+          "convertedEnd": "/sign-in-to-dashboard/address-book-view",
+          "answers": {}
+        },
+        {
+          "name": "Changing one address",
+          "liftedStart": "/entry/address-book/astra-rosales-0/edit",
+          "convertedStart": "/sign-in-to-dashboard/address-book-lookup?addressId=astra-rosales",
+          "liftedEnd": "/entry/address-book/astra-rosales-0/edit",
+          "convertedEnd": "/sign-in-to-dashboard/address-book-lookup",
+          "answers": {}
+        },
+        {
+          "name": "Deleting one address",
+          "liftedStart": "/entry/address-book/astra-rosales-0/delete",
+          "convertedStart": "/sign-in-to-dashboard/delete-address?addressId=astra-rosales",
+          "liftedEnd": "/entry/address-book",
+          "convertedEnd": "/sign-in-to-dashboard/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a dashboard notification",
+          "liftedStart": "/entry/review-notification?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/sign-in-to-dashboard/review-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/entry/review-notification",
+          "convertedEnd": "/sign-in-to-dashboard/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Adding a place of destination through find address",
+          "liftedStart": "/entry/place-of-destination/find-address",
+          "convertedStart": "/sign-in-to-dashboard/find-address?section=place-of-destination",
+          "liftedEnd": "/entry/roles-and-addresses",
+          "convertedEnd": "/sign-in-to-dashboard/roles-and-addresses",
+          "answers": {
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Adding an address book address through find address",
+          "liftedStart": "/entry/address-book/add",
+          "convertedStart": "/sign-in-to-dashboard/address-book-add",
+          "liftedEnd": "/entry/address-book",
+          "convertedEnd": "/sign-in-to-dashboard/address-book",
+          "answers": {
+            "addressType": "destination-consignee-importer",
+            "addressCategory": "destination-consignee-importer",
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Deleting an uploaded document",
+          "setUp": {
+            "liftedStart": "/entry/upload-documents",
+            "convertedStart": "/sign-in-to-dashboard/upload-documents",
+            "liftedEnd": "/entry/roles-and-addresses",
+            "convertedEnd": "/sign-in-to-dashboard/roles-and-addresses",
+            "answers": {
+              "documentReference": "DOC-001",
+              "documentType": "veterinary-health-certificate",
+              "dateOfIssue": { "day": 1, "month": 3, "year": 2026 }
+            }
+          },
+          "liftedStart": "/entry/upload-documents",
+          "convertedStart": "/sign-in-to-dashboard/upload-documents",
+          "follow": "Remove"
+        },
+        {
+          "name": "The permanent address of each dog",
+          "setUp": {
+            "liftedStart": "/entry/create-notification?category=live-animals",
+            "convertedStart": "/sign-in-to-dashboard/create-notification?category=live-animals",
+            "liftedEnd": "/entry/transporter",
+            "convertedEnd": "/sign-in-to-dashboard/transporter",
+            "answers": {
+              "countryOfOrigin": "France",
+              "commoditySearch": "Canis familiaris",
+              "numberOfAnimals": { "dog-canis-familiaris": "1" },
+              "certificationPurpose": "Pets",
+              "arrivalDateAtPort": { "daysFromToday": 14 },
+              "meansOfTransport": "Road",
+              "transportIdentification": "AB12 CDE",
+              "transportDocumentReference": "CMR-4471",
+              "transitCountrySearch": "Belgium"
+            }
+          },
+          "liftedStart": "/entry/permanent-address/select",
+          "convertedStart": "/sign-in-to-dashboard/permanent-address-animals",
+          "liftedEnd": "/entry/permanent-address/select",
+          "convertedEnd": "/sign-in-to-dashboard/permanent-address-animals"
         }
       ]
     }

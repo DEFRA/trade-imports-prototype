@@ -8,7 +8,7 @@ import { readHerokuOnlyData } from '../converted-heroku/heroku-only-data'
 
 const {
   templatesPage,
-  viewTemplatePage,
+  viewTemplatePageOf,
   createTemplatePage,
   deleteTemplatePage,
   discardTemplatePage
@@ -144,16 +144,39 @@ describe('the templates page', () => {
   })
 })
 
-const viewContext = (templateId) => ({
-  ...contextForPage('view-template', { query: { template: templateId } }),
+const viewContext = (templateId, { data = {} } = {}) => ({
+  ...contextForPage('view-template', {
+    query: { template: templateId },
+    data
+  }),
   res: { locals: {} }
 })
 
-describe('viewing a template', () => {
-  it('shows the template with its date created, its sections and the delete and back addresses', () => {
-    const model = {}
+const viewTemplatePage = viewTemplatePageOf({
+  asksForContactAddress: false,
+  layout: 'by-commodity',
+  identificationOptions: {
+    speciesWithCommonName: true,
+    identificationByFieldSet: true
+  }
+})
 
-    viewTemplatePage.get(viewContext(liveAnimalsTemplate.id), model)
+const viewedTemplate = (templateId, { data } = {}) => {
+  const model = {}
+  viewTemplatePage.get(viewContext(templateId, { data }), model)
+  return model
+}
+
+const cardsOf = (model) => model.sections.flatMap(({ cards }) => cards)
+
+const rowValueOf = (card, key) =>
+  card.rows.find((cardRow) => cardRow.key === key).value
+
+describe('viewing a template', () => {
+  const reviewWords = pageWordsOf('review-notification')
+
+  it('shows the template with its date created, its sections and the delete and back addresses', () => {
+    const model = viewedTemplate(liveAnimalsTemplate.id)
 
     expect(model.template.title).toBe(liveAnimalsTemplate.title)
     expect(model.dateCreated).toBe(liveAnimalsTemplate.dateCreated)
@@ -166,38 +189,104 @@ describe('viewing a template', () => {
     expect(model.backLink).toBe(templatesAddress)
   })
 
-  it('gives each card the template values under the page words', () => {
-    const model = {}
+  it('shows a species block for the commodity, with the template identification under the identification page labels', () => {
+    const model = viewedTemplate(liveAnimalsTemplate.id)
 
-    viewTemplatePage.get(viewContext(liveAnimalsTemplate.id), model)
-
-    const [about] = model.sections
-    const [originCard] = about.cards
-    expect(originCard.title).toBe(
-      pageWordsOf('view-template').cards.importDetails
+    const commodityCard = cardsOf(model).find(
+      ({ kind }) => kind === 'commodity'
     )
-    expect(originCard.rows[0]).toEqual({
-      key: pageWordsOf('view-template').rows.countryOfOrigin,
-      value: liveAnimalsTemplate.review.countryOfOrigin
+    expect(commodityCard.title).toBe('Horse (0101)')
+    const [species] = commodityCard.speciesBlocks
+    expect(species.speciesLabel).toBe('Equus cabalus')
+    expect(species.rows[0]).toMatchObject({
+      key: reviewWords.commodityCard.numberOfAnimals,
+      value: '2'
+    })
+    expect(species.identification.rows.map(({ label }) => label)).toEqual([
+      'Equus cabalus 1',
+      'Equus cabalus 2'
+    ])
+    expect(species.identification.rows[0].values).toContain('I Am Maximus')
+  })
+
+  it('shows the not applicable words for an answer the template leaves empty, and no arrival date', () => {
+    const model = viewedTemplate(liveAnimalsTemplate.id)
+
+    const [originCard] = cardsOf(model)
+    expect(rowValueOf(originCard, reviewWords.origin.internalReference)).toBe(
+      reviewWords.notApplicable
+    )
+    const arrivalCard = cardsOf(model).find(
+      ({ id }) => id === 'review-arrival-details'
+    )
+    expect(arrivalCard.rows.map(({ key }) => key)).toEqual([
+      reviewWords.arrival.portOfEntry,
+      reviewWords.arrival.meansOfTransport,
+      reviewWords.arrival.transportIdentification,
+      reviewWords.arrival.transportDocumentReference
+    ])
+  })
+
+  it('shows the germinal quantity rows for a germinal template', () => {
+    const model = viewedTemplate(germinalTemplate.id)
+
+    const commodityCard = cardsOf(model).find(
+      ({ kind }) => kind === 'commodity'
+    )
+    const [species] = commodityCard.speciesBlocks
+    expect(species.rows.map(({ key, value }) => ({ key, value }))).toEqual([
+      { key: reviewWords.commodityCard.germinalQuantity, value: '24' },
+      {
+        key: reviewWords.commodityCard.germinalPackages,
+        value: reviewWords.notApplicable
+      }
+    ])
+  })
+
+  it('shows each comma-separated part of the transporter address the template lists on its own line', () => {
+    const model = viewedTemplate(liveAnimalsTemplate.id)
+
+    const transporterCard = cardsOf(model).find(
+      ({ id }) => id === 'review-transport-details'
+    )
+    expect(
+      rowValueOf(transporterCard, reviewWords.transporter.address)
+    ).toEqual({
+      isAddress: true,
+      lines: [
+        'Annaghkeen',
+        'Knocklahard',
+        'Co. Galway',
+        'H91 XT2F',
+        'Republic of Ireland'
+      ]
     })
   })
 
-  it('takes the use and change addresses from the page links with the template named', () => {
+  it('takes the use and change addresses from the page links with the template and the part named', () => {
     const words = pageWordsOf('view-template')
     const model = {}
 
     viewTemplatePage.get(
       withLinkAddresses(viewContext(liveAnimalsTemplate.id), {
         [words.useTemplate]: '/elsewhere/:templateId/use',
-        [words.cards.importDetails]: '/elsewhere/:templateId/change/origin'
+        [words.change]: '/elsewhere/:templateId/change/:section'
       }),
       model
     )
 
     expect(model.useHref).toBe(`/elsewhere/${liveAnimalsTemplate.id}/use`)
     expect(model.sections[0].cards[0].changeHref).toBe(
-      `/elsewhere/${liveAnimalsTemplate.id}/change/origin`
+      `/elsewhere/${liveAnimalsTemplate.id}/change/origin-of-the-import`
     )
+  })
+
+  it('leaves the visitor session as it was', () => {
+    const data = { countryOfOrigin: 'France' }
+
+    viewedTemplate(liveAnimalsTemplate.id, { data })
+
+    expect(data).toEqual({ countryOfOrigin: 'France' })
   })
 
   it('redirects to the templates and warns once when the template is unknown', () => {

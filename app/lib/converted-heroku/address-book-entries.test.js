@@ -4,6 +4,7 @@ import { journeyContext } from '../../../test-support/converted-journey-context'
 const realData = require('./real-data')
 const {
   addressBookEntries,
+  addressLinesOf,
   addEntry,
   changeEntry,
   deleteEntry,
@@ -233,5 +234,34 @@ describe('the success messages', () => {
     expect(successMessageOf(words, { kind: 'deleted', name: ' ' })).toBe(
       words.banner.deletedWithoutName
     )
+  })
+})
+
+describe('the lines of a manual address', () => {
+  const address = {
+    addressLine1: '14 Holme Vale',
+    addressLine2: 'Waterfoot',
+    townOrCity: 'Rossendale',
+    county: 'Lancashire',
+    postcode: 'BB4 4AF'
+  }
+
+  it('gives the town, county and postcode a line each', () => {
+    expect(addressLinesOf(address)).toEqual([
+      '14 Holme Vale',
+      'Waterfoot',
+      'Rossendale',
+      'Lancashire',
+      'BB4 4AF'
+    ])
+  })
+
+  it('joins the town, county and postcode into one line, leaving out empty fields', () => {
+    expect(
+      addressLinesOf(
+        { ...address, addressLine2: '', county: '' },
+        { placeOnOneLine: true }
+      )
+    ).toEqual(['14 Holme Vale', 'Rossendale, BB4 4AF'])
   })
 })

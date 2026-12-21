@@ -5,9 +5,9 @@ const { readHerokuOnlyData } = require('./heroku-only-data')
 import {
   contextWith,
   JOURNEY_ID,
-  pageAddressOf,
-  speciesIdOf
+  pageAddressOf
 } from '../../../test-support/heroku-first-notification-context'
+import { speciesIdOf } from '../../../test-support/converted-journey-context'
 
 const CATTLE = 'cattle-bos-taurus'
 const BISON = 'cattle-bison-bison'

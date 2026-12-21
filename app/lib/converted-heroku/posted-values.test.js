@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const { listOf } = require('./posted-values')
+const { checkedValuesOf, listOf } = require('./posted-values')
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -31,5 +31,26 @@ describe('a posted list', () => {
     expect(listOf(undefined, 'field')).toEqual([])
     expect(listOf('', 'field')).toEqual([])
     expect(warn).not.toHaveBeenCalled()
+  })
+})
+
+describe('the values of a posted checkbox group', () => {
+  it('keeps each box ticked and drops the marker the form posts for the group', () => {
+    expect(checkedValuesOf(['_unchecked', 'consignee', 'importer'])).toEqual([
+      'consignee',
+      'importer'
+    ])
+  })
+
+  it('is empty when only the group marker was posted', () => {
+    expect(checkedValuesOf('_unchecked')).toEqual([])
+  })
+
+  it('is a list of one when one box was posted on its own', () => {
+    expect(checkedValuesOf('consignee')).toEqual(['consignee'])
+  })
+
+  it('is empty when nothing was posted', () => {
+    expect(checkedValuesOf(undefined)).toEqual([])
   })
 })

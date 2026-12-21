@@ -1,0 +1,96 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% macro sectionActions(section, words) %}
+  <p class="app-roles-and-addresses-page__section-action app-roles-and-addresses-page__selected-address-action">
+    <a class="govuk-link" href="{{ section.changeHref }}">{{ words.change }}</a>
+    {% if section.removeAction %}
+      <button
+        type="submit"
+        name="action"
+        value="{{ section.removeAction }}"
+        class="govuk-link app-roles-and-addresses-page__section-link-button govuk-!-margin-left-3"
+      >{{ words.remove }}<span class="govuk-visually-hidden"> {{ section.removedItem }}</span></button>
+    {% endif %}
+  </p>
+{% endmacro %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-roles-and-addresses-page">
+  {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+
+  {% if addedMessage %}
+    {{ govukNotificationBanner({
+      type: "success",
+      titleText: words.addedBannerTitle,
+      text: addedMessage
+    }) }}
+  {% endif %}
+
+  <div class="app-roles-and-addresses-page__header">
+    <p class="app-roles-and-addresses-page__caption">{{ words.caption }}</p>
+    <h1 class="app-roles-and-addresses-page__heading">{{ content.heading }}</h1>
+    {% if words.intro %}
+      <p class="govuk-body app-roles-and-addresses-page__intro">{{ words.intro }}</p>
+    {% endif %}
+  </div>
+
+  {% if words.warning %}
+    {{ govukWarningText({
+      text: words.warning,
+      iconFallbackText: words.warningIconFallbackText,
+      classes: "app-roles-and-addresses-page__warning"
+    }) }}
+  {% endif %}
+
+  <form method="post" action="{{ page.path }}" novalidate class="app-roles-and-addresses-page__form">
+    {% for section in sections %}
+      <section class="app-roles-and-addresses-page__section" aria-labelledby="address-section-{{ loop.index }}">
+        <h2 class="app-roles-and-addresses-page__section-heading" id="address-section-{{ loop.index }}">{{ section.heading }}</h2>
+        <p class="app-roles-and-addresses-page__section-hint">{{ section.hint }}</p>
+        {% if section.hintList %}
+          <ul class="govuk-list govuk-list--bullet app-roles-and-addresses-page__section-hint-list">
+            {% for item in section.hintList %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+
+        {% if section.selectedAddress %}
+          <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
+            <p class="app-roles-and-addresses-page__selected-address-name">{{ section.selectedAddress.name }}</p>
+            {% for line in section.selectedAddress.lines %}
+              <p class="app-roles-and-addresses-page__selected-address-line">{{ line }}</p>
+            {% endfor %}
+            {{ sectionActions(section, words) }}
+          </div>
+        {% elif section.selectedAddressSummary or section.selectedCphNumber %}
+          <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
+            <p class="app-roles-and-addresses-page__selected-address-line">{{ section.selectedAddressSummary or section.selectedCphNumber }}</p>
+            {{ sectionActions(section, words) }}
+          </div>
+        {% elif section.copyAction %}
+          <p class="app-roles-and-addresses-page__section-actions">
+            <button
+              type="submit"
+              name="action"
+              value="{{ section.copyAction }}"
+              class="govuk-link app-roles-and-addresses-page__section-link-button"
+            >{{ words.sameAs[section.copyFrom] }}</button>
+            <a class="govuk-link" href="{{ section.href }}">{{ section.addLink }}</a>
+          </p>
+        {% else %}
+          <p class="app-roles-and-addresses-page__section-action">
+            <a class="govuk-link" href="{{ section.href }}">{{ section.addLink }}</a>
+          </p>
+        {% endif %}
+      </section>
+    {% endfor %}
+
+    {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
+  </form>
+</div>
+{% endblock %}

@@ -138,6 +138,20 @@ const readHandoffPlan = ({ journeyId, date }) =>
     frozen: loadFrozenJourney(journeyId, date)
   })
 
+const pathsOfSide = (walk, side) => ({
+  start: walk[`${side}Start`],
+  end: walk[`${side}End`]
+})
+
+const setUpOfSide = (setUp, side) =>
+  setUp && { ...pathsOfSide(setUp, side), answers: setUp.answers ?? {} }
+
+const comparisonSide = (walk, side) => ({
+  ...pathsOfSide(walk, side),
+  setUp: setUpOfSide(walk.setUp, side),
+  follow: walk.follow
+})
+
 const comparisonStoriesOf = (walk) => {
   const postcodeField = walk.postcodeField ?? 'postcode'
   return (walk.postcodes?.length ? walk.postcodes : [null]).map((postcode) => ({
@@ -145,8 +159,8 @@ const comparisonStoriesOf = (walk) => {
     name: postcode ? `${walk.name}, postcode ${postcode}` : walk.name,
     walk: walk.name,
     postcode,
-    lifted: { start: walk.liftedStart, end: walk.liftedEnd },
-    converted: { start: walk.convertedStart, end: walk.convertedEnd },
+    lifted: comparisonSide(walk, 'lifted'),
+    converted: comparisonSide(walk, 'converted'),
     answers: postcode
       ? { ...walk.answers, [postcodeField]: postcode }
       : (walk.answers ?? {})
