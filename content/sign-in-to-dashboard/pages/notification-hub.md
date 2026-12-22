@@ -47,6 +47,12 @@ text:
     rolesAndAddresses: Consignor or Exporter, Consignee, Importer and Place of Destination
   reviewAndSubmit: Review and submit
   returnToDashboard: Return to dashboard
+  template:
+    tasklistHeading: Template tasklist
+    review: Review template
+    returnToTemplates: Return to manage templates
+    sectionTitles:
+      addresses: 4. Addresses
 ---
 
 # Overview

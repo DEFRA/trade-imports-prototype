@@ -4,6 +4,11 @@ const { signInOf } = require('./helpers/sign-in')
 const { expectConvertedLayout } = require('./helpers/converted-layout')
 const { exampleParameter } = require('./helpers/heroku')
 const { attachFile } = require('./helpers/file-upload')
+const {
+  cancelAmendOnTheJourney,
+  confirmAmendOnTheJourney,
+  pressReviewActionFor
+} = require('./helpers/notification-actions')
 const realData = require('../../app/lib/converted-heroku/real-data')
 const {
   FOUND_ADDRESS_CONTACT,
@@ -337,6 +342,36 @@ test.describe('sign-in to dashboard', () => {
     ).toContainText(
       journey.text.dashboard.deleted.replace('{reference}', reference)
     )
+  })
+
+  test('make template on a notification review opens this journey’s create template page', async ({
+    page
+  }) => {
+    await pressReviewActionFor(page, copy, 'make-template')
+
+    await expectOnPage(page, 'create-template')
+  })
+
+  test('copy as new on a notification review opens this journey’s overview', async ({
+    page
+  }) => {
+    await pressReviewActionFor(page, copy, 'copy-as-new')
+
+    await expectOnPage(page, 'notification-hub')
+  })
+
+  test('yes, amend starts the amend on this journey, opening its review as Amend with Cancel amend', async ({
+    page
+  }) => {
+    await confirmAmendOnTheJourney(page, copy)
+  })
+
+  test('cancel amend, confirmed in its dialog, returns to the notification’s review', async ({
+    page
+  }) => {
+    const reference = await confirmAmendOnTheJourney(page, copy)
+
+    await cancelAmendOnTheJourney(page, copy, reference)
   })
 
   test('deleting a template returns to the templates with the page file success banner', async ({

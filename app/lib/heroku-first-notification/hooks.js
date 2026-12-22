@@ -39,6 +39,10 @@ const {
   notificationHubPageOf
 } = require('../converted-heroku/notification-hub')
 const { dashboardPage } = require('./dashboard')
+const {
+  SUBMITTED_QUERY_NAME,
+  submittedNotificationRecordOf
+} = require('./dashboard-notifications')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { cphNumberPageOf } = require('../converted-heroku/cph-number')
 const {
@@ -103,7 +107,18 @@ const hooks = {
   }),
   'permanent-address-animals': permanentAddressAnimalsPageOf(),
   'contact-address-for-consignment': contactAddressForConsignmentPage,
-  'review-notification': reviewNotificationPageOf({ asksForContactAddress }),
+  'review-notification': reviewNotificationPageOf({
+    asksForContactAddress,
+    recordOf: (ctx, submittedId) =>
+      submittedNotificationRecordOf(ctx.data, submittedId),
+    dashboardAddressOf,
+    requestedRecordQuery: {
+      queryName: SUBMITTED_QUERY_NAME,
+      logField: 'submittedId'
+    },
+    showsRecordHeader: false,
+    requestedRecordGoesBackToDashboard: true
+  }),
   declaration: declarationPageOf(),
   'notification-submitted': notificationSubmittedPageOf({
     dashboardAddressOf,

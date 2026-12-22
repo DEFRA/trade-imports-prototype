@@ -1,5 +1,9 @@
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
-const { dashboardListingOf } = require('./dashboard-notifications')
+const {
+  SUBMITTED_QUERY_NAME,
+  dashboardListingOf
+} = require('./dashboard-notifications')
+const { addressWithQuery } = require('../converted-heroku/page-links')
 const { filled } = require('../converted-heroku/filled-text')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
 const { trimmed } = require('../converted-heroku/posted-values')
@@ -17,7 +21,9 @@ const viewHrefOf = (notification, reviewAddress) => {
     })
     return '#'
   }
-  return `${reviewAddress}?submitted=${encodeURIComponent(notification.id)}`
+  return addressWithQuery(reviewAddress, {
+    [SUBMITTED_QUERY_NAME]: notification.id
+  })
 }
 
 const dashboardPage = {

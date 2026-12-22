@@ -17,7 +17,7 @@ const { shownText, viewEngine } = require('../../../test-support/view-engine')
 const {
   templatesPageOf,
   viewTemplatePageOf,
-  createTemplatePage,
+  createTemplatePageOf,
   deleteTemplatePage,
   exampleTemplates,
   discardTemplatePage,
@@ -47,6 +47,7 @@ const templatesPageFor = (importTypeId) =>
   })
 
 const templatesPage = templatesPageFor('live-animals')
+const createTemplatePage = createTemplatePageOf()
 
 const templatesContext = ({ data } = {}) =>
   contextForPage('templates', { data })
@@ -932,6 +933,56 @@ describe('the create template page', () => {
       makingTemplateFromNotification: false,
       cancelHref: templatesAddress
     })
+  })
+
+  const createTemplatePageFor = (importTypeId) =>
+    createTemplatePageOf({ chosenImportTypeOf: () => ({ id: importTypeId }) })
+  const startedContext = (data) =>
+    contextForPage('create-template', { data, query: { new: '1' } })
+
+  it('starts a template of the chosen import type on new=1, naming it next with Back to the templates, logging once', () => {
+    const info = quietInfoLog()
+    const page = createTemplatePageFor('germinal-products')
+    const data = { notificationReference: 'GBN-AG-26-OLD001' }
+    const ctx = startedContext(data)
+    const model = {}
+
+    expect(page.load(ctx)).toEqual({
+      redirect: journeyContext('sign-in-to-dashboard').pageAddressOf(
+        'create-template'
+      )
+    })
+    page.get(contextForPage('create-template', { data }), model)
+
+    expect(data.notificationType).toBe('germinal-products')
+    expect(data.templateBeingMade).toEqual({})
+    expect(data.notificationReference).toBeUndefined()
+    expect(model.backLink).toBe(templatesAddress)
+    expectOneLog(
+      info,
+      'Template started with the chosen import type',
+      { notificationType: 'germinal-products' },
+      ctx
+    )
+  })
+
+  it('asks the type of a template started on new=1 when the chosen import type is not a notification type, keeping the page Back', () => {
+    const info = quietInfoLog()
+    const page = createTemplatePageFor('plants')
+    const data = {}
+    const ctx = startedContext(data)
+    const model = {}
+
+    expect(page.load(ctx)).toEqual({
+      redirect: journeyContext('sign-in-to-dashboard').pageAddressOf(
+        'notification-type'
+      )
+    })
+    page.get(contextForPage('create-template', { data }), model)
+
+    expect(data.notificationType).toBeNull()
+    expect(model.backLink).toBeUndefined()
+    expectOneLog(info, 'Template started', {}, ctx)
   })
 })
 

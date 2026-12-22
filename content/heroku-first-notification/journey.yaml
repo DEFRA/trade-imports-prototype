@@ -438,7 +438,7 @@ pages:
     handler: custom
     back: []
     links:
-      - { goto: /review-notification, text: View }
+      - { goto: review-notification, text: View }
 
   - id: consignment-address-select
     type: custom

@@ -4,6 +4,8 @@ const {
   isWholeNumberOfAtLeastOne
 } = require('../converted-heroku/posted-values')
 
+const SUBMITTED_QUERY_NAME = 'submitted'
+
 const isLiveAnimalsInProgressExample = ({ reviewVariant, categoryLabel }) =>
   categoryLabel === 'Live animals' &&
   ['submitted', 'action-required'].includes(reviewVariant)
@@ -70,4 +72,26 @@ function dashboardListingOf({ data, query, words, address }) {
   }
 }
 
-module.exports = { dashboardListingOf }
+/**
+ * The session's submitted notification the submitted id names, as the review
+ * reads a record: its reference, the submitted variant and the answers it was
+ * submitted with. Undefined when no submitted notification has the id.
+ */
+function submittedNotificationRecordOf(data, submittedId) {
+  const notification = (data.submittedNotifications ?? []).find(
+    ({ id }) => id === submittedId
+  )
+  return (
+    notification && {
+      reference: notification.reference,
+      variant: 'submitted',
+      answers: notification.snapshot
+    }
+  )
+}
+
+module.exports = {
+  SUBMITTED_QUERY_NAME,
+  dashboardListingOf,
+  submittedNotificationRecordOf
+}

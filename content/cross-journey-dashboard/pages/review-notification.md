@@ -9,6 +9,11 @@ text:
   notApplicable: Not applicable
   continue: Continue
   deleteNotification: Delete
+  template:
+    heading: Review your template
+    save: Save template
+  amend:
+    changedHeading: Review before re-submitting
   recordHeader:
     statuses:
       draft: Draft

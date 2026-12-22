@@ -110,7 +110,7 @@ describe('the amend and Use template links follow the addresses their pages decl
       contextFor('amend-notification', {
         query: { reference: liveAnimalsExample.reference }
       }),
-      { 'Yes, amend': '/elsewhere/amend' }
+      { [pageWordsOf('amend-notification').confirm]: '/elsewhere/amend' }
     )
 
     hooks['amend-notification'].get(ctx, model)

@@ -33,10 +33,16 @@ const {
 const {
   templatesPageOf,
   viewTemplatePageOf,
-  createTemplatePage,
+  createTemplatePageOf,
   deleteTemplatePage,
-  discardTemplatePage
+  discardTemplatePage,
+  saveTemplatePage,
+  useTemplatePageOf,
+  changeTemplateSectionPageOf
 } = require('../converted-heroku/templates')
+const {
+  applyNotificationModeToView
+} = require('../converted-heroku/notification-mode')
 
 const homeAddressOf = (ctx) => addressOfPage(ctx.journey, 'home')
 
@@ -46,11 +52,17 @@ const { pages: notificationPages, isNotificationPage } = notificationPagesOf({
     listedNotificationRecordOf(ctx.data, ctx.page.content.text, reference)
 })
 
-const { deleteNotificationPage, amendNotificationPage } =
-  notificationActionPagesOf({
-    unknownReferenceAddressOf: homeAddressOf,
-    deletedNotificationAddressOf: homeAddressOf
-  })
+const {
+  deleteNotificationPage,
+  amendNotificationPage,
+  cancelAmendPage,
+  copyAsNewPage,
+  makeTemplatePage,
+  cancelMakeTemplatePage
+} = notificationActionPagesOf({
+  unknownReferenceAddressOf: homeAddressOf,
+  deletedNotificationAddressOf: homeAddressOf
+})
 
 const typeDashboardPage = typeDashboardPageOf({
   showsSummary: true,
@@ -61,6 +73,7 @@ module.exports = {
   context(ctx) {
     if (isNotificationPage(ctx)) {
       ensureDraftReference(ctx.data)
+      applyNotificationModeToView(ctx)
     }
   },
 
@@ -73,11 +86,18 @@ module.exports = {
   inspection: dashboardInspectionPage,
   'delete-notification': deleteNotificationPage,
   'amend-notification': amendNotificationPage,
+  'cancel-amend': cancelAmendPage,
+  'copy-as-new': copyAsNewPage,
+  'make-template': makeTemplatePage,
+  'cancel-make-template': cancelMakeTemplatePage,
   templates: templatesPageOf(),
   'view-template': viewTemplatePageOf(REVIEW_OPTIONS),
-  'create-template': createTemplatePage,
+  'create-template': createTemplatePageOf(),
   'delete-template': deleteTemplatePage,
   'discard-template': discardTemplatePage,
+  'save-template': saveTemplatePage,
+  'use-template': useTemplatePageOf(REVIEW_OPTIONS),
+  'change-template-section': changeTemplateSectionPageOf(REVIEW_OPTIONS),
   'address-book': addressBookPageOf(),
   'address-book-add': addressBookAddPageOf({ choosesCategory: true }),
   'find-address': findAddressPage,

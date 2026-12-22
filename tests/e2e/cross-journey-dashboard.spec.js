@@ -2,6 +2,11 @@ const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
 const { exampleParameter } = require('./helpers/heroku')
 const {
+  cancelAmendOnTheJourney,
+  confirmAmendOnTheJourney,
+  pressReviewActionFor
+} = require('./helpers/notification-actions')
+const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
 const dashboardNotifications = require('../../app/data/converted-heroku/dashboard-notifications.json')
@@ -9,9 +14,8 @@ const dashboardTemplates = require('../../app/data/converted-heroku/dashboard-te
 
 const journeyId = 'cross-journey-dashboard'
 const present = hasJourney(journeyId)
-const { base, expectHeading, expectOnPage, journey, pageOf, text } = present
-  ? copyOf(journeyId)
-  : {}
+const copy = present ? copyOf(journeyId) : {}
+const { base, expectHeading, expectOnPage, journey, pageOf, text } = copy
 
 const linkTextTo = (pageId, goto) =>
   pageOf(pageId).links.find((link) => link.goto === goto).text
@@ -99,6 +103,36 @@ test.describe('cross-journey dashboard', () => {
     await expect(
       page.locator('.govuk-notification-banner--success')
     ).toContainText(text('templates', 'deleted').replace('{name}', title))
+  })
+
+  test('make template on a notification review opens this journey’s create template page', async ({
+    page
+  }) => {
+    await pressReviewActionFor(page, copy, 'make-template')
+
+    await expectOnPage(page, 'create-template')
+  })
+
+  test('copy as new on a notification review opens this journey’s overview', async ({
+    page
+  }) => {
+    await pressReviewActionFor(page, copy, 'copy-as-new')
+
+    await expectOnPage(page, 'notification-hub')
+  })
+
+  test('yes, amend starts the amend on this journey, opening its review as Amend with Cancel amend', async ({
+    page
+  }) => {
+    await confirmAmendOnTheJourney(page, copy)
+  })
+
+  test('cancel amend, confirmed in its dialog, returns to the notification’s review', async ({
+    page
+  }) => {
+    const reference = await confirmAmendOnTheJourney(page, copy)
+
+    await cancelAmendOnTheJourney(page, copy, reference)
   })
 
   test('the address book opens its add page', async ({ page }) => {

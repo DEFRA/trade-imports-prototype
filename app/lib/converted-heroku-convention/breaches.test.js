@@ -84,6 +84,79 @@ describe('#conventionBreaches over fixture folders', () => {
     ).toEqual([])
   })
 
+  const LIFTED_ADDRESS = '/entry/notifications/amend'
+
+  it.each([
+    ['a page link', { links: [LIFTED_ADDRESS] }],
+    ['a page’s next rule', { next: [{ goto: LIFTED_ADDRESS }] }],
+    ['a page’s back rule', { back: LIFTED_ADDRESS }],
+    ['a page’s guard redirect', { guard: { redirect: LIFTED_ADDRESS } }],
+    [
+      'a header menu link',
+      {
+        header: { menu: { links: [{ href: LIFTED_ADDRESS, text: 'Menu' }] } }
+      }
+    ],
+    [
+      'a header account link',
+      { header: { account: [{ href: LIFTED_ADDRESS, text: 'Account' }] } }
+    ]
+  ])(
+    'reports a converted journey file that links an address no content journey serves through %s',
+    (_, files) => {
+      expect(breachesOfConvertedJourney(files)).toEqual([
+        {
+          file: 'content/a-journey/journey.yaml',
+          breach: 'links an address no content journey serves'
+        }
+      ])
+    }
+  )
+
+  it('scans a converted journey file for unserved addresses only, not for the code breaches its text matches', () => {
+    expect(
+      breachesOfConvertedJourney({
+        links: ['/a-journey/start'],
+        text: { layoutNote: 'extends "heroku/layouts/main.html"' }
+      })
+    ).toEqual([])
+  })
+
+  it('reports nothing for links to a page id or under a served base path, the default one of a journey with no basePath included', () => {
+    const repoRoot = tempDir('repo')
+    writeJourneyFiles(repoRoot, 'a-journey', {
+      layout: CONVERTED,
+      links: [
+        'start',
+        '/a-journey/start',
+        '/elsewhere/start?new=1',
+        '/other-journey'
+      ]
+    })
+    writeJourneyFiles(repoRoot, 'other-journey', { layout: 'default' })
+    writeJourneyFiles(repoRoot, 'mounted-journey', {
+      layout: 'default',
+      basePath: '/elsewhere'
+    })
+
+    expect(conventionBreaches({ repoRoot })).toEqual([])
+  })
+
+  it('does not take a served base path as a prefix of a longer address', () => {
+    const repoRoot = tempDir('repo')
+    writeJourneyFiles(repoRoot, 'a-journey', {
+      layout: CONVERTED,
+      links: ['/a-journey-lifted/start']
+    })
+
+    expect(conventionBreaches({ repoRoot })).toEqual([
+      {
+        file: 'content/a-journey/journey.yaml',
+        breach: 'links an address no content journey serves'
+      }
+    ])
+  })
+
   it('does not scan a journey that does not set the converted layout', () => {
     const repoRoot = tempDir('repo')
     writeJourneyFiles(repoRoot, 'other-journey', {

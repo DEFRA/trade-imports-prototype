@@ -393,11 +393,51 @@ function writeRepoFile(repoRoot, relativePath, text) {
   fs.writeFileSync(file, text)
 }
 
-function writeJourneyFiles(repoRoot, id, { layout, hook, hookTest, template }) {
+/**
+ * Writes a journey with one start page into a repo folder. `links`, `next`,
+ * `back` and `guard` are the start page's, `header` and `text` the journey's,
+ * each in the shape journey.yaml takes; `hook`, `hookTest` and `template` are
+ * the journey's own code files.
+ */
+function writeJourneyFiles(
+  repoRoot,
+  id,
+  {
+    layout,
+    basePath,
+    links = [],
+    next,
+    back,
+    guard,
+    header,
+    text,
+    hook,
+    hookTest,
+    template
+  }
+) {
+  const startPage = {
+    id: 'start',
+    links: links.map((goto) => ({ goto, text: 'Link' })),
+    ...(next && { next }),
+    ...(back && { back }),
+    ...(guard && { guard })
+  }
+  const journey = {
+    id,
+    name: id,
+    layout,
+    ...(basePath && { basePath }),
+    ...(header && { header }),
+    ...(text && { text }),
+    start: 'start',
+    pages: [startPage]
+  }
+  writeRepoFile(repoRoot, `content/${id}/journey.yaml`, yaml.dump(journey))
   writeRepoFile(
     repoRoot,
-    `content/${id}/journey.yaml`,
-    `id: ${id}\nlayout: ${layout}\n`
+    `content/${id}/pages/start.md`,
+    '---\ntype: start\n---\n\n# Start\n'
   )
   if (hook) {
     writeRepoFile(repoRoot, `app/lib/${id}/hooks.js`, hook)

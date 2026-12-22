@@ -6,6 +6,7 @@ text:
   useTemplate: Use template
   delete: Delete
   change: Change
+  updated: '{name} has been updated.'
   sections:
     about: 1. About the consignment
     goods: 2. Description of the goods

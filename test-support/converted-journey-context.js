@@ -118,6 +118,21 @@ export const journeyContext = (journeyId) => {
       links: pageLinksOf(pageId)
     })
 
+  const contextWithChosenImportType = (
+    pageId,
+    options,
+    importTypeId = 'live-animals'
+  ) => {
+    const ctx = contextForPage(pageId, options)
+    return {
+      ...ctx,
+      res: {
+        ...ctx.res,
+        locals: { ...ctx.res?.locals, importType: importTypeId }
+      }
+    }
+  }
+
   const withPageWords = (ctx, pageId, changeWords) => {
     const page = ctx.journey.byId.get(pageId)
     const byId = new Map(ctx.journey.byId)
@@ -158,6 +173,7 @@ export const journeyContext = (journeyId) => {
     pageLinksOf,
     completeSession,
     contextForPage,
+    contextWithChosenImportType,
     withPageWords,
     sessionWithSubmittedNotifications,
     sessionWithDraftNotifications,

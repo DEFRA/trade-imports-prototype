@@ -186,6 +186,18 @@ function applyFormActions(ctx) {
 }
 
 /**
+ * Gives the page's view what the notification's mode shows on it: the cancel
+ * amend address while a notification is amended, and the form actions of a
+ * template section, template or amend mode.
+ *
+ * @param {object} ctx the hook context
+ */
+function applyNotificationModeToView(ctx) {
+  applyCancelAmendAddress(ctx)
+  applyFormActions(ctx)
+}
+
+/**
  * The status line of a notification shown as a record: its status words, of
  * kind notification, with no reference beside them.
  *
@@ -334,6 +346,7 @@ module.exports = {
   TEMPLATE_QUERY_NAME,
   applyCancelAmendAddress,
   applyFormActions,
+  applyNotificationModeToView,
   cancelAmendAddressOf,
   hasAmendChangedAnswers,
   isChangingTemplateSection,

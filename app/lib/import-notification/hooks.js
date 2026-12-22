@@ -32,7 +32,7 @@ const {
 const {
   templatesPageOf,
   viewTemplatePageOf,
-  createTemplatePage,
+  createTemplatePageOf,
   deleteTemplatePage,
   discardTemplatePage,
   saveTemplatePage,
@@ -41,8 +41,7 @@ const {
 } = require('../converted-heroku/templates')
 const { linkAddressOf } = require('../converted-heroku/page-links')
 const {
-  applyCancelAmendAddress,
-  applyFormActions
+  applyNotificationModeToView
 } = require('../converted-heroku/notification-mode')
 const { typeDashboardPageOf } = require('../converted-heroku/type-dashboard')
 const {
@@ -101,8 +100,7 @@ module.exports = {
   context(ctx) {
     if (isNotificationPage(ctx) || isTransporterTypeFlowPage(ctx)) {
       ensureDraftReference(ctx.data)
-      applyCancelAmendAddress(ctx)
-      applyFormActions(ctx)
+      applyNotificationModeToView(ctx)
     }
   },
 
@@ -123,7 +121,7 @@ module.exports = {
   'cancel-make-template': cancelMakeTemplatePage,
   templates: templatesPageOf(),
   'view-template': viewTemplatePageOf(REVIEW_OPTIONS),
-  'create-template': createTemplatePage,
+  'create-template': createTemplatePageOf(),
   'delete-template': deleteTemplatePage,
   'discard-template': discardTemplatePage,
   'save-template': saveTemplatePage,

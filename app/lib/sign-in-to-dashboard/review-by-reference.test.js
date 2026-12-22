@@ -9,7 +9,9 @@ import { listedNotifications } from '../converted-heroku/dashboard-notifications
 const hooks = require('./hooks')
 
 const reviewPage = hooks['review-notification']
-const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
+const { contextWithChosenImportType, pageWordsOf } = journeyContext(
+  'sign-in-to-dashboard'
+)
 
 const reviewWords = () => pageWordsOf('review-notification')
 const exampleOf = (variant) =>
@@ -17,10 +19,11 @@ const exampleOf = (variant) =>
     ({ reviewVariant }) => reviewVariant === variant
   )
 
-const reviewContextFor = (reference, { data = {} } = {}) => ({
-  ...contextForPage('review-notification', { query: { reference }, data }),
-  res: { locals: { importType: 'live-animals' } }
-})
+const reviewContextFor = (reference, { data = {} } = {}) =>
+  contextWithChosenImportType('review-notification', {
+    query: { reference },
+    data
+  })
 
 const reviewedModelOf = (ctx) => {
   const model = {}
@@ -35,11 +38,9 @@ afterEach(() => {
 })
 
 describe('reviewing a dashboard notification by its reference', () => {
-  it('shows a submitted notification read only, with its status, date, its amend and delete actions on the journey pages and its template and copy actions on the lifted ones', () => {
+  it('shows a submitted notification read only, with its status, date and its amend, make template, copy as new and delete actions on this journey’s pages', () => {
     const example = exampleOf('submitted')
     const ctx = reviewContextFor(example.reference)
-    const liftedAddressOf = (linkText) =>
-      `${ctx.page.links.find(({ text }) => text === linkText).goto}?reference=${example.reference}`
 
     expect(reviewPage.load(ctx)).toBeUndefined()
     const model = reviewedModelOf(ctx)
@@ -60,11 +61,11 @@ describe('reviewing a dashboard notification by its reference', () => {
       },
       {
         text: 'Make template',
-        href: liftedAddressOf('Make template')
+        href: `/sign-in-to-dashboard/make-template?reference=${example.reference}`
       },
       {
         text: 'Copy as new',
-        href: liftedAddressOf('Copy as new')
+        href: `/sign-in-to-dashboard/copy-as-new?reference=${example.reference}`
       },
       {
         text: 'Delete',

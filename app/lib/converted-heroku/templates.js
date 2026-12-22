@@ -12,6 +12,7 @@ const {
 const { reviewOf } = require('./review-cards')
 const {
   isGerminalNotificationType,
+  isNotificationType,
   notificationTypeOfCategoryLabel
 } = require('./notification-types')
 const {
@@ -357,13 +358,21 @@ const deleteTemplatePage = {
 
 const templatesAddressOf = (ctx) => addressOfPage(ctx.journey, 'templates')
 
-function startTemplate(ctx) {
-  startNotification(ctx.data, { sessionKeys: ctx.journey.session })
-  ctx.data.templateBeingMade = {}
-  console.info('Template started', {
-    journeyId: ctx.journey.id,
-    pageId: ctx.page.id
+function startTemplate(ctx, { notificationType }) {
+  startNotification(ctx.data, {
+    sessionKeys: ctx.journey.session,
+    notificationType
   })
+  ctx.data.templateBeingMade = {}
+  const logFields = { journeyId: ctx.journey.id, pageId: ctx.page.id }
+  if (notificationType) {
+    console.info('Template started with the chosen import type', {
+      ...logFields,
+      notificationType
+    })
+    return { redirect: addressOfPage(ctx.journey, ctx.page.id) }
+  }
+  console.info('Template started', logFields)
   return { redirect: addressOfPage(ctx.journey, 'notification-type') }
 }
 
@@ -375,48 +384,73 @@ function redirectForNoTemplateBeingMade(ctx) {
   return { redirect: templatesAddressOf(ctx) }
 }
 
-const createTemplatePage = {
-  load(ctx) {
-    return requestedValue(ctx, 'new') === '1' ? startTemplate(ctx) : undefined
-  },
-
-  get(ctx, model) {
-    const words = ctx.page.content.text
-    const makingTemplateFromNotification = Boolean(
-      ctx.data.templateBeingMade?.madeFromReference
+function nameTemplateBeingMade(ctx, { name }) {
+  if (!isMakingTemplate(ctx.data)) {
+    return redirectForNoTemplateBeingMade(ctx)
+  }
+  ctx.data.templateBeingMade = { ...ctx.data.templateBeingMade, name }
+  console.info('Template named', {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id,
+    name
+  })
+  const madeFromNotification = Boolean(
+    ctx.data.templateBeingMade.madeFromReference
+  )
+  return {
+    redirect: addressOfPage(
+      ctx.journey,
+      madeFromNotification ? 'review-notification' : 'origin-of-the-import'
     )
-    Object.assign(model, {
-      createAction: linkAddressOf(ctx, words.saveAndContinue),
-      makingTemplateFromNotification,
-      cancelHref: makingTemplateFromNotification
-        ? linkAddressOf(ctx, words.cancelToNotification)
-        : templatesAddressOf(ctx)
-    })
-  },
+  }
+}
 
-  validate(ctx) {
-    return { ok: true, value: { name: trimmed(ctx.body.templateName) } }
-  },
+/**
+ * The create template page's hooks. With new=1 in the query it starts a
+ * template: of the chosen import type, staying on the page, when that type is
+ * one a notification can be started with; otherwise it opens the notification
+ * type page to ask. A template of the chosen type goes back to the templates.
+ * @param {object} [options]
+ * @param {function(object): ({ id: string, name: string }|undefined)} [options.chosenImportTypeOf] - the import type, given the hook context, that a new template takes
+ */
+const createTemplatePageOf = ({
+  chosenImportTypeOf = () => undefined
+} = {}) => {
+  const templateTypeOf = (ctx) => {
+    const importTypeId = chosenImportTypeOf(ctx)?.id
+    return isNotificationType(importTypeId) ? importTypeId : undefined
+  }
 
-  process(ctx, { name }) {
-    if (!isMakingTemplate(ctx.data)) {
-      return redirectForNoTemplateBeingMade(ctx)
-    }
-    ctx.data.templateBeingMade = { ...ctx.data.templateBeingMade, name }
-    console.info('Template named', {
-      journeyId: ctx.journey.id,
-      pageId: ctx.page.id,
-      name
-    })
-    const madeFromNotification = Boolean(
-      ctx.data.templateBeingMade.madeFromReference
-    )
-    return {
-      redirect: addressOfPage(
-        ctx.journey,
-        madeFromNotification ? 'review-notification' : 'origin-of-the-import'
+  return {
+    load(ctx) {
+      if (requestedValue(ctx, 'new') !== '1') {
+        return undefined
+      }
+      return startTemplate(ctx, { notificationType: templateTypeOf(ctx) })
+    },
+
+    get(ctx, model) {
+      const words = ctx.page.content.text
+      const makingTemplateFromNotification = Boolean(
+        ctx.data.templateBeingMade?.madeFromReference
       )
-    }
+      Object.assign(model, {
+        createAction: linkAddressOf(ctx, words.saveAndContinue),
+        makingTemplateFromNotification,
+        cancelHref: makingTemplateFromNotification
+          ? linkAddressOf(ctx, words.cancelToNotification)
+          : templatesAddressOf(ctx)
+      })
+      if (!makingTemplateFromNotification && templateTypeOf(ctx)) {
+        model.backLink = templatesAddressOf(ctx)
+      }
+    },
+
+    validate(ctx) {
+      return { ok: true, value: { name: trimmed(ctx.body.templateName) } }
+    },
+
+    process: nameTemplateBeingMade
   }
 }
 
@@ -664,7 +698,7 @@ module.exports = {
   changeTemplateSectionPageOf,
   templatesPageOf,
   viewTemplatePageOf,
-  createTemplatePage,
+  createTemplatePageOf,
   deleteTemplatePage,
   discardTemplatePage,
   exampleTemplates,

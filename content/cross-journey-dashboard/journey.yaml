@@ -39,6 +39,20 @@ text:
     draft: Draft
     amend: Amend
     cancelAmend: Cancel amend
+    cancelAmendDialog:
+      heading: Are you sure you want to cancel this amendment?
+      confirm: Yes, cancel amendment
+      back: Go back
+  formActions:
+    templateSection:
+      saveAndReturn: Save and return
+      cancel: Cancel
+    template:
+      saveAndReturn: Save and return to template
+      cancel: Cancel and return to template
+    amend:
+      saveAndReturn: Save and return
+      returnToOverview: Save and return to overview
   deleteConfirmation:
     cannotBeUndone: This action cannot be undone.
     confirm: Yes, delete
@@ -165,6 +179,9 @@ session:
   - notificationReference
   - notificationStatus
   - notificationType
+  - templateBeingMade
+  - amendedNotificationReference
+  - answersBeforeAmend
   - startedFromCategoryDashboard
   - countryOfOrigin
   - regionOfOriginRequired
@@ -208,6 +225,7 @@ session:
   - transporterSuccessMessage
   - deletedTemplateIds
   - templatesBanner
+  - savedTemplates
   - deletedNotificationReferences
   - deletedNotificationReference
   - addressBookAddedAddresses
@@ -299,7 +317,7 @@ pages:
       - { goto: changes, text: View updates }
       - { goto: /cross-journey-dashboard/create-notification, text: Create new }
       - { goto: review-notification, text: View }
-      - { goto: /cross-journey/notifications/amend, text: Resume amend }
+      - { goto: amend-notification, text: Resume amend }
 
   - id: germinal-products
     template: includes/converted-heroku/dashboard-pages/dashboard
@@ -314,7 +332,7 @@ pages:
       - { goto: live-animals, text: Back }
       - { goto: germinal-products, text: Back }
       - { goto: review-notification, text: View }
-      - { goto: /cross-journey/notifications/amend, text: Resume amend }
+      - { goto: amend-notification, text: Resume amend }
 
   - id: changes
     template: includes/converted-heroku/dashboard-pages/dashboard-changes
@@ -343,22 +361,97 @@ pages:
         reference: GBN-AG-26-7K8M2P
     links:
       - { goto: review-notification, text: 'No, cancel' }
-      - { goto: /cross-journey/notifications/amend, text: 'Yes, amend' }
+      - { goto: amend-notification, text: 'Yes, amend' }
+      - { goto: home, text: Dashboard }
+
+  - id: cancel-amend
+    template: includes/converted-heroku/notification-pages/review-notification
+    handler: custom
+    links:
+      - { goto: review-notification, text: Review }
+      - { goto: home, text: Dashboard }
+      - &home-live-animals-link { goto: live-animals, text: View dashboard }
+      - &home-germinal-link { goto: germinal-products, text: View dashboard }
+      - &home-tasks-link { goto: actions, text: View tasks }
+      - &home-updates-link { goto: changes, text: View updates }
+      - &home-templates-link { goto: templates, text: Use template }
+      - &home-create-link { goto: /cross-journey-dashboard/create-notification, text: Create new }
+
+  - id: copy-as-new
+    template: includes/converted-heroku/notification-pages/notification-hub
+    handler: custom
+    links:
+      - { goto: notification-hub, text: Notification overview }
+      - { goto: home, text: Dashboard }
+      - *home-live-animals-link
+      - *home-germinal-link
+      - *home-tasks-link
+      - *home-updates-link
+      - *home-templates-link
+      - *home-create-link
+
+  - id: make-template
+    template: includes/converted-heroku/dashboard-pages/create-template
+    handler: custom
+    links:
+      - { goto: create-template, text: Create template }
+      - { goto: home, text: Dashboard }
+      - *home-live-animals-link
+      - *home-germinal-link
+      - *home-tasks-link
+      - *home-updates-link
+      - *home-templates-link
+      - *home-create-link
+
+  - id: cancel-make-template
+    template: includes/converted-heroku/notification-pages/review-notification
+    handler: custom
+    links:
+      - { goto: review-notification, text: Review }
+      - { goto: home, text: Dashboard }
+      - *home-live-animals-link
+      - *home-germinal-link
+      - *home-tasks-link
+      - *home-updates-link
+      - *home-templates-link
+      - *home-create-link
 
   - id: templates
     template: includes/converted-heroku/dashboard-pages/dashboard-templates
     handler: custom
-    links: &templates-links
-      - { goto: view-template, text: Review template }
-      - { goto: /cross-journey/templates/create, text: Create template }
-      - { goto: /cross-journey/templates/:template/use, text: Use template }
+    links:
+      - &templates-review-link { goto: view-template, text: Review template }
+      - &templates-create-link { goto: create-template, text: Create template }
+      - &templates-use-link { goto: use-template, text: Use template }
 
   - id: create-template
     template: includes/converted-heroku/dashboard-pages/create-template
     handler: custom
     links:
       - { goto: templates, text: Cancel and return to manage templates }
-      - { goto: /cross-journey/templates/create, text: Save and continue }
+      - { goto: create-template, text: Save and continue }
+      - { goto: cancel-make-template, text: Cancel and return to the notification }
+      - { goto: notification-type, text: Notification type }
+      - { goto: origin-of-the-import, text: Origin of the import }
+      - { goto: review-notification, text: Review }
+
+  - id: save-template
+    template: includes/converted-heroku/dashboard-pages/dashboard-templates
+    handler: custom
+    links:
+      - { goto: templates, text: Templates }
+      - *templates-review-link
+      - *templates-create-link
+      - *templates-use-link
+
+  - id: use-template
+    template: includes/converted-heroku/notification-pages/review-notification
+    handler: custom
+    links:
+      - { goto: review-notification, text: Review }
+      - { goto: templates, text: Templates }
+      - *templates-review-link
+      - *templates-create-link
 
   - id: view-template
     template: includes/converted-heroku/dashboard-pages/view-template
@@ -369,8 +462,28 @@ pages:
     links:
       - { goto: templates, text: Back }
       - { goto: delete-template, text: Delete }
-      - { goto: /cross-journey/templates/:template/use, text: Use template }
-      - { goto: /cross-journey/templates/:template/change/:section, text: Change }
+      - { goto: use-template, text: Use template }
+      - { goto: change-template-section, text: Change }
+
+  - id: change-template-section
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
+    handler: custom
+    links:
+      - { goto: templates, text: Templates }
+      - *templates-review-link
+      - *templates-create-link
+      - *templates-use-link
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - consignment-gross-weight
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - roles-and-addresses
 
   - id: delete-template
     template: includes/converted-heroku/dashboard-pages/delete-template
@@ -384,7 +497,12 @@ pages:
   - id: discard-template
     template: includes/converted-heroku/dashboard-pages/delete-template
     handler: custom
-    links: *templates-links
+    links:
+      - { goto: templates, text: Templates }
+      - { goto: review-notification, text: Back }
+      - *templates-review-link
+      - *templates-create-link
+      - *templates-use-link
 
   - id: address-book
     template: includes/converted-heroku/dashboard-pages/address-book
@@ -396,7 +514,12 @@ pages:
     template: includes/converted-heroku/notification-pages/notification-type
     handler: custom
     back: home
-    next: origin-of-the-import
+    next:
+      - when: { key: templateBeingMade, truthy: true }
+        goto: create-template
+      - goto: origin-of-the-import
+    links:
+      - { goto: home, text: Dashboard }
 
   - id: origin-of-the-import
     type: custom
@@ -412,6 +535,10 @@ pages:
         goto: live-animals
       - goto: notification-type
     next: what-are-you-importing
+    links:
+      - &template-section-cancel-link { goto: view-template, text: Cancel }
+      - &template-section-save-link { goto: save-template, text: Save and return }
+      - &template-cancel-link { goto: review-notification, text: Cancel and return to template }
 
   - id: what-are-you-importing
     type: custom
@@ -423,6 +550,9 @@ pages:
       data:
         commoditySearch: Bos taurus
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
 
   - id: reason-for-import
@@ -432,6 +562,9 @@ pages:
     back: what-are-you-importing
     next: consignment-details
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
 
   - id: consignment-details
@@ -446,6 +579,9 @@ pages:
         goto: animal-identification-details
       - goto: additional-animal-details
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - what-are-you-importing
       - { goto: notification-hub, text: Notification overview }
 
@@ -458,6 +594,9 @@ pages:
         goto: animal-identification-details
       - goto: additional-animal-details
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
 
   - id: animal-identification-details
@@ -470,6 +609,9 @@ pages:
       - goto: consignment-details
     next: additional-animal-details
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - what-are-you-importing
       - consignment-details
       - { goto: notification-hub, text: Notification overview }
@@ -486,6 +628,9 @@ pages:
       - goto: consignment-details
     next: arrival-details
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
 
   - id: arrival-details
@@ -498,6 +643,9 @@ pages:
         goto: transit-countries
       - goto: transporter
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
 
   - id: transit-countries
@@ -510,6 +658,9 @@ pages:
       data:
         transitCountrySearch: Belgium
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
 
   - id: transporter
@@ -567,6 +718,9 @@ pages:
     back: notification-hub
     next: roles-and-addresses
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
       - delete-document
 
@@ -600,6 +754,9 @@ pages:
         goto: notification-hub
       - goto: review-notification
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
       - consignment-address-select
       - { goto: cph-number, text: Add a CPH number }
@@ -625,10 +782,14 @@ pages:
       - upload-documents
       - roles-and-addresses
       - { goto: notification-hub, text: Notification overview }
+      - { goto: home, text: Dashboard }
       - { goto: amend-notification, text: Amend }
-      - { goto: /cross-journey/notifications/make-template, text: Make template }
-      - { goto: /cross-journey/notifications/copy-as-new, text: Copy as new }
+      - { goto: make-template, text: Make template }
+      - { goto: copy-as-new, text: Copy as new }
       - { goto: delete-notification, text: Delete }
+      - { goto: save-template, text: Save template }
+      - { goto: discard-template, text: Delete template }
+      - { goto: cancel-amend, text: Cancel amend }
 
   - id: declaration
     type: custom
@@ -655,6 +816,7 @@ pages:
     back: []
     links:
       - home
+      - { goto: templates, text: Return to manage templates }
       - origin-of-the-import
       - what-are-you-importing
       - reason-for-import
@@ -680,6 +842,9 @@ pages:
       data:
         section: place-of-origin
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - find-address
       - consignment-add-address
       - { goto: address-book-view, text: View }
@@ -706,6 +871,9 @@ pages:
     back: roles-and-addresses
     next: roles-and-addresses
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - { goto: notification-hub, text: Notification overview }
 
   - id: permanent-address-animals
@@ -715,6 +883,9 @@ pages:
     back: roles-and-addresses
     next: roles-and-addresses
     links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
       - consignment-details
       - { goto: notification-hub, text: Notification overview }
 

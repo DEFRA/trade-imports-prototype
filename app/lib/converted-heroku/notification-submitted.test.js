@@ -3,17 +3,14 @@ import { journeyContext } from '../../../test-support/converted-journey-context'
 
 const signInHooks = require('../sign-in-to-dashboard/hooks')
 
-const { contextForPage } = journeyContext('sign-in-to-dashboard')
+const { contextWithChosenImportType } = journeyContext('sign-in-to-dashboard')
 
 describe('the notification submitted page', () => {
   const submittedPage = signInHooks['notification-submitted']
   const submittedModelOf = (data) => {
     const model = {}
     submittedPage.get(
-      {
-        ...contextForPage('notification-submitted', { data }),
-        res: { locals: { importType: 'live-animals' } }
-      },
+      contextWithChosenImportType('notification-submitted', { data }),
       model
     )
     return model

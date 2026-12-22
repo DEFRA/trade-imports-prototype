@@ -850,6 +850,122 @@
           "convertedStart": "/sign-in-to-dashboard/permanent-address-animals",
           "liftedEnd": "/entry/permanent-address/select",
           "convertedEnd": "/sign-in-to-dashboard/permanent-address-animals"
+        },
+        {
+          "name": "Using a template",
+          "liftedStart": "/entry/templates/arena-aintree/use",
+          "convertedStart": "/sign-in-to-dashboard/use-template?template=arena-aintree",
+          "liftedEnd": "/entry/review-notification",
+          "convertedEnd": "/sign-in-to-dashboard/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Changing a section of a template",
+          "liftedStart": "/entry/templates/arena-aintree/change/origin-of-the-import",
+          "convertedStart": "/sign-in-to-dashboard/change-template-section?template=arena-aintree&section=origin-of-the-import",
+          "liftedEnd": "/entry/origin-of-the-import",
+          "convertedEnd": "/sign-in-to-dashboard/origin-of-the-import",
+          "answers": {}
+        },
+        {
+          "name": "Copying a notification as new",
+          "liftedStart": "/entry/notifications/copy-as-new?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/sign-in-to-dashboard/copy-as-new?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/entry/notification-hub",
+          "convertedEnd": "/sign-in-to-dashboard/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "Making a template from a notification",
+          "liftedStart": "/entry/notifications/make-template?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/sign-in-to-dashboard/make-template?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/entry/templates/create",
+          "convertedEnd": "/sign-in-to-dashboard/create-template",
+          "answers": {}
+        },
+        {
+          "name": "Creating a new template",
+          "liftedStart": "/entry/templates/create?new=1",
+          "convertedStart": "/sign-in-to-dashboard/create-template?new=1",
+          "liftedEnd": "/entry/what-are-you-importing",
+          "convertedEnd": "/sign-in-to-dashboard/what-are-you-importing",
+          "answers": {
+            "notificationType": "live-animals",
+            "templateName": "Cattle from France",
+            "countryOfOrigin": "France"
+          }
+        },
+        {
+          "name": "Saving a template made from a notification",
+          "setUp": {
+            "liftedStart": "/entry/notifications/make-template?reference=GBN-AG-26-7K8M2P",
+            "convertedStart": "/sign-in-to-dashboard/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/entry/notification-hub",
+            "convertedEnd": "/sign-in-to-dashboard/notification-hub",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/entry/templates/save",
+          "convertedStart": "/sign-in-to-dashboard/save-template",
+          "liftedEnd": "/entry/templates",
+          "convertedEnd": "/sign-in-to-dashboard/templates",
+          "answers": {}
+        },
+        {
+          "name": "Discarding a template made from a notification",
+          "setUp": {
+            "liftedStart": "/entry/notifications/make-template?reference=GBN-AG-26-7K8M2P",
+            "convertedStart": "/sign-in-to-dashboard/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/entry/review-notification",
+            "convertedEnd": "/sign-in-to-dashboard/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/entry/templates/discard",
+          "convertedStart": "/sign-in-to-dashboard/discard-template",
+          "liftedEnd": "/entry/templates",
+          "convertedEnd": "/sign-in-to-dashboard/templates",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification, answering Yes, amend",
+          "liftedStart": "/entry/notifications/amend?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/sign-in-to-dashboard/amend-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/entry/review-notification",
+          "convertedEnd": "/sign-in-to-dashboard/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling an amend",
+          "setUp": {
+            "liftedStart": "/entry/notifications/amend?reference=GBN-AG-26-7K8M2P",
+            "convertedStart": "/sign-in-to-dashboard/amend-notification?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/entry/review-notification",
+            "convertedEnd": "/sign-in-to-dashboard/review-notification",
+            "answers": {}
+          },
+          "liftedStart": "/entry/notifications/cancel-amend",
+          "convertedStart": "/sign-in-to-dashboard/cancel-amend",
+          "liftedEnd": "/entry/review-notification",
+          "convertedEnd": "/sign-in-to-dashboard/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling a template made from a notification",
+          "setUp": {
+            "liftedStart": "/entry/notifications/make-template?reference=GBN-AG-26-7K8M2P",
+            "convertedStart": "/sign-in-to-dashboard/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/entry/templates/create",
+            "convertedEnd": "/sign-in-to-dashboard/create-template",
+            "answers": {}
+          },
+          "liftedStart": "/entry/notifications/make-template/cancel",
+          "convertedStart": "/sign-in-to-dashboard/cancel-make-template",
+          "liftedEnd": "/entry/review-notification",
+          "convertedEnd": "/sign-in-to-dashboard/review-notification",
+          "answers": {}
         }
       ]
     },
@@ -1277,6 +1393,122 @@
           "name": "Consignments due at the BCP, germinal-products",
           "liftedStart": "/cross-journey/inspection?category=germinal-products",
           "convertedStart": "/cross-journey-dashboard/inspection?category=germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Using a template",
+          "liftedStart": "/cross-journey/templates/arena-aintree/use",
+          "convertedStart": "/cross-journey-dashboard/use-template?template=arena-aintree",
+          "liftedEnd": "/cross-journey/review-notification",
+          "convertedEnd": "/cross-journey-dashboard/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Changing a section of a template",
+          "liftedStart": "/cross-journey/templates/arena-aintree/change/origin-of-the-import",
+          "convertedStart": "/cross-journey-dashboard/change-template-section?template=arena-aintree&section=origin-of-the-import",
+          "liftedEnd": "/cross-journey/origin-of-the-import",
+          "convertedEnd": "/cross-journey-dashboard/origin-of-the-import",
+          "answers": {}
+        },
+        {
+          "name": "Copying a notification as new",
+          "liftedStart": "/cross-journey/notifications/copy-as-new?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/cross-journey-dashboard/copy-as-new?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/cross-journey/notification-hub",
+          "convertedEnd": "/cross-journey-dashboard/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "Making a template from a notification",
+          "liftedStart": "/cross-journey/notifications/make-template?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/cross-journey-dashboard/make-template?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/cross-journey/templates/create",
+          "convertedEnd": "/cross-journey-dashboard/create-template",
+          "answers": {}
+        },
+        {
+          "name": "Creating a new template",
+          "liftedStart": "/cross-journey/templates/create?new=1",
+          "convertedStart": "/cross-journey-dashboard/create-template?new=1",
+          "liftedEnd": "/cross-journey/what-are-you-importing",
+          "convertedEnd": "/cross-journey-dashboard/what-are-you-importing",
+          "answers": {
+            "notificationType": "live-animals",
+            "templateName": "Cattle from France",
+            "countryOfOrigin": "France"
+          }
+        },
+        {
+          "name": "Saving a template made from a notification",
+          "setUp": {
+            "liftedStart": "/cross-journey/notifications/make-template?reference=GBN-AG-26-7K8M2P",
+            "convertedStart": "/cross-journey-dashboard/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/cross-journey/notification-hub",
+            "convertedEnd": "/cross-journey-dashboard/notification-hub",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/cross-journey/templates/save",
+          "convertedStart": "/cross-journey-dashboard/save-template",
+          "liftedEnd": "/cross-journey/templates",
+          "convertedEnd": "/cross-journey-dashboard/templates",
+          "answers": {}
+        },
+        {
+          "name": "Discarding a template made from a notification",
+          "setUp": {
+            "liftedStart": "/cross-journey/notifications/make-template?reference=GBN-AG-26-7K8M2P",
+            "convertedStart": "/cross-journey-dashboard/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/cross-journey/review-notification",
+            "convertedEnd": "/cross-journey-dashboard/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/cross-journey/templates/discard",
+          "convertedStart": "/cross-journey-dashboard/discard-template",
+          "liftedEnd": "/cross-journey/templates",
+          "convertedEnd": "/cross-journey-dashboard/templates",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification, answering Yes, amend",
+          "liftedStart": "/cross-journey/notifications/amend?reference=GBN-AG-26-7K8M2P",
+          "convertedStart": "/cross-journey-dashboard/amend-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/cross-journey/review-notification",
+          "convertedEnd": "/cross-journey-dashboard/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling an amend",
+          "setUp": {
+            "liftedStart": "/cross-journey/notifications/amend?reference=GBN-AG-26-7K8M2P",
+            "convertedStart": "/cross-journey-dashboard/amend-notification?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/cross-journey/review-notification",
+            "convertedEnd": "/cross-journey-dashboard/review-notification",
+            "answers": {}
+          },
+          "liftedStart": "/cross-journey/notifications/cancel-amend",
+          "convertedStart": "/cross-journey-dashboard/cancel-amend",
+          "liftedEnd": "/cross-journey/review-notification",
+          "convertedEnd": "/cross-journey-dashboard/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling a template made from a notification",
+          "setUp": {
+            "liftedStart": "/cross-journey/notifications/make-template?reference=GBN-AG-26-7K8M2P",
+            "convertedStart": "/cross-journey-dashboard/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/cross-journey/templates/create",
+            "convertedEnd": "/cross-journey-dashboard/create-template",
+            "answers": {}
+          },
+          "liftedStart": "/cross-journey/notifications/make-template/cancel",
+          "convertedStart": "/cross-journey-dashboard/cancel-make-template",
+          "liftedEnd": "/cross-journey/review-notification",
+          "convertedEnd": "/cross-journey-dashboard/review-notification",
           "answers": {}
         }
       ]

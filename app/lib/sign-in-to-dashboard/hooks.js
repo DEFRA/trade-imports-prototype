@@ -44,10 +44,16 @@ const {
 const {
   templatesPageOf,
   viewTemplatePageOf,
-  createTemplatePage,
+  createTemplatePageOf,
   deleteTemplatePage,
-  discardTemplatePage
+  discardTemplatePage,
+  saveTemplatePage,
+  useTemplatePageOf,
+  changeTemplateSectionPageOf
 } = require('../converted-heroku/templates')
+const {
+  applyNotificationModeToView
+} = require('../converted-heroku/notification-mode')
 const {
   serviceUpdatesPage,
   startPage,
@@ -83,11 +89,17 @@ const { pages: notificationPages, isNotificationPage } = notificationPagesOf({
     listedNotificationRecordOf(ctx.data, ctx.page.content.text, reference)
 })
 
-const { deleteNotificationPage, amendNotificationPage } =
-  notificationActionPagesOf({
-    unknownReferenceAddressOf: homeAddressOf,
-    deletedNotificationAddressOf: addressAfterDeleting
-  })
+const {
+  deleteNotificationPage,
+  amendNotificationPage,
+  cancelAmendPage,
+  copyAsNewPage,
+  makeTemplatePage,
+  cancelMakeTemplatePage
+} = notificationActionPagesOf({
+  unknownReferenceAddressOf: homeAddressOf,
+  deletedNotificationAddressOf: addressAfterDeleting
+})
 
 const importTypeOptions = { chosenImportTypeOf, changeImportTypeLinkOf }
 
@@ -101,6 +113,7 @@ const hooks = {
   context(ctx) {
     if (isNotificationPage(ctx)) {
       ensureDraftReference(ctx.data)
+      applyNotificationModeToView(ctx)
     }
     applyChosenImportType(ctx.req, ctx.res)
     applyServiceUpdates(ctx.req, ctx.res)
@@ -112,9 +125,12 @@ const hooks = {
   'service-updates': serviceUpdatesPage,
   templates: templatesPageOf(importTypeOptions),
   'view-template': viewTemplatePageOf(REVIEW_OPTIONS),
-  'create-template': createTemplatePage,
+  'create-template': createTemplatePageOf({ chosenImportTypeOf }),
   'delete-template': deleteTemplatePage,
   'discard-template': discardTemplatePage,
+  'save-template': saveTemplatePage,
+  'use-template': useTemplatePageOf(REVIEW_OPTIONS),
+  'change-template-section': changeTemplateSectionPageOf(REVIEW_OPTIONS),
   'address-book': addressBookPageOf(importTypeOptions),
   'address-book-add': addressBookAddPageOf({ choosesCategory: true }),
   'find-address': findAddressPage,
@@ -128,6 +144,10 @@ const hooks = {
   'dashboard-inspection': dashboardInspectionPage,
   'delete-notification': deleteNotificationPage,
   'amend-notification': amendNotificationPage,
+  'cancel-amend': cancelAmendPage,
+  'copy-as-new': copyAsNewPage,
+  'make-template': makeTemplatePage,
+  'cancel-make-template': cancelMakeTemplatePage,
   'live-animals': importTypeDashboardPage,
   'germinal-products': importTypeDashboardPage,
   'marine-fish': placeholderDashboardPage('marine-fish'),

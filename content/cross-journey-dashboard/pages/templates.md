@@ -28,6 +28,7 @@ text:
   consignee: Consignee
   consignor: Consignor
   deleted: '{name} has been deleted.'
+  saved: '{name} saved to templates.'
 ---
 
 # Manage templates

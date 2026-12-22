@@ -59,6 +59,7 @@ import {
   withPageWords
 } from '../../../test-support/heroku-first-notification-context'
 import {
+  expectOneLog,
   expectUnlistedAnswerWarning,
   quietInfoLog,
   recordedRoutes,
@@ -1802,7 +1803,7 @@ describe('dashboard', () => {
     return model
   }
 
-  it('opens the lifted read-only review for a notification submitted in the session', () => {
+  it('opens this journey’s review of a notification submitted in the session, naming it by its submitted id', () => {
     quietInfoLog()
     const model = dashboardOf(sessionWithSubmittedNotifications(1))
 
@@ -1852,6 +1853,67 @@ describe('dashboard', () => {
     expect(model.sortItems.filter(({ selected }) => selected)).toEqual([
       { value: 'oldest', text: 'Oldest first', selected: true }
     ])
+  })
+})
+
+describe('reviewing a notification submitted in the session', () => {
+  useFixedClock()
+  afterEach(() => vi.restoreAllMocks())
+
+  const submittedReviewContext = (data, submittedId) =>
+    contextForPage('review-notification', {
+      data,
+      query: { submitted: submittedId }
+    })
+
+  it('shows the requested submitted notification’s answers read only under the page heading, with no record header, going back to the dashboard and leaving the session as it was', () => {
+    quietInfoLog()
+    const data = sessionWithSubmittedNotifications(2)
+    const [otherSubmitted, requested] = data.submittedNotifications
+    otherSubmitted.snapshot.countryOfOrigin = 'Germany'
+    requested.snapshot.countryOfOrigin = 'Spain'
+    Object.assign(data, {
+      notificationReference: 'GBN-OWN-1',
+      countryOfOrigin: 'Italy'
+    })
+    const sessionBefore = structuredClone(data)
+    const ctx = submittedReviewContext(data, requested.id)
+    const words = pageWordsOf('review-notification')
+    const model = {}
+
+    expect(reviewNotificationPage.load(ctx)).toBeUndefined()
+    reviewNotificationPage.get(ctx, model)
+
+    const countryOfOriginRows = model.sections
+      .flatMap(({ cards }) => cards)
+      .flatMap(({ rows = [] }) => rows)
+      .filter(({ key }) => key === words.origin.countryOfOrigin)
+    expect(countryOfOriginRows.map(({ value }) => value)).toEqual(['Spain'])
+    expect(model.heading).toBe(words.heading)
+    expect(model.readOnly).toBe(true)
+    expect(model.recordHeader).toBeUndefined()
+    expect(model.backLink).toBe(pageAddressOf('dashboard'))
+    expect(
+      model.sections
+        .flatMap(({ cards }) => cards)
+        .every(({ changeHref }) => !changeHref)
+    ).toBe(true)
+    expect(data).toEqual(sessionBefore)
+  })
+
+  it('redirects an unknown submitted id to the dashboard, warning once with the submitted id', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = submittedReviewContext({}, 'submitted-0')
+
+    expect(reviewNotificationPage.load(ctx)).toEqual({
+      redirect: pageAddressOf('dashboard')
+    })
+    expectOneLog(
+      warn,
+      'Notification not found, redirected to the dashboard',
+      { submittedId: 'submitted-0' },
+      ctx
+    )
   })
 })
 

@@ -651,6 +651,42 @@ test.describe('the dashboard', () => {
     ).toHaveText(reference)
   })
 
+  test('view on a submitted notification opens this journey’s review of its answers, read only, going back to the dashboard', async ({
+    page
+  }) => {
+    await declareNotification(page)
+    await page
+      .getByRole('link', {
+        name: textOf('notification-submitted').amend.dashboard
+      })
+      .click()
+
+    await page
+      .locator('.app-dashboard-notification-card')
+      .first()
+      .getByRole('link', { name: dashboard.card.view })
+      .click()
+
+    await expect(page).toHaveURL(
+      new RegExp(
+        `^[^?]*${copy.pageOf('review-notification').path}\\?submitted=`
+      )
+    )
+    await copy.expectHeading(page, 'review-notification')
+    await expect(
+      page.locator('.app-review-card').filter({
+        hasText: textOf('review-notification').origin.countryOfOrigin
+      })
+    ).toContainText(COUNTRY_OF_ORIGIN)
+    await expect(
+      page.getByRole('link', {
+        name: textOf('review-notification').cardText.change
+      })
+    ).toHaveCount(0)
+    await page.locator('.govuk-back-link').click()
+    await expect(page).toHaveURL(dashboardPath)
+  })
+
   test('create a new notification opens the origin page', async ({ page }) => {
     await page.goto(dashboardPath)
 

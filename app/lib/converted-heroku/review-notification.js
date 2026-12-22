@@ -79,7 +79,7 @@ function recordHeaderOf(
   }
 }
 
-function recordModelOf(ctx, record, reviewOptions) {
+function recordModelOf(ctx, record, { reviewOptions, showsRecordHeader }) {
   const reviewed = VARIANTS_LOADED_INTO_SESSION.includes(record.variant)
     ? ctx
     : { ...ctx, data: record.answers }
@@ -94,9 +94,11 @@ function recordModelOf(ctx, record, reviewOptions) {
     sections,
     errorList: [],
     readOnly,
-    recordHeader: recordHeaderOf(ctx, record, {
-      reviewedAnswers: reviewed.data,
-      identificationOptions: reviewOptions.identificationOptions
+    ...(showsRecordHeader && {
+      recordHeader: recordHeaderOf(ctx, record, {
+        reviewedAnswers: reviewed.data,
+        identificationOptions: reviewOptions.identificationOptions
+      })
     }),
     continueHref:
       record.variant === 'action-required'
@@ -148,10 +150,13 @@ const sessionReviewModelOf = (ctx, options) =>
     : notificationReviewModelOf(ctx, options)
 
 /**
- * The review of the notification's hooks. With recordOf, a reference in the
- * query reviews the notification recordOf finds for it: read only unless a
- * draft, loaded into the session first when a draft or action required, and
- * an unknown reference redirects to the address dashboardAddressOf gives.
+ * The review of the notification's hooks. With recordOf, the value the
+ * requested record query names reviews the notification recordOf finds for
+ * it: read only unless a draft, loaded into the session first when a draft or
+ * action required, with its record header unless showsRecordHeader is off,
+ * going back to the address dashboardAddressOf gives when
+ * requestedRecordGoesBackToDashboard is on, and an unknown value redirects to
+ * that address, logged under the query's log field.
  * While a template is being made, the review leaves out the arrival date and
  * the documents, shows no errors, and offers to save or discard the template.
  * While a notification is amended, it shows no errors and offers to cancel
@@ -162,8 +167,11 @@ const sessionReviewModelOf = (ctx, options) =>
  * @param {'by-part'|'by-commodity'} [options.layout] The layout of the review's cards, as reviewOf takes it.
  * @param {object} [options.identificationOptions] The options the journey's identification page names species and chooses fields with.
  * @param {boolean} [options.offersDelete] Whether the review of the visitor's notification offers to delete it, through the page's delete link.
- * @param {Function} [options.recordOf] (ctx, reference) to the notification of that reference: its reference, variant, dateCreated, dateSubmitted and answers.
+ * @param {Function} [options.recordOf] (ctx, value) to the notification the requested record query's value names: its reference, variant, dateCreated, dateSubmitted and answers.
  * @param {Function} [options.dashboardAddressOf] ctx to the address of the visitor's dashboard.
+ * @param {{ queryName: string, logField: string }} [options.requestedRecordQuery] The query name that names the requested record, and the log field its value is logged under. Defaults to the reference.
+ * @param {boolean} [options.showsRecordHeader] Whether a requested record shows its record header. Defaults to true.
+ * @param {boolean} [options.requestedRecordGoesBackToDashboard] Whether a requested record's Back goes to the address dashboardAddressOf gives. Defaults to false.
  */
 function reviewNotificationPageOf({
   asksForContactAddress,
@@ -171,15 +179,28 @@ function reviewNotificationPageOf({
   identificationOptions,
   offersDelete = false,
   recordOf,
-  dashboardAddressOf
+  dashboardAddressOf,
+  requestedRecordQuery = {
+    queryName: REFERENCE_QUERY_NAME,
+    logField: 'reference'
+  },
+  showsRecordHeader = true,
+  requestedRecordGoesBackToDashboard = false
 }) {
   const reviewOptions = { asksForContactAddress, layout, identificationOptions }
   const requestedRecordOf = (ctx) => {
-    const reference = requestedValue(ctx, REFERENCE_QUERY_NAME)
-    return recordOf && reference
-      ? { reference, record: recordOf(ctx, reference) }
+    const recordKey = requestedValue(ctx, requestedRecordQuery.queryName)
+    return recordOf && recordKey
+      ? { recordKey, record: recordOf(ctx, recordKey) }
       : undefined
   }
+
+  const requestedRecordModelOf = (ctx, record) => ({
+    ...recordModelOf(ctx, record, { reviewOptions, showsRecordHeader }),
+    ...(requestedRecordGoesBackToDashboard && {
+      backLink: dashboardAddressOf(ctx)
+    })
+  })
 
   return {
     getOnError: true,
@@ -193,7 +214,7 @@ function reviewNotificationPageOf({
         console.warn('Notification not found, redirected to the dashboard', {
           journeyId: ctx.journey.id,
           pageId: ctx.page.id,
-          reference: requested.reference
+          [requestedRecordQuery.logField]: requested.recordKey
         })
         return { redirect: dashboardAddressOf(ctx) }
       }
@@ -209,7 +230,7 @@ function reviewNotificationPageOf({
         model,
         { overviewAddress: overviewAddressOf(ctx) },
         requested?.record
-          ? recordModelOf(ctx, requested.record, reviewOptions)
+          ? requestedRecordModelOf(ctx, requested.record)
           : sessionReviewModelOf(ctx, { reviewOptions, offersDelete })
       )
     },

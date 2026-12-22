@@ -48,7 +48,9 @@ describe('the gross weight page', () => {
   })
 
   it('stores nothing refused and returns to the overview on save and return with no weight', () => {
-    const overviewLinkText = pageLinksOf('consignment-gross-weight')[0].text
+    const overviewLinkText = pageLinksOf('consignment-gross-weight').find(
+      ({ goto }) => goto === 'notification-hub'
+    ).text
     const ctx = withLinkAddresses(
       submitted({ action: 'hub', grossWeight: '' }),
       { [overviewLinkText]: '/elsewhere/overview' }
