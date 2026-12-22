@@ -9,6 +9,7 @@ const {
   pickerAddressOfSection
 } = require('./picker-address')
 const { FROM_QUERY_NAME, pickerSectionOf } = require('./page-subject')
+const { linkAddressOf } = require('./page-links')
 const { listedAnswer } = require('./posted-values')
 const { overviewAddressOf, returnToOverview } = require('./save-and-return')
 
@@ -67,9 +68,9 @@ const consignmentAddressSelectPageOf = ({
         : '',
       addresses: addresses.map((address) => ({
         ...address,
-        viewHref: addressOfPage(ctx.journey, 'address-book-view', {
-          addressId: address.id,
-          return: pickerAddress
+        viewHref: linkAddressOf(ctx, 'View', {
+          params: { addressId: address.id },
+          query: { return: pickerAddress }
         })
       })),
       selectedAddressId: ctx.data[section.addressIdKey] ?? ''

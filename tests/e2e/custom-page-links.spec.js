@@ -42,7 +42,8 @@ const CONVERTED_JOURNEYS = [
   'cross-journey-dashboard',
   'heroku-pages',
   'heroku-intro',
-  'heroku-first-notification'
+  'heroku-first-notification',
+  'import-notification'
 ]
 
 for (const convertedId of CONVERTED_JOURNEYS) {

@@ -23,9 +23,17 @@ describe('the committed Heroku-only data against the lifted data modules it was 
     'dashboard-templates-germinal',
     'dashboard-templates-testing3',
     'country-region-prefixes',
-    'exit-border-control-posts'
+    'exit-border-control-posts',
+    'transporters-northern-ireland',
+    'transporters-great-britain'
   ])('holds exactly the values of the lifted %s', (name) => {
     expect(readHerokuOnlyData(name)).toEqual(liftedData(name))
+  })
+
+  it('holds exactly the contact details the lifted transporter type flow gives each transporter', () => {
+    expect(readHerokuOnlyData('transporter-contact-details')).toEqual(
+      liftedData('transporter-redesign-contact-details')
+    )
   })
 
   it('holds the live commodity rows the lifted generated file holds', () => {

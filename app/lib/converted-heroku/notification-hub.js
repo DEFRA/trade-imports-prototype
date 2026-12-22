@@ -114,7 +114,10 @@ function sectionsOf(ctx, { asksForContactAddress, identificationOptions }) {
 }
 
 /**
- * The notification overview's hooks.
+ * The notification overview's hooks. A germinal products only notification
+ * shows the quantity summary in place of the animals summary, and the
+ * germinal packages in its packages summary, when the page file has the
+ * quantity summary's words.
  * @param {object} options
  * @param {(ctx: object) => string} options.dashboardAddressOf The address of the dashboard the visitor returns to.
  * @param {boolean} options.asksForContactAddress Whether the overview lists the contact address task.
@@ -128,9 +131,18 @@ function notificationHubPageOf({
   return {
     get(ctx, model) {
       const { data, journey } = ctx
+      const showsQuantitySummary =
+        Boolean(ctx.page.content.text.commodities.quantity) &&
+        commodities.hasGerminalProductsOnly(data)
       Object.assign(model, {
+        showsQuantitySummary,
         animalsTotal: String(commodities.totalNumberOfAnimals(data)),
-        packagesTotal: String(commodities.totalNumberOfPackages(data)),
+        quantityTotal: String(commodities.totalGerminalQuantity(data)),
+        packagesTotal: String(
+          showsQuantitySummary
+            ? commodities.totalGerminalPackages(data)
+            : commodities.totalNumberOfPackages(data)
+        ),
         sections: sectionsOf(ctx, {
           asksForContactAddress,
           identificationOptions

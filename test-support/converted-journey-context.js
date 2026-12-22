@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import commodities from '../app/lib/converted-heroku/commodities'
+import realData from '../app/lib/converted-heroku/real-data'
 import { submitNotification } from '../app/lib/converted-heroku/submission'
+import { listedTransporters } from '../app/lib/converted-heroku/transporters'
 import { loadJourney } from '../app/lib/journey-engine/loader'
 
 export const speciesIdOf = (commodityId) =>
@@ -14,6 +16,28 @@ export const ukCategorySession = (extra = {}) => ({
   addressBookAddressType: 'place-of-destination',
   ...extra
 })
+
+export const transporterTypeFlowSession = ({ chosen, ...extra } = {}) => ({
+  transporterTypeFlow: true,
+  ...(chosen
+    ? {
+        transporterId: chosen.id,
+        transporter: { name: chosen.name, type: chosen.type }
+      }
+    : {}),
+  ...extra
+})
+
+export const transporterTypeFlowList = (data) =>
+  listedTransporters(data, { transporterTypeFlow: true })
+
+export const snapshotCommercialTransporter = () =>
+  realData.transporters().find(({ type }) => type === 'Commercial')
+
+export const submitPage = (page, ctx) => {
+  const outcome = page.validate(ctx)
+  return outcome.ok ? page.process(ctx, outcome.value) : outcome
+}
 
 export const quietSubmissionLog = () =>
   vi.spyOn(console, 'info').mockImplementation(() => {})

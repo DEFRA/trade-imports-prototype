@@ -235,3 +235,51 @@ describe('consignment address select with the add button by the heading and save
     expect(outcome).toEqual({ redirect: overviewAddress })
   })
 })
+
+describe('the address View link of consignment address select', () => {
+  const openedPickerOf = (journeyId, page) => {
+    const ctx = journeyContext(journeyId).contextForPage(
+      'consignment-address-select',
+      { query: { section: 'consignee' } }
+    )
+    const model = {}
+    page.get(ctx, model)
+    return { model, addressId: model.addresses[0].id }
+  }
+
+  it('fills the address id into the declared View address, with only the return in the query', () => {
+    const declaredViewAddress = journeyContext('import-notification')
+      .pageLinksOf('consignment-address-select')
+      .find((link) => link.text === 'View').goto
+    const { model, addressId } = openedPickerOf(
+      'import-notification',
+      consignmentAddressSelectPageOf({
+        addsThroughSectionPages: true,
+        addButtonBesideHeading: true,
+        offersSaveAndReturn: true
+      })
+    )
+
+    expect(model.addresses[0].viewHref).toBe(
+      `${declaredViewAddress.replace(':addressId', addressId)}?${new URLSearchParams(
+        {
+          return: model.formAction
+        }
+      )}`
+    )
+  })
+
+  it('puts the address id and the return in the query of the address book view page', () => {
+    const { model, addressId } = openedPickerOf(
+      'heroku-first-notification',
+      consignmentAddressSelectPage
+    )
+
+    expect(model.addresses[0].viewHref).toBe(
+      `${pageAddressOf('address-book-view')}?${new URLSearchParams({
+        addressId,
+        return: model.formAction
+      })}`
+    )
+  })
+})

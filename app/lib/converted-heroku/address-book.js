@@ -4,6 +4,7 @@ const {
   successMessageOf
 } = require('./address-book-entries')
 const { trimmed } = require('./posted-values')
+const { takeBannerChange } = require('./success-banner')
 const { linkAddressOf } = require('./page-links')
 const { ADDRESS_CATEGORY_QUERY_NAME } = require('./page-subject')
 
@@ -63,12 +64,6 @@ const tabsOf = (words, categoryId, { path, search }) =>
     })}`
   }))
 
-function takeBannerChange(data) {
-  const change = data.addressBookSuccessMessage
-  data.addressBookSuccessMessage = null
-  return change
-}
-
 /**
  * The address book page's hooks.
  * @param {object} [options]
@@ -94,7 +89,7 @@ const addressBookPageOf = ({
         extraQuery: { [ADDRESS_CATEGORY_QUERY_NAME]: categoryId }
       }
     )
-    const change = takeBannerChange(ctx.data)
+    const change = takeBannerChange(ctx.data, 'addressBookSuccessMessage')
     const searchText = trimmed(query.search)
     Object.assign(model, {
       categoryId,

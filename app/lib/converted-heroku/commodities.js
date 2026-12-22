@@ -455,6 +455,20 @@ const totalNumberOfAnimals = (data) =>
 const totalNumberOfPackages = (data) =>
   sumWholeNumbersForChosenSpecies(data, data.numberOfPackages)
 
+/**
+ * The germinal product units or pieces of the chosen species, counting a
+ * species' quantity only when it is a whole number of 1 or more.
+ */
+const totalGerminalQuantity = (data) =>
+  sumWholeNumbersForChosenSpecies(data, data.germinalQuantity)
+
+/**
+ * The germinal product packages of the chosen species, counting a species'
+ * number only when it is a whole number of 1 or more.
+ */
+const totalGerminalPackages = (data) =>
+  sumWholeNumbersForChosenSpecies(data, data.germinalPackages)
+
 const answerOf = (answersBySpecies, speciesId) =>
   answersBySpecies?.[speciesId] == null
     ? ''
@@ -580,6 +594,8 @@ module.exports = {
   needsAnimalIdentification,
   totalNumberOfAnimals,
   totalNumberOfPackages,
+  totalGerminalQuantity,
+  totalGerminalPackages,
   numberOfAnimalsOfSpecies,
   asksAboutUnweanedAnimals,
   speciesAskingForPermanentAddress,

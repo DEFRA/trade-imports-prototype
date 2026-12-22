@@ -55,8 +55,13 @@ function pickerStep(ctx, section) {
   }
 }
 
+const offersAddressBook = (journey) => journey.byId.has('address-book-add')
+
 function openingStepOf(ctx) {
-  if (!requestedValue(ctx, SECTION_QUERY_NAME)) {
+  if (
+    !requestedValue(ctx, SECTION_QUERY_NAME) &&
+    offersAddressBook(ctx.journey)
+  ) {
     return { step: addressBookStep(ctx) }
   }
   const { section, redirect } = pickerSectionOf(ctx)

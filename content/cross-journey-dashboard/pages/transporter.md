@@ -35,7 +35,7 @@ text:
     action: Action
     viewDetails: View details
   addedBanner: '{name} transporter added.'
-  addedBannerTitle: Success
+  successBannerTitle: Success
   addTransporter: Add a transporter
   continue: Save and continue
   saveAndReturn: Save and return to overview

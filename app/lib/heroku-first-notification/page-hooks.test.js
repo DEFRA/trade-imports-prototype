@@ -19,6 +19,7 @@ const {
   transitCountriesPage
 } = require('../converted-heroku/transit-countries')
 const { transporterPageOf } = require('../converted-heroku/transporter')
+const { TRANSPORTER_BANNER_KEY } = require('../converted-heroku/transporters')
 
 const transporterPage = transporterPageOf()
 const whatAreYouImportingPage = whatAreYouImportingPageOf()
@@ -759,17 +760,19 @@ describe('transporter', () => {
   })
 
   it('shows the added transporter banner once, with the name and the page file words', () => {
-    const data = { transporterSuccessMessage: 'ACME HAULIERS' }
+    const data = {
+      [TRANSPORTER_BANNER_KEY]: { kind: 'added', name: 'ACME HAULIERS' }
+    }
     const model = {}
 
     transporterPage.get(onTransporterPage({ data }), model)
     const second = {}
     transporterPage.get(onTransporterPage({ data }), second)
 
-    expect(model.addedMessage).toBe(
+    expect(model.successBanner).toBe(
       transporterWords.addedBanner.replace('{name}', 'Acme hauliers')
     )
-    expect(second.addedMessage).toBe('')
+    expect(second.successBanner).toBe('')
   })
 
   it('stores the id and summary of the chosen transporter', () => {

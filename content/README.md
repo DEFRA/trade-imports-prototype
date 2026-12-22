@@ -27,7 +27,7 @@ The example journeys show everything below in use:
 - `review-juggling-applications`: an internal service on the `staff` layout
 - `page-type-examples`: a date page (with the GOV.UK date input and with the MoJ date picker), a radios page and a checkboxes page that reveal fields, a task list and an add-another list with its item page
 - `trade-imports-example`: the smallest journey, with a hub that has its own template and a plain Kit page
-- `cross-journey-dashboard` and `sign-in-to-dashboard`: converted Heroku journeys on the converted layout
+- `cross-journey-dashboard`, `sign-in-to-dashboard` and `import-notification`: converted Heroku journeys on the converted layout
 
 ## Editing a page
 

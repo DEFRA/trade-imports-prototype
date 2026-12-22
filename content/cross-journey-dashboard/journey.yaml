@@ -680,7 +680,7 @@ pages:
     links:
       - find-address
       - consignment-add-address
-      - address-book-view
+      - { goto: address-book-view, text: View }
       - { goto: notification-hub, text: Notification overview }
 
   - id: consignment-add-address

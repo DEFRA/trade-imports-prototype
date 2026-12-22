@@ -15,6 +15,17 @@
       <h2 class="app-notification-hub__commodities-heading" id="notification-hub-commodities-heading">{{ words.commodities.heading }}</h2>
 
       <div class="app-notification-hub-cards">
+        {% if showsQuantitySummary %}
+        <section class="app-notification-hub-card" aria-label="{{ words.commodities.quantity.summary }}">
+          <div class="app-notification-hub-card__top">
+            <p class="app-notification-hub-card__value">{{ quantityTotal }}</p>
+            <p class="app-notification-hub-card__label">{{ words.commodities.quantity.label }}</p>
+          </div>
+          <div class="app-notification-hub-card__bottom">
+            <p class="app-notification-hub-card__caption">{{ words.commodities.quantity.caption }}</p>
+          </div>
+        </section>
+        {% else %}
         <section class="app-notification-hub-card" aria-label="{{ words.commodities.animals.summary }}">
           <div class="app-notification-hub-card__top">
             <p class="app-notification-hub-card__value">{{ animalsTotal }}</p>
@@ -24,6 +35,7 @@
             <p class="app-notification-hub-card__caption">{{ words.commodities.animals.caption }}</p>
           </div>
         </section>
+        {% endif %}
 
         <section class="app-notification-hub-card" aria-label="{{ words.commodities.packages.summary }}">
           <div class="app-notification-hub-card__top">

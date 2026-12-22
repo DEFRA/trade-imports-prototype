@@ -3,6 +3,7 @@ import {
   expectOneLog,
   expectUnlistedAnswerWarning,
   journeyContext,
+  submitPage,
   UK_ADDRESS_CATEGORY,
   ukCategorySession
 } from '../../../test-support/converted-journey-context'
@@ -60,12 +61,7 @@ const signInConsignorContext = (pageId, options) => {
 
 const submitted = (pageId, page, options) => {
   const ctx = contextForPage(pageId, { data: {}, ...options })
-  const outcome = page.validate(ctx)
-  return {
-    ctx,
-    outcome,
-    result: outcome.ok ? page.process(ctx, outcome.value) : undefined
-  }
+  return { ctx, result: submitPage(page, ctx) }
 }
 
 const chosenCategory = (addressCategory) => {
@@ -73,15 +69,9 @@ const chosenCategory = (addressCategory) => {
     data: {},
     body: { addressCategory }
   })
-  const outcome = addressCategoryPage.validate(ctx)
-  return {
-    ctx,
-    outcome,
-    result: outcome.ok
-      ? addressCategoryPage.process(ctx, outcome.value)
-      : undefined
-  }
+  return { ctx, result: submitPage(addressCategoryPage, ctx) }
 }
+
 describe('the add page', () => {
   afterEach(() => vi.restoreAllMocks())
 
@@ -163,7 +153,7 @@ describe('the add details page', () => {
   })
 
   it('refuses a missing required field with the page words', () => {
-    const { outcome, ctx } = submitted(
+    const { result, ctx } = submitted(
       'address-book-lookup',
       addressBookLookupPage,
       {
@@ -172,8 +162,8 @@ describe('the add details page', () => {
       }
     )
 
-    expect(outcome.ok).toBe(false)
-    expect(outcome.errors.addressBookManualPostcode.text).toBe(
+    expect(result.ok).toBe(false)
+    expect(result.errors.addressBookManualPostcode.text).toBe(
       ctx.page.content.text.errors.postcode
     )
   })
@@ -529,7 +519,7 @@ describe('an address book entry where the page asks what it can be used for', ()
     })
     const addressId = ctx.query.addressId
 
-    page.process(ctx, page.validate(ctx).value)
+    submitPage(page, ctx)
 
     expect(
       addressBookEntries(ctx.data, ctx.page.content.text).find(
@@ -557,8 +547,7 @@ describe('the delete page', () => {
       data,
       query: { addressId }
     })
-    const outcome = deleteAddressPage.validate(ctx)
-    return { ctx, result: deleteAddressPage.process(ctx, outcome.value) }
+    return { ctx, result: submitPage(deleteAddressPage, ctx) }
   }
 
   it('summarises the address it deletes as its name, lines and country', () => {
@@ -660,10 +649,10 @@ describe('the delete page', () => {
 
 describe('choosing a category on the add page', () => {
   it('refuses no category with the page words', () => {
-    const { ctx, outcome } = chosenCategory(undefined)
+    const { ctx, result } = chosenCategory(undefined)
 
-    expect(outcome.ok).toBe(false)
-    expect(outcome.errors.addressCategory).toEqual({
+    expect(result.ok).toBe(false)
+    expect(result.errors.addressCategory).toEqual({
       text: ctx.page.content.text.errors.addressCategory,
       href: '#address-category'
     })
@@ -781,8 +770,7 @@ describe('the address details for a chosen category', () => {
       }
     })
 
-    const outcome = addressBookLookupPage.validate(ctx)
-    const result = addressBookLookupPage.process(ctx, outcome.value)
+    const result = submitPage(addressBookLookupPage, ctx)
 
     const [added] = ctx.data.addressBookAddedAddresses
     expect(result).toEqual({

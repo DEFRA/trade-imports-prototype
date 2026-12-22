@@ -13,7 +13,18 @@ function takeBannerName(data, key) {
   return name
 }
 
+/**
+ * The success banner change, `{ kind, name }`, stored in the session under
+ * the key, which it clears.
+ */
+function takeBannerChange(data, key) {
+  const change = data[key]
+  data[key] = null
+  return change
+}
+
 module.exports = {
   sentenceCasedName,
-  takeBannerName
+  takeBannerName,
+  takeBannerChange
 }

@@ -1,0 +1,101 @@
+{
+  "transporters": [
+    {
+      "id": "pennine-livestock-haulage",
+      "name": "Pennine Livestock Haulage Ltd",
+      "address": "Unit 3, Gargrave Road Industrial Estate, Skipton, North Yorkshire, BD23 1UD",
+      "approvalNumber": "UK/SKIPTON/T2/00094001",
+      "telephone": "01632 960142",
+      "email": "office@penninehaulage.example.com",
+      "type": "Commercial",
+      "status": "Approved",
+      "statusTagClass": "govuk-tag--green",
+      "approvedBy": "Great Britain",
+      "details": {
+        "nameOrOrganisation": "Pennine Livestock Haulage Ltd",
+        "addressLine1": "Unit 3",
+        "addressLine2": "Gargrave Road Industrial Estate",
+        "townOrCity": "Skipton",
+        "county": "North Yorkshire",
+        "postcode": "BD23 1UD",
+        "country": "United Kingdom",
+        "email": "office@penninehaulage.example.com",
+        "phone": "01632 960142"
+      }
+    },
+    {
+      "id": "borders-animal-transport",
+      "name": "Borders Animal Transport Ltd",
+      "address": "18 Edinburgh Road, Kelso, Scottish Borders, TD5 7EN",
+      "approvalNumber": "UK/KELSO/T1/00094002",
+      "telephone": "01632 960157",
+      "email": "info@bordersanimaltransport.example.com",
+      "type": "Commercial",
+      "status": "Approved",
+      "statusTagClass": "govuk-tag--green",
+      "approvedBy": "Great Britain",
+      "details": {
+        "nameOrOrganisation": "Borders Animal Transport Ltd",
+        "addressLine1": "18 Edinburgh Road",
+        "addressLine2": "",
+        "townOrCity": "Kelso",
+        "county": "Scottish Borders",
+        "postcode": "TD5 7EN",
+        "country": "United Kingdom",
+        "email": "info@bordersanimaltransport.example.com",
+        "phone": "01632 960157"
+      }
+    },
+    {
+      "id": "cambrian-stock-movers",
+      "name": "Cambrian Stock Movers Ltd",
+      "address": "Llanfair Road, Welshpool, Powys, SY21 7BE",
+      "approvalNumber": "UK/WELSHPOOL/T2/00094003",
+      "telephone": "01632 960163",
+      "email": "enquiries@cambrianstock.example.com",
+      "type": "Commercial",
+      "status": "Approved",
+      "statusTagClass": "govuk-tag--green",
+      "approvedBy": "Great Britain",
+      "details": {
+        "nameOrOrganisation": "Cambrian Stock Movers Ltd",
+        "addressLine1": "Llanfair Road",
+        "addressLine2": "",
+        "townOrCity": "Welshpool",
+        "county": "Powys",
+        "postcode": "SY21 7BE",
+        "country": "United Kingdom",
+        "email": "enquiries@cambrianstock.example.com",
+        "phone": "01632 960163"
+      }
+    },
+    {
+      "id": "exe-valley-hauliers",
+      "name": "Exe Valley Hauliers Ltd",
+      "address": "6 Marsh Barton Road, Exeter, Devon, EX2 8NU",
+      "approvalNumber": "UK/EXETER/T1/00094004",
+      "telephone": "01632 960178",
+      "email": "transport@exevalley.example.com",
+      "type": "Commercial",
+      "status": "Approved",
+      "statusTagClass": "govuk-tag--green",
+      "approvedBy": "Great Britain",
+      "details": {
+        "nameOrOrganisation": "Exe Valley Hauliers Ltd",
+        "addressLine1": "6 Marsh Barton Road",
+        "addressLine2": "",
+        "townOrCity": "Exeter",
+        "county": "Devon",
+        "postcode": "EX2 8NU",
+        "country": "United Kingdom",
+        "email": "transport@exevalley.example.com",
+        "phone": "01632 960178"
+      }
+    }
+  ],
+  "replacedTransporterIds": [
+    "yusen-logistics-romania",
+    "danish-meat-export",
+    "portuguese-livestock"
+  ]
+}

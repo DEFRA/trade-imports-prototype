@@ -27,6 +27,26 @@ describe('the address a declared link opens', () => {
     )
   })
 
+  it('puts each param that fills no named segment in the query, before the query given', () => {
+    const ctx = contextWithLinks([
+      { goto: '/view/:id', text: 'View' },
+      { goto: 'notification-hub', text: 'Overview' }
+    ])
+
+    expect(
+      linkAddressOf(ctx, 'View', {
+        params: { id: 'a', addressId: 'b' },
+        query: { return: '/x' }
+      })
+    ).toBe('/view/a?addressId=b&return=%2Fx')
+    expect(
+      linkAddressOf(ctx, 'Overview', {
+        params: { addressId: 'b' },
+        query: { return: '/x' }
+      })
+    ).toBe(`${pageAddressOf('notification-hub')}?addressId=b&return=%2Fx`)
+  })
+
   it('refuses a link text the page does not declare', () => {
     expect(() => linkAddressOf(contextWithLinks([]), 'Missing')).toThrow(
       'declares no link "Missing"'

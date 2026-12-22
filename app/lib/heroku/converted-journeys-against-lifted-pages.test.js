@@ -40,7 +40,8 @@ describe('the lifted pages of every converted Heroku journey, against the journe
     'heroku-intro',
     'heroku-pages',
     'heroku-first-notification',
-    'cross-journey-dashboard'
+    'cross-journey-dashboard',
+    'import-notification'
   ])('sets the converted layout for every page of %s', (journeyId) => {
     const { pages } = loadJourney(journeyId)
 
@@ -213,5 +214,71 @@ describe('the lifted cross-journey pages, against the cross-journey-dashboard jo
     expect(pageIdsOf('cross-journey-dashboard')).toEqual(
       expect.arrayContaining(addressBookViews)
     )
+  })
+})
+
+describe("the newest version's notification pages, against the import-notification journey", () => {
+  const NEWEST_VIEWS = path.join(VIEWS, 'design-release-2.1')
+  const PAGE_VIEWS = {
+    transporter: ['transporter', 'transporter-redesign'],
+    'transporter-add-private': [
+      'transporter-add-private',
+      'transporter-add-private-redesign'
+    ],
+    'transporter-add-commercial': [
+      'transporter-add-commercial',
+      'transporter-add-commercial-redesign'
+    ],
+    'change-transporter': ['transporter-edit'],
+    'delete-transporter': ['transporter-delete']
+  }
+  const NOTIFICATION_VIEWS = [
+    'notification-type',
+    'origin-of-the-import',
+    'what-are-you-importing',
+    'reason-for-import',
+    'consignment-details',
+    'consignment-gross-weight',
+    'animal-identification-details',
+    'additional-animal-details',
+    'arrival-details',
+    'transit-countries',
+    'transporter',
+    'transporter-redesign',
+    'transporter-type',
+    'transporter-add',
+    'transporter-add-private',
+    'transporter-add-private-redesign',
+    'transporter-add-commercial',
+    'transporter-add-commercial-redesign',
+    'transporter-edit',
+    'transporter-delete',
+    'upload-documents',
+    'delete-document',
+    'roles-and-addresses',
+    'consignment-address-select',
+    'consignment-add-address',
+    'cph-number',
+    'permanent-address-animals',
+    'notification-hub',
+    'review-notification',
+    'declaration',
+    'notification-submitted'
+  ]
+
+  const coveredViews = () =>
+    loadJourney('import-notification').pages.flatMap(({ id }) => [
+      id,
+      ...(PAGE_VIEWS[id] ?? [])
+    ])
+
+  it('has a lifted view for each notification view the journey converts', () => {
+    expect(htmlIdsIn(NEWEST_VIEWS)).toEqual(
+      expect.arrayContaining(NOTIFICATION_VIEWS)
+    )
+  })
+
+  it('serves every notification question page, check answers, submit and confirmation of the version', () => {
+    expect(coveredViews()).toEqual(expect.arrayContaining(NOTIFICATION_VIEWS))
   })
 })

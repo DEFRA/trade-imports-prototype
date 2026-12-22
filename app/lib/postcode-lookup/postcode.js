@@ -9,6 +9,9 @@ const normalisePostcode = (value) =>
 
 const isFullPostcode = (normalised) => FULL_POSTCODE.test(normalised)
 
+const isNorthernIrelandPostcode = (postcode) =>
+  normalisePostcode(postcode).startsWith('BT')
+
 const outwardCodeOf = (normalised) => normalised.slice(0, -INWARD_CODE_LENGTH)
 
 const isOutwardCode = (value) => OUTWARD_CODE.test(value)
@@ -19,6 +22,7 @@ const formatPostcode = (normalised) =>
 module.exports = {
   normalisePostcode,
   isFullPostcode,
+  isNorthernIrelandPostcode,
   outwardCodeOf,
   isOutwardCode,
   formatPostcode

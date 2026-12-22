@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   expectOneLog,
   expectUnlistedAnswerWarning,
-  journeyContext
+  journeyContext,
+  transporterTypeFlowSession
 } from '../../../test-support/converted-journey-context'
 
 const {
@@ -111,7 +112,10 @@ describe('the private transporter page', () => {
 
   it('adds the transporter first, chooses it, keeps its name for the banner and logs once', async () => {
     const info = vi.spyOn(console, 'info').mockImplementation(() => {})
-    const data = { addedTransporters: [{ id: 'earlier' }] }
+    const data = {
+      notificationReference: 'GBN-AG-26-ABC123',
+      addedTransporters: [{ id: 'earlier' }]
+    }
     const { ctx, result } = await submitted(
       'transporter-add-private',
       transporterAddPrivatePage,
@@ -129,8 +133,16 @@ describe('the private transporter page', () => {
       address: '2 Mill Lane, York, YO1 1AA, United Kingdom'
     })
     expect(data.transporterId).toBe(added.id)
-    expect(data.transporterSuccessMessage).toBe('Jo Haulier')
-    expectOneLog(info, 'Transporter added', { transporterId: added.id }, ctx)
+    expect(data.transporterSuccessMessage).toEqual({
+      kind: 'added',
+      name: 'Jo Haulier'
+    })
+    expectOneLog(
+      info,
+      'Transporter added',
+      { reference: 'GBN-AG-26-ABC123', transporterId: added.id },
+      ctx
+    )
   })
 
   it('goes to the address the dashboard option gives on cancel, logs once and adds nothing', async () => {
@@ -453,5 +465,134 @@ describe('the transporter pages with an address lookup', () => {
     expect(model.errors.transporterPrivateEmail.text).toBe(
       ctx.page.content.text.errors.email
     )
+  })
+})
+
+describe('the transporter add pages offering the transporter type flow', () => {
+  const flowJourney = journeyContext('import-notification')
+  const flowOptions = {
+    dashboardAddressOf,
+    addressLookup: true,
+    offersTransporterTypeFlow: true
+  }
+  const commercialPage = buildTransporterAddCommercialPage(flowOptions)
+  const privatePage = buildTransporterAddPrivatePage(flowOptions)
+
+  const ENGINE_BACK_LINK = '/import-notification/engine-back-link'
+
+  const openedModelOf = (page, pageId, data, { step } = {}) => {
+    const model = {
+      backLink: ENGINE_BACK_LINK,
+      ...(step ? { values: { lookup: { step } } } : {})
+    }
+    page.get(flowJourney.contextForPage(pageId, { data }), model)
+    return model
+  }
+
+  const typeListAddressOf = (transporterType) =>
+    `${flowJourney.pageAddressOf('transporter')}?type=${transporterType}`
+
+  it('opens the commercial page with the flow on with the back link to the commercial list, the duplicate warning and the Northern Ireland guidance of its page file', () => {
+    const flowWords = flowJourney.pageWordsOf(
+      'transporter-add-commercial'
+    ).transporterTypeFlow
+
+    const model = openedModelOf(
+      commercialPage,
+      'transporter-add-commercial',
+      transporterTypeFlowSession()
+    )
+
+    expect(model).toMatchObject({
+      caption: flowWords.caption,
+      heading: flowWords.heading,
+      backLink: typeListAddressOf('commercial'),
+      duplicateWarning: flowWords.duplicateWarning,
+      typeListGuidance: {
+        ...flowWords.guidance,
+        listAddress: typeListAddressOf('commercial')
+      }
+    })
+    expect(model.authorisationBanner).toBeUndefined()
+  })
+
+  it('opens the private page with the flow on with the back link to the private list and the duplicate warning of its page file', () => {
+    const flowWords = flowJourney.pageWordsOf(
+      'transporter-add-private'
+    ).transporterTypeFlow
+
+    const model = openedModelOf(
+      privatePage,
+      'transporter-add-private',
+      transporterTypeFlowSession()
+    )
+
+    expect(model).toMatchObject({
+      backLink: typeListAddressOf('private'),
+      duplicateWarning: flowWords.duplicateWarning
+    })
+  })
+
+  it("heads the commercial page's address results with its flow words' select address heading", () => {
+    const words = flowJourney.pageWordsOf('transporter-add-commercial')
+
+    const model = openedModelOf(
+      commercialPage,
+      'transporter-add-commercial',
+      transporterTypeFlowSession(),
+      { step: 'results' }
+    )
+
+    expect(model.heading).toBe(words.transporterTypeFlow.selectAddressHeading)
+  })
+
+  it("heads the private page's address results with its page file's select address heading, its flow words setting none", () => {
+    const words = flowJourney.pageWordsOf('transporter-add-private')
+
+    const model = openedModelOf(
+      privatePage,
+      'transporter-add-private',
+      transporterTypeFlowSession(),
+      { step: 'results' }
+    )
+
+    expect(words.transporterTypeFlow).not.toHaveProperty('selectAddressHeading')
+    expect(model.heading).toBe(words.selectAddressHeading)
+  })
+
+  it("opens the commercial page's postcode step with the flow on with the engine's back link and no duplicate warning", () => {
+    const model = openedModelOf(
+      commercialPage,
+      'transporter-add-commercial',
+      transporterTypeFlowSession(),
+      { step: 'postcode' }
+    )
+
+    expect(model.backLink).toBe(ENGINE_BACK_LINK)
+    expect(model.duplicateWarning).toBeUndefined()
+  })
+
+  it("opens the private page's results step with the flow on with the back link to the private list and no duplicate warning", () => {
+    const model = openedModelOf(
+      privatePage,
+      'transporter-add-private',
+      transporterTypeFlowSession(),
+      { step: 'results' }
+    )
+
+    expect(model.backLink).toBe(typeListAddressOf('private'))
+    expect(model.duplicateWarning).toBeUndefined()
+  })
+
+  it("opens the commercial page with the flow off with the engine's back link and no duplicate warning or Northern Ireland guidance", () => {
+    const model = openedModelOf(
+      commercialPage,
+      'transporter-add-commercial',
+      {}
+    )
+
+    expect(model.backLink).toBe(ENGINE_BACK_LINK)
+    expect(model.duplicateWarning).toBeUndefined()
+    expect(model.typeListGuidance).toBeUndefined()
   })
 })

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 const {
   normalisePostcode,
   isFullPostcode,
+  isNorthernIrelandPostcode,
   outwardCodeOf,
   isOutwardCode,
   formatPostcode
@@ -27,6 +28,16 @@ describe('#isFullPostcode', () => {
 
   it.each(['BB4', 'BB44A', 'BB44AAA', '1234AB', ''])('refuses %s', (value) => {
     expect(isFullPostcode(value)).toBe(false)
+  })
+})
+
+describe('#isNorthernIrelandPostcode', () => {
+  it.each(['BT1 5GS', 'bt28 2sa'])('accepts %s', (value) => {
+    expect(isNorthernIrelandPostcode(value)).toBe(true)
+  })
+
+  it.each(['SW1A 1AA', 'B1 1AA', ''])('refuses %s', (value) => {
+    expect(isNorthernIrelandPostcode(value)).toBe(false)
   })
 })
 

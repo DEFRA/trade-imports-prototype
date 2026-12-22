@@ -37,11 +37,12 @@ These journeys are converted, each a content journey whose words are in its own 
 
 - Sign-in to dashboard, at `/sign-in-to-dashboard`, with its words in `content/sign-in-to-dashboard/`.
 - Cross-journey dashboard, at `/cross-journey-dashboard`, with its words in `content/cross-journey-dashboard/`.
+- The newest version's notification, at `/import-notification` on the converted layout, with its words in `content/import-notification/`: its question pages, overview, check your answers, declaration and submitted page, and the transporter type pages (`?transporter-design=new` on the transporter page). The lifted version stays at `/design-release-2.1` for the wall and for its dashboard, templates and address book, which the journey's links open.
 - Heroku's intro and checker pages, at `/heroku-intro`, with their words in `content/heroku-intro/`.
 - Heroku's index of versions, at `/heroku-pages`, with its words in `content/heroku-pages/`.
 - The root version's dashboard, notification overview and notification pages, at `/heroku-first-notification`, with their words in `content/heroku-first-notification/`. They are the origin of the import, what are you importing, reason for import, consignment details, animal identification, additional animal details, arrival details, transit countries, transporter, upload documents, roles and addresses, the address book (list, add, view, change and delete), the address pickers, the CPH number page, the permanent address page, the transporter add pages (type, private and commercial), contact address, review, declaration and the submitted page.
 
-The rest of Heroku is lifted. The lifted copies of converted pages (such as `/entry` and `/cross-journey`) are served only for the side-by-side wall.
+The rest of Heroku is lifted, including the lifted copies of converted pages (such as `/entry` and `/cross-journey`).
 
 ## Trying things out
 

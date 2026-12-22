@@ -1280,6 +1280,443 @@
           "answers": {}
         }
       ]
+    },
+    {
+      "id": "import-notification",
+      "title": "Import notification",
+      "walks": [
+        {
+          "name": "From the notification type to the consignment details",
+          "liftedStart": "/design-release-2.1/create-notification?address-types=original&transporter-design=original",
+          "convertedStart": "/import-notification/create-notification",
+          "liftedEnd": "/design-release-2.1/consignment-details",
+          "convertedEnd": "/import-notification/consignment-details",
+          "answers": {
+            "notificationType": "live-animals",
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus"
+          }
+        },
+        {
+          "name": "From the reason for import to the consignment details",
+          "liftedStart": "/design-release-2.1/reason-for-import?address-types=original",
+          "convertedStart": "/import-notification/reason-for-import",
+          "liftedEnd": "/design-release-2.1/consignment-details",
+          "convertedEnd": "/import-notification/consignment-details",
+          "answers": {}
+        },
+        {
+          "name": "From the additional animal details to the transporter",
+          "liftedStart": "/design-release-2.1/additional-animal-details?address-types=original&transporter-design=original",
+          "convertedStart": "/import-notification/additional-animal-details",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {
+            "certificationPurpose": "Further keeping",
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471"
+          }
+        },
+        {
+          "name": "From the live animals origin to the transporter",
+          "liftedStart": "/design-release-2.1/create-notification?category=live-animals&address-types=original&transporter-design=original",
+          "convertedStart": "/import-notification/create-notification?category=live-animals",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus",
+            "numberOfAnimals": {
+              "cattle-bos-taurus": "1"
+            },
+            "identifiers": {
+              "cattle-bos-taurus": {
+                "ear-tag": "UK123456789012",
+                "passport": "PASS-0001",
+                "identification-number": "ID-0001"
+              }
+            },
+            "certificationPurpose": "Further keeping",
+            "unweanedAnimals": "No",
+            "arrivalDateAtPort": {
+              "daysFromToday": 14
+            },
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471",
+            "transitCountrySearch": "Belgium"
+          }
+        },
+        {
+          "name": "From the germinal products origin to the gross weight",
+          "liftedStart": "/design-release-2.1/create-notification?category=germinal-products&address-types=original&transporter-design=original",
+          "convertedStart": "/import-notification/create-notification?category=germinal-products",
+          "liftedEnd": "/design-release-2.1/consignment-gross-weight",
+          "convertedEnd": "/import-notification/consignment-gross-weight",
+          "answers": {
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus",
+            "numberOfPackages": {
+              "cattle-embryos-ova-bos-taurus": "12",
+              "cattle-semen-bos-taurus": "12"
+            },
+            "germinalPackages": {
+              "cattle-embryos-ova-bos-taurus": "3",
+              "cattle-semen-bos-taurus": "3"
+            },
+            "storageTemperature": "Chilled",
+            "grossWeight": "12.5",
+            "germinalQuantity": {
+              "cattle-embryos-ova-bos-taurus": "12",
+              "cattle-semen-bos-taurus": "12"
+            }
+          }
+        },
+        {
+          "name": "The transporter page",
+          "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=original",
+          "convertedStart": "/import-notification/transporter?transporter-design=original",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a private transporter to the private transporter page",
+          "liftedStart": "/design-release-2.1/transporter/add?address-types=original&transporter-design=original",
+          "convertedStart": "/import-notification/transporter-add?transporter-design=original",
+          "liftedEnd": "/design-release-2.1/transporter/add/private",
+          "convertedEnd": "/import-notification/transporter-add-private",
+          "answers": {
+            "transporterType": "private"
+          }
+        },
+        {
+          "name": "From choosing a commercial transporter to the commercial transporter page",
+          "liftedStart": "/design-release-2.1/transporter/add?address-types=original&transporter-design=original",
+          "convertedStart": "/import-notification/transporter-add?transporter-design=original",
+          "liftedEnd": "/design-release-2.1/transporter/add/commercial",
+          "convertedEnd": "/import-notification/transporter-add-commercial",
+          "answers": {
+            "transporterType": "commercial"
+          }
+        },
+        {
+          "name": "The transporter type question",
+          "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+          "convertedStart": "/import-notification/transporter?transporter-design=new",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter-type",
+          "answers": {}
+        },
+        {
+          "name": "The commercial transporters",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter?type=commercial",
+          "convertedStart": "/import-notification/transporter?type=commercial",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {}
+        },
+        {
+          "name": "The private transporters",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter?type=private",
+          "convertedStart": "/import-notification/transporter?type=private",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {}
+        },
+        {
+          "name": "Searching the commercial transporters",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter?type=commercial&search=Lagan",
+          "convertedStart": "/import-notification/transporter?type=commercial&search=Lagan",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {}
+        },
+        {
+          "name": "Adding a private transporter from the private transporters",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter/add/private",
+          "convertedStart": "/import-notification/transporter-add-private",
+          "liftedEnd": "/design-release-2.1/transporter/add/private",
+          "convertedEnd": "/import-notification/transporter-add-private",
+          "answers": {}
+        },
+        {
+          "name": "Adding a Northern Ireland transporter from the commercial transporters",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter/add/commercial",
+          "convertedStart": "/import-notification/transporter-add-commercial",
+          "liftedEnd": "/design-release-2.1/transporter/add/commercial",
+          "convertedEnd": "/import-notification/transporter-add-commercial",
+          "answers": {}
+        },
+        {
+          "name": "Change from the chosen transporter's summary to its type's transporters",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/upload-documents",
+            "convertedEnd": "/import-notification/upload-documents",
+            "answers": {
+              "transporterType": "commercial",
+              "transporterId": "lagan-valley-livestock-haulage"
+            }
+          },
+          "liftedStart": "/design-release-2.1/transporter",
+          "convertedStart": "/import-notification/transporter",
+          "follow": "Change",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter"
+        },
+        {
+          "name": "Back from the commercial transporters to the type question",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter?change-type=1",
+          "convertedStart": "/import-notification/transporter?change-type=1",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter-type",
+          "answers": {}
+        },
+        {
+          "name": "Changing a Northern Ireland transporter",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter/lagan-valley-livestock-haulage/edit",
+          "convertedStart": "/import-notification/change-transporter?manageTransporterId=lagan-valley-livestock-haulage",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {
+            "transporterEditName": "Lagan Valley Haulage",
+            "transporterChangeName": "Lagan Valley Haulage"
+          }
+        },
+        {
+          "name": "Changing a private transporter",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter/aberdeen-livestock/edit",
+          "convertedStart": "/import-notification/change-transporter?manageTransporterId=aberdeen-livestock",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {
+            "transporterEditName": "Fiona Ross",
+            "transporterChangeName": "Fiona Ross"
+          }
+        },
+        {
+          "name": "Deleting a Northern Ireland transporter",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter/lagan-valley-livestock-haulage/delete",
+          "convertedStart": "/import-notification/delete-transporter?manageTransporterId=lagan-valley-livestock-haulage",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a private transporter",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/transporter?address-types=original&transporter-design=new",
+            "convertedStart": "/import-notification/transporter?transporter-design=new",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter-type",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/transporter/aberdeen-livestock/delete",
+          "convertedStart": "/import-notification/delete-transporter?manageTransporterId=aberdeen-livestock",
+          "liftedEnd": "/design-release-2.1/transporter",
+          "convertedEnd": "/import-notification/transporter",
+          "answers": {}
+        },
+        {
+          "name": "From the upload documents to the review",
+          "liftedStart": "/design-release-2.1/upload-documents?address-types=original",
+          "convertedStart": "/import-notification/upload-documents",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {
+            "documentReference": "DOC-001",
+            "documentType": "veterinary-health-certificate",
+            "dateOfIssue": {
+              "day": 1,
+              "month": 3,
+              "year": 2026
+            }
+          }
+        },
+        {
+          "name": "Deleting an uploaded document",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/upload-documents?address-types=original",
+            "convertedStart": "/import-notification/upload-documents",
+            "liftedEnd": "/design-release-2.1/roles-and-addresses",
+            "convertedEnd": "/import-notification/roles-and-addresses",
+            "answers": {
+              "documentReference": "DOC-001",
+              "documentType": "veterinary-health-certificate",
+              "dateOfIssue": {
+                "day": 1,
+                "month": 3,
+                "year": 2026
+              }
+            }
+          },
+          "liftedStart": "/design-release-2.1/upload-documents",
+          "convertedStart": "/import-notification/upload-documents",
+          "follow": "Remove"
+        },
+        {
+          "name": "The roles and addresses",
+          "liftedStart": "/design-release-2.1/roles-and-addresses?address-types=original",
+          "convertedStart": "/import-notification/roles-and-addresses",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of origin to the roles and addresses",
+          "liftedStart": "/design-release-2.1/place-of-origin?address-types=original",
+          "convertedStart": "/import-notification/consignment-address-select?section=place-of-origin",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "Adding a place of destination through find address",
+          "liftedStart": "/design-release-2.1/place-of-destination/find-address?address-types=original",
+          "convertedStart": "/import-notification/find-address?section=place-of-destination",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "From the CPH number to the roles and addresses",
+          "liftedStart": "/design-release-2.1/cph-number?address-types=original",
+          "convertedStart": "/import-notification/cph-number",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {
+            "cphNumber": "12/345/6789"
+          }
+        },
+        {
+          "name": "The permanent address of each dog",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/create-notification?category=live-animals&address-types=original&transporter-design=original",
+            "convertedStart": "/import-notification/create-notification?category=live-animals",
+            "liftedEnd": "/design-release-2.1/transporter",
+            "convertedEnd": "/import-notification/transporter",
+            "answers": {
+              "countryOfOrigin": "France",
+              "commoditySearch": "Canis familiaris",
+              "numberOfAnimals": {
+                "dog-canis-familiaris": "1"
+              },
+              "certificationPurpose": "Pets",
+              "arrivalDateAtPort": {
+                "daysFromToday": 14
+              },
+              "meansOfTransport": "Road",
+              "transportIdentification": "AB12 CDE",
+              "transportDocumentReference": "CMR-4471",
+              "transitCountrySearch": "Belgium"
+            }
+          },
+          "liftedStart": "/design-release-2.1/permanent-address/select",
+          "convertedStart": "/import-notification/permanent-address-animals",
+          "liftedEnd": "/design-release-2.1/permanent-address/select",
+          "convertedEnd": "/import-notification/permanent-address-animals"
+        },
+        {
+          "name": "The notification overview",
+          "liftedStart": "/design-release-2.1/notification-hub?address-types=original",
+          "convertedStart": "/import-notification/notification-hub",
+          "liftedEnd": "/design-release-2.1/notification-hub",
+          "convertedEnd": "/import-notification/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "The review",
+          "liftedStart": "/design-release-2.1/review-notification?address-types=original",
+          "convertedStart": "/import-notification/review-notification",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "From the declaration to the notification submitted",
+          "liftedStart": "/design-release-2.1/declaration?address-types=original",
+          "convertedStart": "/import-notification/declaration",
+          "liftedEnd": "/design-release-2.1/notification-submitted",
+          "convertedEnd": "/import-notification/notification-submitted",
+          "answers": {
+            "declarationConfirmed": "yes"
+          }
+        }
+      ]
     }
   ],
   "decisions": []

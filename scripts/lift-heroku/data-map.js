@@ -108,9 +108,9 @@ const DATA_MAP = [
     why: "The real frontends have no address search. Converted journeys read the snapshot parties and contact addresses alongside Heroku's own extra and generated search addresses, and the placeholder phone prefix of each country, from the prototype's own committed copy in app/data/converted-heroku/address-search-addresses.json"
   },
   {
-    subject: 'Transporter contact details in the transporter redesign',
+    subject: 'Transporter contact details in the transporter type flow',
     source: HEROKU,
-    why: "Keyed by Heroku's transporter ids. A private transporter in the newest snapshot shows the phone and email its record carries"
+    why: "Keyed by Heroku's transporter ids. A private transporter in the newest snapshot shows the phone and email its record carries. Converted journeys read the prototype's own committed copy in app/data/converted-heroku/transporter-contact-details.json"
   },
   {
     subject: 'Exit border control posts',
@@ -126,7 +126,7 @@ const DATA_MAP = [
     subject:
       'Great Britain and Northern Ireland transporters and transporter types',
     source: HEROKU,
-    why: 'The real frontends have one list, with no split by nation'
+    why: "The real frontends have one list, with no split by nation. For the transporter type flow, converted journeys read the Great Britain and Northern Ireland transporters from the prototype's own committed copies in app/data/converted-heroku/transporters-great-britain.json and transporters-northern-ireland.json; the transporter types are words in the page files"
   },
   {
     subject:

@@ -1,6 +1,7 @@
 {% extends "journey-engine/_page.html" %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
 {% block pageBody %}
 {% set words = content.text %}
@@ -9,9 +10,16 @@
   {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
   <div class="app-transporter-add-page__header">
-    <p class="app-transporter-add-page__caption">{{ words.caption }}</p>
+    <p class="app-transporter-add-page__caption">{{ caption or words.caption }}</p>
     <h1 class="app-transporter-add-page__heading">{{ heading or content.heading }}</h1>
   </div>
+
+  {% if duplicateWarning %}
+    {{ govukWarningText({
+      text: duplicateWarning,
+      classes: "app-transporter-add-page__warning"
+    }) }}
+  {% endif %}
 
   {% block belowHeader %}{% endblock %}
 

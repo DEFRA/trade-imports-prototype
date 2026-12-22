@@ -43,7 +43,11 @@ const REVIEW_OPTIONS = {
   identificationOptions: IDENTIFICATION_OPTIONS
 }
 
-function notificationPageHooksOf({ dashboardAddressOf, recordOf }) {
+function notificationPageHooksOf({
+  dashboardAddressOf,
+  recordOf,
+  offersTransporterTypeFlow = false
+}) {
   return {
     'notification-type': notificationTypePage,
     'origin-of-the-import': originPage,
@@ -63,16 +67,19 @@ function notificationPageHooksOf({ dashboardAddressOf, recordOf }) {
     transporter: transporterPageOf({
       showsChosenTransporterSummary: true,
       addButtonBesideSearch: true,
-      guidanceNeedsChosenLiveAnimals: true
+      guidanceNeedsChosenLiveAnimals: true,
+      offersTransporterTypeFlow
     }),
     'transporter-add': transporterAddPage,
     'transporter-add-private': transporterAddPrivatePageOf({
       dashboardAddressOf,
-      addressLookup: true
+      addressLookup: true,
+      offersTransporterTypeFlow
     }),
     'transporter-add-commercial': transporterAddCommercialPageOf({
       dashboardAddressOf,
-      addressLookup: true
+      addressLookup: true,
+      offersTransporterTypeFlow
     }),
     'upload-documents': uploadDocumentsPageOf({ confirmsRemoval: true }),
     'delete-document': deleteDocumentPage,
@@ -125,7 +132,8 @@ const isFindAddressForSection = (ctx) =>
  * address section.
  * @param {object} options
  * @param {function(object): string} options.dashboardAddressOf - the dashboard address, given the hook context
- * @param {function(object, string): (object|undefined)} options.recordOf - the record, given the hook context and a reference, the review page shows
+ * @param {function(object, string): (object|undefined)} [options.recordOf] - the record, given the hook context and a reference, the review page shows
+ * @param {boolean} [options.offersTransporterTypeFlow] - the transporter page and the add transporter pages offer the transporter type flow
  * @returns {{ pages: object, isNotificationPage: function(object): boolean }}
  */
 function notificationPagesOf(options) {

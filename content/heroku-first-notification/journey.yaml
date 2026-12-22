@@ -451,7 +451,7 @@ pages:
         section: place-of-origin
     links:
       - address-book-lookup
-      - address-book-view
+      - { goto: address-book-view, text: View }
 
   - id: cph-number
     type: custom

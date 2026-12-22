@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 const { checkedPostcode, chosenFoundAddress } = require('./address-lookup-step')
+const { isNorthernIrelandPostcode } = require('../postcode-lookup/postcode')
 
 describe('checking a posted postcode', () => {
   const postcodeErrorOptions = {
@@ -32,7 +33,7 @@ describe('checking a posted postcode', () => {
   it('refuses a full postcode the page does not accept as invalid', () => {
     const { refusal } = checkedPostcode('BB4 4AF', {
       ...postcodeErrorOptions,
-      acceptsPostcode: (postcode) => postcode.startsWith('BT')
+      acceptsPostcode: isNorthernIrelandPostcode
     })
 
     expect(refusal.errors.postcodeField.text).toBe('Enter a real postcode')

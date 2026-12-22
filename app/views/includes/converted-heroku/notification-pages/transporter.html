@@ -5,24 +5,39 @@
 
 {% block content %}
 {% set words = content.text %}
+{% set typeWords = typeList.words if typeList else {} %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full app-transporter-page">
     {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
 
-    {% if addedMessage %}
+    {% if successBanner %}
       {{ govukNotificationBanner({
         type: "success",
-        titleText: words.addedBannerTitle,
-        text: addedMessage,
+        titleText: words.successBannerTitle,
+        text: successBanner,
         classes: "app-transporter-page__success-banner"
       }) }}
     {% endif %}
 
     <div class="app-transporter-page__title">
       <p class="app-transporter-page__caption">{{ words.caption }}</p>
-      <h1 class="app-transporter-page__heading">{{ content.heading }}</h1>
-      <p class="app-transporter-page__intro">{{ words.intro }}</p>
+      <h1 class="app-transporter-page__heading">{{ typeWords.heading or content.heading }}</h1>
+      <p class="app-transporter-page__intro">{{ typeWords.intro or words.intro }}</p>
     </div>
+
+    {% if typeWords.guidance %}
+    <div class="app-transporter-page__guidance">
+      <p class="app-transporter-page__guidance-text">{{ typeWords.guidance.approvedBy }}</p>
+      <ul class="govuk-list govuk-list--bullet app-transporter-page__guidance-list">
+        {% for approver in typeWords.guidance.approvers %}
+          <li>{{ approver }}</li>
+        {% endfor %}
+      </ul>
+      {% for paragraph in typeWords.guidance.paragraphs %}
+        <p class="app-transporter-page__guidance-text">{{ paragraph }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
 
     {% if showsGuidance %}
     <div class="app-transporter-page__guidance">
@@ -63,12 +78,12 @@
           </p>
         </div>
       {% else %}
-      <h2 class="app-transporter-page__results-heading">{{ words.selectHeading }}</h2>
+      <h2 class="app-transporter-page__results-heading">{{ typeWords.selectHeading or words.selectHeading }}</h2>
 
       <div class="app-transporter-page__search-row">
       <div class="app-transporter-page__search" data-module="app-row-filter">
         <label class="govuk-label app-transporter-page__search-label" for="transporter-search">{{ words.search.label }}</label>
-        <div id="transporter-search-hint" class="govuk-hint app-transporter-page__search-hint">{{ words.search.hint }}</div>
+        <div id="transporter-search-hint" class="govuk-hint app-transporter-page__search-hint">{{ typeWords.searchHint or words.search.hint }}</div>
         <div class="app-transporter-page__search-field">
           <input
             class="govuk-input app-transporter-page__search-input"
@@ -77,6 +92,7 @@
             type="search"
             autocomplete="off"
             aria-describedby="transporter-search-hint"
+            {% if typeList %}name="search" value="{{ typeList.searchQuery }}"{% endif %}
           >
           <button class="app-transporter-page__search-button" data-row-filter-button type="button" aria-label="{{ words.search.label }}">
             <span class="app-transporter-page__search-button-icon" aria-hidden="true"></span>
@@ -85,7 +101,7 @@
       </div>
       {% if addButtonBesideSearch %}
         {{ govukButton({
-          text: words.addTransporter,
+          text: typeWords.addTransporter or words.addTransporter,
           href: addTransporterHref,
           classes: "govuk-button--secondary app-transporter-page__add-button"
         }) }}
@@ -96,42 +112,25 @@
         <fieldset class="govuk-fieldset app-transporter-page__fieldset">
           <legend class="govuk-fieldset__legend govuk-visually-hidden">{{ words.selectHeading }}</legend>
 
+          {% if typeList %}
+          {% include "includes/converted-heroku/notification-pages/_transporter-type-table.html" %}
+          {% else %}
           <table class="govuk-table app-transporter-table">
             <thead class="govuk-table__head">
               <tr class="govuk-table__row">
-                <th scope="col" class="govuk-table__header app-transporter-table__header app-transporter-table__header--select">
-                  <span class="govuk-visually-hidden">{{ words.table.select }}</span>
-                </th>
+                {% include "includes/converted-heroku/notification-pages/_transporter-select-header.html" %}
                 <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.name }}</th>
                 <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.address }}</th>
                 <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.approvalNumber }}</th>
                 <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.type }}</th>
                 <th scope="col" class="govuk-table__header app-transporter-table__header">{{ words.table.status }}</th>
-                <th scope="col" class="govuk-table__header app-transporter-table__header app-transporter-table__header--action">
-                  <span class="govuk-visually-hidden">{{ words.table.action }}</span>
-                </th>
+                {% include "includes/converted-heroku/notification-pages/_transporter-action-header.html" %}
               </tr>
             </thead>
             <tbody class="govuk-table__body" data-row-filter-results>
               {% for transporter in transporters %}
                 <tr class="govuk-table__row app-transporter-table__row" data-row-filter-row data-search-text="{{ transporter.searchText }}">
-                  <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--select">
-                    <div class="govuk-radios app-transporter-table__radio">
-                      <div class="govuk-radios__item">
-                        <input
-                          class="govuk-radios__input"
-                          id="transporter-{{ transporter.id }}"
-                          name="transporterId"
-                          type="radio"
-                          value="{{ transporter.id }}"
-                          {% if selectedTransporterId == transporter.id %}checked{% endif %}
-                        >
-                        <label class="govuk-radios__label" for="transporter-{{ transporter.id }}">
-                          <span class="govuk-visually-hidden">{{ words.table.selectRow | replace("{name}", transporter.name) }}</span>
-                        </label>
-                      </div>
-                    </div>
-                  </td>
+                  {% include "includes/converted-heroku/notification-pages/_transporter-select-cell.html" %}
                   <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.name }}</td>
                   <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.address }}</td>
                   <td class="govuk-table__cell app-transporter-table__cell">{{ transporter.approvalNumber }}</td>
@@ -146,12 +145,13 @@
               {% endfor %}
             </tbody>
           </table>
+          {% endif %}
         </fieldset>
       </div>
 
       {% if not addButtonBesideSearch %}
         {{ govukButton({
-          text: words.addTransporter,
+          text: typeWords.addTransporter or words.addTransporter,
           href: addTransporterHref,
           classes: "govuk-button--secondary app-transporter-page__add-button"
         }) }}
