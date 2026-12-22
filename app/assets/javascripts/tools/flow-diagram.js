@@ -87,14 +87,27 @@
     return { nodeHeight, edgeSize }
   }
 
+  function layoutEffortOptions(graph) {
+    const hasMainChainEdge = graph.edges.some(function (edge) {
+      return edge.onMainChain
+    })
+    if (hasMainChainEdge) {
+      return { 'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX' }
+    }
+    return {
+      'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
+      'elk.layered.thoroughness': '1'
+    }
+  }
+
   function buildElkGraph(graph, sizes) {
     return {
       id: 'root',
       layoutOptions: {
+        ...layoutEffortOptions(graph),
         'elk.algorithm': 'layered',
         'elk.direction': 'RIGHT',
         'elk.edgeRouting': 'ORTHOGONAL',
-        'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX',
         'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
         'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
         'elk.layered.crossingMinimization.forceNodeModelOrder': 'true',
