@@ -53,6 +53,42 @@ describe('#listOverlays', () => {
     ])
   })
 
+  it('carries the Node version a manifest names', () => {
+    const dir = overlaysWith({
+      'high-risk-plants': {
+        frontend: 'plants',
+        set: 'high-risk-plants',
+        pin: FULL_PIN,
+        node: '26.15.1'
+      }
+    })
+
+    const [overlay] = listOverlays(registry, dir)
+
+    expect(overlay.node).toBe('26.15.1')
+  })
+
+  it.each(['26', 'v26.15.1', 'latest'])(
+    'refuses the Node version %s naming the folder and the version',
+    (node) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const dir = overlaysWith({
+        'high-risk-plants': {
+          frontend: 'plants',
+          set: 'high-risk-plants',
+          pin: FULL_PIN,
+          node
+        }
+      })
+
+      const [overlay] = listOverlays(registry, dir)
+
+      expect(overlay.error).toContain('high-risk-plants')
+      expect(overlay.error).toContain(`not ${node}`)
+      expect(overlay.frontend).toBeUndefined()
+    }
+  )
+
   it.each(['main', 'latest', 'feat/some-branch', 'abc1234'])(
     'refuses the pin %s naming the folder and the pin',
     (pin) => {

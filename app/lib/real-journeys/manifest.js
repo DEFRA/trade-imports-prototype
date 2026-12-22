@@ -29,13 +29,21 @@ const readOverlay = (registry, overlaysDir, folder) => {
   if (error) {
     return refusal(folder, undefined, undefined, error.message)
   }
-  const { frontend, set, pin, homepage } = manifest
+  const { frontend, set, pin, node, homepage } = manifest
   if (!FULL_SHA.test(String(pin))) {
     return refusal(
       folder,
       set,
       pin,
       'the pin must be a full 40-character commit, not a branch name, latest or a short commit'
+    )
+  }
+  if (node !== undefined && !/^\d+\.\d+\.\d+$/.test(String(node))) {
+    return refusal(
+      folder,
+      set,
+      pin,
+      `node must name a full Node version such as 26.15.1, not ${node}`
     )
   }
   if (!setOf(registry, frontend, set)) {
@@ -46,7 +54,7 @@ const readOverlay = (registry, overlaysDir, folder) => {
       `${frontend} has no set ${set} in the real frontends registry`
     )
   }
-  return { id: folder, folder, frontend, set, pin, homepage }
+  return { id: folder, folder, frontend, set, pin, node, homepage }
 }
 
 const folderNames = (overlaysDir) =>

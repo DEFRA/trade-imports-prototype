@@ -34,10 +34,10 @@ the [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend).
 
 ### Node.js
 
-Install [Node.js](http://nodejs.org/) `>= v24` and [npm](https://nodejs.org/) `>= v11`. You will find it easier to use
+Install [Node.js](http://nodejs.org/) `>= v26` and [npm](https://nodejs.org/) `>= v11`. You will find it easier to use
 the Node Version Manager [nvm](https://github.com/creationix/nvm)
 
-Each real frontend in `overlays/` runs on the Node version its own `.nvmrc` names. The first run downloads that version into `.real-frontends/node/` and checks it against nodejs.org's published checksums, so no second Node install is needed. It needs `git` and network access once, and no Docker.
+Each real frontend in `overlays/` runs on the Node version its own `.nvmrc` names, unless its `overlay.json` names one in `node` (such as `"node": "26.15.1"`), when it runs on that one instead. The image carries one Node for every real frontend, the Dockerfile's `FRONTEND_NODE_VERSION`, and refuses a frontend that asks for another. The first run downloads that version into `.real-frontends/node/` and checks it against nodejs.org's published checksums, so no second Node install is needed. It needs `git` and network access once, and no Docker.
 
 To use the correct version of Node.js for this application, via nvm:
 
