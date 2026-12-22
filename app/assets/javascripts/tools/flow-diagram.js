@@ -88,10 +88,14 @@
   }
 
   function layoutEffortOptions(graph) {
+    const maxEdgesForStraightMainChain = 150
     const hasMainChainEdge = graph.edges.some(function (edge) {
       return edge.onMainChain
     })
-    if (hasMainChainEdge) {
+    if (
+      hasMainChainEdge &&
+      graph.edges.length <= maxEdgesForStraightMainChain
+    ) {
       return { 'elk.layered.nodePlacement.strategy': 'NETWORK_SIMPLEX' }
     }
     return {
