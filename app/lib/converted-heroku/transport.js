@@ -1,5 +1,5 @@
 const realData = require('./real-data')
-const { dateOfText } = require('./real-date')
+const { dateOfDigitsOrWordsText } = require('./real-date')
 
 const MEANS_OF_TRANSPORT_THROUGH_TRANSIT_COUNTRIES = ['Rail', 'Road']
 
@@ -41,11 +41,11 @@ function arrivalDatePickerBounds(now = new Date()) {
 }
 
 /**
- * Whether the day, month and year text is a real date the arrival date picker
- * offers.
+ * Whether the day, month and year text, in digits or with the month's name, is
+ * a real date the arrival date picker offers.
  */
 function isArrivalDateWithinPickerBounds(value, now = new Date()) {
-  const date = dateOfText(value)
+  const date = dateOfDigitsOrWordsText(value)
   const { earliest, latest } = arrivalDateBounds(now)
   return date !== null && date >= earliest && date <= latest
 }
@@ -56,9 +56,24 @@ function isArrivalDateWithinPickerBounds(value, now = new Date()) {
 const portOfEntryLabels = () =>
   realData.portsOfEntry().map(({ name, code }) => `${name} - ${code}`)
 
+/**
+ * Whether the text names a port of entry, as the arrival page lists it or by
+ * its name alone, in any case.
+ */
+function isListedPortOfEntry(value) {
+  const text = String(value ?? '')
+    .trim()
+    .toLowerCase()
+  const listedNames = realData.portsOfEntry().map(({ name }) => name)
+  return [...portOfEntryLabels(), ...listedNames].some(
+    (listed) => listed.toLowerCase() === text
+  )
+}
+
 module.exports = {
   storeNeedForTransitCountries,
   arrivalDatePickerBounds,
   isArrivalDateWithinPickerBounds,
+  isListedPortOfEntry,
   portOfEntryLabels
 }

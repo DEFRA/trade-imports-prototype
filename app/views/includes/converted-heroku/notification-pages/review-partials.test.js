@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { load } from 'cheerio'
 
 const { trackTempDirs } = require('../../../../../test-support/content-folder')
-const { viewEngine } = require('../../../../../test-support/view-engine')
+const {
+  shownText,
+  viewEngine
+} = require('../../../../../test-support/view-engine')
 
 const PARTIALS = 'includes/converted-heroku/notification-pages'
 
@@ -15,8 +18,6 @@ const rendered = (partial, context) =>
       context
     )
   )
-
-const shownText = (element) => element.text().replace(/\s+/g, ' ').trim()
 
 const headerWords = {
   actionsMenu: 'Header actions word',
@@ -36,7 +37,7 @@ const headerWords = {
 const recordHeader = {
   reference: 'DRAFT.GB.2026.0000001',
   statusModifier: 'action-needed',
-  statusText: 'Status word',
+  status: { text: 'Status word', kind: 'notification', reference: '' },
   actions: [
     { text: 'Delete word', href: '/journey/delete-notification' },
     { text: 'Amend word', href: '/journey/amend-notification' }
@@ -83,7 +84,7 @@ describe('the record header partial', () => {
 
     expect(shownText(page('h1'))).toBe(recordHeader.reference)
     expect(shownText(page('.app-status-tag--action-needed'))).toBe(
-      recordHeader.statusText
+      recordHeader.status.text
     )
     expect(shownText(page('.govuk-warning-text').first())).toContain(
       recordHeader.warning

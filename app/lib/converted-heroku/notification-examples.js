@@ -1,8 +1,7 @@
-const {
-  dashboardNotificationExample,
-  readHerokuOnlyData
-} = require('./heroku-only-data')
-const { dayMonthNameYear } = require('./real-date')
+const { quantityLabelOf } = require('./card-fields')
+const { readHerokuOnlyData } = require('./heroku-only-data')
+const { notificationTypeOfCategoryLabel } = require('./notification-types')
+const { dayMonthNameYear, slashedDateOf } = require('./real-date')
 
 const ACTION_REQUIRED_POSITIONS = new Set([2, 8, 14, 20])
 const STATUS_CHANGES_BY_POSITION = {
@@ -21,12 +20,6 @@ const daysFrom = (date, days) => {
   day.setDate(day.getDate() + days)
   return day
 }
-
-const slashedDateOf = (date) =>
-  [date.getDate(), date.getMonth() + 1]
-    .map((part) => String(part).padStart(2, '0'))
-    .concat(date.getFullYear())
-    .join('/')
 
 function datesOf(variant, position, today, arrivalOffset) {
   const arrival = daysFrom(today, arrivalOffset)
@@ -125,73 +118,37 @@ function withDemoOutcomes(notifications, words) {
   })
 }
 
+const withTypesAndQuantityLabels = (notifications, words) =>
+  notifications.map((notification) => {
+    const notificationType = notificationTypeOfCategoryLabel(
+      notification.categoryLabel
+    )
+    return {
+      ...notification,
+      notificationType,
+      quantityLabel: quantityLabelOf(notificationType, words)
+    }
+  })
+
+/**
+ * Every example notification in list order, dated from today, with its
+ * notification type, the quantity label of that type and its demo outcome:
+ * its review variant, card variant, error message and whether it needs
+ * action, changed status or was chosen for inspection.
+ *
+ * @param {object} words the journey's dashboard words
+ * @param {Date} [today]
+ * @returns {Array<object>}
+ */
 function exampleNotifications(words, today = new Date()) {
   const examples = [
     ...readHerokuOnlyData('dashboard-notifications').notifications,
     ...readHerokuOnlyData('dashboard-notifications-testing3')
   ]
-  return withDemoOutcomes(withDates(examples, today), words)
-}
-
-const isOfNotificationType = (notification, notificationTypeName) =>
-  notification.categoryLabel.toLowerCase() ===
-  notificationTypeName.toLowerCase()
-
-/**
- * The example notifications not deleted in this session's data, in list
- * order, those of the notification type named when one is given.
- *
- * @param {object} data the journey's session answers
- * @param {object} words the journey's dashboard words
- * @param {string} [notificationTypeName] the type's name, from the journey's notificationTypeNames
- * @returns {Array<object>}
- */
-function listedExamples(data, words, notificationTypeName) {
-  const deleted = data.deletedNotificationReferences ?? []
-  return exampleNotifications(words).filter(
-    (notification) =>
-      (!notificationTypeName ||
-        isOfNotificationType(notification, notificationTypeName)) &&
-      !deleted.includes(notification.reference)
+  return withDemoOutcomes(
+    withDates(withTypesAndQuantityLabels(examples, words), today),
+    words
   )
 }
 
-/**
- * The listed example notification of the reference given. Nothing when no
- * listed example has that reference.
- *
- * @param {object} data the journey's session answers
- * @param {object} words the journey's dashboard words
- * @param {string} reference a notification reference
- * @returns {object|undefined}
- */
-const exampleByReference = (data, words, reference) =>
-  listedExamples(data, words).find(
-    (notification) => notification.reference === reference
-  )
-
-/**
- * The listed example notification of the reference given: its reference,
- * review variant, dates and its notification answers. Nothing when no listed
- * example has that reference, or when that example is being amended.
- *
- * @param {object} data the journey's session answers
- * @param {object} words the journey's dashboard words
- * @param {string} reference a notification reference
- * @returns {object|undefined}
- */
-function exampleRecordOf(data, words, reference) {
-  const example = exampleByReference(data, words, reference)
-  if (!example || example.isAmend) {
-    return undefined
-  }
-  return {
-    reference: example.reference,
-    variant: example.reviewVariant,
-    dateCreated: example.dateCreated,
-    dateSubmitted: example.dateSubmitted,
-    answers: dashboardNotificationExample(example)
-  }
-}
-
-module.exports = { listedExamples, exampleByReference, exampleRecordOf }
+module.exports = { exampleNotifications }

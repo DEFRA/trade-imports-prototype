@@ -1,6 +1,5 @@
 {% extends "journey-engine/_page.html" %}
 
-{% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "includes/converted-heroku/notification-pages/_search-macros.njk" import searchBox %}
@@ -89,16 +88,14 @@
     }) }}
   </div>
 
-  <div class="app-origin-form-actions">
-    <div class="app-origin-actions">
-      {{ govukButton({ text: words.continue, name: "action", value: "continue" }) }}
-    </div>
-  </div>
+  {% set continueOnly = true %}
+  {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
 </form>
 {% endblock %}
 
 {% block pageScripts %}
 {{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
 <script src="/public/javascripts/search-results.js"></script>
 <script src="/public/javascripts/country-search.js"></script>
 <script src="/public/javascripts/radios-without-aria-expanded.js"></script>

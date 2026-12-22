@@ -4,7 +4,7 @@ sections:
       - title: Design release 2
         description: The current design for live animals and germinal products, with a dashboard, templates and an address book.
         updated: 9 December 2026
-        href: /design-release-2.1?transporter-design=original&address-book-design=original&address-types=original
+        href: /import-notification
         status: In design
         statusColour: purple
   - heading: Build
@@ -92,7 +92,7 @@ sections:
       - title: Commercial transporter redesign
         description: 'Opens an example notification on its overview page, with no transporter chosen. Select "Transport details" to see the redesign: it asks for the transporter type first, then shows separate commercial and private lists.'
         updated: 7 December 2026
-        href: /design-release-2.1/transporter-redesign-start
+        href: /import-notification/transporter-shortcut
         status: Experimental
         statusColour: blue
 

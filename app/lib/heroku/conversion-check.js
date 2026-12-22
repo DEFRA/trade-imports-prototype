@@ -11,6 +11,20 @@ const RESULT_FILE_NAME = 'result.json'
 const PICTURE_DIFFERENCE_LIMIT = 0.01
 const DECISION_OUTCOMES = ['accepted', 'sentBack']
 
+/**
+ * Whether two pages' texts are the same once every notification reference in
+ * each is read as one fixed reference.
+ *
+ * @param {string} text one page's text
+ * @param {string} otherText the other page's text
+ * @returns {boolean}
+ */
+const isSameTextApartFromNotificationReferences = (text, otherText) => {
+  const asFixedReference = (pageText) =>
+    pageText.replace(/GBN-[A-Z]{2}-\d{2}-[0-9A-Z]{6}/g, 'GBN-XX-00-XXXXXX')
+  return asFixedReference(text) === asFixedReference(otherText)
+}
+
 const readConversionRecord = (file = RECORD_FILE) => {
   const record = JSON.parse(fs.readFileSync(file, 'utf8'))
   return { pairs: record.pairs ?? [], decisions: record.decisions ?? [] }
@@ -83,8 +97,14 @@ const sameWalkAndStep = (decision, page) =>
 
 const decisionStillApplies = (decision, page) =>
   sameWalkAndStep(decision, page) &&
-  decision.madeOn.liftedText === page.liftedText &&
-  decision.madeOn.convertedText === page.convertedText &&
+  isSameTextApartFromNotificationReferences(
+    decision.madeOn.liftedText,
+    page.liftedText
+  ) &&
+  isSameTextApartFromNotificationReferences(
+    decision.madeOn.convertedText,
+    page.convertedText
+  ) &&
   page.difference <= decision.madeOn.difference + PICTURE_DIFFERENCE_LIMIT
 
 const pageStatusOf = (page, decisions) => {
@@ -160,6 +180,7 @@ module.exports = {
   RESULT_FILE_NAME,
   PICTURE_DIFFERENCE_LIMIT,
   DECISION_OUTCOMES,
+  isSameTextApartFromNotificationReferences,
   readConversionRecord,
   recordProblems,
   pageStatusOf,

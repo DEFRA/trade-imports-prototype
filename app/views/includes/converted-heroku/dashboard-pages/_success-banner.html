@@ -1,0 +1,16 @@
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% macro successBanner(message, classes) %}
+  {% set successBannerHtml %}
+    <h3 class="govuk-notification-banner__heading">{{ message }}</h3>
+  {% endset %}
+  {{ govukNotificationBanner({
+    type: "success",
+    titleText: content.text.dashboard.successTitle,
+    html: successBannerHtml,
+    classes: classes,
+    attributes: {
+      "data-auto-dismiss-ms": "5000"
+    }
+  }) }}
+{% endmacro %}

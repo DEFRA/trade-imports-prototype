@@ -62,6 +62,8 @@ text:
     deleted: '{reference} has been deleted.'
     missingCertificate: ITAHC is missing
     germinalQuantity: Quantity (unit/pieces)
+    liveAnimalsQuantity: Number of animals
+    notApplicable: Not applicable
     delayed: Error message
     notifications: Notifications
     search:
@@ -205,7 +207,7 @@ session:
   - transporterAddType
   - transporterSuccessMessage
   - deletedTemplateIds
-  - deletedTemplateName
+  - templatesBanner
   - deletedNotificationReferences
   - deletedNotificationReference
   - addressBookAddedAddresses
@@ -349,7 +351,7 @@ pages:
     links: &templates-links
       - { goto: view-template, text: Review template }
       - { goto: /cross-journey/templates/create, text: Create template }
-      - { goto: /cross-journey/templates/:templateId/use, text: Use template }
+      - { goto: /cross-journey/templates/:template/use, text: Use template }
 
   - id: create-template
     template: includes/converted-heroku/dashboard-pages/create-template
@@ -367,8 +369,8 @@ pages:
     links:
       - { goto: templates, text: Back }
       - { goto: delete-template, text: Delete }
-      - { goto: /cross-journey/templates/:templateId/use, text: Use template }
-      - { goto: /cross-journey/templates/:templateId/change/:section, text: Change }
+      - { goto: /cross-journey/templates/:template/use, text: Use template }
+      - { goto: /cross-journey/templates/:template/change/:section, text: Change }
 
   - id: delete-template
     template: includes/converted-heroku/dashboard-pages/delete-template

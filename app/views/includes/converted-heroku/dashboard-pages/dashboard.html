@@ -10,6 +10,7 @@
 {% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
 {% from "includes/converted-heroku/dashboard-pages/_notification-card.html" import notificationCard %}
+{% from "includes/converted-heroku/dashboard-pages/_success-banner.html" import successBanner with context %}
 
 {% block content %}
 {% set words = content.text.dashboard %}
@@ -17,15 +18,7 @@
   <div class="govuk-grid-column-full app-notification-dashboard-page">
 
     {% if successMessage %}
-      {{ govukNotificationBanner({
-        type: "success",
-        titleText: words.successTitle,
-        text: successMessage,
-        classes: "app-notification-dashboard__success-banner",
-        attributes: {
-          "data-auto-dismiss-ms": "5000"
-        }
-      }) }}
+      {{ successBanner(successMessage, "app-notification-dashboard__success-banner") }}
     {% endif %}
 
     {% if serviceUpdate %}
@@ -271,4 +264,9 @@
 
   </div>
 </div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/auto-dismiss-notification-banner.js"></script>
 {% endblock %}

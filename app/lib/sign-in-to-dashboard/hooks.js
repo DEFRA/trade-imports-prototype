@@ -28,7 +28,9 @@ const {
   findAddressSelectPage
 } = require('../converted-heroku/find-address')
 const { deleteAddressPageOf } = require('../converted-heroku/delete-address')
-const { exampleRecordOf } = require('../converted-heroku/notification-examples')
+const {
+  listedNotificationRecordOf
+} = require('../converted-heroku/dashboard-notifications')
 const { addressBookPageOf } = require('../converted-heroku/address-book')
 const {
   dashboardHomePage,
@@ -78,7 +80,7 @@ function addressAfterDeleting(ctx, notification) {
 const { pages: notificationPages, isNotificationPage } = notificationPagesOf({
   dashboardAddressOf: (ctx) => dashboardPathOf(ctx.res, ctx.page.id),
   recordOf: (ctx, reference) =>
-    exampleRecordOf(ctx.data, ctx.page.content.text.dashboard, reference)
+    listedNotificationRecordOf(ctx.data, ctx.page.content.text, reference)
 })
 
 const { deleteNotificationPage, amendNotificationPage } =

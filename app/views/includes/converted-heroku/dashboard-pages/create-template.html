@@ -25,12 +25,12 @@
 
   <div class="app-create-template-page__actions">
     {{ govukButton({
-      text: words.saveAndContinue,
+      text: words.continueFromNotification if makingTemplateFromNotification else words.saveAndContinue,
       classes: "app-create-template-page__continue"
     }) }}
 
     <p class="app-create-template-page__cancel">
-      <a class="govuk-link" href="{{ cancelHref }}">{{ words.cancelToTemplates }}</a>
+      <a class="govuk-link" href="{{ cancelHref }}">{{ words.cancelToNotification if makingTemplateFromNotification else words.cancelToTemplates }}</a>
     </p>
   </div>
 </form>

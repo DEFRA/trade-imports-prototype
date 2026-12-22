@@ -1,5 +1,6 @@
 {% set text = content.text.notificationStatus %}
-{% set notificationStatus = data.notificationStatus %}
-{% set typeName = content.text.notificationTypeNames[data.notificationType] if content.text.notificationTypeNames else '' %}
-{% set statusReference = (typeName + ' - ' + data.notificationReference) if typeName else data.notificationReference %}
+{% set statusModel = data | notificationStatusOf(text, content.text.notificationTypeNames, cancelAmendHref) %}
 {% include "includes/converted-heroku/notification-status.html" %}
+{% if statusModel.kind == "amend" %}
+  {% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog.html" %}
+{% endif %}

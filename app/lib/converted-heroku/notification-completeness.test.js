@@ -47,6 +47,17 @@ describe('the completeness of a notification', () => {
     })
   })
 
+  it('takes the arrival as complete with no arrival date only while a template is being made', () => {
+    const { arrivalDateAtPort, ...withoutArrivalDate } = completeSession()
+
+    expect(arrivalDateAtPort).toBeDefined()
+    expect(
+      completenessOfData({ ...withoutArrivalDate, templateBeingMade: {} })
+        .arrival
+    ).toBe(true)
+    expect(completenessOfData(withoutArrivalDate).arrival).toBe(false)
+  })
+
   it('needs a region of origin code when the origin asks for one', () => {
     const data = {
       ...completeSession(),

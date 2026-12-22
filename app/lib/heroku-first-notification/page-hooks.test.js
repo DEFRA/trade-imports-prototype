@@ -60,7 +60,7 @@ import {
 } from '../../../test-support/heroku-first-notification-context'
 import {
   expectUnlistedAnswerWarning,
-  quietSubmissionLog,
+  quietInfoLog,
   recordedRoutes,
   speciesIdOf
 } from '../../../test-support/converted-journey-context'
@@ -1604,7 +1604,7 @@ describe('declaration', () => {
   })
 
   it('submits the notification, clears the draft status and the draft with the reference, and logs the submission', () => {
-    const info = quietSubmissionLog()
+    const info = quietInfoLog()
     const ctx = declaredContext([itahc])
 
     validated(declarationPage, ctx)
@@ -1625,7 +1625,7 @@ describe('declaration', () => {
   })
 
   it('submits as submitted when an ITAHC is attached', () => {
-    quietSubmissionLog()
+    quietInfoLog()
     const ctx = declaredContext([itahc])
 
     validated(declarationPage, ctx)
@@ -1636,7 +1636,7 @@ describe('declaration', () => {
   })
 
   it('submits as action required when no ITAHC is attached', () => {
-    quietSubmissionLog()
+    quietInfoLog()
     const ctx = declaredContext([])
 
     validated(declarationPage, ctx)
@@ -1647,7 +1647,7 @@ describe('declaration', () => {
   })
 
   it('records the arrival date as day, month name and year', () => {
-    quietSubmissionLog()
+    quietInfoLog()
     const ctx = declaredContext([itahc])
     ctx.data.arrivalDateAtPort = '16/6/2027'
 
@@ -1766,8 +1766,8 @@ describe('notification hub', () => {
   it('offers the review and the dashboard at the addresses of their pages', () => {
     const { model } = hubOf(completeSession())
 
-    expect(model.reviewAddress).toBe(pageAddressOf('review-notification'))
-    expect(model.dashboardAddress).toBe(pageAddressOf('dashboard'))
+    expect(model.primaryAction.href).toBe(pageAddressOf('review-notification'))
+    expect(model.secondaryAction.href).toBe(pageAddressOf('dashboard'))
   })
 
   it('shows the identification task for a species that needs identification and not for one that does not', () => {
@@ -1803,7 +1803,7 @@ describe('dashboard', () => {
   }
 
   it('opens the lifted read-only review for a notification submitted in the session', () => {
-    quietSubmissionLog()
+    quietInfoLog()
     const model = dashboardOf(sessionWithSubmittedNotifications(1))
 
     const [submitted] = model.notifications
@@ -1813,7 +1813,7 @@ describe('dashboard', () => {
   })
 
   it('opens the review whatever the View link of the card says', () => {
-    quietSubmissionLog()
+    quietInfoLog()
     const ctx = withPageWords(
       contextForPage('dashboard', {
         data: sessionWithSubmittedNotifications(1)

@@ -15,9 +15,11 @@
 </div>
 
 <form method="post" action="{{ page.path }}" novalidate class="app-arrival-details-form">
-  {% set arrivalDate = answers.arrivalDateAtPort %}
-  {% set text = words.arrivalDate %}
-  {% include "includes/converted-heroku/arrival-date-picker.html" %}
+  {% if asksArrivalDate %}
+    {% set arrivalDate = answers.arrivalDateAtPort %}
+    {% set text = words.arrivalDate %}
+    {% include "includes/converted-heroku/arrival-date-picker.html" %}
+  {% endif %}
 
   <div class="govuk-form-group app-arrival-details-page__port">
     <label class="govuk-label app-eu-heading-m app-arrival-details-page__field-label" for="port-of-entry">{{ words.portOfEntry.label }}</label>
@@ -99,6 +101,7 @@
 
 {% block pageScripts %}
 {{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
 <script src="/public/javascripts/search-results.js"></script>
 <script src="/public/javascripts/airport-search.js"></script>
 <script src="/public/javascripts/arrival-date-picker-focus.js"></script>

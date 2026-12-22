@@ -199,9 +199,10 @@ const fieldsOfManualAddress = (manualAddress) => ({
   details: manualAddress
 })
 
-const recordOfManualAddress = ({ id, types, manualAddress }) => ({
+const recordOfManualAddress = ({ id, types, typeLabel, manualAddress }) => ({
   id,
   types,
+  typeLabel,
   ...fieldsOfManualAddress(manualAddress)
 })
 
@@ -213,14 +214,19 @@ function addEntry(data, record) {
 }
 
 /**
- * Replaces the entry's address with the manual address, and its types with
- * the types given, else keeping its own: an added entry in place, a base
- * entry as a session update.
+ * Replaces the entry's address with the manual address, and its types and
+ * type label with those given, else keeping its own: an added entry in
+ * place, a base entry as a session update.
  */
-function changeEntry(data, addressId, manualAddress, types) {
+function changeEntry(
+  data,
+  addressId,
+  manualAddress,
+  { types, typeLabel } = {}
+) {
   const changes = {
     ...fieldsOfManualAddress(manualAddress),
-    ...(types ? { types } : {})
+    ...(types ? { types, typeLabel } : {})
   }
   const added = data.addressBookAddedAddresses ?? []
   if (added.some(({ id }) => id === addressId)) {

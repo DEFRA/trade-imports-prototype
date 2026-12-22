@@ -3,6 +3,7 @@ import {
   expectOneLog,
   expectUnlistedAnswerWarning,
   journeyContext,
+  quietInfoLog,
   submitPage,
   UK_ADDRESS_CATEGORY,
   ukCategorySession
@@ -727,7 +728,7 @@ describe('the address details for a chosen category', () => {
     })
   })
 
-  it('asks for the found address in the home country only', () => {
+  it('asks for the found address with the found address words, no county, in the home country only', () => {
     const ctx = signIn.contextForPage('address-book-lookup', {
       data: ukCategorySession()
     })
@@ -735,10 +736,52 @@ describe('the address details for a chosen category', () => {
 
     addressBookLookupPage.get(ctx, model)
 
-    expect(model.findsByPostcode).toBe(true)
+    expect(model.addressFieldWords).toEqual(
+      ctx.page.content.text.foundAddressFields
+    )
+    expect(model.omitsCounty).toBe(true)
     expect(model.countryItems).toEqual([
       { value: 'United Kingdom', text: 'United Kingdom', selected: true }
     ])
+  })
+
+  it('asks for the address of a category not found by postcode with the category words, no county, and the country prompt chosen before any country', () => {
+    const ctx = signIn.contextForPage('address-book-lookup', {
+      data: {
+        addressBookAddressCategory: 'origin-and-consignor',
+        addressBookAddressType: 'place-of-origin'
+      }
+    })
+    const model = {}
+
+    addressBookLookupPage.get(ctx, model)
+
+    const fieldWords = ctx.page.content.text.categoryAddressFields
+    expect(model.addressFieldWords).toEqual(fieldWords)
+    expect(model.omitsCounty).toBe(true)
+    expect(model.countryItems[0]).toEqual({
+      value: '',
+      text: fieldWords.selectCountry,
+      selected: true
+    })
+    expect(model.countryItems.map(({ value }) => value)).toContain('France')
+  })
+
+  it('labels an added address with the words of its chosen uses', () => {
+    quietInfoLog()
+    const ctx = signIn.contextForPage('address-book-lookup', {
+      data: {
+        addressBookAddressCategory: 'branch',
+        addressBookAddressType: 'branch-address'
+      },
+      body: { ...posted, addressUses: ['branch-address'] }
+    })
+
+    submitPage(addressBookLookupPage, ctx)
+
+    expect(firstEntryOf(ctx.data, ctx).typeLabel).toBe(
+      ctx.page.content.text.uses.options['branch-address']
+    )
   })
 
   it('ignores the marker the form posts for a group with no use ticked', () => {

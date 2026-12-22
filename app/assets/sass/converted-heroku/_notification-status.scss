@@ -18,17 +18,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 .app-notification-status__cancel-link {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: 'GDS Transport', arial, sans-serif;
-  font-size: 19px;
-  font-weight: 300;
-  line-height: 25px;
+  @extend %app-link-button;
   color: govuk-colour('blue');
   text-decoration: underline;
-  cursor: pointer;
 }
 
 .app-reason-for-import-page .app-notification-status,

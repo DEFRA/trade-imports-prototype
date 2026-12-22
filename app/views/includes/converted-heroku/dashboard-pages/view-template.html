@@ -1,11 +1,15 @@
 {% extends "journey-engine/_page.html" %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "includes/converted-heroku/dashboard-pages/_success-banner.html" import successBanner with context %}
 
 {% block content %}
 {% set words = content.text %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full app-review-notification-page app-view-template-page">
+    {% if successMessage %}
+      {{ successBanner(successMessage, "app-view-template-page__success-banner") }}
+    {% endif %}
     <div class="app-view-template-page__body">
       <div class="app-view-template-page__intro">
         <div class="app-view-template-page__header">
@@ -28,4 +32,9 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/auto-dismiss-notification-banner.js"></script>
 {% endblock %}

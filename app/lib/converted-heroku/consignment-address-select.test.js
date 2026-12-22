@@ -247,10 +247,7 @@ describe('the address View link of consignment address select', () => {
     return { model, addressId: model.addresses[0].id }
   }
 
-  it('fills the address id into the declared View address, with only the return in the query', () => {
-    const declaredViewAddress = journeyContext('import-notification')
-      .pageLinksOf('consignment-address-select')
-      .find((link) => link.text === 'View').goto
+  it('opens the import notification address book view page with the address id and the return in the query', () => {
     const { model, addressId } = openedPickerOf(
       'import-notification',
       consignmentAddressSelectPageOf({
@@ -261,8 +258,9 @@ describe('the address View link of consignment address select', () => {
     )
 
     expect(model.addresses[0].viewHref).toBe(
-      `${declaredViewAddress.replace(':addressId', addressId)}?${new URLSearchParams(
+      `${journeyContext('import-notification').pageAddressOf('address-book-view')}?${new URLSearchParams(
         {
+          addressId,
           return: model.formAction
         }
       )}`

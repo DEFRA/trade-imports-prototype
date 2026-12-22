@@ -70,6 +70,8 @@ text:
     deleted: '{reference} has been deleted.'
     missingCertificate: ITAHC is missing
     germinalQuantity: Quantity (unit/pieces)
+    liveAnimalsQuantity: Number of animals
+    notApplicable: Not applicable
     delayed: Error message
     notifications: Notifications
     search:
@@ -240,7 +242,7 @@ session:
   - transporterAddType
   - transporterSuccessMessage
   - deletedTemplateIds
-  - deletedTemplateName
+  - templatesBanner
   - deletedNotificationReferences
   - deletedNotificationReference
   - addressBookAddedAddresses
@@ -1137,7 +1139,7 @@ pages:
       - { goto: choose, text: Change import type }
       - { goto: view-template, text: Review template }
       - { goto: /entry/templates/create, text: Create template }
-      - { goto: /entry/templates/:templateId/use, text: Use template }
+      - { goto: /entry/templates/:template/use, text: Use template }
 
   - id: create-template
     template: includes/converted-heroku/dashboard-pages/create-template
@@ -1155,8 +1157,8 @@ pages:
     links:
       - { goto: templates, text: Back }
       - { goto: delete-template, text: Delete }
-      - { goto: /entry/templates/:templateId/use, text: Use template }
-      - { goto: /entry/templates/:templateId/change/:section, text: Change }
+      - { goto: /entry/templates/:template/use, text: Use template }
+      - { goto: /entry/templates/:template/change/:section, text: Change }
 
   - id: delete-template
     template: includes/converted-heroku/dashboard-pages/delete-template

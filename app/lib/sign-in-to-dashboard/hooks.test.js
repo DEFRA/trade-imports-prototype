@@ -5,7 +5,7 @@ import {
   recordedResponse,
   requestWithCookie
 } from '../../../test-support/converted-journey-context'
-import { listedExamples } from '../converted-heroku/notification-examples'
+import { listedNotifications } from '../converted-heroku/dashboard-notifications'
 
 const hooks = require('./hooks')
 const { loadJourney } = require('../journey-engine/loader')
@@ -23,10 +23,10 @@ describe('deleting a notification in the sign-in journey', () => {
   const notificationTypeNames = () =>
     loadJourney('sign-in-to-dashboard').text.notificationTypeNames
   const liveAnimalsName = notificationTypeNames()['live-animals']
-  const [example] = listedExamples(
+  const [example] = listedNotifications(
     {},
-    pageWordsOf('live-animals').dashboard,
-    liveAnimalsName
+    pageWordsOf('live-animals'),
+    'live-animals'
   )
 
   const deleted = () => {
@@ -208,7 +208,7 @@ describe('the notification overview of the sign-in journey', () => {
 
   it('returns to the germinal products dashboard when that import type is chosen', () => {
     expect(
-      overviewModelOf('entry-type=germinal-products').dashboardAddress
+      overviewModelOf('entry-type=germinal-products').secondaryAction.href
     ).toBe(pageAddressOf('germinal-products'))
   })
 })

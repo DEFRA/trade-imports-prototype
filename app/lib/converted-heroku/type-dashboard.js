@@ -2,7 +2,7 @@ const { readHerokuOnlyData } = require('./heroku-only-data')
 const { addressOfPage } = require('./journey-pages')
 const { queryValueOf } = require('./posted-values')
 const { filled } = require('./filled-text')
-const { listedExamples } = require('./notification-examples')
+const { listedNotifications } = require('./dashboard-notifications')
 const { notificationCardOf } = require('./notification-cards')
 const {
   notificationsNeedingAction,
@@ -202,10 +202,10 @@ const typeDashboardPageOf = ({
 } = {}) => ({
   get(ctx, model) {
     const pageWords = ctx.page.content.text
-    const typeNotifications = listedExamples(
+    const typeNotifications = listedNotifications(
       ctx.data,
-      pageWords.dashboard,
-      pageWords.notificationTypeNames[ctx.page.id]
+      pageWords,
+      ctx.page.id
     )
     typeDashboardGet(ctx, model, typeNotifications)
     if (showsSummary) {

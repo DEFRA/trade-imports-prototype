@@ -2,7 +2,7 @@ const { readHerokuOnlyData } = require('./heroku-only-data')
 const { addressOfPage } = require('./journey-pages')
 const { queryValueOf } = require('./posted-values')
 const { filled } = require('./filled-text')
-const { listedExamples } = require('./notification-examples')
+const { listedNotifications } = require('./dashboard-notifications')
 const { crossTypeNotificationCardOf } = require('./notification-cards')
 const { isNotificationType } = require('./notification-types')
 const { addressWithQuery, linkAddressOf } = require('./page-links')
@@ -14,14 +14,8 @@ const notificationTypeOf = ({ query }) => {
   return isNotificationType(requested) ? requested : ''
 }
 
-const examplesOf = (ctx, notificationType) => {
-  const { page, data } = ctx
-  const words = page.content.text
-  const notificationTypeName = notificationType
-    ? words.notificationTypeNames[notificationType]
-    : undefined
-  return listedExamples(data, words.dashboard, notificationTypeName)
-}
+const notificationsOf = (ctx, notificationType) =>
+  listedNotifications(ctx.data, ctx.page.content.text, notificationType)
 
 const backLinkOf = (ctx, notificationType) =>
   notificationType
@@ -137,12 +131,18 @@ function pagedListOf(ctx, notifications, { notificationType }) {
   }
 }
 
+const withDashboardHref = (ctx, section) => ({
+  ...section,
+  dashboardHref: isNotificationType(section.id)
+    ? addressOfPage(ctx.journey, section.id)
+    : PLACEHOLDER_ADDRESS
+})
+
 const typeSectionOf = (ctx, section) => {
   const { cards } = ctx.page.content.text
   const withNotificationType = { query: { category: section.id } }
   return {
-    ...section,
-    dashboardHref: addressOfPage(ctx.journey, section.id),
+    ...withDashboardHref(ctx, section),
     tasksHref: linkAddressOf(
       ctx,
       cards.actionNeeded.link,
@@ -156,9 +156,8 @@ const typeSectionOf = (ctx, section) => {
   }
 }
 
-const placeholderSectionOf = (section) => ({
-  ...section,
-  dashboardHref: PLACEHOLDER_ADDRESS,
+const placeholderSectionOf = (ctx, section) => ({
+  ...withDashboardHref(ctx, section),
   tasksHref: PLACEHOLDER_ADDRESS,
   updatesHref: PLACEHOLDER_ADDRESS,
   inspectionHref: PLACEHOLDER_ADDRESS
@@ -174,9 +173,17 @@ const dashboardHomePage = {
       sections: words.sections.map((section) =>
         isNotificationType(section.id)
           ? typeSectionOf(ctx, section)
-          : placeholderSectionOf(section)
+          : placeholderSectionOf(ctx, section)
       )
     })
+  }
+}
+
+const dashboardSectionsPage = {
+  get(ctx, model) {
+    model.sections = ctx.page.content.text.sections.map((section) =>
+      withDashboardHref(ctx, section)
+    )
   }
 }
 
@@ -186,7 +193,7 @@ const dashboardActionsPage = {
     Object.assign(model, {
       list: pagedListOf(
         ctx,
-        notificationsNeedingAction(examplesOf(ctx, notificationType)),
+        notificationsNeedingAction(notificationsOf(ctx, notificationType)),
         { notificationType }
       ),
       backLink: backLinkOf(ctx, notificationType)
@@ -199,7 +206,7 @@ const dashboardInspectionPage = {
     Object.assign(model, {
       list: pagedListOf(
         ctx,
-        examplesOf(ctx, '').filter(
+        notificationsOf(ctx, '').filter(
           ({ chosenForInspection }) => chosenForInspection
         ),
         { notificationType: '' }
@@ -214,7 +221,7 @@ const dashboardChangesPage = {
     const notificationType = notificationTypeOf(ctx)
     const words = ctx.page.content.text
     const changed = notificationsWithStatusChange(
-      examplesOf(ctx, notificationType)
+      notificationsOf(ctx, notificationType)
     )
     Object.assign(model, {
       backLink: backLinkOf(ctx, notificationType),
@@ -239,6 +246,7 @@ module.exports = {
   notificationsWithStatusChange,
   pageOfNotifications,
   dashboardHomePage,
+  dashboardSectionsPage,
   dashboardActionsPage,
   dashboardChangesPage,
   dashboardInspectionPage

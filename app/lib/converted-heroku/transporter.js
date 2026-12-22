@@ -32,25 +32,36 @@ const logOf = (ctx, details = {}) => ({
   ...details
 })
 
+const TRANSPORTER_TYPE_FLOW_IS_ON_FOR = { new: true, original: false }
+
+/**
+ * Switches the transporter type flow on for the session for the choice
+ * `new`, and off for `original`, logging the switch.
+ *
+ * @param {object} ctx the hook context
+ * @param {'new'|'original'} choice the transporter design chosen
+ */
+function switchTransporterTypeFlow(ctx, choice) {
+  ctx.data.transporterTypeFlow = TRANSPORTER_TYPE_FLOW_IS_ON_FOR[choice]
+  console.info(
+    'Transporter type flow switched for the session',
+    logOf(ctx, { choice })
+  )
+}
+
 /**
  * Switches the transporter type flow on for the session when the query's
  * `transporter-design` is `new`, and off when it is `original`, logging the
  * switch. Any other value, or none, leaves the session as it is.
  */
 function applyTransporterTypeFlowChoice(ctx) {
-  const flowIsOnFor = { new: true, original: false }
   const choice = requestedValue(
     ctx,
     TRANSPORTER_DESIGN_QUERY_NAME
   ).toLowerCase()
-  if (!Object.hasOwn(flowIsOnFor, choice)) {
-    return
+  if (Object.hasOwn(TRANSPORTER_TYPE_FLOW_IS_ON_FOR, choice)) {
+    switchTransporterTypeFlow(ctx, choice)
   }
-  ctx.data.transporterTypeFlow = flowIsOnFor[choice]
-  console.info(
-    'Transporter type flow switched for the session',
-    logOf(ctx, { choice })
-  )
 }
 
 const hasChosenTransporter = (ctx) => Boolean(ctx.data.transporter?.name)
@@ -240,4 +251,9 @@ function transporterPageOf({
   }
 }
 
-module.exports = { applyTransporterTypeFlowChoice, logOf, transporterPageOf }
+module.exports = {
+  applyTransporterTypeFlowChoice,
+  logOf,
+  switchTransporterTypeFlow,
+  transporterPageOf
+}

@@ -41,6 +41,19 @@ text:
     email: Email address
     phone: Phone number
     phoneHint: For international numbers include the country code
+  categoryAddressFields:
+    addressHeading: Address
+    nameOrOrganisation: Name or organisation
+    addressLine1: Address line 1
+    addressLine2: Address line 2 (optional)
+    townOrCity: Town or city
+    postcode: Postcode or Zip code
+    country: Country
+    selectCountry: Select one
+    contactDetailsHeading: Contact details
+    email: Email address
+    phone: Phone number
+    phoneHint: For international numbers include the country code
   errors:
     nameOrOrganisation: Enter a name or organisation name
     addressLine1: Enter address line 1

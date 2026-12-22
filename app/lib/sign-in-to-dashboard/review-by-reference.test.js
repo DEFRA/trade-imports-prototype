@@ -4,7 +4,7 @@ import {
   journeyContext
 } from '../../../test-support/converted-journey-context'
 import { dashboardNotificationExample } from '../converted-heroku/heroku-only-data'
-import { listedExamples } from '../converted-heroku/notification-examples'
+import { listedNotifications } from '../converted-heroku/dashboard-notifications'
 
 const hooks = require('./hooks')
 
@@ -13,7 +13,7 @@ const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
 
 const reviewWords = () => pageWordsOf('review-notification')
 const exampleOf = (variant) =>
-  listedExamples({}, pageWordsOf('live-animals').dashboard).find(
+  listedNotifications({}, pageWordsOf('live-animals')).find(
     ({ reviewVariant }) => reviewVariant === variant
   )
 
@@ -47,7 +47,7 @@ describe('reviewing a dashboard notification by its reference', () => {
     expect(model.readOnly).toBe(true)
     expect(cardsOf(model).every(({ changeHref }) => !changeHref)).toBe(true)
     expect(model.recordHeader.reference).toBe(example.reference)
-    expect(model.recordHeader.statusText).toBe(
+    expect(model.recordHeader.status.text).toBe(
       reviewWords().recordHeader.statuses.submitted
     )
     expect(model.recordHeader.warning).toBeUndefined()
@@ -89,9 +89,9 @@ describe('reviewing a dashboard notification by its reference', () => {
 
   it('loads no record for a notification being amended, redirecting to the dashboard and leaving the session as it was', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const amendExample = listedExamples(
+    const amendExample = listedNotifications(
       {},
-      pageWordsOf('live-animals').dashboard
+      pageWordsOf('live-animals')
     ).find(({ isAmend }) => isAmend)
     const data = { notificationReference: 'GBN-OWN-1' }
     const ctx = reviewContextFor(amendExample.reference, { data })

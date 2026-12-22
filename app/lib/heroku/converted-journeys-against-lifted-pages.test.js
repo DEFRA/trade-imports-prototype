@@ -217,21 +217,36 @@ describe('the lifted cross-journey pages, against the cross-journey-dashboard jo
   })
 })
 
+const NEWEST_VIEWS = path.join(VIEWS, 'design-release-2.1')
+const NEWEST_PAGE_VIEWS = {
+  transporter: ['transporter', 'transporter-redesign'],
+  'transporter-add-private': [
+    'transporter-add-private',
+    'transporter-add-private-redesign'
+  ],
+  'transporter-add-commercial': [
+    'transporter-add-commercial',
+    'transporter-add-commercial-redesign'
+  ],
+  'change-transporter': ['transporter-edit'],
+  'delete-transporter': ['transporter-delete'],
+  home: ['dashboard-home'],
+  'live-animals': ['dashboard'],
+  'germinal-products': ['dashboard'],
+  actions: ['dashboard-actions'],
+  changes: ['dashboard-changes'],
+  inspection: ['dashboard-inspection'],
+  templates: ['dashboard-templates'],
+  'discard-template': ['delete-template']
+}
+
+const newestCoveredViews = () =>
+  loadJourney('import-notification').pages.flatMap(({ id }) => [
+    id,
+    ...(NEWEST_PAGE_VIEWS[id] ?? [])
+  ])
+
 describe("the newest version's notification pages, against the import-notification journey", () => {
-  const NEWEST_VIEWS = path.join(VIEWS, 'design-release-2.1')
-  const PAGE_VIEWS = {
-    transporter: ['transporter', 'transporter-redesign'],
-    'transporter-add-private': [
-      'transporter-add-private',
-      'transporter-add-private-redesign'
-    ],
-    'transporter-add-commercial': [
-      'transporter-add-commercial',
-      'transporter-add-commercial-redesign'
-    ],
-    'change-transporter': ['transporter-edit'],
-    'delete-transporter': ['transporter-delete']
-  }
   const NOTIFICATION_VIEWS = [
     'notification-type',
     'origin-of-the-import',
@@ -266,12 +281,6 @@ describe("the newest version's notification pages, against the import-notificati
     'notification-submitted'
   ]
 
-  const coveredViews = () =>
-    loadJourney('import-notification').pages.flatMap(({ id }) => [
-      id,
-      ...(PAGE_VIEWS[id] ?? [])
-    ])
-
   it('has a lifted view for each notification view the journey converts', () => {
     expect(htmlIdsIn(NEWEST_VIEWS)).toEqual(
       expect.arrayContaining(NOTIFICATION_VIEWS)
@@ -279,6 +288,36 @@ describe("the newest version's notification pages, against the import-notificati
   })
 
   it('serves every notification question page, check answers, submit and confirmation of the version', () => {
-    expect(coveredViews()).toEqual(expect.arrayContaining(NOTIFICATION_VIEWS))
+    expect(newestCoveredViews()).toEqual(
+      expect.arrayContaining(NOTIFICATION_VIEWS)
+    )
+  })
+})
+
+describe("the newest version's pages around the notification, against the import-notification journey", () => {
+  it('leaves lifted only the views the version never renders', () => {
+    const covered = newestCoveredViews()
+
+    expect(
+      htmlIdsIn(NEWEST_VIEWS)
+        .filter((view) => !covered.includes(view))
+        .sort()
+    ).toEqual(['contact-address-for-consignment', 'permanent-address'])
+  })
+
+  it('has a page for each root view the address book renders', () => {
+    const addressBookViews = [
+      'address-book',
+      'address-book-add',
+      'address-book-lookup',
+      'address-book-view',
+      'find-address',
+      'find-address-select'
+    ]
+
+    expect(htmlIdsIn(VIEWS)).toEqual(expect.arrayContaining(addressBookViews))
+    expect(pageIdsOf('import-notification')).toEqual(
+      expect.arrayContaining(addressBookViews)
+    )
   })
 })

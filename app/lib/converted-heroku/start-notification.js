@@ -1,4 +1,4 @@
-const KEPT_KEYS = [
+const KEYS_KEPT_ACROSS_NOTIFICATIONS = [
   'account',
   'addressBookAddedAddresses',
   'draftNotifications',
@@ -18,7 +18,9 @@ function startNotification(
   data,
   { sessionKeys, notificationType = null, startedFromCategoryDashboard = false }
 ) {
-  for (const key of sessionKeys.filter((name) => !KEPT_KEYS.includes(name))) {
+  for (const key of sessionKeys.filter(
+    (name) => !KEYS_KEPT_ACROSS_NOTIFICATIONS.includes(name)
+  )) {
     delete data[key]
   }
   Object.assign(data, {
@@ -28,4 +30,4 @@ function startNotification(
   })
 }
 
-module.exports = { startNotification }
+module.exports = { KEYS_KEPT_ACROSS_NOTIFICATIONS, startNotification }

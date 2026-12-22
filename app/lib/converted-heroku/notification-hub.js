@@ -1,6 +1,8 @@
 const commodities = require('./commodities')
+const { saveDraftNotification } = require('./dashboard-notifications')
 const { overviewStatusesOf } = require('./notification-completeness')
 const { addressOfPage } = require('./journey-pages')
+const { isMakingTemplate } = require('./notification-mode')
 
 const TASK_SECTIONS = Object.freeze([
   {
@@ -97,11 +99,17 @@ function sectionsOf(ctx, { asksForContactAddress, identificationOptions }) {
     asksForContactAddress,
     identificationOptions
   })
+  const makingTemplate = isMakingTemplate(data)
   const shownSections = TASK_SECTIONS.filter(
-    ({ id }) => asksForContactAddress || id !== 'contact'
+    ({ id }) =>
+      (asksForContactAddress || id !== 'contact') &&
+      (!makingTemplate || id !== 'documents')
   )
+  const sectionTitleOf = (id) =>
+    (makingTemplate && words.template.sectionTitles[id]) ||
+    words.sections[id].title
   return shownSections.map(({ id, tasks }) => ({
-    title: words.sections[id].title,
+    title: sectionTitleOf(id),
     items: tasks
       .filter(({ isShownFor }) => !isShownFor || isShownFor(data))
       .map((task) => ({
@@ -113,8 +121,34 @@ function sectionsOf(ctx, { asksForContactAddress, identificationOptions }) {
   }))
 }
 
+function actionsOf(ctx, dashboardAddressOf) {
+  const words = ctx.page.content.text
+  const reviewAddress = addressOfPage(ctx.journey, 'review-notification')
+  if (isMakingTemplate(ctx.data)) {
+    return {
+      tasklistHeading: words.template.tasklistHeading,
+      primaryAction: { text: words.template.review, href: reviewAddress },
+      secondaryAction: {
+        text: words.template.returnToTemplates,
+        href: addressOfPage(ctx.journey, 'templates')
+      }
+    }
+  }
+  return {
+    tasklistHeading: words.tasklistHeading,
+    primaryAction: { text: words.reviewAndSubmit, href: reviewAddress },
+    secondaryAction: {
+      text: words.returnToDashboard,
+      href: dashboardAddressOf(ctx)
+    }
+  }
+}
+
 /**
- * The notification overview's hooks. A germinal products only notification
+ * The notification overview's hooks. Each time the overview is shown it saves
+ * the visitor's notification as a draft, unless the mode says it may not be.
+ * While a template is being made, the overview leaves out the documents and
+ * offers to review the template or return to the templates. A germinal products only notification
  * shows the quantity summary in place of the animals summary, and the
  * germinal packages in its packages summary, when the page file has the
  * quantity summary's words.
@@ -129,8 +163,12 @@ function notificationHubPageOf({
   identificationOptions
 }) {
   return {
+    load(ctx) {
+      saveDraftNotification(ctx)
+    },
+
     get(ctx, model) {
-      const { data, journey } = ctx
+      const { data } = ctx
       const showsQuantitySummary =
         Boolean(ctx.page.content.text.commodities.quantity) &&
         commodities.hasGerminalProductsOnly(data)
@@ -147,8 +185,7 @@ function notificationHubPageOf({
           asksForContactAddress,
           identificationOptions
         }),
-        reviewAddress: addressOfPage(journey, 'review-notification'),
-        dashboardAddress: dashboardAddressOf(ctx)
+        ...actionsOf(ctx, dashboardAddressOf)
       })
     }
   }

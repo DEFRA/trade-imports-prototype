@@ -6,6 +6,12 @@ const { startNotification } = require('./start-notification')
 const { linkAddressOf } = require('./page-links')
 const { addressOfPage } = require('./journey-pages')
 const { outstandingFollowUps } = require('./submission')
+const {
+  hasAmendChangedAnswers,
+  isAmending,
+  isMakingTemplate,
+  recordStatusOf
+} = require('./notification-mode')
 
 const VARIANTS_LOADED_INTO_SESSION = ['draft', 'action-required']
 
@@ -60,7 +66,7 @@ function recordHeaderOf(
             identificationOptions
           )
         : undefined,
-    statusText: words.statuses[record.variant],
+    status: recordStatusOf(words.statuses[record.variant]),
     statusModifier: statusTagModifiers[record.variant],
     dateLabel: isDraft ? words.dateCreated : words.dateSubmitted,
     dateValue: isDraft ? record.dateCreated : record.dateSubmitted,
@@ -99,11 +105,58 @@ function recordModelOf(ctx, record, reviewOptions) {
   }
 }
 
+function templateReviewModelOf(ctx, reviewOptions) {
+  const words = ctx.page.content.text.template
+  const { sections, errorList } = reviewOf(ctx, {
+    ...reviewOptions,
+    showsErrors: false,
+    includesShipment: false
+  })
+  return {
+    sections,
+    errorList,
+    heading: words.heading,
+    saveTemplateHref: addressOfPage(ctx.journey, 'save-template'),
+    saveTemplateText: words.save,
+    deleteHref: addressOfPage(ctx.journey, 'discard-template')
+  }
+}
+
+function notificationReviewModelOf(ctx, { reviewOptions, offersDelete }) {
+  const amending = isAmending(ctx.data)
+  const review = reviewOf(ctx, {
+    ...reviewOptions,
+    ...(amending && { showsErrors: false })
+  })
+  const words = ctx.page.content.text
+  return {
+    ...review,
+    ...(hasAmendChangedAnswers(ctx.data) && {
+      heading: words.amend.changedHeading
+    }),
+    deleteHref: offersDelete
+      ? linkAddressOf(ctx, words.deleteNotification, {
+          query: { [REFERENCE_QUERY_NAME]: ctx.data.notificationReference }
+        })
+      : undefined
+  }
+}
+
+const sessionReviewModelOf = (ctx, options) =>
+  isMakingTemplate(ctx.data)
+    ? templateReviewModelOf(ctx, options.reviewOptions)
+    : notificationReviewModelOf(ctx, options)
+
 /**
  * The review of the notification's hooks. With recordOf, a reference in the
  * query reviews the notification recordOf finds for it: read only unless a
  * draft, loaded into the session first when a draft or action required, and
  * an unknown reference redirects to the address dashboardAddressOf gives.
+ * While a template is being made, the review leaves out the arrival date and
+ * the documents, shows no errors, and offers to save or discard the template.
+ * While a notification is amended, it shows no errors and offers to cancel
+ * the amend through the page's cancel amend link, and once the amend has
+ * changed an answer its heading is the page's amend changedHeading.
  * @param {object} options
  * @param {boolean} options.asksForContactAddress Whether the review has a contact address card.
  * @param {'by-part'|'by-commodity'} [options.layout] The layout of the review's cards, as reviewOf takes it.
@@ -157,16 +210,7 @@ function reviewNotificationPageOf({
         { overviewAddress: overviewAddressOf(ctx) },
         requested?.record
           ? recordModelOf(ctx, requested.record, reviewOptions)
-          : {
-              ...reviewOf(ctx, reviewOptions),
-              deleteHref: offersDelete
-                ? linkAddressOf(ctx, ctx.page.content.text.deleteNotification, {
-                    query: {
-                      [REFERENCE_QUERY_NAME]: ctx.data.notificationReference
-                    }
-                  })
-                : undefined
-            }
+          : sessionReviewModelOf(ctx, { reviewOptions, offersDelete })
       )
     },
 

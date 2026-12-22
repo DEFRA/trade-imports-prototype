@@ -66,10 +66,14 @@ const chosenCategoryOf = (ctx) =>
     ? undefined
     : addressCategoryNamed(ctx.data.addressBookAddressCategory)
 
-const startingManualAddress = (ctx) => ({
-  ...emptyManualAddress(),
-  ...foundAddressFor(ctx.data, 'address-book')
-})
+function startingManualAddress(ctx) {
+  const category = chosenCategoryOf(ctx)
+  return {
+    ...emptyManualAddress(),
+    ...(category && !category.findsByPostcode && { country: '' }),
+    ...foundAddressFor(ctx.data, 'address-book')
+  }
+}
 
 function offeredUsesOf(ctx, { changesUses }) {
   if (!isChangeMode(ctx)) {
@@ -117,6 +121,40 @@ function usesFieldsetOf(ctx, findsByPostcode) {
     hint: words.hint
   }
 }
+
+function addressFieldsOf(ctx, { category, manualAddress }) {
+  const words = ctx.page.content.text
+  if (category?.findsByPostcode) {
+    return {
+      addressFieldWords: words.foundAddressFields,
+      omitsCounty: true,
+      countryItems: homeCountryItems()
+    }
+  }
+  if (category) {
+    const fieldWords = words.categoryAddressFields
+    return {
+      addressFieldWords: fieldWords,
+      omitsCounty: true,
+      countryItems: [
+        {
+          value: '',
+          text: fieldWords.selectCountry,
+          selected: !manualAddress.country
+        },
+        ...countryItemsOf(manualAddress.country)
+      ]
+    }
+  }
+  return {
+    addressFieldWords: words.manualFields,
+    omitsCounty: false,
+    countryItems: countryItemsOf(manualAddress.country)
+  }
+}
+
+const usesLabelOf = (ctx, uses) =>
+  uses.map((use) => ctx.page.content.text.uses.options[use]).join(', ')
 
 const entryUsesOf = (ctx) =>
   isChangeMode(ctx) ? usesOfTypes(addressRecordOf(ctx).entry.types) : []
@@ -182,6 +220,7 @@ function addAddress(ctx, { manualAddress, uses, returnTarget }) {
   const record = recordOfManualAddress({
     id: `added-address-${Date.now()}`,
     types: uses ?? [addressTypeOf(ctx, returnTarget)],
+    typeLabel: uses ? usesLabelOf(ctx, uses) : undefined,
     manualAddress
   })
   addEntry(data, record)
@@ -217,7 +256,12 @@ function addAddress(ctx, { manualAddress, uses, returnTarget }) {
 function changeAddress(ctx, { manualAddress, uses }) {
   const { data, journey, page } = ctx
   const addressId = requestedValue(ctx, ADDRESS_ID_QUERY_NAME)
-  changeEntry(data, addressId, manualAddress, uses)
+  changeEntry(
+    data,
+    addressId,
+    manualAddress,
+    uses ? { types: uses, typeLabel: usesLabelOf(ctx, uses) } : {}
+  )
   data.addressBookSuccessMessage = {
     kind: 'updated',
     name: manualAddress.nameOrOrganisation
@@ -275,7 +319,6 @@ const addressBookLookupPageOf = ({
         : startingManualAddress(ctx))
     Object.assign(model, {
       asksForUses: offeredUses.length > 0,
-      findsByPostcode,
       ...(offeredUses.length
         ? {
             usesFieldset: usesFieldsetOf(ctx, findsByPostcode),
@@ -290,9 +333,7 @@ const addressBookLookupPageOf = ({
       errors,
       errorList: errorListOf(errors),
       manualAddress,
-      countryItems: findsByPostcode
-        ? homeCountryItems()
-        : countryItemsOf(manualAddress.country),
+      ...addressFieldsOf(ctx, { category, manualAddress }),
       formAction: addressOfPage(
         ctx.journey,
         'address-book-lookup',

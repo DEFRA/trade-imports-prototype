@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 const {
   isNotificationType,
   isGerminalNotificationType,
+  notificationTypeOfCategoryLabel,
   searchesLiveAnimals,
   searchesGerminalProducts,
   showsAuthorisationGuidance,
@@ -36,6 +37,18 @@ describe('isGerminalNotificationType', () => {
       expect(isGerminalNotificationType(notificationTypeName)).toBe(false)
     }
   )
+})
+
+describe('notificationTypeOfCategoryLabel', () => {
+  it.each([
+    ['Germinal products', 'germinal-products'],
+    ['Live animals', 'live-animals'],
+    [undefined, 'live-animals']
+  ])('reads the label %j as %j', (categoryLabel, notificationType) => {
+    expect(notificationTypeOfCategoryLabel(categoryLabel)).toBe(
+      notificationType
+    )
+  })
 })
 
 describe('searchesGerminalProducts', () => {

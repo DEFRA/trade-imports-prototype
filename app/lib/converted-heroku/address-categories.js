@@ -10,6 +10,7 @@ const CATEGORIES = [
     value: 'destination-consignee-importer',
     defaultAddressType: 'place-of-destination',
     uses: ['place-of-destination', 'consignee', 'importer'],
+    consignmentUseOrder: ['consignee', 'importer', 'place-of-destination'],
     findsByPostcode: true,
     addsTransporter: false
   },
@@ -36,6 +37,20 @@ const CATEGORIES = [
  */
 const addressCategoryNamed = (value) =>
   CATEGORIES.find((category) => category.value === value)
+
+/**
+ * The address types a category can be used for, in the order a consignment
+ * offers them: its consignment use order when it has one, else its own.
+ */
+function usesInConsignmentOrder({ uses, consignmentUseOrder }) {
+  if (!consignmentUseOrder) {
+    return uses
+  }
+  return [...uses].sort(
+    (first, second) =>
+      consignmentUseOrder.indexOf(first) - consignmentUseOrder.indexOf(second)
+  )
+}
 
 /**
  * The address book category an address section's addresses belong to, as
@@ -81,5 +96,6 @@ module.exports = {
   addressCategoryNamed,
   addressCategoryOfSection,
   changeableUsesOfTypes,
+  usesInConsignmentOrder,
   usesOfTypes
 }

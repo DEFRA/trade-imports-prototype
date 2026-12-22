@@ -50,7 +50,7 @@
     </section>
 
     <section class="app-notification-hub__tasklist" aria-labelledby="notification-hub-tasklist-heading">
-      <h2 class="app-notification-hub__tasklist-heading" id="notification-hub-tasklist-heading">{{ words.tasklistHeading }}</h2>
+      <h2 class="app-notification-hub__tasklist-heading" id="notification-hub-tasklist-heading">{{ tasklistHeading }}</h2>
 
       <div class="app-notification-hub__tasklist-sections">
         {% for section in sections %}
@@ -79,9 +79,14 @@
     </section>
 
     <div class="app-notification-hub-actions">
-      {{ govukButton({ text: words.reviewAndSubmit, href: reviewAddress }) }}
-      {{ govukButton({ text: words.returnToDashboard, href: dashboardAddress, classes: "govuk-button--secondary" }) }}
+      {{ govukButton({ text: primaryAction.text, href: primaryAction.href }) }}
+      {{ govukButton({ text: secondaryAction.text, href: secondaryAction.href, classes: "govuk-button--secondary" }) }}
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
 {% endblock %}

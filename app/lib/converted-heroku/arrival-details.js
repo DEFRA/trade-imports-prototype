@@ -10,6 +10,7 @@ const {
   portOfEntryLabels,
   storeNeedForTransitCountries
 } = require('./transport')
+const { isMakingTemplate } = require('./notification-mode')
 
 const ANSWER_KEYS = [
   'arrivalDateAtPort',
@@ -63,6 +64,7 @@ const arrivalDetailsPage = {
         ctx.page.content.text,
         answers.meansOfTransport
       ),
+      asksArrivalDate: !isMakingTemplate(ctx.data),
       arrivalDateMinDate: minDate,
       arrivalDateMaxDate: maxDate
     })
@@ -92,6 +94,9 @@ const arrivalDetailsPage = {
         Object.entries(answers).map(([key, answer]) => [key, answer || null])
       )
     )
+    if (isMakingTemplate(ctx.data)) {
+      ctx.data.arrivalDateAtPort = null
+    }
     storeNeedForTransitCountries(ctx.data)
     return returnToOverview(ctx)
   }

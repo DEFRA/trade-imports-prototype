@@ -17,9 +17,10 @@ const {
   unweanedOptionsOf
 } = require('./additional-animal-details')
 const { meansOfTransportOptionsOf } = require('./arrival-details')
+const { isMakingTemplate } = require('./notification-mode')
 const {
   isArrivalDateWithinPickerBounds,
-  portOfEntryLabels
+  isListedPortOfEntry
 } = require('./transport')
 
 const isOriginComplete = (data) =>
@@ -47,10 +48,9 @@ const isAdditionalDetailsComplete = (data, words) =>
     isListed(unweanedOptionsOf(words), data.unweanedAnimals))
 
 const isArrivalComplete = (data, words) =>
-  isArrivalDateWithinPickerBounds(data.arrivalDateAtPort) &&
-  portOfEntryLabels().some(
-    (label) => label.toLowerCase() === trimmed(data.portOfEntry).toLowerCase()
-  ) &&
+  (isMakingTemplate(data) ||
+    isArrivalDateWithinPickerBounds(data.arrivalDateAtPort)) &&
+  isListedPortOfEntry(data.portOfEntry) &&
   isListed(meansOfTransportOptionsOf(words), data.meansOfTransport) &&
   trimmed(data.transportIdentification) !== '' &&
   trimmed(data.transportDocumentReference) !== ''

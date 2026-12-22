@@ -1,16 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  expectOneLogAmongOthers,
   expectOneLog,
   journeyContext,
+  quietInfoLog,
   withLinkAddresses
 } from '../../../test-support/converted-journey-context'
 import { dashboardNotificationExample } from './heroku-only-data'
-import { listedExamples } from './notification-examples'
+import { listedNotifications } from './dashboard-notifications'
 
 const {
   speciesGroupsOf,
   notificationActionPagesOf
 } = require('./notification-actions')
+const { hasAmendChangedAnswers } = require('./notification-mode')
 
 const homeAddress = '/home'
 const deletedAddress = '/typed'
@@ -23,8 +26,11 @@ const { deleteNotificationPage, amendNotificationPage } =
 
 const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
 
-const dashboardWords = () => pageWordsOf('live-animals').dashboard
-const [example] = listedExamples({}, dashboardWords(), 'Live animals')
+const [example] = listedNotifications(
+  {},
+  pageWordsOf('live-animals'),
+  'live-animals'
+)
 
 const contextFor = (pageId, reference, { data } = {}) => ({
   ...contextForPage(pageId, { query: { reference }, data }),
@@ -69,7 +75,7 @@ describe('deleting a notification', () => {
   })
 
   it('stores the deletion, logs once and returns to the address given for a deleted notification', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {}
     const ctx = contextFor('delete-notification', example.reference, { data })
     const { value } = deleteNotificationPage.validate(ctx)
@@ -159,6 +165,212 @@ describe('amending a notification', () => {
       { reference: 'GBN-NONE' },
       ctx
     )
+  })
+})
+
+describe('the notification actions of a journey that builds them all', () => {
+  const journey = journeyContext('import-notification')
+  const actions = notificationActionPagesOf({
+    unknownReferenceAddressOf: () => homeAddress,
+    deletedNotificationAddressOf: () => deletedAddress
+  })
+  const [submitted] = listedNotifications(
+    journey.sessionWithSubmittedNotifications(1),
+    journey.pageWordsOf('live-animals')
+  )
+  const actionContext = (pageId, { data, query = {} }) =>
+    journey.contextForPage(pageId, { data, query })
+  const sessionWithSubmitted = () =>
+    journey.sessionWithSubmittedNotifications(1)
+
+  it('amends on Yes, amend: the notification loaded with status Amend and the review opened, logged once', () => {
+    const data = sessionWithSubmitted()
+    const info = quietInfoLog()
+    const ctx = actionContext('amend-notification', {
+      data,
+      query: { reference: submitted.reference }
+    })
+
+    const outcome = actions.amendNotificationPage.process(
+      ctx,
+      actions.amendNotificationPage.validate(ctx).value
+    )
+
+    expect(outcome).toEqual({
+      redirect: journey.pageAddressOf('review-notification')
+    })
+    expect(data.amendedNotificationReference).toBe(submitted.reference)
+    expect(data.notificationReference).toBe(submitted.reference)
+    expect(data.countryOfOrigin).toBe(submitted.answers.countryOfOrigin)
+    expectOneLog(info, 'Amend started', { reference: submitted.reference }, ctx)
+  })
+
+  it('keeps the answers the amend starts with, so only a changed answer counts as a change', () => {
+    quietInfoLog()
+    const data = sessionWithSubmitted()
+    const ctx = actionContext('amend-notification', {
+      data,
+      query: { reference: submitted.reference }
+    })
+
+    actions.amendNotificationPage.process(
+      ctx,
+      actions.amendNotificationPage.validate(ctx).value
+    )
+    const changedOnStart = hasAmendChangedAnswers(data)
+    data.countryOfOrigin = `${data.countryOfOrigin} changed`
+
+    expect(data.answersBeforeAmend.countryOfOrigin).toBe(
+      submitted.answers.countryOfOrigin
+    )
+    expect(changedOnStart).toBe(false)
+    expect(hasAmendChangedAnswers(data)).toBe(true)
+  })
+
+  it('amends with no confirmation when resume is asked for', () => {
+    quietInfoLog()
+    const data = sessionWithSubmitted()
+
+    const outcome = actions.amendNotificationPage.load(
+      actionContext('amend-notification', {
+        data,
+        query: { reference: submitted.reference, resume: '1' }
+      })
+    )
+
+    expect(outcome).toEqual({
+      redirect: journey.pageAddressOf('review-notification')
+    })
+    expect(data.amendedNotificationReference).toBe(submitted.reference)
+  })
+
+  it('cancels an amend and returns to the review of the notification amended', () => {
+    const submittedSession = sessionWithSubmitted()
+    const info = quietInfoLog()
+    const data = {
+      ...submittedSession,
+      notificationReference: submitted.reference,
+      amendedNotificationReference: submitted.reference
+    }
+    const ctx = actionContext('cancel-amend', { data })
+
+    expect(actions.cancelAmendPage.load(ctx)).toEqual({
+      redirect: `${journey.pageAddressOf('review-notification')}?reference=${submitted.reference}`
+    })
+    expect(data.amendedNotificationReference).toBeUndefined()
+    expect(data.submittedNotifications).toHaveLength(1)
+    expectOneLog(
+      info,
+      'Amend cancelled',
+      { reference: submitted.reference },
+      ctx
+    )
+  })
+
+  it('copies as new: a saved draft with a new reference and only the carried over answers, opening the overview', () => {
+    const info = quietInfoLog()
+    const data = sessionWithSubmitted()
+    const ctx = actionContext('copy-as-new', {
+      data,
+      query: { reference: submitted.reference }
+    })
+
+    const outcome = actions.copyAsNewPage.load(ctx)
+
+    expect(outcome).toEqual({
+      redirect: journey.pageAddressOf('notification-hub')
+    })
+    expect(data.notificationReference).not.toBe(submitted.reference)
+    expect(data.countryOfOrigin).toBe(submitted.answers.countryOfOrigin)
+    expect(data.arrivalDateAtPort).toBeUndefined()
+    expect(data.transporter).toBeUndefined()
+    expect(data.draftNotifications[0].reference).toBe(
+      data.notificationReference
+    )
+    expectOneLogAmongOthers(
+      info,
+      'Notification copied as new',
+      {
+        sourceReference: submitted.reference,
+        reference: data.notificationReference
+      },
+      ctx
+    )
+  })
+
+  it('copies a live animals example notification as new as a live animals notification', () => {
+    quietInfoLog()
+    const data = {}
+    const liveAnimalsExample = listedNotifications(
+      data,
+      journey.pageWordsOf('live-animals')
+    ).find(
+      ({ answers, isAmend, categoryLabel }) =>
+        !answers && !isAmend && categoryLabel === 'Live animals'
+    )
+
+    actions.copyAsNewPage.load(
+      actionContext('copy-as-new', {
+        data,
+        query: { reference: liveAnimalsExample.reference }
+      })
+    )
+
+    expect(data.notificationType).toBe('live-animals')
+  })
+
+  it('makes a template from a notification, opening the create template page, and its cancel returns to that review', () => {
+    quietInfoLog()
+    const data = sessionWithSubmitted()
+
+    const made = actions.makeTemplatePage.load(
+      actionContext('make-template', {
+        data,
+        query: { reference: submitted.reference }
+      })
+    )
+    const madeFrom = data.templateBeingMade
+    const cancelled = actions.cancelMakeTemplatePage.load(
+      actionContext('cancel-make-template', { data })
+    )
+
+    expect(made).toEqual({ redirect: journey.pageAddressOf('create-template') })
+    expect(madeFrom).toEqual({ madeFromReference: submitted.reference })
+    expect(cancelled).toEqual({
+      redirect: `${journey.pageAddressOf('review-notification')}?reference=${submitted.reference}`
+    })
+    expect(data.templateBeingMade).toBeUndefined()
+  })
+
+  it('redirects copy as new and make template on an unknown reference to the address given, warning once each', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const pages = [
+      ['copy-as-new', actions.copyAsNewPage],
+      ['make-template', actions.makeTemplatePage]
+    ]
+
+    for (const [pageId, page] of pages) {
+      expect(
+        page.load(
+          actionContext(pageId, { data: {}, query: { reference: 'GBN-NONE' } })
+        )
+      ).toEqual({ redirect: homeAddress })
+    }
+    expect(warn).toHaveBeenCalledTimes(pages.length)
+  })
+
+  it('redirects a cancel with nothing in progress to the address given, warning once each', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    expect(
+      actions.cancelAmendPage.load(actionContext('cancel-amend', { data: {} }))
+    ).toEqual({ redirect: homeAddress })
+    expect(
+      actions.cancelMakeTemplatePage.load(
+        actionContext('cancel-make-template', { data: {} })
+      )
+    ).toEqual({ redirect: homeAddress })
+    expect(warn).toHaveBeenCalledTimes(2)
   })
 })
 

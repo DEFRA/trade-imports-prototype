@@ -33,7 +33,7 @@ describe('comparing the pages two walks reached', () => {
     })
   })
 
-  it('passes a page whose text differs only in the draft reference', () => {
+  it('passes a page whose text differs only in the notification reference', () => {
     const page = compareOnePage({
       lifted: capturedPage({ text: 'Draft GBN-AG-26-ABC123 saved' }),
       converted: capturedPage({ text: 'Draft GBN-AG-26-Z9Y8X7 saved' })
@@ -42,7 +42,7 @@ describe('comparing the pages two walks reached', () => {
     expect(page.outcome).toBe('passed')
   })
 
-  it('fails a page whose text differs in other words beside a draft reference', () => {
+  it('fails a page whose text differs in other words beside a notification reference', () => {
     const page = compareOnePage({
       lifted: capturedPage({ text: 'Draft GBN-AG-26-ABC123 saved' }),
       converted: capturedPage({ text: 'Draft GBN-AG-26-Z9Y8X7 kept' })

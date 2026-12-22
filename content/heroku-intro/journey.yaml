@@ -153,7 +153,7 @@ pages:
     type: custom
     template: heroku-intro/sign-in
     back: import-notification-start
-    next: /design-release-2.1
+    next: /import-notification/home
 
   - id: check-notification-type
     field: notification-type

@@ -51,8 +51,7 @@
     {% endif %}
 
     <div class="app-address-book-lookup-page__manual{% if not isManualShown %} app-address-book-lookup-page__manual--hidden{% endif %}" id="address-book-manual-address">
-      {% set text = words.foundAddressFields if findsByPostcode else words.manualFields %}
-      {% set omitsCounty = findsByPostcode %}
+      {% set text = addressFieldWords %}
       {% include "includes/converted-heroku/address-book-manual-address-fields.html" %}
     </div>
 

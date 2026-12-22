@@ -1,9 +1,11 @@
 const commodities = require('./commodities')
+const { cardFieldsOfAnswers } = require('./card-fields')
 const {
   isIdentificationComplete,
   meetsIdentifierMinimum
 } = require('./identification-entries')
 const { dateOfText, dayMonthNameYear } = require('./real-date')
+const { KEYS_KEPT_ACROSS_NOTIFICATIONS } = require('./start-notification')
 
 /**
  * Today as the declaration shows it: day, month name and year.
@@ -37,49 +39,53 @@ const arrivalDateOfRecord = (data, words) => {
   return data.arrivalDateAtPort || words.notApplicable
 }
 
+/**
+ * A copy of the notification's answers, without the page errors, the search
+ * and banner values a page holds while it is shown, and the keys kept across
+ * notifications.
+ *
+ * @param {object} data the journey's session answers
+ * @returns {object} the answers without the page errors, those values and the keys kept across notifications
+ */
 function snapshotOf(data) {
   const snapshot = JSON.parse(JSON.stringify(data))
   delete snapshot.errorList
   delete snapshot.errors
   delete snapshot.contactAddressSuccessMessage
   delete snapshot.commoditySearch
+  for (const key of KEYS_KEPT_ACROSS_NOTIFICATIONS) {
+    delete snapshot[key]
+  }
   return snapshot
 }
 
-function quantityOf(data, words) {
-  if (commodities.hasGerminalProductsOnly(data)) {
-    return {
-      categoryLabel: words.record.categoryGerminal,
-      quantityLabel: words.record.quantityLabelGerminal,
-      total: commodities.totalNumberOfPackages(data)
-    }
-  }
-  return {
-    categoryLabel: words.record.category,
-    quantityLabel: words.record.quantityLabel,
-    total: commodities.totalNumberOfAnimals(data)
-  }
-}
+const recordCardWordsOf = (words) => ({
+  notificationTypeNames: {
+    'live-animals': words.record.category,
+    'germinal-products': words.record.categoryGerminal
+  },
+  liveAnimalsQuantity: words.record.quantityLabel,
+  germinalQuantity: words.record.quantityLabelGerminal,
+  notApplicable: words.notApplicable
+})
 
 function recordOf(data, words, { now, identificationOptions }) {
   const followUps = outstandingFollowUps(data, identificationOptions)
-  const { categoryLabel, quantityLabel, total } = quantityOf(data, words)
   const needsAction = followUps.length > 0
-  const commodityRows = commodities.chosenCommoditiesOf(data)
   return {
     id: `submitted-${now.getTime()}`,
     reference: data.notificationReference,
-    commodities: commodityRows.map(({ code }) => code).join(', '),
-    commodityLabel: commodityRows.map(({ name }) => name).join(', '),
-    categoryLabel,
-    quantityLabel,
-    quantityValue: total > 0 ? String(total) : null,
-    origin: data.countryOfOrigin || words.notApplicable,
+    commodities: commodities
+      .chosenCommoditiesOf(data)
+      .map(({ code }) => code)
+      .join(', '),
+    ...cardFieldsOfAnswers(data, recordCardWordsOf(words)),
     arrivalDate: arrivalDateOfRecord(data, words),
     statusText: needsAction
       ? words.record.statusActionRequired
       : words.record.statusSubmitted,
     statusTagClass: needsAction ? 'govuk-tag--orange' : 'govuk-tag--green',
+    reviewVariant: needsAction ? 'action-required' : 'submitted',
     submittedAt: now.toISOString(),
     snapshot: snapshotOf(data)
   }
@@ -116,5 +122,6 @@ function submitNotification(
 module.exports = {
   declarationDate,
   outstandingFollowUps,
+  snapshotOf,
   submitNotification
 }

@@ -1715,9 +1715,634 @@
           "answers": {
             "declarationConfirmed": "yes"
           }
+        },
+        {
+          "name": "The home",
+          "liftedStart": "/design-release-2.1?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/home",
+          "liftedEnd": "/design-release-2.1",
+          "convertedEnd": "/import-notification/home",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard",
+          "liftedStart": "/design-release-2.1/live-animals?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/live-animals",
+          "liftedEnd": "/design-release-2.1/live-animals",
+          "convertedEnd": "/import-notification/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard",
+          "liftedStart": "/design-release-2.1/germinal-products?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/germinal-products",
+          "liftedEnd": "/design-release-2.1/germinal-products",
+          "convertedEnd": "/import-notification/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The templates list",
+          "liftedStart": "/design-release-2.1/templates?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/templates",
+          "liftedEnd": "/design-release-2.1/templates",
+          "convertedEnd": "/import-notification/templates",
+          "answers": {}
+        },
+        {
+          "name": "Creating a template",
+          "liftedStart": "/design-release-2.1/templates/create?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/create-template",
+          "liftedEnd": "/design-release-2.1/templates/create",
+          "convertedEnd": "/import-notification/create-template",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a template",
+          "liftedStart": "/design-release-2.1/templates/arena-aintree?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/view-template?template=arena-aintree",
+          "liftedEnd": "/design-release-2.1/templates/arena-aintree",
+          "convertedEnd": "/import-notification/view-template",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a template",
+          "liftedStart": "/design-release-2.1/templates/arena-aintree/delete?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/delete-template?template=arena-aintree",
+          "liftedEnd": "/design-release-2.1/templates/arena-aintree/delete",
+          "convertedEnd": "/import-notification/delete-template",
+          "answers": {}
+        },
+        {
+          "name": "The address book",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Tasks requiring attention",
+          "liftedStart": "/design-release-2.1/actions?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/actions",
+          "liftedEnd": "/design-release-2.1/actions",
+          "convertedEnd": "/import-notification/actions",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours",
+          "liftedStart": "/design-release-2.1/changes?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/changes",
+          "liftedEnd": "/design-release-2.1/changes",
+          "convertedEnd": "/import-notification/changes",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP",
+          "liftedStart": "/design-release-2.1/inspection?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/inspection",
+          "liftedEnd": "/design-release-2.1/inspection",
+          "convertedEnd": "/import-notification/inspection",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a notification",
+          "liftedStart": "/design-release-2.1/notifications/delete?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/delete-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/design-release-2.1/notifications/delete",
+          "convertedEnd": "/import-notification/delete-notification",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification",
+          "liftedStart": "/design-release-2.1/notifications/amend?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/amend-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/design-release-2.1/notifications/amend",
+          "convertedEnd": "/import-notification/amend-notification",
+          "answers": {}
+        },
+        {
+          "name": "The add address type page",
+          "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-add",
+          "liftedEnd": "/design-release-2.1/address-book/add",
+          "convertedEnd": "/import-notification/address-book-add",
+          "answers": {}
+        },
+        {
+          "name": "Viewing one address",
+          "liftedStart": "/design-release-2.1/address-book/astra-rosales-0?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-view?addressId=astra-rosales",
+          "liftedEnd": "/design-release-2.1/address-book/astra-rosales-0",
+          "convertedEnd": "/import-notification/address-book-view",
+          "answers": {}
+        },
+        {
+          "name": "Changing one address",
+          "liftedStart": "/design-release-2.1/address-book/astra-rosales-0/edit?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-lookup?addressId=astra-rosales",
+          "liftedEnd": "/design-release-2.1/address-book/astra-rosales-0/edit",
+          "convertedEnd": "/import-notification/address-book-lookup",
+          "answers": {}
+        },
+        {
+          "name": "Deleting one address",
+          "liftedStart": "/design-release-2.1/address-book/astra-rosales-0/delete?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/delete-address?addressId=astra-rosales",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a dashboard notification",
+          "liftedStart": "/design-release-2.1/review-notification?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/review-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Adding an address book address through find address",
+          "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-add",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {
+            "addressType": "destination-consignee-importer",
+            "addressCategory": "destination-consignee-importer",
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Tasks requiring attention, live-animals",
+          "liftedStart": "/design-release-2.1/actions?category=live-animals&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/actions?category=live-animals",
+          "answers": {}
+        },
+        {
+          "name": "Tasks requiring attention, germinal-products",
+          "liftedStart": "/design-release-2.1/actions?category=germinal-products&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/actions?category=germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours, live-animals",
+          "liftedStart": "/design-release-2.1/changes?category=live-animals&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/changes?category=live-animals",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours, germinal-products",
+          "liftedStart": "/design-release-2.1/changes?category=germinal-products&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/changes?category=germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP, live-animals",
+          "liftedStart": "/design-release-2.1/inspection?category=live-animals&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/inspection?category=live-animals",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP, germinal-products",
+          "liftedStart": "/design-release-2.1/inspection?category=germinal-products&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/inspection?category=germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Using a template",
+          "liftedStart": "/design-release-2.1/templates/arena-aintree/use?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/use-template?template=arena-aintree",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Changing a section of a template",
+          "liftedStart": "/design-release-2.1/templates/arena-aintree/change/origin-of-the-import?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/change-template-section?template=arena-aintree&section=origin-of-the-import",
+          "liftedEnd": "/design-release-2.1/origin-of-the-import",
+          "convertedEnd": "/import-notification/origin-of-the-import",
+          "answers": {}
+        },
+        {
+          "name": "Copying a notification as new",
+          "liftedStart": "/design-release-2.1/notifications/copy-as-new?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/copy-as-new?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/design-release-2.1/notification-hub",
+          "convertedEnd": "/import-notification/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "Making a template from a notification",
+          "liftedStart": "/design-release-2.1/notifications/make-template?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/make-template?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/design-release-2.1/templates/create",
+          "convertedEnd": "/import-notification/create-template",
+          "answers": {}
+        },
+        {
+          "name": "The transporter shortcut to the overview",
+          "liftedStart": "/design-release-2.1/transporter-redesign-start?address-types=original&address-book-design=original&transporter-design=new",
+          "convertedStart": "/import-notification/transporter-shortcut",
+          "liftedEnd": "/design-release-2.1/notification-hub",
+          "convertedEnd": "/import-notification/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "Adding a consignee through find address",
+          "liftedStart": "/design-release-2.1/consignee/find-address?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/find-address?section=consignee",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Adding an importer through find address",
+          "liftedStart": "/design-release-2.1/importer/find-address?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/find-address?section=importer",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "importer"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Finding an address book address by postcode",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=original&transporter-design=original",
+            "convertedStart": "/import-notification/address-book-add",
+            "liftedEnd": "/design-release-2.1/address-book/add/find-address",
+            "convertedEnd": "/import-notification/find-address",
+            "answers": {
+              "addressType": "destination-consignee-importer",
+              "addressCategory": "destination-consignee-importer"
+            }
+          },
+          "liftedStart": "/design-release-2.1/address-book/add/find-address?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/find-address",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Creating a new template",
+          "liftedStart": "/design-release-2.1/templates/create?new=1&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/create-template?new=1",
+          "liftedEnd": "/design-release-2.1/what-are-you-importing",
+          "convertedEnd": "/import-notification/what-are-you-importing",
+          "answers": {
+            "notificationType": "live-animals",
+            "templateName": "Cattle from France",
+            "countryOfOrigin": "France"
+          }
+        },
+        {
+          "name": "Opening a question page from an amend's review",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/notifications/amend?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+            "convertedStart": "/import-notification/amend-notification?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/design-release-2.1/review-notification",
+            "convertedEnd": "/import-notification/review-notification",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/review-notification",
+          "convertedStart": "/import-notification/review-notification",
+          "follow": "Change",
+          "liftedEnd": "/design-release-2.1/origin-of-the-import",
+          "convertedEnd": "/import-notification/origin-of-the-import",
+          "answers": {}
+        },
+        {
+          "name": "Saving a template made from a notification",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/notifications/make-template?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+            "convertedStart": "/import-notification/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/design-release-2.1/notification-hub",
+            "convertedEnd": "/import-notification/notification-hub",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/design-release-2.1/templates/save?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/save-template",
+          "liftedEnd": "/design-release-2.1/templates",
+          "convertedEnd": "/import-notification/templates",
+          "answers": {}
+        },
+        {
+          "name": "Discarding a template made from a notification",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/notifications/make-template?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+            "convertedStart": "/import-notification/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/design-release-2.1/review-notification",
+            "convertedEnd": "/import-notification/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/design-release-2.1/templates/discard?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/discard-template",
+          "liftedEnd": "/design-release-2.1/templates",
+          "convertedEnd": "/import-notification/templates",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification, answering Yes, amend",
+          "liftedStart": "/design-release-2.1/notifications/amend?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/amend-notification?reference=GBN-AG-26-7K8M2P",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling an amend",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/notifications/amend?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+            "convertedStart": "/import-notification/amend-notification?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/design-release-2.1/review-notification",
+            "convertedEnd": "/import-notification/review-notification",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/notifications/cancel-amend?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/cancel-amend",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling a template made from a notification",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/notifications/make-template?reference=GBN-AG-26-7K8M2P&address-types=original&address-book-design=original&transporter-design=original",
+            "convertedStart": "/import-notification/make-template?reference=GBN-AG-26-7K8M2P",
+            "liftedEnd": "/design-release-2.1/templates/create",
+            "convertedEnd": "/import-notification/create-template",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-2.1/notifications/make-template/cancel?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/cancel-make-template",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Adding a branch address through find address",
+          "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-add",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {
+            "addressType": "branch",
+            "addressCategory": "branch",
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "branch-address"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Finding a branch address by postcode",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=original&transporter-design=original",
+            "convertedStart": "/import-notification/address-book-add",
+            "liftedEnd": "/design-release-2.1/address-book/add/find-address",
+            "convertedEnd": "/import-notification/find-address",
+            "answers": {
+              "addressType": "branch",
+              "addressCategory": "branch"
+            }
+          },
+          "liftedStart": "/design-release-2.1/address-book/add/find-address?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/find-address",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "branch-address"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Adding an origin or consignor address",
+          "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-add",
+          "liftedEnd": "/design-release-2.1/address-book/add/lookup",
+          "convertedEnd": "/import-notification/address-book-lookup",
+          "answers": {
+            "addressType": "origin-and-consignor",
+            "addressCategory": "origin-and-consignor"
+          }
+        },
+        {
+          "name": "Adding a transporter from the address book",
+          "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-add",
+          "liftedEnd": "/design-release-2.1/transporter/add",
+          "convertedEnd": "/import-notification/transporter-add",
+          "answers": {
+            "addressType": "transporter",
+            "addressCategory": "transporter"
+          }
+        },
+        {
+          "name": "The live animals dashboard, drafts tab",
+          "liftedStart": "/design-release-2.1/live-animals?tab=drafts&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/live-animals?tab=drafts",
+          "liftedEnd": "/design-release-2.1/live-animals",
+          "convertedEnd": "/import-notification/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard, past tab",
+          "liftedStart": "/design-release-2.1/live-animals?tab=completed&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/live-animals?tab=past",
+          "liftedEnd": "/design-release-2.1/live-animals",
+          "convertedEnd": "/import-notification/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard, filtered to submitted",
+          "liftedStart": "/design-release-2.1/live-animals?status=submitted&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/live-animals?status=submitted",
+          "liftedEnd": "/design-release-2.1/live-animals",
+          "convertedEnd": "/import-notification/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard, drafts tab",
+          "liftedStart": "/design-release-2.1/germinal-products?tab=drafts&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/germinal-products?tab=drafts",
+          "liftedEnd": "/design-release-2.1/germinal-products",
+          "convertedEnd": "/import-notification/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard, past tab",
+          "liftedStart": "/design-release-2.1/germinal-products?tab=completed&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/germinal-products?tab=past",
+          "liftedEnd": "/design-release-2.1/germinal-products",
+          "convertedEnd": "/import-notification/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard, filtered to submitted",
+          "liftedStart": "/design-release-2.1/germinal-products?status=submitted&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/germinal-products?status=submitted",
+          "liftedEnd": "/design-release-2.1/germinal-products",
+          "convertedEnd": "/import-notification/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a draft dashboard notification",
+          "liftedStart": "/design-release-2.1/review-notification?reference=GBN-AG-26-7K8M2S&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/review-notification?reference=GBN-AG-26-7K8M2S",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a submitted dashboard notification",
+          "liftedStart": "/design-release-2.1/review-notification?reference=GBN-AG-26-7K8M2U&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/review-notification?reference=GBN-AG-26-7K8M2U",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a submission complete dashboard notification",
+          "liftedStart": "/design-release-2.1/review-notification?reference=GBN-AG-26-7K8M2W&address-types=original&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/review-notification?reference=GBN-AG-26-7K8M2W",
+          "liftedEnd": "/design-release-2.1/review-notification",
+          "convertedEnd": "/import-notification/review-notification",
+          "answers": {}
         }
       ]
     }
   ],
-  "decisions": []
+  "decisions": [
+    {
+      "pairId": "sign-in-to-dashboard",
+      "walk": "The service updates page",
+      "postcode": null,
+      "step": 1,
+      "liftedPath": "/entry/service-updates",
+      "convertedPath": "/sign-in-to-dashboard/service-updates",
+      "outcome": "accepted",
+      "decidedOn": "2026-12-22",
+      "madeOn": {
+        "liftedText": "Service updates Current problems, planned maintenance and other news about this service. Unread (undefined) Read (undefined) Unread You have no unread service updates.",
+        "convertedText": "Service updates Current problems, planned maintenance and other news about this service. Unread (0) Read (0) Unread You have no unread service updates.",
+        "difference": 0.00430365374186551
+      }
+    },
+    {
+      "pairId": "sign-in-to-dashboard",
+      "walk": "Viewing a template",
+      "postcode": null,
+      "step": 1,
+      "liftedPath": "/entry/templates/arena-aintree",
+      "convertedPath": "/sign-in-to-dashboard/view-template",
+      "outcome": "accepted",
+      "decidedOn": "2026-12-22",
+      "madeOn": {
+        "liftedText": "Templates Arena Aintree Date created: 15 April 2026 Use template Delete 1. About the consignment Origin of import Change Country of origin Republic of Ireland Region of origin code ROI-092032 Internal reference number Not applicable What are you importing? Change Commodity code 0101 (Horse) Species Equus cabalus Main import reason Change Main import reason Internal market Purpose in the market Racing, competition, show or training 2. Description of the goods Horse (0101) Change Equus cabalus Number of animals 2 Change Number of packages (when required) 0 Identification details Animal Passport Microchip/transponder Equine name Change Equus cabalus 1 123456789 123456789 I Am Maximus Equus cabalus 2 123456789 123456789 Johnnywho 3. Transport and arrival Arrival details Change Port of entry Liverpool - GBLIV Means of transport to the port of entry Sea Transport identification AB12 CDE Transport document reference N/A Transport details Change Name Dylan O’Malley Livestock Transport Address Annaghkeen Knocklahard Co. Galway H91 XT2F Republic of Ireland Country Republic of Ireland Approval number IE/GALWAY/T1/00092015 Type Commercial 4. Addresses Consignment addresses Change Place of origin Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Consignor Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Consignee Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Importer Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Place of destination Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania,",
+        "convertedText": "Templates Arena Aintree Date created: 15 April 2026 Use template Delete 1. About the consignment Origin of import Change Country of origin Republic of Ireland Region of origin code ROI-092032 Internal reference number Not applicable What are you importing? Change Commodity code 0101 (Horse) Species Equus cabalus Main import reason Change Main import reason Internal market Purpose in the market Racing, competition, show or training 2. Description of the goods Horse (0101) Change Equus cabalus Number of animals 2 Change Number of packages (when required) 0 Identification details Animal Passport Microchip/transponder Equine name Change Equus cabalus 1 123456789 123456789 I Am Maximus Equus cabalus 2 123456789 123456789 Johnnywho 3. Transport and arrival Arrival details Change Port of entry Liverpool - GBLIV Means of transport to the port of entry Sea Transport identification AB12 CDE Transport document reference N/A Transport details Change Name Dylan O’Malley Livestock Transport Address Annaghkeen Knocklahard Co. Galway H91 XT2F Republic of Ireland Country Republic of Ireland Approval number IE/GALWAY/T1/00092015 Type Commercial 4. Addresses Consignment addresses Change Place of origin Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Consignor Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Consignee Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Importer Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Place of destination Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania",
+        "difference": 0.0584146988122172
+      }
+    },
+    {
+      "pairId": "cross-journey-dashboard",
+      "walk": "Viewing a template",
+      "postcode": null,
+      "step": 1,
+      "liftedPath": "/cross-journey/templates/arena-aintree",
+      "convertedPath": "/cross-journey-dashboard/view-template",
+      "outcome": "accepted",
+      "decidedOn": "2026-12-22",
+      "madeOn": {
+        "liftedText": "Templates Arena Aintree Date created: 15 April 2026 Use template Delete 1. About the consignment Origin of import Change Country of origin Republic of Ireland Region of origin code ROI-092032 Internal reference number Not applicable What are you importing? Change Commodity code 0101 (Horse) Species Equus cabalus Main import reason Change Main import reason Internal market Purpose in the market Racing, competition, show or training 2. Description of the goods Horse (0101) Change Equus cabalus Number of animals 2 Change Number of packages (when required) 0 Identification details Animal Passport Microchip/transponder Equine name Change Equus cabalus 1 123456789 123456789 I Am Maximus Equus cabalus 2 123456789 123456789 Johnnywho 3. Transport and arrival Arrival details Change Port of entry Liverpool - GBLIV Means of transport to the port of entry Sea Transport identification AB12 CDE Transport document reference N/A Transport details Change Name Dylan O’Malley Livestock Transport Address Annaghkeen Knocklahard Co. Galway H91 XT2F Republic of Ireland Country Republic of Ireland Approval number IE/GALWAY/T1/00092015 Type Commercial 4. Addresses Consignment addresses Change Place of origin Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Consignor Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Consignee Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Importer Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Place of destination Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania,",
+        "convertedText": "Templates Arena Aintree Date created: 15 April 2026 Use template Delete 1. About the consignment Origin of import Change Country of origin Republic of Ireland Region of origin code ROI-092032 Internal reference number Not applicable What are you importing? Change Commodity code 0101 (Horse) Species Equus cabalus Main import reason Change Main import reason Internal market Purpose in the market Racing, competition, show or training 2. Description of the goods Horse (0101) Change Equus cabalus Number of animals 2 Change Number of packages (when required) 0 Identification details Animal Passport Microchip/transponder Equine name Change Equus cabalus 1 123456789 123456789 I Am Maximus Equus cabalus 2 123456789 123456789 Johnnywho 3. Transport and arrival Arrival details Change Port of entry Liverpool - GBLIV Means of transport to the port of entry Sea Transport identification AB12 CDE Transport document reference N/A Transport details Change Name Dylan O’Malley Livestock Transport Address Annaghkeen Knocklahard Co. Galway H91 XT2F Republic of Ireland Country Republic of Ireland Approval number IE/GALWAY/T1/00092015 Type Commercial 4. Addresses Consignment addresses Change Place of origin Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Consignor Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Consignee Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Importer Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Place of destination Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania",
+        "difference": 0.05828195701357466
+      }
+    },
+    {
+      "pairId": "import-notification",
+      "walk": "Changing a private transporter",
+      "postcode": null,
+      "step": 2,
+      "liftedPath": "/design-release-2.1/transporter",
+      "convertedPath": "/import-notification/transporter",
+      "outcome": "accepted",
+      "decidedOn": "2026-12-22",
+      "madeOn": {
+        "liftedText": "Draft GBN-AG-26-0U0NHC Success Fiona Ross updated. Transport and arrival Private transporters Select who is transporting the consignment, or add a private transporter. Select a private transporter Search Name or address Add a private transporter Select a transporter Select Name Address and contact details Action Select Fiona Ross Fiona Ross 12 Harbour Road, Aberdeen, Aberdeenshire, AB11 5DQ, United Kingdom Phone: 01632 960184 Email: fiona.macleod@example.com Change Fiona Ross Delete Fiona Ross Select Gareth Pritchard Gareth Pritchard 4 Castle Street, Brecon, Powys, LD3 9BU Phone: 01632 960136 Email: gareth.pritchard@example.com Change Gareth Pritchard Delete Gareth Pritchard Select Helen Ashworth Helen Ashworth 27 Mill Lane, Kendal, Cumbria, LA9 4QT Phone: 01632 960147 Email: helen.ashworth@example.com Change Helen Ashworth Delete Helen Ashworth Select Finnish Livestock Oy Finnish Livestock Oy Satamakatu 3, Turku, 20100, Finland Phone: +358 2 000 444 Email: kuljetus@finnish-livestock.example.com Change Finnish Livestock Oy Delete Finnish Livestock Oy Save and continue Save and return to overview Cancel and return to overview",
+        "convertedText": "Draft GBN-AG-26-091J98 Success Fiona Ross updated. Transport and arrival Private transporters Select who is transporting the consignment, or add a private transporter. Select a private transporter Search Name or address Add a private transporter Select a transporter Select Name Address and contact details Action Select Fiona Ross Fiona Ross 12 Harbour Road, Aberdeen, Aberdeenshire, AB11 5DQ Phone: 01632 960184 Email: fiona.macleod@example.com Change Fiona Ross Delete Fiona Ross Select Gareth Pritchard Gareth Pritchard 4 Castle Street, Brecon, Powys, LD3 9BU Phone: 01632 960136 Email: gareth.pritchard@example.com Change Gareth Pritchard Delete Gareth Pritchard Select Helen Ashworth Helen Ashworth 27 Mill Lane, Kendal, Cumbria, LA9 4QT Phone: 01632 960147 Email: helen.ashworth@example.com Change Helen Ashworth Delete Helen Ashworth Select Finnish Livestock Oy Finnish Livestock Oy Satamakatu 3, Turku, 20100, Finland Phone: +358 2 000 444 Email: kuljetus@finnish-livestock.example.com Change Finnish Livestock Oy Delete Finnish Livestock Oy Save and continue Save and return to overview Cancel and return to overview",
+        "difference": 0.11658761944912872
+      }
+    },
+    {
+      "pairId": "import-notification",
+      "walk": "Viewing a template",
+      "postcode": null,
+      "step": 1,
+      "liftedPath": "/design-release-2.1/templates/arena-aintree",
+      "convertedPath": "/import-notification/view-template",
+      "outcome": "accepted",
+      "decidedOn": "2026-12-22",
+      "madeOn": {
+        "liftedText": "Templates Arena Aintree Date created: 15 April 2026 Use template Delete 1. About the consignment Origin of import Change Country of origin Republic of Ireland Region of origin code ROI-092032 Internal reference number Not applicable What are you importing? Change Commodity code 0101 (Horse) Species Equus cabalus Main import reason Change Main import reason Internal market Purpose in the market Racing, competition, show or training 2. Description of the goods Horse (0101) Change Equus cabalus Number of animals 2 Change Number of packages (when required) 0 Identification details Animal Passport Microchip/transponder Equine name Change Equus cabalus 1 123456789 123456789 I Am Maximus Equus cabalus 2 123456789 123456789 Johnnywho 3. Transport and arrival Arrival details Change Port of entry Liverpool - GBLIV Means of transport to the port of entry Sea Transport identification AB12 CDE Transport document reference N/A Transport details Change Name Dylan O’Malley Livestock Transport Address Annaghkeen Knocklahard Co. Galway H91 XT2F Republic of Ireland Country Republic of Ireland Approval number IE/GALWAY/T1/00092015 Type Commercial 4. Addresses Consignment addresses Change Place of origin Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Consignor Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Consignee Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Importer Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Place of destination Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania,",
+        "convertedText": "Templates Arena Aintree Date created: 15 April 2026 Use template Delete 1. About the consignment Origin of import Change Country of origin Republic of Ireland Region of origin code ROI-092032 Internal reference number Not applicable What are you importing? Change Commodity code 0101 (Horse) Species Equus cabalus Main import reason Change Main import reason Internal market Purpose in the market Racing, competition, show or training 2. Description of the goods Horse (0101) Change Equus cabalus Number of animals 2 Change Number of packages (when required) 0 Identification details Animal Passport Microchip/transponder Equine name Change Equus cabalus 1 123456789 123456789 I Am Maximus Equus cabalus 2 123456789 123456789 Johnnywho 3. Transport and arrival Arrival details Change Port of entry Liverpool - GBLIV Means of transport to the port of entry Sea Transport identification AB12 CDE Transport document reference N/A Transport details Change Name Dylan O’Malley Livestock Transport Address Annaghkeen Knocklahard Co. Galway H91 XT2F Republic of Ireland Country Republic of Ireland Approval number IE/GALWAY/T1/00092015 Type Commercial 4. Addresses Consignment addresses Change Place of origin Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Consignor Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Consignee Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Importer Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Place of destination Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania",
+        "difference": 0.05828195701357466
+      }
+    },
+    {
+      "pairId": "import-notification",
+      "walk": "Using a template",
+      "postcode": null,
+      "step": 1,
+      "liftedPath": "/design-release-2.1/review-notification",
+      "convertedPath": "/import-notification/review-notification",
+      "outcome": "accepted",
+      "decidedOn": "2026-12-22",
+      "madeOn": {
+        "liftedText": "Draft Live animals - GBN-AG-26-075AA1 There is a problem Complete arrival details Review your notification 1. About the consignment Origin of import Change Country of origin Republic of Ireland Region of origin code ROI-092032 Internal reference number Not applicable What are you importing? Change Commodity code 0101 (Horse) Species Equus cabalus Main import reason Change Main import reason Internal market Purpose in the market Racing, competition, show or training 2. Description of the goods Horse (0101) Change Equus cabalus Number of animals 2 Change Number of packages (when required) 0 Identification details Animal Passport Microchip/transponder Equine name Change Equus cabalus 1 123456789 123456789 I Am Maximus Equus cabalus 2 123456789 123456789 Johnnywho 3. Transport and arrival Arrival details Change Error: Complete arrival details Port of entry Liverpool - GBLIV Arrival date at destination 21/06/2026 Means of transport to the port of entry Sea Transport identification AB12 CDE Transport document reference N/A Transport details Change Name Dylan O’Malley Livestock Transport Address Annaghkeen Knocklahard Co. Galway H91 XT2F Republic of Ireland Country Republic of Ireland Approval number IE/GALWAY/T1/00092015 Type Commercial 4. Uploaded documents Document 1 Change Document reference Not applicable 5. Addresses Consignment addresses Change Place of origin Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Consignor Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Consignee Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Importer Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Place of destination Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania, Continue Delete",
+        "convertedText": "Draft Live animals - GBN-AG-26-0CKK8H There is a problem Complete arrival details Review your notification 1. About the consignment Origin of import Change Country of origin Republic of Ireland Region of origin code ROI-092032 Internal reference number Not applicable What are you importing? Change Commodity code 0101 (Horse) Species Equus cabalus Main import reason Change Main import reason Internal market Purpose in the market Racing, competition, show or training 2. Description of the goods Horse (0101) Change Equus cabalus Number of animals 2 Change Number of packages (when required) 0 Identification details Animal Passport Microchip/transponder Equine name Change Equus cabalus 1 123456789 123456789 I Am Maximus Equus cabalus 2 123456789 123456789 Johnnywho 3. Transport and arrival Arrival details Change Error: Complete arrival details Port of entry Liverpool - GBLIV Arrival date at destination 21/06/2026 Means of transport to the port of entry Sea Transport identification AB12 CDE Transport document reference N/A Transport details Change Name Dylan O’Malley Livestock Transport Address Annaghkeen Knocklahard Co. Galway H91 XT2F Republic of Ireland Country Republic of Ireland Approval number IE/GALWAY/T1/00092015 Type Commercial 4. Uploaded documents Document 1 Change Document reference Not applicable 5. Addresses Consignment addresses Change Place of origin Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Consignor Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Consignee Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Importer Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Place of destination Valea Mare Farm Str. Câmpului nr. 18 Sat Ciugud Comuna Ciugud Jud. Alba 517240, Romania Continue Delete",
+        "difference": 0.08318039536575228
+      }
+    }
+  ]
 }

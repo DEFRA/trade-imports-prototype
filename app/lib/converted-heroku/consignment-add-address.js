@@ -4,7 +4,10 @@ const {
   manualAddressErrors,
   postedManualAddress
 } = require('./address-book-manual-address')
-const { addressCategoryOfSection } = require('./address-categories')
+const {
+  addressCategoryOfSection,
+  usesInConsignmentOrder
+} = require('./address-categories')
 const {
   HOME_COUNTRY,
   countryItemsOf,
@@ -27,7 +30,9 @@ function addingOf(section) {
     section,
     sectionUse,
     findsByPostcode: category.findsByPostcode,
-    otherUses: category.uses.filter((use) => use !== sectionUse)
+    otherUses: usesInConsignmentOrder(category).filter(
+      (use) => use !== sectionUse
+    )
   }
 }
 

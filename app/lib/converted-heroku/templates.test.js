@@ -1,22 +1,37 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { load } from 'cheerio'
 import {
+  expectOneLogAmongOthers,
   expectOneLog,
   journeyContext,
+  quietInfoLog,
+  templateBeingMadeSession,
+  submitPage,
   withLinkAddresses
 } from '../../../test-support/converted-journey-context'
 import { readHerokuOnlyData } from './heroku-only-data'
+
+const { trackTempDirs } = require('../../../test-support/content-folder')
+const { shownText, viewEngine } = require('../../../test-support/view-engine')
 
 const {
   templatesPageOf,
   viewTemplatePageOf,
   createTemplatePage,
   deleteTemplatePage,
-  discardTemplatePage
+  exampleTemplates,
+  discardTemplatePage,
+  saveTemplatePage,
+  useTemplatePageOf,
+  changeTemplateSectionPageOf
 } = require('./templates')
-const { REVIEW_OPTIONS } = require('./notification-pages')
+const { applyFormActions } = require('./notification-mode')
+const { REVIEW_OPTIONS, notificationPagesOf } = require('./notification-pages')
+const { completenessOf } = require('./notification-completeness')
 
 const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
 
+const exampleTemplateIds = exampleTemplates().map(({ id }) => id)
 const liveAnimalsTemplate = readHerokuOnlyData('dashboard-templates')[0]
 const germinalTemplate = readHerokuOnlyData('dashboard-templates-germinal')[0]
 const templatesAddress = '/sign-in-to-dashboard/templates'
@@ -123,7 +138,7 @@ describe('the templates page', () => {
   it('follows a changed use link and a changed create link in the page links', () => {
     const words = pageWordsOf('templates')
     const ctx = withLinkAddresses(templatesContext(), {
-      [words.useTemplate]: '/elsewhere/:templateId',
+      [words.useTemplate]: '/elsewhere/:template',
       [words.createTemplate]: '/elsewhere/create'
     })
     const model = {}
@@ -137,7 +152,7 @@ describe('the templates page', () => {
   })
 
   it('shows the deleted template banner once, named from the page words', () => {
-    const data = { deletedTemplateName: 'My template' }
+    const data = { templatesBanner: { kind: 'deleted', name: 'My template' } }
     const ctx = templatesContext({ data })
     const first = {}
     const second = {}
@@ -285,8 +300,8 @@ describe('viewing a template', () => {
 
     viewTemplatePage.get(
       withLinkAddresses(viewContext(liveAnimalsTemplate.id), {
-        [words.useTemplate]: '/elsewhere/:templateId/use',
-        [words.change]: '/elsewhere/:templateId/change/:section'
+        [words.useTemplate]: '/elsewhere/:template/use',
+        [words.change]: '/elsewhere/:template/change/:section'
       }),
       model
     )
@@ -356,11 +371,14 @@ describe('deleting a template', () => {
     const outcome = deleteTemplatePage.process(ctx, value)
 
     expect(data.deletedTemplateIds).toEqual([liveAnimalsTemplate.id])
-    expect(data.deletedTemplateName).toBe(liveAnimalsTemplate.title)
+    expect(data.templatesBanner).toEqual({
+      kind: 'deleted',
+      name: liveAnimalsTemplate.title
+    })
     expect(outcome).toEqual({ redirect: templatesAddress })
     expectOneLog(
       info,
-      'Template deleted',
+      'Example template deleted',
       { templateId: liveAnimalsTemplate.id },
       ctx
     )
@@ -402,6 +420,504 @@ describe('discarding a template', () => {
   })
 })
 
+describe('making and using templates in a journey that builds every template action', () => {
+  const journey = journeyContext('import-notification')
+  const useTemplatePage = useTemplatePageOf(REVIEW_OPTIONS)
+  const changeTemplateSectionPage = changeTemplateSectionPageOf(REVIEW_OPTIONS)
+  const pageContext = (pageId, { data = {}, query = {}, body = {} } = {}) =>
+    journey.contextForPage(pageId, { data, query, body })
+  const listedTemplatesOf = (data) => {
+    const model = {}
+    templatesPageOf().get(pageContext('templates', { data }), model)
+    return model
+  }
+  const bannerOf = (kind, name) =>
+    journey.pageWordsOf('templates')[kind].replace('{name}', name)
+
+  it('starts a template on new=1 and opens the notification type, logging once', () => {
+    const info = quietInfoLog()
+    const data = { notificationReference: 'GBN-AG-26-OLD001' }
+    const ctx = pageContext('create-template', { data, query: { new: '1' } })
+
+    expect(createTemplatePage.load(ctx)).toEqual({
+      redirect: journey.pageAddressOf('notification-type')
+    })
+    expect(data.templateBeingMade).toEqual({})
+    expect(data.notificationReference).toBeUndefined()
+    expectOneLog(info, 'Template started', {}, ctx)
+  })
+
+  it('names the template and opens the origin, or the review when made from a notification', () => {
+    quietInfoLog()
+    const named = (data) =>
+      createTemplatePage.process(
+        pageContext('create-template', { data }),
+        createTemplatePage.validate(
+          pageContext('create-template', { body: { templateName: ' Cattle ' } })
+        ).value
+      )
+    const fromScratch = templateBeingMadeSession()
+    const fromNotification = {
+      templateBeingMade: { madeFromReference: 'GBN-TEST-1' }
+    }
+
+    expect(named(fromScratch)).toEqual({
+      redirect: journey.pageAddressOf('origin-of-the-import')
+    })
+    expect(fromScratch.templateBeingMade.name).toBe('Cattle')
+    expect(named(fromNotification)).toEqual({
+      redirect: journey.pageAddressOf('review-notification')
+    })
+  })
+
+  it('refuses to name a template when none is being made, returning to the templates and warning once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = pageContext('create-template', {
+      body: { templateName: 'Cattle' }
+    })
+
+    expect(
+      createTemplatePage.process(ctx, createTemplatePage.validate(ctx).value)
+    ).toEqual({ redirect: journey.pageAddressOf('templates') })
+    expectOneLog(
+      warn,
+      'No template is being created, redirected to the templates',
+      {},
+      ctx
+    )
+  })
+
+  it('saves the template being made, which the templates page lists under the saved banner once', () => {
+    quietInfoLog()
+    const data = {
+      ...journey.completeSession(),
+      ...templateBeingMadeSession({ name: 'Cattle' }),
+      notificationReference: 'GBN-AG-26-TPL001'
+    }
+
+    const outcome = saveTemplatePage.load(
+      pageContext('save-template', { data })
+    )
+    const first = listedTemplatesOf(data)
+    const again = listedTemplatesOf(data)
+
+    expect(outcome).toEqual({ redirect: journey.pageAddressOf('templates') })
+    expect(data.templateBeingMade).toBeUndefined()
+    expect(first.templates[0].title).toBe('Cattle')
+    expect(first.templates[0].origin).toBe(
+      journey.completeSession().countryOfOrigin
+    )
+    expect(first.successMessage).toBe(bannerOf('saved', 'Cattle'))
+    expect(again.successMessage).toBeNull()
+  })
+
+  it('gives a template saved after another is deleted a new id, keeping the other saved template under its name', () => {
+    quietInfoLog()
+    const data = {}
+    const saveTemplateMadeFromNotification = (name) => {
+      Object.assign(
+        data,
+        journey.completeSession(),
+        templateBeingMadeSession({ name }),
+        { notificationReference: 'GBN-TEST-1' }
+      )
+      saveTemplatePage.load(pageContext('save-template', { data }))
+      return data.savedTemplates[0]
+    }
+    const first = saveTemplateMadeFromNotification('First')
+    const second = saveTemplateMadeFromNotification('Second')
+    const deleteFirstContext = pageContext('delete-template', {
+      data,
+      query: { template: first.id }
+    })
+    deleteTemplatePage.process(
+      deleteFirstContext,
+      deleteTemplatePage.validate(deleteFirstContext).value
+    )
+
+    const third = saveTemplateMadeFromNotification('Third')
+
+    expect([first.id, second.id]).not.toContain(third.id)
+    expect(data.savedTemplates.map(({ id, title }) => ({ id, title }))).toEqual(
+      [
+        { id: third.id, title: 'Third' },
+        { id: second.id, title: 'Second' }
+      ]
+    )
+  })
+
+  it('deletes a saved template, keeping every example template listed', () => {
+    quietInfoLog()
+    const data = {
+      ...journey.completeSession(),
+      ...templateBeingMadeSession({ name: 'Cattle' })
+    }
+    saveTemplatePage.load(pageContext('save-template', { data }))
+    const [saved] = data.savedTemplates
+    const ctx = pageContext('delete-template', {
+      data,
+      query: { template: saved.id }
+    })
+
+    deleteTemplatePage.process(ctx, deleteTemplatePage.validate(ctx).value)
+    const model = listedTemplatesOf(data)
+
+    expect(data.savedTemplates).toEqual([])
+    expect(data.deletedTemplateIds).toBeUndefined()
+    expect(model.templates.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(exampleTemplateIds)
+    )
+    expect(model.successMessage).toBe(bannerOf('deleted', 'Cattle'))
+  })
+
+  it('deletes a changed example template, so the example is listed no more, under the deleted banner', () => {
+    quietInfoLog()
+    const data = {}
+    changeTemplateSectionPage.load(
+      pageContext('change-template-section', {
+        data,
+        query: { template: liveAnimalsTemplate.id, section: 'arrival-details' }
+      })
+    )
+    saveTemplatePage.load(pageContext('save-template', { data }))
+    const ctx = pageContext('delete-template', {
+      data,
+      query: { template: liveAnimalsTemplate.id }
+    })
+
+    deleteTemplatePage.process(ctx, deleteTemplatePage.validate(ctx).value)
+    const model = listedTemplatesOf(data)
+
+    expect(data.savedTemplates).toEqual([])
+    expect(model.templates.map(({ id }) => id)).not.toContain(
+      liveAnimalsTemplate.id
+    )
+    expect(model.successMessage).toBe(
+      bannerOf('deleted', liveAnimalsTemplate.title)
+    )
+  })
+
+  it('starts each use of a template saved from a submitted notification under its own new reference, with no transporter type flow from the template', () => {
+    quietInfoLog()
+    const data = {
+      ...journey.completeSession(),
+      ...templateBeingMadeSession({ name: 'Cattle' }),
+      notificationReference: 'GBN-TEST-1',
+      transporterTypeFlow: true
+    }
+    saveTemplatePage.load(pageContext('save-template', { data }))
+    const [saved] = data.savedTemplates
+    delete data.transporterTypeFlow
+    const use = () =>
+      useTemplatePage.load(
+        pageContext('use-template', { data, query: { template: saved.id } })
+      )
+
+    use()
+    use()
+    const references = data.draftNotifications.map(({ reference }) => reference)
+
+    expect(references).toHaveLength(2)
+    expect(new Set(references).size).toBe(2)
+    expect(references).not.toContain('GBN-TEST-1')
+    expect(data.countryOfOrigin).toBe(journey.completeSession().countryOfOrigin)
+    expect(data.transporterTypeFlow).toBeUndefined()
+  })
+
+  it('discards the template being made from its review, with the deleted banner on the templates', () => {
+    const info = quietInfoLog()
+    const data = templateBeingMadeSession({ name: 'Cattle' })
+    const ctx = pageContext('discard-template', { data })
+    const model = {}
+
+    expect(discardTemplatePage.load(ctx)).toBeUndefined()
+    discardTemplatePage.get(ctx, model)
+    const outcome = discardTemplatePage.process(ctx)
+
+    expect(model.summaryRows[0].value.text).toBe('Cattle')
+    expect(model.backLink).toBe(journey.pageAddressOf('review-notification'))
+    expect(outcome).toEqual({ redirect: journey.pageAddressOf('templates') })
+    expect(data.templateBeingMade).toBeUndefined()
+    expect(listedTemplatesOf(data).successMessage).toBe(
+      bannerOf('deleted', 'Cattle')
+    )
+    expectOneLog(
+      info,
+      'Template being made discarded',
+      { name: 'Cattle', reference: undefined },
+      ctx
+    )
+  })
+
+  it('shows the name of the template being discarded in a Name row', () => {
+    const model = {}
+
+    discardTemplatePage.get(
+      pageContext('discard-template', {
+        data: templateBeingMadeSession({ name: 'Cattle' })
+      }),
+      model
+    )
+
+    expect(model.summaryRows).toEqual([
+      { key: { text: 'Name' }, value: { text: 'Cattle' } }
+    ])
+  })
+
+  it('shows this template in the Name row when the template being discarded has no name', () => {
+    const model = {}
+
+    discardTemplatePage.get(
+      pageContext('discard-template', { data: templateBeingMadeSession() }),
+      model
+    )
+
+    expect(model.summaryRows).toEqual([
+      { key: { text: 'Name' }, value: { text: 'this template' } }
+    ])
+  })
+
+  it('names a discarded template with no name Template in the deleted banner', () => {
+    quietInfoLog()
+    const data = templateBeingMadeSession()
+
+    discardTemplatePage.process(pageContext('discard-template', { data }))
+
+    expect(listedTemplatesOf(data).successMessage).toBe(
+      bannerOf(
+        'deleted',
+        journey.pageWordsOf('discard-template').unnamedTemplateBanner
+      )
+    )
+  })
+
+  it('starts a saved draft from a template and opens its review, logging once', () => {
+    const info = quietInfoLog()
+    const data = {}
+    const ctx = pageContext('use-template', {
+      data,
+      query: { template: liveAnimalsTemplate.id }
+    })
+
+    expect(useTemplatePage.load(ctx)).toEqual({
+      redirect: journey.pageAddressOf('review-notification')
+    })
+    expect(data.countryOfOrigin).toBe(
+      liveAnimalsTemplate.review.countryOfOrigin
+    )
+    expect(data.notificationType).toBe('live-animals')
+    expect(data.draftNotifications[0].reference).toBe(
+      data.notificationReference
+    )
+    expectOneLogAmongOthers(
+      info,
+      'Template used',
+      {
+        templateId: liveAnimalsTemplate.id,
+        reference: data.notificationReference
+      },
+      ctx
+    )
+  })
+
+  it('starts a draft from a template with its region of origin code, internal reference, arrival date and certification purpose, so its origin and additional details are complete', () => {
+    quietInfoLog()
+    const data = {}
+    const ctx = pageContext('use-template', {
+      data,
+      query: { template: liveAnimalsTemplate.id }
+    })
+
+    useTemplatePage.load(ctx)
+    const completeness = completenessOf(ctx, REVIEW_OPTIONS)
+
+    expect(data).toMatchObject({
+      regionOfOriginRequired: 'Yes',
+      regionOfOriginCode: 'ROI-092032',
+      regionOfOriginCodeSuffix: '092032',
+      internalReference: null,
+      arrivalDateAtPort: liveAnimalsTemplate.review.arrivalDateAtPort,
+      certificationPurpose: liveAnimalsTemplate.review.certifiedFor
+    })
+    expect(completeness.origin).toBe(true)
+    expect(completeness.additionalDetails).toBe(true)
+  })
+
+  it('saves a template being made with no name or answers as untitled, with no commodity, consignee or consignor added', () => {
+    quietInfoLog()
+    const words = journey.pageWordsOf('save-template')
+    const data = templateBeingMadeSession()
+
+    saveTemplatePage.load(pageContext('save-template', { data }))
+    const [saved] = data.savedTemplates
+
+    expect(saved).toMatchObject({
+      title: words.untitledTemplate,
+      commodityLabel: words.dashboard.notApplicable,
+      consignee: words.notAdded,
+      consignor: words.notAdded
+    })
+    expect(listedTemplatesOf(data).successMessage).toBe(
+      bannerOf('saved', words.untitledTemplate)
+    )
+  })
+
+  it('saves a changed template section when the visitor continues, opening the template under the updated banner once', () => {
+    quietInfoLog()
+    const { pages } = notificationPagesOf({
+      dashboardAddressOf: () => '/dashboard'
+    })
+    const data = {}
+    changeTemplateSectionPage.load(
+      pageContext('change-template-section', {
+        data,
+        query: {
+          template: liveAnimalsTemplate.id,
+          section: 'origin-of-the-import'
+        }
+      })
+    )
+    const originContext = pageContext('origin-of-the-import', {
+      data,
+      body: {
+        action: 'continue',
+        countryOfOrigin: 'France',
+        regionOfOriginRequired: 'No',
+        internalReference: ''
+      }
+    })
+    const viewContext = pageContext('view-template', {
+      data,
+      query: { template: liveAnimalsTemplate.id }
+    })
+    const viewModelOf = () => {
+      const model = {}
+      viewTemplatePageOf(REVIEW_OPTIONS).get(viewContext, model)
+      return model
+    }
+
+    const continued = submitPage(pages['origin-of-the-import'], originContext)
+    const saved = saveTemplatePage.load(pageContext('save-template', { data }))
+    const first = viewModelOf()
+    const again = viewModelOf()
+
+    expect(continued).toEqual({
+      redirect: journey.pageAddressOf('save-template')
+    })
+    expect(saved).toEqual({
+      redirect: `${journey.pageAddressOf('view-template')}?template=${liveAnimalsTemplate.id}`
+    })
+    expect(data.savedTemplates[0].answers.countryOfOrigin).toBe('France')
+    expect(first.successMessage).toBe(
+      journey
+        .pageWordsOf('view-template')
+        .updated.replace('{name}', liveAnimalsTemplate.title)
+    )
+    expect(again.successMessage).toBeNull()
+  })
+
+  it('gives a page the form actions of each mode: a template section with a cancel to the template, a template with a cancel to the review, an amend, and none otherwise', () => {
+    quietInfoLog()
+    const { formActions: words } = journey.pageWordsOf('origin-of-the-import')
+    const sectionData = {}
+    changeTemplateSectionPage.load(
+      pageContext('change-template-section', {
+        data: sectionData,
+        query: {
+          template: liveAnimalsTemplate.id,
+          section: 'origin-of-the-import'
+        }
+      })
+    )
+    const actionsOf = (data) => {
+      const ctx = {
+        ...pageContext('origin-of-the-import', { data }),
+        res: { locals: {} }
+      }
+      applyFormActions(ctx)
+      return ctx.res.locals.formActions
+    }
+
+    expect(actionsOf(sectionData)).toEqual({
+      mode: 'templateSection',
+      ...words.templateSection,
+      cancelHref: `${journey.pageAddressOf('view-template')}?template=${liveAnimalsTemplate.id}`
+    })
+    expect(actionsOf(templateBeingMadeSession())).toEqual({
+      mode: 'template',
+      ...words.template,
+      cancelHref: journey.pageAddressOf('review-notification')
+    })
+    expect(
+      actionsOf({ amendedNotificationReference: 'GBN-AG-26-7K8M2P' })
+    ).toEqual({ mode: 'amend', ...words.amend })
+    expect(actionsOf({})).toBeUndefined()
+  })
+
+  it('opens a section of a template as a template being made, which replaces it in one listed place when saved', () => {
+    const info = quietInfoLog()
+    const data = {}
+    const ctx = pageContext('change-template-section', {
+      data,
+      query: { template: liveAnimalsTemplate.id, section: 'arrival-details' }
+    })
+
+    const opened = changeTemplateSectionPage.load(ctx)
+    expectOneLog(
+      info,
+      'Template section opened to change',
+      { templateId: liveAnimalsTemplate.id, section: 'arrival-details' },
+      ctx
+    )
+    saveTemplatePage.load(pageContext('save-template', { data }))
+    const listedIds = listedTemplatesOf(data).templates.map(({ id }) => id)
+
+    expect(opened).toEqual({
+      redirect: journey.pageAddressOf('arrival-details')
+    })
+    expect(data.savedTemplates.map(({ id, title }) => ({ id, title }))).toEqual(
+      [{ id: liveAnimalsTemplate.id, title: liveAnimalsTemplate.title }]
+    )
+    expect(
+      listedIds.filter((id) => id === liveAnimalsTemplate.id)
+    ).toHaveLength(1)
+  })
+
+  it('opens the template itself for a section it does not have, warning once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = pageContext('change-template-section', {
+      query: { template: liveAnimalsTemplate.id, section: 'declaration' }
+    })
+
+    expect(changeTemplateSectionPage.load(ctx)).toEqual({
+      redirect: `${journey.pageAddressOf('view-template')}?template=${liveAnimalsTemplate.id}`
+    })
+    expectOneLog(
+      warn,
+      'Template section not found, redirected to the template',
+      { templateId: liveAnimalsTemplate.id, section: 'declaration' },
+      ctx
+    )
+  })
+
+  it('redirects an unknown template on use to the templates, warning once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = pageContext('use-template', {
+      query: { template: 'no-such-template' }
+    })
+
+    expect(useTemplatePage.load(ctx)).toEqual({
+      redirect: journey.pageAddressOf('templates')
+    })
+    expectOneLog(
+      warn,
+      'Template not found, redirected to the templates',
+      { templateId: 'no-such-template' },
+      ctx
+    )
+  })
+})
+
 describe('the create template page', () => {
   it('submits to the address its save link declares and cancels to the templates', () => {
     const ctx = withLinkAddresses(contextForPage('create-template'), {
@@ -413,7 +929,68 @@ describe('the create template page', () => {
 
     expect(model).toEqual({
       createAction: '/elsewhere/create',
+      makingTemplateFromNotification: false,
       cancelHref: templatesAddress
     })
+  })
+})
+
+describe('the create template page of a journey that makes templates from a notification', () => {
+  const journey = journeyContext('import-notification')
+  const words = journey.pageWordsOf('create-template')
+  const { tempDir, removeAll } = trackTempDirs()
+
+  afterEach(removeAll)
+
+  const modelFor = (data) => {
+    const model = {}
+    createTemplatePage.get(
+      journey.contextForPage('create-template', { data }),
+      model
+    )
+    return model
+  }
+
+  const renderedPage = (model) =>
+    load(
+      viewEngine({ layoutDir: tempDir('layout') }).renderString(
+        '{% include "includes/converted-heroku/dashboard-pages/create-template.html" %}',
+        { ...model, content: { heading: 'Heading word', text: words } }
+      )
+    )
+
+  it('continues and cancels to the cancel make template page while making a template from a notification', () => {
+    const model = modelFor({
+      templateBeingMade: { madeFromReference: 'GBN-TEST-1' }
+    })
+    const page = renderedPage(model)
+
+    expect(model.makingTemplateFromNotification).toBe(true)
+    expect(model.cancelHref).toBe(journey.pageAddressOf('cancel-make-template'))
+    expect(shownText(page('.app-create-template-page__continue'))).toBe(
+      words.continueFromNotification
+    )
+    expect(shownText(page('.app-create-template-page__cancel a'))).toBe(
+      words.cancelToNotification
+    )
+    expect(page('.app-create-template-page__cancel a').attr('href')).toBe(
+      journey.pageAddressOf('cancel-make-template')
+    )
+  })
+
+  it('saves and continues and cancels to the templates for a new template', () => {
+    const model = modelFor(templateBeingMadeSession())
+    const page = renderedPage(model)
+
+    expect(model.makingTemplateFromNotification).toBe(false)
+    expect(shownText(page('.app-create-template-page__continue'))).toBe(
+      words.saveAndContinue
+    )
+    expect(shownText(page('.app-create-template-page__cancel a'))).toBe(
+      words.cancelToTemplates
+    )
+    expect(page('.app-create-template-page__cancel a').attr('href')).toBe(
+      journey.pageAddressOf('templates')
+    )
   })
 })

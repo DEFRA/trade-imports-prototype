@@ -73,8 +73,19 @@ describe('adding an address from a picker', () => {
     })
     expect(model.manualAddress.addressLine1).toBe('14 HOLME VALE')
     expect(model.useItems.map(({ value }) => value)).toEqual([
-      'place-of-destination',
-      'importer'
+      'importer',
+      'place-of-destination'
+    ])
+  })
+
+  it('offers an importer the consignee and then the place of destination as other uses', () => {
+    const model = {}
+
+    consignmentAddAddressPage.get(addAddressContext('importer'), model)
+
+    expect(model.useItems.map(({ value }) => value)).toEqual([
+      'consignee',
+      'place-of-destination'
     ])
   })
 

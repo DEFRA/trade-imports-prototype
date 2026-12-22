@@ -2,7 +2,9 @@ $govuk-assets-path: '/plugin-assets/govuk-frontend/dist/govuk/assets/';
 
 @import 'node_modules/govuk-frontend/dist/govuk/base';
 
+@import 'converted-heroku/link-button';
 @import 'converted-heroku/notification-status';
+@import 'converted-heroku/cancel-amend-dialog';
 @import 'converted-heroku/text';
 @import 'converted-heroku/page-specific';
 @import 'converted-heroku/datepicker';

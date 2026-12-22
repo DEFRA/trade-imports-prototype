@@ -317,6 +317,29 @@ describe('whether a kept decision still applies', () => {
     expect(pageStatusOf(reworded, decidedAs('accepted'))).toBe('undecided')
   })
 
+  it('keeps a page accepted when only the notification references on it have changed since the decision', () => {
+    const file = recordFileHolding({ pairs: [], decisions: [] })
+    const pageShowing = (liftedReference, convertedReference) =>
+      failedPage({
+        liftedText: `Draft ${liftedReference} Address`,
+        convertedText: `Draft ${convertedReference} Your address`
+      })
+    writeDecision({
+      file,
+      page: pageShowing('GBN-AG-26-074AYZ', 'GBN-AG-26-0N1W88'),
+      outcome: 'accepted',
+      decidedOn: '2026-12-16'
+    })
+    const decisions = readConversionRecord(file).decisions
+
+    expect(
+      pageStatusOf(
+        pageShowing('GBN-AG-26-1Q2W3E', 'GBN-AG-26-9Z8X7C'),
+        decisions
+      )
+    ).toBe('accepted')
+  })
+
   it('keeps a page sent back as sent back, and not as passed or accepted', () => {
     expect(pageStatusOf(failedPage(), decidedAs('sentBack'))).toBe('sentBack')
   })

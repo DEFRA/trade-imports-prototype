@@ -31,6 +31,12 @@ const { notificationTypePage } = require('./notification-type')
 const { grossWeightPage } = require('./gross-weight')
 const { linkAddressOf } = require('./page-links')
 const { SECTION_QUERY_NAME } = require('./picker-address')
+const {
+  leftOutWhileMakingTemplate,
+  refusingOnlyGivenAnswersWhileMakingTemplate,
+  returningToReviewWhileAmending,
+  savingChangedTemplateSectionOnContinue
+} = require('./notification-mode')
 
 const IDENTIFICATION_OPTIONS = {
   speciesWithCommonName: true,
@@ -81,7 +87,10 @@ function notificationPageHooksOf({
       addressLookup: true,
       offersTransporterTypeFlow
     }),
-    'upload-documents': uploadDocumentsPageOf({ confirmsRemoval: true }),
+    'upload-documents': leftOutWhileMakingTemplate(
+      uploadDocumentsPageOf({ confirmsRemoval: true }),
+      'notification-hub'
+    ),
     'delete-document': deleteDocumentPage,
     'roles-and-addresses': rolesAndAddressesPageOf({
       asksForContactAddress: false,
@@ -94,16 +103,20 @@ function notificationPageHooksOf({
       recordOf,
       dashboardAddressOf
     }),
-    declaration: declarationPageOf({
-      identificationOptions: IDENTIFICATION_OPTIONS
-    }),
-    'notification-submitted': notificationSubmittedPageOf({
-      dashboardAddressOf,
-      startNotificationAddressOf: (ctx) =>
-        linkAddressOf(ctx, ctx.page.content.text.amend.newNotification),
-      showsStayOnlyForLiveAnimals: true,
-      identificationOptions: IDENTIFICATION_OPTIONS
-    }),
+    declaration: leftOutWhileMakingTemplate(
+      declarationPageOf({ identificationOptions: IDENTIFICATION_OPTIONS }),
+      'review-notification'
+    ),
+    'notification-submitted': leftOutWhileMakingTemplate(
+      notificationSubmittedPageOf({
+        dashboardAddressOf,
+        startNotificationAddressOf: (ctx) =>
+          linkAddressOf(ctx, ctx.page.content.text.amend.newNotification),
+        showsStayOnlyForLiveAnimals: true,
+        identificationOptions: IDENTIFICATION_OPTIONS
+      }),
+      'review-notification'
+    ),
     'notification-hub': notificationHubPageOf({
       dashboardAddressOf,
       asksForContactAddress: false,
@@ -127,9 +140,36 @@ const isFindAddressForSection = (ctx) =>
   Boolean(ctx.query[SECTION_QUERY_NAME])
 
 /**
+ * Question pages' hooks, by page id, each refusing, while a template is being
+ * made, only the answers the visitor gave; while one section of a template
+ * is changed, saving the template when the visitor continues; and, while a
+ * notification is amended, returning to the review when the visitor saves
+ * and returns to it.
+ *
+ * @param {object} pages question pages' hooks, by page id
+ * @returns {object}
+ */
+const followingNotificationModeOnEachPage = (pages) =>
+  Object.fromEntries(
+    Object.entries(pages).map(([pageId, page]) => [
+      pageId,
+      returningToReviewWhileAmending(
+        savingChangedTemplateSectionOnContinue(
+          refusingOnlyGivenAnswersWhileMakingTemplate(page)
+        )
+      )
+    ])
+  )
+
+/**
  * The notification pages' hooks, by page id, and whether a page is one of
  * them: one of those pages, or a find address page for a notification's
- * address section.
+ * address section. While a template is being made, each page refuses only
+ * the answers the visitor gave, the upload documents page redirects to the
+ * overview, and the declaration and submitted pages redirect to the review.
+ * While one section of a template is changed, continuing from a page saves
+ * the template. While a notification is amended, saving and returning to the
+ * review from a page opens the review.
  * @param {object} options
  * @param {function(object): string} options.dashboardAddressOf - the dashboard address, given the hook context
  * @param {function(object, string): (object|undefined)} [options.recordOf] - the record, given the hook context and a reference, the review page shows
@@ -137,7 +177,9 @@ const isFindAddressForSection = (ctx) =>
  * @returns {{ pages: object, isNotificationPage: function(object): boolean }}
  */
 function notificationPagesOf(options) {
-  const pages = notificationPageHooksOf(options)
+  const pages = followingNotificationModeOnEachPage(
+    notificationPageHooksOf(options)
+  )
   return {
     pages,
     isNotificationPage: (ctx) =>
@@ -145,4 +187,8 @@ function notificationPagesOf(options) {
   }
 }
 
-module.exports = { REVIEW_OPTIONS, notificationPagesOf }
+module.exports = {
+  REVIEW_OPTIONS,
+  notificationPagesOf,
+  followingNotificationModeOnEachPage
+}

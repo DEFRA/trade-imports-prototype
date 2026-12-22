@@ -1,7 +1,8 @@
 const pixelmatch = require('pixelmatch')
 const { PNG } = require('pngjs')
 const {
-  PICTURE_DIFFERENCE_LIMIT
+  PICTURE_DIFFERENCE_LIMIT,
+  isSameTextApartFromNotificationReferences
 } = require('../../app/lib/heroku/conversion-check')
 
 const canvasHolding = (picture, { width, height }) => {
@@ -36,16 +37,9 @@ const pictureDifference = (liftedPicture, convertedPicture) => {
   }
 }
 
-const DRAFT_REFERENCE = /GBN-[A-Z]{2}-\d{2}-[0-9A-Z]{6}/g
-
-const maskDraftReferences = (text) =>
-  text.replace(DRAFT_REFERENCE, 'GBN-XX-00-DRAFT0')
-
-const sameText = (liftedText, convertedText) =>
-  maskDraftReferences(liftedText) === maskDraftReferences(convertedText)
-
 const passes = ({ liftedText, convertedText, difference }) =>
-  sameText(liftedText, convertedText) && difference < PICTURE_DIFFERENCE_LIMIT
+  isSameTextApartFromNotificationReferences(liftedText, convertedText) &&
+  difference < PICTURE_DIFFERENCE_LIMIT
 
 const comparePair = (step, lifted, converted) => {
   const { fraction, picture } = pictureDifference(
@@ -66,7 +60,12 @@ const comparePair = (step, lifted, converted) => {
   return {
     ...page,
     outcome: 'failed',
-    reason: sameText(lifted.text, converted.text) ? 'picture' : 'text',
+    reason: isSameTextApartFromNotificationReferences(
+      lifted.text,
+      converted.text
+    )
+      ? 'picture'
+      : 'text',
     pictures: {
       lifted: lifted.picture,
       converted: converted.picture,

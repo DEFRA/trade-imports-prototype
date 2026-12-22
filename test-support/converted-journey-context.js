@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import commodities from '../app/lib/converted-heroku/commodities'
+import { saveDraftNotification } from '../app/lib/converted-heroku/dashboard-notifications'
+import { keepAnswersBeforeAmend } from '../app/lib/converted-heroku/notification-mode'
 import realData from '../app/lib/converted-heroku/real-data'
 import { submitNotification } from '../app/lib/converted-heroku/submission'
 import { listedTransporters } from '../app/lib/converted-heroku/transporters'
@@ -28,6 +30,33 @@ export const transporterTypeFlowSession = ({ chosen, ...extra } = {}) => ({
   ...extra
 })
 
+export const templateBeingMadeSession = ({ name, ...extra } = {}) => ({
+  templateBeingMade: name ? { name } : {},
+  ...extra
+})
+
+export const germinalPackagesSession = (reference, packages) => {
+  const data = { notificationReference: reference }
+  const [species] = commodities.germinalCommodities()[0].species
+  commodities.chooseSpecies(data, [species.id], {
+    identificationByFieldSet: true
+  })
+  data.numberOfPackages = { [species.id]: packages }
+  return data
+}
+
+export const amendInProgressSession = (reference, extra = {}) => ({
+  notificationReference: reference,
+  amendedNotificationReference: reference,
+  ...extra
+})
+
+export const amendStartedSession = (reference, answers) => {
+  const data = amendInProgressSession(reference, structuredClone(answers))
+  keepAnswersBeforeAmend(data)
+  return data
+}
+
 export const transporterTypeFlowList = (data) =>
   listedTransporters(data, { transporterTypeFlow: true })
 
@@ -39,7 +68,7 @@ export const submitPage = (page, ctx) => {
   return outcome.ok ? page.process(ctx, outcome.value) : outcome
 }
 
-export const quietSubmissionLog = () =>
+export const quietInfoLog = () =>
   vi.spyOn(console, 'info').mockImplementation(() => {})
 
 export const journeyContext = (journeyId) => {
@@ -112,6 +141,16 @@ export const journeyContext = (journeyId) => {
     return data
   }
 
+  const sessionWithDraftNotifications = (count) => {
+    const data = completeSession()
+    const ctx = contextWith({ data })
+    for (let number = 1; number <= count; number++) {
+      data.notificationReference = `GBN-DRAFT-${number}`
+      saveDraftNotification(ctx, { now: new Date(2026, 11, 17, 9, number) })
+    }
+    return data
+  }
+
   return {
     journeySession: () => journey.session,
     contextWith,
@@ -121,6 +160,7 @@ export const journeyContext = (journeyId) => {
     contextForPage,
     withPageWords,
     sessionWithSubmittedNotifications,
+    sessionWithDraftNotifications,
     pageAddressOf: (pageId) => journey.byId.get(pageId).path
   }
 }
@@ -134,14 +174,21 @@ export const useFixedClock = (now = new Date(2026, 11, 17)) => {
   })
 }
 
+const logDetailsOf = (details, ctx) => ({
+  journeyId: ctx.journey.id,
+  pageId: ctx.page.id,
+  ...details
+})
+
 export const expectOneLog = (spy, message, details, ctx) => {
   expect(spy).toHaveBeenCalledTimes(1)
-  expect(spy).toHaveBeenCalledWith(message, {
-    journeyId: ctx.journey.id,
-    pageId: ctx.page.id,
-    ...details
-  })
+  expect(spy).toHaveBeenCalledWith(message, logDetailsOf(details, ctx))
 }
+
+export const expectOneLogAmongOthers = (spy, message, details, ctx) =>
+  expect(spy.mock.calls.filter(([logged]) => logged === message)).toEqual([
+    [message, logDetailsOf(details, ctx)]
+  ])
 
 export const expectUnlistedAnswerWarning = (warn, field, ctx) =>
   expectOneLog(warn, 'Unlisted answer ignored', { field }, ctx)

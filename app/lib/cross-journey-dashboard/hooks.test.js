@@ -4,7 +4,7 @@ import {
   journeyContext,
   withLinkAddresses
 } from '../../../test-support/converted-journey-context'
-import { listedExamples } from '../converted-heroku/notification-examples'
+import { listedNotifications } from '../converted-heroku/dashboard-notifications'
 
 const hooks = require('./hooks')
 
@@ -13,10 +13,10 @@ const { contextForPage, pageWordsOf } = journeyContext(
 )
 
 const homeAddress = '/cross-journey-dashboard/home'
-const [liveAnimalsExample] = listedExamples(
+const [liveAnimalsExample] = listedNotifications(
   {},
-  pageWordsOf('live-animals').dashboard,
-  'Live animals'
+  pageWordsOf('live-animals'),
+  'live-animals'
 )
 
 const contextFor = (pageId, { query = {}, data = {} } = {}) => ({
@@ -123,7 +123,7 @@ describe('the amend and Use template links follow the addresses their pages decl
   it('opens Use template on the address the templates page declares', () => {
     const model = {}
     const ctx = withLinkAddresses(contextFor('templates'), {
-      'Use template': '/elsewhere/:templateId/use'
+      'Use template': '/elsewhere/:template/use'
     })
 
     hooks.templates.get(ctx, model)

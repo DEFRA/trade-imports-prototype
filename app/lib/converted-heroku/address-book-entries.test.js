@@ -106,6 +106,21 @@ describe('the address book entries', () => {
     ])
   })
 
+  it('changes an added entry its types and their type label together', () => {
+    const data = {}
+    addEntry(data, { ...addedRecord, typeLabel: 'Consignee' })
+    changeEntry(data, 'added-1', manualAddress, {
+      types: ['importer'],
+      typeLabel: 'Importer'
+    })
+
+    expect(addressBookEntries(data, words)[0]).toMatchObject({
+      id: 'added-1',
+      types: ['importer'],
+      typeLabel: 'Importer'
+    })
+  })
+
   it('finds a transporter added in the notification as viewable but not an entry', () => {
     const data = {
       addedTransporters: [

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { load } from 'cheerio'
+import { journeyContext } from '../../../../test-support/converted-journey-context'
 
 const { trackTempDirs } = require('../../../../test-support/content-folder')
 const { viewEngine } = require('../../../../test-support/view-engine')
@@ -8,6 +9,10 @@ const {
 } = require('../../../../test-support/converted-include-cases')
 
 const { tempDir, removeAll } = trackTempDirs()
+
+const originPageWords = journeyContext('import-notification').pageWordsOf(
+  'origin-of-the-import'
+)
 
 const renderWith = (template, context) =>
   viewEngine({ layoutDir: tempDir('layout') }).renderString(template, context)
@@ -149,7 +154,9 @@ describe('the notification status include', () => {
   })
 
   it('shows an amend in the compact style as its tag, its reference and a cancel link to the address the caller gives', () => {
-    const status = statusOf('an amend with a cancel link')
+    const status = statusOf(
+      'an amend with a cancel link that opens the cancel dialog'
+    )
 
     expect(status('.app-status-tag--amend').text()).toBe('Amend')
     expect(status('.app-notification-status__reference').text()).toBe(
@@ -161,14 +168,249 @@ describe('the notification status include', () => {
     expect(status('.app-notification-status--amend')).toHaveLength(1)
   })
 
-  it('shows an amend as a button that opens the cancel modal', () => {
-    const status = statusOf('an amend with a cancel modal')
+  it('offers no cancel control for a status of any kind but amend, even when its words are the amend word', () => {
+    const { template, context } = statusCase(
+      'an amend with a cancel link that opens the cancel dialog'
+    )
+    const statusOfKind = (kind) =>
+      load(
+        renderWith(template, {
+          ...context,
+          statusModel: { ...context.statusModel, kind }
+        })
+      )
+
+    for (const kind of ['notification', 'draft', 'template']) {
+      const status = statusOfKind(kind)
+      expect(status('.app-status-tag--amend').text()).toBe('Amend')
+      expect(status('.app-notification-status__cancel-link')).toHaveLength(0)
+      expect(status('.app-notification-status--amend')).toHaveLength(0)
+    }
+  })
+
+  it('makes the cancel link of an amend open the cancel amend dialog', () => {
+    const status = statusOf(
+      'an amend with a cancel link that opens the cancel dialog'
+    )
 
     expect(
-      status('button.app-notification-status__cancel-link').attr(
-        'data-modal-open'
+      status('a.app-notification-status__cancel-link').attr('data-dialog-open')
+    ).toBe('cancel-amend-dialog')
+  })
+
+  it('shows an amend in the standard style with its cancel link', () => {
+    const { template, context } = statusCase(
+      'an amend with a cancel link that opens the cancel dialog'
+    )
+    const status = load(
+      renderWith(template, { ...context, statusStyle: 'standard' })
+    )
+
+    expect(status('.govuk-tag').text().trim()).toBe('Amend')
+    expect(status('a.app-notification-status__cancel-link').attr('href')).toBe(
+      context.statusModel.cancelAmendHref
+    )
+  })
+})
+
+describe('the notification status of a converted notification page', () => {
+  const amendStatusOf = (cancelAmendHref) =>
+    load(
+      renderWith(
+        '{% include "includes/converted-heroku/notification-pages/_notification-status.html" %}',
+        {
+          data: {
+            notificationReference: 'GBN-AG-26-AMEND1',
+            amendedNotificationReference: 'GBN-AG-26-AMEND1'
+          },
+          content: {
+            text: {
+              notificationStatus: {
+                template: 'Template',
+                draft: 'Draft',
+                amend: 'Amend',
+                cancelAmend: 'Cancel amend',
+                cancelAmendDialog: {
+                  heading: 'Dialog heading',
+                  confirm: 'Yes, cancel',
+                  back: 'No, go back'
+                }
+              },
+              notificationTypeNames: {}
+            }
+          },
+          cancelAmendHref
+        }
       )
-    ).toBe('cancel-amend-modal')
+    )
+
+  it('links its cancel amend control and its dialog to the cancel amend address given, with a link styled back button', () => {
+    const status = amendStatusOf('/import-notification/cancel-amend')
+
+    expect(status('a.app-notification-status__cancel-link').attr('href')).toBe(
+      '/import-notification/cancel-amend'
+    )
+    expect(status('#cancel-amend-dialog a.govuk-button').attr('href')).toBe(
+      '/import-notification/cancel-amend'
+    )
+    expect(
+      status('#cancel-amend-dialog [data-dialog-close]').hasClass('govuk-link')
+    ).toBe(true)
+  })
+})
+
+describe('the success banner', () => {
+  const bannerWith = (classes) =>
+    load(
+      renderWith(
+        `{% from "includes/converted-heroku/dashboard-pages/_success-banner.html" import successBanner with context %}{{ successBanner("Cattle is ready.","${classes}") }}`,
+        { content: { text: { dashboard: { successTitle: 'Success' } } } }
+      )
+    )('.govuk-notification-banner')
+
+  it.each([
+    'app-view-template-page__success-banner',
+    'app-dashboard-success-banner'
+  ])(
+    'shows the message as its heading under the success title, with the %s class, dismissed after 5 seconds',
+    (classes) => {
+      const banner = bannerWith(classes)
+
+      expect(banner.hasClass('govuk-notification-banner--success')).toBe(true)
+      expect(banner.hasClass(classes)).toBe(true)
+      expect(
+        banner.find('.govuk-notification-banner__title').text().trim()
+      ).toBe('Success')
+      expect(banner.find('h3.govuk-notification-banner__heading').text()).toBe(
+        'Cattle is ready.'
+      )
+      expect(banner.attr('data-auto-dismiss-ms')).toBe('5000')
+    }
+  )
+})
+
+describe('the form actions of a question page', () => {
+  const formActionsCase = (name) =>
+    includeCases.find(
+      ({ name: candidate }) => candidate === `form actions, ${name}`
+    )
+  const actionsShown = (page) => ({
+    buttons: page('.govuk-button')
+      .map((_, button) => ({
+        text: page(button).text().trim(),
+        value: button.attribs.value
+      }))
+      .get(),
+    cancel: page('.app-origin-form-actions__cancel a')
+      .map((_, link) => ({
+        text: page(link).text().trim(),
+        href: link.attribs.href
+      }))
+      .get(),
+    returnToOverview: page('.app-origin-form-actions__cancel button')
+      .map((_, button) => page(button).text().trim())
+      .get()
+  })
+  const actionsOf = (name, extra = {}) => {
+    const { template, context } = formActionsCase(name)
+    return actionsShown(load(renderWith(template, { ...context, ...extra })))
+  }
+  const words = formActionsCase('a notification').context.content.text
+
+  it('offers continue, save and return and a cancel to the overview for a notification', () => {
+    expect(actionsOf('a notification')).toEqual({
+      buttons: [
+        { text: words.continue, value: 'continue' },
+        { text: words.saveAndReturn, value: 'hub' }
+      ],
+      cancel: [{ text: words.cancelAndReturn, href: '/notification-hub' }],
+      returnToOverview: []
+    })
+  })
+
+  it('offers continue alone on a continue only page for a notification and a template', () => {
+    const continueAlone = {
+      buttons: [{ text: words.continue, value: 'continue' }],
+      cancel: [],
+      returnToOverview: []
+    }
+
+    expect(actionsOf('a notification on a continue only page')).toEqual(
+      continueAlone
+    )
+    expect(actionsOf('a template on a continue only page')).toEqual(
+      continueAlone
+    )
+  })
+
+  it('offers save and return and a cancel to the template while a template section is changed', () => {
+    const { formActions } = formActionsCase('a template section').context
+
+    expect(actionsOf('a template section')).toEqual({
+      buttons: [{ text: formActions.saveAndReturn, value: 'continue' }],
+      cancel: [{ text: formActions.cancel, href: formActions.cancelHref }],
+      returnToOverview: []
+    })
+  })
+
+  it('offers save and return to the template and a cancel to the review while a template is made', () => {
+    const { formActions } = formActionsCase('a template').context
+
+    expect(actionsOf('a template')).toEqual({
+      buttons: [
+        { text: words.continue, value: 'continue' },
+        { text: formActions.saveAndReturn, value: 'hub' }
+      ],
+      cancel: [{ text: formActions.cancel, href: '/review-notification' }],
+      returnToOverview: []
+    })
+  })
+
+  it('offers save and return to the review, save and continue and save and return to the overview while amending', () => {
+    const { formActions } = formActionsCase('an amend').context
+
+    expect(actionsOf('an amend')).toEqual({
+      buttons: [
+        { text: formActions.saveAndReturn, value: 'review' },
+        { text: words.continue, value: 'continue' }
+      ],
+      cancel: [],
+      returnToOverview: [formActions.returnToOverview]
+    })
+  })
+
+  it('gives the origin of the import page the same actions as its continue only form actions in each mode', () => {
+    const originActionsOf = (name) => {
+      const { context } = formActionsCase(name)
+      return actionsShown(
+        load(
+          renderWith(
+            '{% include "includes/converted-heroku/notification-pages/origin-of-the-import.html" %}',
+            {
+              ...context,
+              continueOnly: undefined,
+              data: {},
+              answers: {},
+              content: {
+                heading: 'Origin',
+                text: { ...originPageWords, ...context.content.text }
+              }
+            }
+          )
+        )
+      )
+    }
+
+    expect(originActionsOf('a notification')).toEqual(
+      actionsOf('a notification on a continue only page')
+    )
+    expect(originActionsOf('a template')).toEqual(
+      actionsOf('a template on a continue only page')
+    )
+    expect(originActionsOf('a template section')).toEqual(
+      actionsOf('a template section')
+    )
+    expect(originActionsOf('an amend')).toEqual(actionsOf('an amend'))
   })
 })
 

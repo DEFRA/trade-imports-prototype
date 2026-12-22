@@ -190,7 +190,76 @@ const notificationStatusCase = (name, { converted, heroku, asHerokuMarkup }) =>
     asHerokuMarkup
   })
 
+const questionPageWords = {
+  continue: 'Save and continue',
+  saveAndReturn: 'Save and return to overview',
+  cancelAndReturn: 'Cancel and return to overview'
+}
+
+const formActionsCase = (
+  name,
+  { formActions, continueOnly = false, herokuData = {} }
+) =>
+  includeCase({
+    name: `form actions, ${name}`,
+    include: 'notification-pages/_form-actions',
+    herokuTemplate: `{% set journeyFormActionOptions = ${
+      continueOnly ? '{ showHub: false, showCancel: false }' : '{}'
+    } %}${partialOf('design-release-2.1/journey-form-actions')}`,
+    context: {
+      content: { text: questionPageWords },
+      overviewAddress: '/notification-hub',
+      formActions,
+      continueOnly
+    },
+    herokuContext: { data: herokuData }
+  })
+
+const templateFormActions = {
+  mode: 'template',
+  saveAndReturn: 'Save and return to template',
+  cancel: 'Cancel and return to template',
+  cancelHref: '/review-notification'
+}
+
+const formActionsCases = [
+  formActionsCase('a notification', {}),
+  formActionsCase('a notification on a continue only page', {
+    continueOnly: true
+  }),
+  formActionsCase('a template section', {
+    formActions: {
+      mode: 'templateSection',
+      saveAndReturn: 'Save and return',
+      cancel: 'Cancel',
+      cancelHref: '/templates/arena-aintree'
+    },
+    herokuData: {
+      isEditingTemplateFromReview: true,
+      editingTemplateId: 'arena-aintree'
+    }
+  }),
+  formActionsCase('a template', {
+    formActions: templateFormActions,
+    herokuData: { isCreatingTemplate: true }
+  }),
+  formActionsCase('a template on a continue only page', {
+    formActions: templateFormActions,
+    continueOnly: true,
+    herokuData: { isCreatingTemplate: true }
+  }),
+  formActionsCase('an amend', {
+    formActions: {
+      mode: 'amend',
+      saveAndReturn: 'Save and return',
+      returnToOverview: 'Save and return to overview'
+    },
+    herokuData: { notificationStatus: 'Amend' }
+  })
+]
+
 const includeCases = [
+  ...formActionsCases,
   includeCase({
     name: 'address book manual address fields',
     include: 'address-book-manual-address-fields',
@@ -340,16 +409,18 @@ const includeCases = [
   }),
   notificationStatusCase('a draft in the standard style', {
     converted: {
-      notificationStatus: undefined,
-      statusReference: 'GBN-AG-1',
+      statusModel: { text: 'Draft', kind: 'draft', reference: 'GBN-AG-1' },
       statusStyle: 'standard'
     },
     heroku: { notificationReference: 'GBN-AG-1' }
   }),
   notificationStatusCase('a submitted notification in the standard style', {
     converted: {
-      notificationStatus: 'Submitted',
-      statusReference: 'GBN-AG-1',
+      statusModel: {
+        text: 'Submitted',
+        kind: 'notification',
+        reference: 'GBN-AG-1'
+      },
       statusStyle: 'standard'
     },
     heroku: {
@@ -359,16 +430,22 @@ const includeCases = [
   }),
   notificationStatusCase('a template in the standard style', {
     converted: {
-      isCreatingTemplate: true,
-      statusReference: 'My template',
+      statusModel: {
+        text: 'Template',
+        kind: 'template',
+        reference: 'My template'
+      },
       statusStyle: 'standard'
     },
     heroku: { data: { isCreatingTemplate: true, templateName: 'My template' } }
   }),
   notificationStatusCase('a submitted notification in the compact style', {
     converted: {
-      notificationStatus: 'Action needed',
-      statusReference: 'GBN-AG-2',
+      statusModel: {
+        text: 'Action needed',
+        kind: 'notification',
+        reference: 'GBN-AG-2'
+      },
       statusStyle: 'compact'
     },
     heroku: {
@@ -381,9 +458,8 @@ const includeCases = [
     'a record header status, its tag styled by the modifier given',
     {
       converted: {
-        notificationStatus: 'Submitted',
+        statusModel: { text: 'Submitted', kind: 'notification', reference: '' },
         statusTagModifier: 'action-required',
-        statusReference: '',
         statusStyle: 'compact'
       },
       heroku: {
@@ -398,37 +474,31 @@ const includeCases = [
         )
     }
   ),
-  notificationStatusCase('an amend with a cancel link', {
-    converted: {
-      notificationStatus: 'Amend',
-      statusReference: 'GBN-AG-3',
-      statusStyle: 'compact',
-      cancelAmendAs: 'link',
-      cancelAmendHref:
-        '/testing3/notifications/cancel-amend?returnTo=%2Ftesting3%2Freview'
-    },
-    heroku: {
-      isDesignRelease2Version: true,
-      isTesting3Version: true,
-      journeyBasePath: '/testing3',
-      currentPath: '/testing3/review',
-      notificationReference: 'GBN-AG-3',
-      data: { notificationStatus: 'Amend' }
+  notificationStatusCase(
+    'an amend with a cancel link that opens the cancel dialog',
+    {
+      converted: {
+        statusModel: {
+          text: 'Amend',
+          kind: 'amend',
+          reference: 'GBN-AG-3',
+          cancelAmendHref:
+            '/testing3/notifications/cancel-amend?returnTo=%2Ftesting3%2Freview'
+        },
+        statusStyle: 'compact'
+      },
+      heroku: {
+        isDesignRelease2Version: true,
+        isTesting3Version: true,
+        journeyBasePath: '/testing3',
+        currentPath: '/testing3/review',
+        notificationReference: 'GBN-AG-3',
+        data: { notificationStatus: 'Amend' }
+      },
+      asHerokuMarkup: (html) =>
+        html.replace(' data-dialog-open="cancel-amend-dialog"', '')
     }
-  }),
-  notificationStatusCase('an amend with a cancel modal', {
-    converted: {
-      notificationStatus: 'Amend',
-      statusReference: 'GBN-AG-3',
-      statusStyle: 'compact',
-      cancelAmendAs: 'modal'
-    },
-    heroku: {
-      isDesignRelease2Version: true,
-      notificationReference: 'GBN-AG-3',
-      data: { notificationStatus: 'Amend' }
-    }
-  }),
+  ),
   includeCase({
     name: 'permanent address new address fields',
     include: 'permanent-address-new-address-fields',

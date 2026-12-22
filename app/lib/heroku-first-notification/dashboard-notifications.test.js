@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  quietSubmissionLog,
+  quietInfoLog,
   useFixedClock
 } from '../../../test-support/converted-journey-context'
 import {
@@ -18,7 +18,7 @@ describe('the notifications the dashboard lists', () => {
   const words = pageWordsOf('dashboard')
   const address = pageAddressOf('dashboard')
   const listingOf = (recordCount, query = {}) => {
-    quietSubmissionLog()
+    quietInfoLog()
     return dashboardListingOf({
       data: sessionWithSubmittedNotifications(recordCount),
       query,

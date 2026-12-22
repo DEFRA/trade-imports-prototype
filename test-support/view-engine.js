@@ -4,6 +4,9 @@ const nunjucks = require('nunjucks')
 const {
   snapshotFiltersOver
 } = require('../app/lib/snapshot-journeys/snapshot-data')
+const {
+  notificationStatusOf
+} = require('../app/lib/converted-heroku/notification-mode')
 
 const VIEWS_DIR = path.join(__dirname, '..', 'app', 'views')
 const GOVUK_DIST = path.join(
@@ -56,6 +59,8 @@ function writeStubLayout(layoutDir) {
  * and is required without `withRealLayout`; with it, the folder is not
  * written to or searched, and may be left out.
  *
+ * The notificationStatusOf filter is always registered.
+ *
  * `snapshotsDir` registers, in both modes, the filters a snapshot journey's
  * pages read their data through, over the records in that folder.
  *
@@ -84,6 +89,7 @@ function viewEngine({
       environment.addGlobal(name, value)
     )
   }
+  environment.addFilter('notificationStatusOf', notificationStatusOf)
   if (snapshotsDir) {
     Object.entries(snapshotFiltersOver(snapshotsDir)).forEach(
       ([name, filter]) => environment.addFilter(name, filter)
@@ -93,4 +99,13 @@ function viewEngine({
   return environment
 }
 
-module.exports = { viewEngine }
+/**
+ * The text a rendered element shows, with each run of white space read as
+ * one space and none at either end.
+ *
+ * @param {object} element a cheerio selection
+ * @returns {string}
+ */
+const shownText = (element) => element.text().replace(/\s+/g, ' ').trim()
+
+module.exports = { shownText, viewEngine }

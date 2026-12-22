@@ -1,4 +1,3 @@
-const { isGerminalNotificationType } = require('./notification-types')
 const { linkAddressOf } = require('./page-links')
 const { REFERENCE_QUERY_NAME } = require('./page-subject')
 
@@ -29,11 +28,6 @@ function crossTypeStatusOf(notification, words) {
   return typeDashboardStatusOf(notification, words)
 }
 
-const quantityLabelOf = (notification, words) =>
-  isGerminalNotificationType(notification.categoryLabel)
-    ? words.germinalQuantity
-    : notification.quantityLabel
-
 const viewHrefOf = (ctx, { reference, isAmend }, words) =>
   isAmend
     ? linkAddressOf(ctx, words.card.resumeAmend, {
@@ -45,7 +39,6 @@ const viewHrefOf = (ctx, { reference, isAmend }, words) =>
 
 const cardBuilderOf = (statusOf) => (ctx, notification, words) => ({
   ...notification,
-  quantityLabel: quantityLabelOf(notification, words),
   statusDisplay: statusOf(notification, words),
   viewHref: viewHrefOf(ctx, notification, words)
 })

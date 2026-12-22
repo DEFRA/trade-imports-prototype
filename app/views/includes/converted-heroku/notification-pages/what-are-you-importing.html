@@ -85,6 +85,7 @@
 
 {% block pageScripts %}
 {{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
 <script src="/public/javascripts/search-results.js"></script>
 <script src="/public/javascripts/commodity-search.js"></script>
 {% endblock %}

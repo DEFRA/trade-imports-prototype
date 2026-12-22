@@ -4,16 +4,29 @@ const { addressOfPage, wordsOfPage } = require('./journey-pages')
 const { trimmed } = require('./posted-values')
 const { linkAddressOf } = require('./page-links')
 const { requestedValue } = require('./page-subject')
-const { chooseSpecies } = require('./commodities')
+const { asksAboutUnweanedAnimals, chooseSpecies } = require('./commodities')
+const {
+  certificationPurposeOptionsOf,
+  unweanedOptionsOf
+} = require('./additional-animal-details')
 const { reviewOf } = require('./review-cards')
-const { isGerminalNotificationType } = require('./notification-types')
-
-const TEMPLATE_QUERY_NAME = 'template'
-const TEMPLATE_DATA_FILES = [
-  'dashboard-templates',
-  'dashboard-templates-testing3',
-  'dashboard-templates-germinal'
-]
+const {
+  isGerminalNotificationType,
+  notificationTypeOfCategoryLabel
+} = require('./notification-types')
+const {
+  TEMPLATE_QUERY_NAME,
+  isChangingTemplateSection,
+  isMakingTemplate
+} = require('./notification-mode')
+const { startNotification } = require('./start-notification')
+const { snapshotOf } = require('./submission')
+const { dayMonthNameYear } = require('./real-date')
+const { ensureDraftReference } = require('./draft-reference')
+const {
+  cardOfAnswers,
+  saveDraftNotification
+} = require('./dashboard-notifications')
 
 const isOfImportType = (template, importType) => {
   if (importType === 'germinal-products') {
@@ -27,16 +40,38 @@ const isOfImportType = (template, importType) => {
 
 const deletedIdsOf = (data) => data.deletedTemplateIds ?? []
 
-function consumeDeletedTemplateName(data) {
-  const deletedName = data.deletedTemplateName
-  delete data.deletedTemplateName
-  return deletedName
+const savedTemplatesOf = (data) => data.savedTemplates ?? []
+
+/**
+ * Every example template, of every notification type, as its data gives it.
+ *
+ * @returns {Array<object>}
+ */
+function exampleTemplates() {
+  const templateDataFiles = [
+    'dashboard-templates',
+    'dashboard-templates-testing3',
+    'dashboard-templates-germinal'
+  ]
+  return templateDataFiles.flatMap(readHerokuOnlyData)
 }
 
-const availableTemplates = (data) =>
-  TEMPLATE_DATA_FILES.flatMap(readHerokuOnlyData).filter(
-    (template) => !deletedIdsOf(data).includes(template.id)
-  )
+function consumeTemplatesBanner(data, { kinds }) {
+  const banner = data.templatesBanner
+  if (!kinds.includes(banner?.kind)) {
+    return undefined
+  }
+  delete data.templatesBanner
+  return banner
+}
+
+function availableTemplates(data) {
+  const savedTemplates = savedTemplatesOf(data)
+  const isListedAsExample = (template) =>
+    !deletedIdsOf(data).includes(template.id) &&
+    !savedTemplates.some(({ id }) => id === template.id)
+  return [...savedTemplates, ...exampleTemplates().filter(isListedAsExample)]
+}
 
 const requestedTemplateId = (ctx) => requestedValue(ctx, TEMPLATE_QUERY_NAME)
 
@@ -79,16 +114,18 @@ const templatesPageOf = ({
         ...template,
         viewHref: addressOfTemplatePage(ctx, 'view-template', template),
         useHref: linkAddressOf(ctx, words.useTemplate, {
-          params: { templateId: template.id }
+          params: { [TEMPLATE_QUERY_NAME]: template.id }
         })
       }))
-    const deletedName = consumeDeletedTemplateName(data)
+    const banner = consumeTemplatesBanner(data, {
+      kinds: ['saved', 'deleted']
+    })
     Object.assign(model, {
       templates,
       typeCaption: importType?.name,
       changeImportType: changeImportTypeLinkOf(ctx),
-      successMessage: deletedName
-        ? filled(words.deleted, { name: deletedName })
+      successMessage: banner
+        ? filled(words[banner.kind], { name: banner.name })
         : null,
       noTemplatesText: filled(words.noTemplates, {
         type: (importType?.name ?? words.notification).toLowerCase()
@@ -148,16 +185,51 @@ const transporterAnswerOf = (transporter) =>
     type: transporter.type
   }
 
-function templateAnswersOf(template, identificationOptions) {
-  const review = template.review ?? {}
+function withoutNotificationSessionKeys(answers) {
+  const notificationSessionKeys = [
+    'notificationReference',
+    'notificationStatus',
+    'transporterTypeFlow',
+    'templateBeingMade'
+  ]
+  return Object.fromEntries(
+    Object.entries(answers).filter(
+      ([key]) => !notificationSessionKeys.includes(key)
+    )
+  )
+}
+
+function originAnswersOf(review) {
+  const regionOfOriginCode = trimmed(review.regionOfOriginCode)
+  const codeAfterCountryPrefix = regionOfOriginCode
+    .split('-')
+    .slice(1)
+    .join('-')
   const internalReference = trimmed(review.internalReferenceNumber)
+  return {
+    countryOfOrigin: review.countryOfOrigin,
+    regionOfOriginRequired: regionOfOriginCode ? 'Yes' : 'No',
+    regionOfOriginCode: regionOfOriginCode || null,
+    regionOfOriginCodeSuffix: regionOfOriginCode
+      ? codeAfterCountryPrefix || regionOfOriginCode
+      : null,
+    internalReference:
+      internalReference && internalReference.toUpperCase() !== 'N/A'
+        ? internalReference
+        : null
+  }
+}
+
+function templateAnswersOf(template, identificationOptions) {
+  if (template.answers) {
+    return withoutNotificationSessionKeys(structuredClone(template.answers))
+  }
+  const review = template.review ?? {}
   const answers = {}
   chooseSpecies(answers, review.selectedSpecies ?? [], identificationOptions)
   return Object.assign(answers, quantityAnswersOf(answers, review), {
-    countryOfOrigin: review.countryOfOrigin,
-    regionOfOriginCode: trimmed(review.regionOfOriginCode),
-    internalReference:
-      internalReference.toUpperCase() === 'N/A' ? '' : internalReference,
+    ...originAnswersOf(review),
+    arrivalDateAtPort: review.arrivalDateAtPort,
     grossWeight: review.grossWeight,
     storageTemperature: review.storageTemperature,
     animalIdentifiers: structuredClone(review.animalIdentifiers ?? {}),
@@ -202,11 +274,15 @@ function viewTemplatePageOf(reviewOptions) {
         includesShipment: false,
         changeAddressOf: (pageId) =>
           linkAddressOf(ctx, words.change, {
-            params: { templateId: template.id, section: pageId }
+            params: { [TEMPLATE_QUERY_NAME]: template.id, section: pageId }
           })
       })
+      const banner = consumeTemplatesBanner(ctx.data, { kinds: ['updated'] })
       Object.assign(model, {
         template,
+        successMessage: banner
+          ? filled(words[banner.kind], { name: banner.name })
+          : null,
         dateCreated: template.dateCreated,
         reviewWords: wordsOfPage(ctx.journey, 'review-notification'),
         sections: sections.map((section) => ({
@@ -214,7 +290,7 @@ function viewTemplatePageOf(reviewOptions) {
           heading: words.sections[section.id]
         })),
         useHref: linkAddressOf(ctx, words.useTemplate, {
-          params: { templateId: template.id }
+          params: { [TEMPLATE_QUERY_NAME]: template.id }
         }),
         deleteHref: addressOfTemplatePage(ctx, 'delete-template', template),
         backLink: addressOfPage(ctx.journey, 'templates')
@@ -256,41 +332,342 @@ const deleteTemplatePage = {
     if (redirect) {
       return { redirect }
     }
-    ctx.data.deletedTemplateIds = [...deletedIdsOf(ctx.data), template.id]
-    ctx.data.deletedTemplateName = template.title
-    console.info('Template deleted', {
-      journeyId: ctx.journey.id,
-      pageId: ctx.page.id,
-      templateId: template.id
-    })
+    const hasTemplateId = ({ id }) => id === template.id
+    const isSaved = savedTemplatesOf(ctx.data).some(hasTemplateId)
+    if (isSaved) {
+      ctx.data.savedTemplates = savedTemplatesOf(ctx.data).filter(
+        (saved) => !hasTemplateId(saved)
+      )
+    }
+    if (exampleTemplates().some(hasTemplateId)) {
+      ctx.data.deletedTemplateIds = [...deletedIdsOf(ctx.data), template.id]
+    }
+    ctx.data.templatesBanner = { kind: 'deleted', name: template.title }
+    console.info(
+      isSaved ? 'Saved template removed' : 'Example template deleted',
+      {
+        journeyId: ctx.journey.id,
+        pageId: ctx.page.id,
+        templateId: template.id
+      }
+    )
     return { redirect: addressOfPage(ctx.journey, 'templates') }
   }
 }
 
+const templatesAddressOf = (ctx) => addressOfPage(ctx.journey, 'templates')
+
+function startTemplate(ctx) {
+  startNotification(ctx.data, { sessionKeys: ctx.journey.session })
+  ctx.data.templateBeingMade = {}
+  console.info('Template started', {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id
+  })
+  return { redirect: addressOfPage(ctx.journey, 'notification-type') }
+}
+
+function redirectForNoTemplateBeingMade(ctx) {
+  console.warn('No template is being created, redirected to the templates', {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id
+  })
+  return { redirect: templatesAddressOf(ctx) }
+}
+
 const createTemplatePage = {
+  load(ctx) {
+    return requestedValue(ctx, 'new') === '1' ? startTemplate(ctx) : undefined
+  },
+
   get(ctx, model) {
+    const words = ctx.page.content.text
+    const makingTemplateFromNotification = Boolean(
+      ctx.data.templateBeingMade?.madeFromReference
+    )
     Object.assign(model, {
-      createAction: linkAddressOf(ctx, ctx.page.content.text.saveAndContinue),
-      cancelHref: addressOfPage(ctx.journey, 'templates')
+      createAction: linkAddressOf(ctx, words.saveAndContinue),
+      makingTemplateFromNotification,
+      cancelHref: makingTemplateFromNotification
+        ? linkAddressOf(ctx, words.cancelToNotification)
+        : templatesAddressOf(ctx)
     })
+  },
+
+  validate(ctx) {
+    return { ok: true, value: { name: trimmed(ctx.body.templateName) } }
+  },
+
+  process(ctx, { name }) {
+    if (!isMakingTemplate(ctx.data)) {
+      return redirectForNoTemplateBeingMade(ctx)
+    }
+    ctx.data.templateBeingMade = { ...ctx.data.templateBeingMade, name }
+    console.info('Template named', {
+      journeyId: ctx.journey.id,
+      pageId: ctx.page.id,
+      name
+    })
+    const madeFromNotification = Boolean(
+      ctx.data.templateBeingMade.madeFromReference
+    )
+    return {
+      redirect: addressOfPage(
+        ctx.journey,
+        madeFromNotification ? 'review-notification' : 'origin-of-the-import'
+      )
+    }
+  }
+}
+
+function discardModelOf(ctx) {
+  const { name } = ctx.data.templateBeingMade
+  const words = ctx.page.content.text
+  return {
+    summaryRows: [
+      {
+        key: { text: words.nameLabel },
+        value: { text: name || words.unnamedTemplate }
+      }
+    ],
+    deleteAction: addressOfPage(ctx.journey, 'discard-template'),
+    backLink: addressOfPage(ctx.journey, 'review-notification')
   }
 }
 
 const discardTemplatePage = {
   load(ctx) {
-    console.warn('No template is being created, redirected to the templates', {
+    return isMakingTemplate(ctx.data)
+      ? undefined
+      : redirectForNoTemplateBeingMade(ctx)
+  },
+
+  get(ctx, model) {
+    Object.assign(model, discardModelOf(ctx))
+  },
+
+  validate() {
+    return { ok: true, value: {} }
+  },
+
+  process(ctx) {
+    if (!isMakingTemplate(ctx.data)) {
+      return redirectForNoTemplateBeingMade(ctx)
+    }
+    const { name, madeFromReference } = ctx.data.templateBeingMade
+    startNotification(ctx.data, { sessionKeys: ctx.journey.session })
+    ctx.data.templatesBanner = {
+      kind: 'deleted',
+      name: name || ctx.page.content.text.unnamedTemplateBanner
+    }
+    console.info('Template being made discarded', {
       journeyId: ctx.journey.id,
-      pageId: ctx.page.id
+      pageId: ctx.page.id,
+      name,
+      reference: madeFromReference
     })
-    return { redirect: addressOfPage(ctx.journey, 'templates') }
+    return { redirect: templatesAddressOf(ctx) }
   }
 }
 
+const savedTemplateNumberOf = ({ id }) =>
+  Number(/^saved-(\d+)-/.exec(id)?.[1] ?? 0)
+
+function newSavedTemplateId(data) {
+  const takenIds = availableTemplates(data).map(({ id }) => id)
+  const savedIdOf = (number) => `saved-${number}-${data.notificationReference}`
+  let number =
+    Math.max(0, ...savedTemplatesOf(data).map(savedTemplateNumberOf)) + 1
+  while (takenIds.includes(savedIdOf(number))) {
+    number += 1
+  }
+  return savedIdOf(number)
+}
+
+function templateCardOf(answers, words) {
+  const card = cardOfAnswers(answers, words)
+  return {
+    ...card,
+    commodityLabel: card.commodityLabel || words.dashboard.notApplicable,
+    consignee: card.consignee ?? words.notAdded,
+    consignor: card.consignor ?? words.notAdded
+  }
+}
+
+function savedTemplateOf(ctx, { now }) {
+  const { data } = ctx
+  const words = ctx.page.content.text
+  const answers = withoutNotificationSessionKeys(snapshotOf(data))
+  return {
+    ...templateCardOf(answers, words),
+    id: data.templateBeingMade.replacedTemplateId ?? newSavedTemplateId(data),
+    title: data.templateBeingMade.name || words.untitledTemplate,
+    dateCreated: dayMonthNameYear(now),
+    answers
+  }
+}
+
+const saveTemplatePage = {
+  load(ctx, { now = new Date() } = {}) {
+    if (!isMakingTemplate(ctx.data)) {
+      return redirectForNoTemplateBeingMade(ctx)
+    }
+    const template = savedTemplateOf(ctx, { now })
+    const isSectionChange = isChangingTemplateSection(ctx.data)
+    startNotification(ctx.data, { sessionKeys: ctx.journey.session })
+    ctx.data.savedTemplates = [
+      template,
+      ...savedTemplatesOf(ctx.data).filter(({ id }) => id !== template.id)
+    ]
+    ctx.data.templatesBanner = {
+      kind: isSectionChange ? 'updated' : 'saved',
+      name: template.title
+    }
+    console.info('Template saved', {
+      journeyId: ctx.journey.id,
+      pageId: ctx.page.id,
+      templateId: template.id
+    })
+    return {
+      redirect: isSectionChange
+        ? addressOfTemplatePage(ctx, 'view-template', template)
+        : templatesAddressOf(ctx)
+    }
+  }
+}
+
+function certificationPurposeOfTemplate(review, words) {
+  const certifiedFor = trimmed(review.certifiedFor)
+  const listedPurposes = certificationPurposeOptionsOf(words).map(
+    ({ value }) => value
+  )
+  return listedPurposes.includes(certifiedFor)
+    ? certifiedFor
+    : 'Further keeping'
+}
+
+function unweanedAnswerOfTemplate(answers, review, words) {
+  if (!asksAboutUnweanedAnimals(answers)) {
+    return null
+  }
+  const unweanedAnimals = trimmed(review.unweanedAnimals)
+  const isListed = unweanedOptionsOf(words).some(
+    ({ value }) => value === unweanedAnimals
+  )
+  return isListed ? unweanedAnimals : 'No'
+}
+
+function additionalDetailsAnswersOf(ctx, template, answers) {
+  if (template.answers) {
+    return {}
+  }
+  const review = template.review ?? {}
+  const words = wordsOfPage(ctx.journey, 'additional-animal-details')
+  return {
+    certificationPurpose: certificationPurposeOfTemplate(review, words),
+    unweanedAnimals: unweanedAnswerOfTemplate(answers, review, words)
+  }
+}
+
+function startNotificationFromTemplate(ctx, template, reviewOptions) {
+  startNotification(ctx.data, {
+    sessionKeys: ctx.journey.session,
+    notificationType: notificationTypeOfCategoryLabel(template.categoryLabel)
+  })
+  const answers = templateAnswersOf(
+    template,
+    reviewOptions.identificationOptions
+  )
+  Object.assign(
+    ctx.data,
+    answers,
+    additionalDetailsAnswersOf(ctx, template, answers)
+  )
+}
+
+/**
+ * The hooks of the page that starts a draft from the template its template
+ * query names, under a new reference, saves it and opens its review.
+ * @param {object} reviewOptions - the options reviewOf takes, identificationOptions included
+ */
+const useTemplatePageOf = (reviewOptions) => ({
+  load(ctx) {
+    const template = templateRequestedBy(ctx)
+    if (!template) {
+      return redirectForUnknownTemplate(ctx)
+    }
+    startNotificationFromTemplate(ctx, template, reviewOptions)
+    ensureDraftReference(ctx.data)
+    saveDraftNotification(ctx)
+    console.info('Template used', {
+      journeyId: ctx.journey.id,
+      pageId: ctx.page.id,
+      templateId: template.id,
+      reference: ctx.data.notificationReference
+    })
+    return { redirect: addressOfPage(ctx.journey, 'review-notification') }
+  }
+})
+
+/**
+ * The hooks of the page that opens one section of the template its
+ * template query names, as a template being made that replaces it when
+ * saved. A section its section query does not name opens the view template
+ * page.
+ * @param {object} reviewOptions - the options reviewOf takes, identificationOptions included
+ */
+const changeTemplateSectionPageOf = (reviewOptions) => ({
+  load(ctx) {
+    const sectionPageIds = [
+      'origin-of-the-import',
+      'what-are-you-importing',
+      'reason-for-import',
+      'consignment-details',
+      'consignment-gross-weight',
+      'animal-identification-details',
+      'additional-animal-details',
+      'arrival-details',
+      'transit-countries',
+      'transporter',
+      'roles-and-addresses'
+    ]
+    const template = templateRequestedBy(ctx)
+    if (!template) {
+      return redirectForUnknownTemplate(ctx)
+    }
+    const section = requestedValue(ctx, 'section')
+    if (!sectionPageIds.includes(section)) {
+      console.warn('Template section not found, redirected to the template', {
+        journeyId: ctx.journey.id,
+        pageId: ctx.page.id,
+        templateId: template.id,
+        section
+      })
+      return { redirect: addressOfTemplatePage(ctx, 'view-template', template) }
+    }
+    startNotificationFromTemplate(ctx, template, reviewOptions)
+    ctx.data.templateBeingMade = {
+      name: template.title,
+      replacedTemplateId: template.id
+    }
+    console.info('Template section opened to change', {
+      journeyId: ctx.journey.id,
+      pageId: ctx.page.id,
+      templateId: template.id,
+      section
+    })
+    return { redirect: addressOfPage(ctx.journey, section) }
+  }
+})
+
 module.exports = {
-  TEMPLATE_QUERY_NAME,
+  changeTemplateSectionPageOf,
   templatesPageOf,
   viewTemplatePageOf,
   createTemplatePage,
   deleteTemplatePage,
-  discardTemplatePage
+  discardTemplatePage,
+  exampleTemplates,
+  saveTemplatePage,
+  useTemplatePageOf
 }

@@ -15,6 +15,15 @@ const isGerminalNotificationType = (notificationTypeName) =>
     .includes('germinal')
 
 /**
+ * The notification type a category label names: germinal products when it
+ * names germinal products, live animals otherwise.
+ */
+const notificationTypeOfCategoryLabel = (categoryLabel) =>
+  isGerminalNotificationType(categoryLabel)
+    ? 'germinal-products'
+    : 'live-animals'
+
+/**
  * Whether a notification of the type searches the live animals commodities:
  * a live animals notification, or one with no type yet.
  */
@@ -51,6 +60,7 @@ const showsAddTransporterBanner = (notificationType) =>
 module.exports = {
   isNotificationType,
   isGerminalNotificationType,
+  notificationTypeOfCategoryLabel,
   searchesLiveAnimals,
   searchesGerminalProducts,
   showsAuthorisationGuidance,

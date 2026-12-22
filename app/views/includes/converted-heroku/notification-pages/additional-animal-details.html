@@ -51,3 +51,8 @@
   {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
 </form>
 {% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% endblock %}

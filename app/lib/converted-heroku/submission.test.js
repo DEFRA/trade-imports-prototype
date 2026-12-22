@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  germinalPackagesSession,
   journeyContext,
-  quietSubmissionLog
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 
-const commodities = require('./commodities')
 const { submitNotification } = require('./submission')
 
 const { contextWith, pageWordsOf } = journeyContext('sign-in-to-dashboard')
@@ -15,14 +15,8 @@ afterEach(() => {
 
 describe('submitting a notification', () => {
   it('records a germinal products only notification with the germinal category, quantity label and package count', () => {
-    quietSubmissionLog()
-    const data = { notificationReference: 'GBN-TEST-1' }
-    const [commodity] = commodities.germinalCommodities()
-    const [species] = commodity.species
-    commodities.chooseSpecies(data, [species.id], {
-      identificationByFieldSet: true
-    })
-    data.numberOfPackages = { [species.id]: '24' }
+    quietInfoLog()
+    const data = germinalPackagesSession('GBN-TEST-1', '24')
     const words = pageWordsOf('declaration')
 
     submitNotification(contextWith({ data }), words, {

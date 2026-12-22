@@ -3,10 +3,10 @@
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/details/macro.njk" import govukDetails %}
-{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 {% from "includes/converted-heroku/dashboard-pages/_template-card.html" import templateCard %}
+{% from "includes/converted-heroku/dashboard-pages/_success-banner.html" import successBanner with context %}
 
 {% block content %}
 {% set words = content.text %}
@@ -14,18 +14,7 @@
   <div class="govuk-grid-column-full app-notification-dashboard-page">
 
     {% if successMessage %}
-      {% set successBannerHtml %}
-        <h3 class="govuk-notification-banner__heading">{{ successMessage }}</h3>
-      {% endset %}
-      {{ govukNotificationBanner({
-        type: "success",
-        titleText: content.text.dashboard.successTitle,
-        html: successBannerHtml,
-        classes: "app-dashboard-success-banner",
-        attributes: {
-          "data-auto-dismiss-ms": "5000"
-        }
-      }) }}
+      {{ successBanner(successMessage, "app-dashboard-success-banner") }}
     {% endif %}
 
     <section class="app-notification-dashboard-intro app-notification-dashboard-intro--templates govuk-!-margin-bottom-8" aria-labelledby="dashboard-templates-heading">
@@ -103,4 +92,9 @@
 
   </div>
 </div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/auto-dismiss-notification-banner.js"></script>
 {% endblock %}

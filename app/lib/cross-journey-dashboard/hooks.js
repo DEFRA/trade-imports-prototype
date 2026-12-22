@@ -16,7 +16,9 @@ const {
   findAddressSelectPage
 } = require('../converted-heroku/find-address')
 const { deleteAddressPageOf } = require('../converted-heroku/delete-address')
-const { exampleRecordOf } = require('../converted-heroku/notification-examples')
+const {
+  listedNotificationRecordOf
+} = require('../converted-heroku/dashboard-notifications')
 const { addressBookPageOf } = require('../converted-heroku/address-book')
 const { typeDashboardPageOf } = require('../converted-heroku/type-dashboard')
 const {
@@ -41,7 +43,7 @@ const homeAddressOf = (ctx) => addressOfPage(ctx.journey, 'home')
 const { pages: notificationPages, isNotificationPage } = notificationPagesOf({
   dashboardAddressOf: homeAddressOf,
   recordOf: (ctx, reference) =>
-    exampleRecordOf(ctx.data, ctx.page.content.text.dashboard, reference)
+    listedNotificationRecordOf(ctx.data, ctx.page.content.text, reference)
 })
 
 const { deleteNotificationPage, amendNotificationPage } =

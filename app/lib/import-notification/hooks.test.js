@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  expectOneLogAmongOthers,
   expectOneLog,
   journeyContext,
+  templateBeingMadeSession,
   withLinkAddresses
 } from '../../../test-support/converted-journey-context'
 import {
@@ -10,9 +12,21 @@ import {
 } from '../../../tests/e2e/helpers/postcode-lookup'
 
 const hooks = require('./hooks')
+const {
+  completenessOf
+} = require('../converted-heroku/notification-completeness')
+const { REVIEW_OPTIONS } = require('../converted-heroku/notification-pages')
+const {
+  listedNotificationRecordOf
+} = require('../converted-heroku/dashboard-notifications')
 
-const { completeSession, contextForPage, pageAddressOf, pageWordsOf } =
-  journeyContext('import-notification')
+const {
+  completeSession,
+  contextForPage,
+  pageAddressOf,
+  pageWordsOf,
+  sessionWithSubmittedNotifications
+} = journeyContext('import-notification')
 
 const cardsById = (sections) =>
   new Map(
@@ -225,6 +239,24 @@ describe('the draft notification reference on the import notification', () => {
   })
 })
 
+describe('the transporter type page on the import notification', () => {
+  const blankTypeChosen = (data) =>
+    hooks['transporter-type'].validate(
+      contextForPage('transporter-type', {
+        data: { ...data, transporterTypeFlow: true },
+        body: { transporterType: '' }
+      })
+    )
+
+  it('accepts a blank transporter type while a template is made', () => {
+    expect(blankTypeChosen(templateBeingMadeSession()).ok).toBe(true)
+  })
+
+  it('refuses a blank transporter type out of the mode', () => {
+    expect(blankTypeChosen({}).ok).toBe(false)
+  })
+})
+
 describe('the dashboard the import notification returns to', () => {
   const movedDashboard = '/somewhere/else'
 
@@ -250,6 +282,98 @@ describe('the dashboard the import notification returns to', () => {
     const { value } = await page.validate(ctx)
 
     expect(page.process(ctx, value)).toEqual({ redirect: movedDashboard })
+  })
+
+  it.each([
+    'delete-notification',
+    'amend-notification',
+    'cancel-amend',
+    'copy-as-new',
+    'make-template',
+    'cancel-make-template'
+  ])(
+    'is the declared dashboard link of %s for a notification not found',
+    (pageId) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const ctx = withLinkAddresses(
+        contextForPage(pageId, {
+          data: {},
+          query: { reference: 'GBN-NO-SUCH-1' }
+        }),
+        { Dashboard: movedDashboard }
+      )
+
+      expect(hooks[pageId].load(ctx)).toEqual({ redirect: movedDashboard })
+    }
+  )
+
+  it('is the declared dashboard link of the delete notification page once the notification is deleted', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const ctx = withLinkAddresses(
+      contextForPage('delete-notification', {
+        data: sessionWithSubmittedNotifications(1),
+        query: { reference: 'GBN-TEST-1' }
+      }),
+      { Dashboard: movedDashboard }
+    )
+    const page = hooks['delete-notification']
+
+    expect(page.process(ctx, page.validate(ctx).value)).toEqual({
+      redirect: movedDashboard
+    })
+  })
+})
+
+describe('the dashboards of the import notification', () => {
+  it('opens each type dashboard of this journey from the home', () => {
+    const model = {}
+
+    hooks.home.get(contextForPage('home'), model)
+
+    expect(
+      model.sections.map(({ id, dashboardHref }) => ({ id, dashboardHref }))
+    ).toEqual([
+      { id: 'live-animals', dashboardHref: pageAddressOf('live-animals') },
+      {
+        id: 'germinal-products',
+        dashboardHref: pageAddressOf('germinal-products')
+      },
+      { id: 'plants', dashboardHref: '#' }
+    ])
+  })
+
+  it('reviews a notification submitted in this journey read only, with its actions addressed to this journey', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const data = sessionWithSubmittedNotifications(1)
+    const ctx = contextForPage('review-notification', {
+      data,
+      query: { reference: 'GBN-TEST-1' }
+    })
+    const model = {}
+
+    hooks['review-notification'].load(ctx)
+    hooks['review-notification'].get(ctx, model)
+
+    const { actions } = pageWordsOf('review-notification').recordHeader
+    expect(model.readOnly).toBe(true)
+    expect(model.recordHeader.actions).toEqual([
+      {
+        text: actions.amend,
+        href: `${pageAddressOf('amend-notification')}?reference=GBN-TEST-1`
+      },
+      {
+        text: actions.makeTemplate,
+        href: `${pageAddressOf('make-template')}?reference=GBN-TEST-1`
+      },
+      {
+        text: actions.copyAsNew,
+        href: `${pageAddressOf('copy-as-new')}?reference=GBN-TEST-1`
+      },
+      {
+        text: actions.delete,
+        href: `${pageAddressOf('delete-notification')}?reference=GBN-TEST-1`
+      }
+    ])
   })
 })
 
@@ -314,17 +438,87 @@ describe('finding an address for a place of destination on the import notificati
     expect(ctx.data.foundAddress.step).toBe('place-of-destination')
   })
 
-  it('redirects to roles and addresses and warns once when no section is named', () => {
+  it('opens the address book add page and warns once when no section is named and no address book category is chosen', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const ctx = contextForPage('find-address')
 
     const result = hooks['find-address'].load(ctx)
 
-    expect(result).toEqual({ redirect: pageAddressOf('roles-and-addresses') })
+    expect(result).toEqual({ redirect: pageAddressOf('address-book-add') })
     expectOneLog(
       warn,
-      'Address section not found, redirected',
-      { sectionId: '' },
+      'Find address opened for a step not found by postcode, redirected to its step',
+      { addressCategory: null, sectionId: null },
+      ctx
+    )
+  })
+})
+
+describe('the transporter type flow from the dashboards and the shortcut', () => {
+  it.each(['home', 'live-animals', 'germinal-products'])(
+    'switches the transporter type flow on from %s with transporter-design=new',
+    (pageId) => {
+      vi.spyOn(console, 'info').mockImplementation(() => {})
+      const data = {}
+
+      hooks[pageId].load(
+        contextForPage(pageId, { data, query: { 'transporter-design': 'new' } })
+      )
+
+      expect(data.transporterTypeFlow).toBe(true)
+    }
+  )
+
+  it('loads the transporter example with the flow on and no transporter, and opens the overview', () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const data = {}
+    const ctx = contextForPage('transporter-shortcut', { data })
+    const { answers } = listedNotificationRecordOf(
+      {},
+      pageWordsOf('transporter-shortcut'),
+      'GBN-AG-26-7K8M2S'
+    )
+
+    expect(hooks['transporter-shortcut'].load(ctx)).toEqual({
+      redirect: pageAddressOf('notification-hub')
+    })
+    expect(data.notificationReference).toBe('GBN-AG-26-7K8M2S')
+    expect(data.transporterTypeFlow).toBe(true)
+    expect(data.transporter).toBeNull()
+    expect(data.countryOfOrigin).toBe(answers.countryOfOrigin)
+    expect(data.arrivalDateAtPort).toBe(answers.arrivalDateAtPort)
+    expectOneLogAmongOthers(
+      info,
+      'Transporter example loaded',
+      { reference: 'GBN-AG-26-7K8M2S' },
+      ctx
+    )
+  })
+
+  it('loads the transporter example with its arrival details complete', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const data = {}
+    const ctx = contextForPage('transporter-shortcut', { data })
+
+    hooks['transporter-shortcut'].load(ctx)
+
+    expect(completenessOf(ctx, REVIEW_OPTIONS).arrival).toBe(true)
+  })
+
+  it('switches the flow on and opens the home, warning once, when the example is deleted', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {})
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const data = { deletedNotificationReferences: ['GBN-AG-26-7K8M2S'] }
+    const ctx = contextForPage('transporter-shortcut', { data })
+
+    expect(hooks['transporter-shortcut'].load(ctx)).toEqual({
+      redirect: pageAddressOf('home')
+    })
+    expect(data.transporterTypeFlow).toBe(true)
+    expectOneLog(
+      warn,
+      'Transporter example not found, redirected to the home',
+      { reference: 'GBN-AG-26-7K8M2S' },
       ctx
     )
   })
