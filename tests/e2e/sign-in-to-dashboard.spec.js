@@ -3,7 +3,7 @@ const { addressToOpen, copyOf, hasJourney } = require('./helpers/journey')
 const { signInOf } = require('./helpers/sign-in')
 const { expectConvertedLayout } = require('./helpers/converted-layout')
 const { exampleParameter } = require('./helpers/heroku')
-const { attachFile } = require('./helpers/file-upload')
+const { uploadDocument } = require('./helpers/file-upload')
 const {
   cancelAmendOnTheJourney,
   confirmAmendOnTheJourney,
@@ -510,27 +510,11 @@ test.describe('sign-in to dashboard', () => {
 
       await expectOnPage(page, 'upload-documents')
       await expectHeading(page, 'upload-documents')
-      await page
-        .getByLabel(documents.documentReference.label)
-        .fill(DOCUMENT_REFERENCE)
-      await page
-        .getByLabel(documents.documentTypes.label)
-        .selectOption({ label: documents.documentTypes.options[0].text })
-      await page.getByLabel(documents.dateOfIssue.label).fill('1/3/2026')
-      await attachFile(page, {
-        input: page.getByLabel(documents.attachment.label),
-        file: {
-          name: 'certificate.pdf',
-          mimeType: 'application/pdf',
-          buffer: Buffer.from('certificate')
-        }
+      await uploadDocument(page, documents, {
+        reference: DOCUMENT_REFERENCE,
+        typeText: documents.documentTypes.options[0].text,
+        fileName: 'certificate.pdf'
       })
-      await page
-        .getByRole('button', { name: documents.saveAndAddAnother })
-        .click()
-      await expect(
-        page.getByRole('cell', { name: DOCUMENT_REFERENCE, exact: true })
-      ).toBeVisible()
       await page.getByRole('button', { name: documents.continue }).click()
 
       await expectOnPage(page, 'roles-and-addresses')

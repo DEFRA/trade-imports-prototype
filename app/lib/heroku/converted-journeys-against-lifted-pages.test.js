@@ -361,7 +361,15 @@ describe('the lifted testing3 question pages, against the live-animals-research-
     'consignment-details',
     'consignment-gross-weight',
     'animal-identification-details',
-    'additional-animal-details'
+    'additional-animal-details',
+    'arrival-details',
+    'transit-countries',
+    'transporter',
+    'transporter-add',
+    'transporter-add-private',
+    'transporter-add-commercial',
+    'upload-documents',
+    'delete-document'
   ]
 
   it('has a lifted view for each question page the journey converts', () => {
@@ -370,7 +378,7 @@ describe('the lifted testing3 question pages, against the live-animals-research-
     )
   })
 
-  it('serves each question page from the notification type to the additional animal details', () => {
+  it('serves each question page from the notification type to the documents', () => {
     expect(pageIdsOf('live-animals-research-round-2')).toEqual(
       expect.arrayContaining(QUESTION_VIEWS)
     )

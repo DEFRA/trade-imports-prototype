@@ -2850,6 +2850,85 @@
               "cattle-semen-bos-taurus": "12"
             }
           }
+        },
+        {
+          "name": "From the live animals origin through the arrival details and transit countries to the transporter",
+          "liftedStart": "/testing3/create-notification?category=live-animals",
+          "convertedStart": "/live-animals-research-round-2/create-notification?category=live-animals",
+          "liftedEnd": "/testing3/transporter",
+          "convertedEnd": "/live-animals-research-round-2/transporter",
+          "answers": {
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus",
+            "numberOfAnimals": {
+              "cattle-bos-taurus": "1"
+            },
+            "identifiers": {
+              "cattle-bos-taurus": {
+                "ear-tag": "UK123456789012",
+                "passport": "PASS-0001",
+                "identification-number": "ID-0001"
+              }
+            },
+            "certificationPurpose": "Further keeping",
+            "unweanedAnimals": "No",
+            "arrivalDateAtPort": {
+              "daysFromToday": 14
+            },
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471",
+            "transitCountrySearch": "Belgium"
+          }
+        },
+        {
+          "name": "The transporter page",
+          "liftedStart": "/testing3/transporter",
+          "convertedStart": "/live-animals-research-round-2/transporter",
+          "liftedEnd": "/testing3/transporter",
+          "convertedEnd": "/live-animals-research-round-2/transporter",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a private transporter to the private transporter page",
+          "liftedStart": "/testing3/transporter/add",
+          "convertedStart": "/live-animals-research-round-2/transporter-add",
+          "liftedEnd": "/testing3/transporter/add/private",
+          "convertedEnd": "/live-animals-research-round-2/transporter-add-private",
+          "answers": {
+            "transporterType": "private"
+          }
+        },
+        {
+          "name": "From choosing a commercial transporter to the commercial transporter page",
+          "liftedStart": "/testing3/transporter/add",
+          "convertedStart": "/live-animals-research-round-2/transporter-add",
+          "liftedEnd": "/testing3/transporter/add/commercial",
+          "convertedEnd": "/live-animals-research-round-2/transporter-add-commercial",
+          "answers": {
+            "transporterType": "commercial"
+          }
+        },
+        {
+          "name": "Deleting an uploaded health certificate",
+          "liftedStart": "/testing3/upload-documents",
+          "convertedStart": "/live-animals-research-round-2/upload-documents",
+          "setUp": {
+            "liftedStart": "/testing3/upload-documents",
+            "convertedStart": "/live-animals-research-round-2/upload-documents",
+            "liftedEnd": "/testing3/roles-and-addresses",
+            "convertedEnd": "/import-notification/roles-and-addresses",
+            "answers": {
+              "documentReference": "DOC-001",
+              "documentType": "health-certificate",
+              "dateOfIssue": {
+                "day": 1,
+                "month": 3,
+                "year": 2026
+              }
+            }
+          },
+          "follow": "Remove"
         }
       ]
     }

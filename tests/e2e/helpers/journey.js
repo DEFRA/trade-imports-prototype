@@ -595,4 +595,9 @@ function addressToOpen(item) {
   return query ? `${item.path}?${query}` : item.path
 }
 
-module.exports = { copyOf, gotoTools, hasJourney, addressToOpen }
+/** The text of the option in a list of `{ value, text }` options with the given value. */
+function optionText(options, value) {
+  return options.find((option) => option.value === value).text
+}
+
+module.exports = { copyOf, gotoTools, hasJourney, addressToOpen, optionText }

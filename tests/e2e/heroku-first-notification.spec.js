@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test')
-const { copyOf } = require('./helpers/journey')
-const { attachFile } = require('./helpers/file-upload')
+const { copyOf, optionText } = require('./helpers/journey')
+const { fillDocumentDetails, uploadDocument } = require('./helpers/file-upload')
 const { fillTransporterAddress } = require('./helpers/transporter-address')
 const {
   chooseSearchResult,
@@ -284,27 +284,11 @@ test.describe('the flow from the origin of the import through the converted page
     await page.getByRole('button', { name: transporter.continue }).click()
 
     await copy.expectHeading(page, 'upload-documents')
-    await page
-      .getByLabel(documents.documentReference.label)
-      .fill(DOCUMENT_REFERENCE)
-    await page
-      .getByLabel(documents.documentTypes.label)
-      .selectOption({ label: documents.documentTypes.options[0].text })
-    await page.getByLabel(documents.dateOfIssue.label).fill('1/3/2026')
-    await attachFile(page, {
-      input: page.getByLabel(documents.attachment.label),
-      file: {
-        name: 'certificate.pdf',
-        mimeType: 'application/pdf',
-        buffer: Buffer.from('certificate')
-      }
+    await uploadDocument(page, documents, {
+      reference: DOCUMENT_REFERENCE,
+      typeText: documents.documentTypes.options[0].text,
+      fileName: 'certificate.pdf'
     })
-    await page
-      .getByRole('button', { name: documents.saveAndAddAnother })
-      .click()
-    await expect(
-      page.getByRole('cell', { name: DOCUMENT_REFERENCE, exact: true })
-    ).toBeVisible()
     await page.getByRole('button', { name: documents.continue }).click()
 
     await copy.expectHeading(page, 'roles-and-addresses')
@@ -689,13 +673,10 @@ test.describe('the upload documents page', () => {
     await reachWhatAreYouImporting(page)
     await page.goto(`${copy.base}/upload-documents`)
 
-    await page
-      .getByLabel(documents.documentReference.label)
-      .fill(DOCUMENT_REFERENCE)
-    await page
-      .getByLabel(documents.documentTypes.label)
-      .selectOption({ label: documents.documentTypes.options[0].text })
-    await page.getByLabel(documents.dateOfIssue.label).fill('1/3/2026')
+    await fillDocumentDetails(page, documents, {
+      reference: DOCUMENT_REFERENCE,
+      typeText: documents.documentTypes.options[0].text
+    })
     await page.getByRole('button', { name: documents.continue }).click()
 
     const attachment = page.getByLabel(documents.attachment.label)
@@ -962,7 +943,7 @@ test.describe('the permanent address page', () => {
 
 async function startAddingTransporter(page, optionValue) {
   const typeWords = textOf('transporter-add')
-  const option = typeWords.options.find(({ value }) => value === optionValue)
+  const typeText = optionText(typeWords.options, optionValue)
   await reachConsignmentDetails(page, cattle)
   await page.goto(`${copy.base}/transporter`)
   await page
@@ -970,7 +951,7 @@ async function startAddingTransporter(page, optionValue) {
     .click()
 
   await copy.expectHeading(page, 'transporter-add')
-  await page.getByRole('radio', { name: option.text }).check()
+  await page.getByRole('radio', { name: typeText }).check()
   await page.getByRole('button', { name: typeWords.continue }).click()
 }
 
