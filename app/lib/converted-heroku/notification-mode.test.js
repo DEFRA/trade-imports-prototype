@@ -26,9 +26,8 @@ const {
 const { arrivalDetailsPage } = require('./arrival-details')
 const { notificationPagesOf } = require('./notification-pages')
 
-const { contextForPage, pageWordsOf, pageAddressOf } = journeyContext(
-  'import-notification'
-)
+const { contextForPage, viewContextForPage, pageWordsOf, pageAddressOf } =
+  journeyContext('import-notification')
 
 const statusWords = pageWordsOf('notification-hub').notificationStatus
 const typeNames = pageWordsOf('notification-hub').notificationTypeNames
@@ -162,10 +161,7 @@ describe('the status line of the visitor notification', () => {
 
 describe('the cancel amend address given to a page view', () => {
   const localsAfterApplying = (pageId, data) => {
-    const ctx = {
-      ...contextForPage(pageId, { data }),
-      res: { locals: {} }
-    }
+    const ctx = viewContextForPage(pageId, { data })
     applyCancelAmendAddress(ctx)
     return ctx.res.locals
   }

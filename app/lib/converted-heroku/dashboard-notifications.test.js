@@ -282,13 +282,10 @@ describe('the live animals dashboard of each journey with dashboards', () => {
     const hooks = require(`../${journeyId}/hooks`)
     const model = {}
     hooks['live-animals'].get(
-      {
-        ...journeyContext(journeyId).contextForPage('live-animals', {
-          data,
-          query: { tab }
-        }),
-        res: { locals: {} }
-      },
+      journeyContext(journeyId).viewContextForPage('live-animals', {
+        data,
+        query: { tab }
+      }),
       model
     )
     return model.notifications.map(({ reference }) => reference)

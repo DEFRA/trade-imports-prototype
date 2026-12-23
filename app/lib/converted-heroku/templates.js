@@ -23,7 +23,7 @@ const {
 const { startNotification } = require('./start-notification')
 const { snapshotOf } = require('./submission')
 const { dayMonthNameYear } = require('./real-date')
-const { ensureDraftReference } = require('./draft-reference')
+const { matchDraftReferenceToFormat } = require('./draft-reference')
 const {
   cardOfAnswers,
   saveDraftNotification
@@ -631,7 +631,7 @@ const useTemplatePageOf = (reviewOptions) => ({
       return redirectForUnknownTemplate(ctx)
     }
     startNotificationFromTemplate(ctx, template, reviewOptions)
-    ensureDraftReference(ctx.data)
+    matchDraftReferenceToFormat(ctx.data)
     saveDraftNotification(ctx)
     console.info('Template used', {
       journeyId: ctx.journey.id,

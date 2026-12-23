@@ -1,14 +1,17 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  CHED_LIVE_ANIMALS_REFERENCE,
+  createNotificationThrough,
   expectOneLog,
   journeyContext,
-  recordedResponse,
-  recordedRoutes,
+  liveAnimalsWithChedReferenceSession,
   quietInfoLog
 } from '../../../test-support/converted-journey-context'
-import { loadJourney } from '../journey-engine/loader'
 
-const { notificationTypePage } = require('./notification-type')
+const { CHED_REFERENCE_FORMAT } = require('./draft-reference')
+const { notificationTypePageOf } = require('./notification-type')
+
+const notificationTypePage = notificationTypePageOf()
 
 const JOURNEY_IDS = ['sign-in-to-dashboard', 'cross-journey-dashboard']
 const JOURNEY_ID = 'sign-in-to-dashboard'
@@ -20,15 +23,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const createNotification = (journeyId, { query = {}, data = {} } = {}) => {
-  const journey = loadJourney(journeyId)
-  const { router, handlerOf } = recordedRoutes()
-  notificationTypePage.routes(router, journey)
-  const res = recordedResponse()
-  const req = { query, session: { data } }
-  handlerOf('GET', `${journey.basePath}/create-notification`)(req, res)
-  return { data, res }
-}
+const createNotification = (journeyId, options) =>
+  createNotificationThrough(notificationTypePage, journeyId, options)
 
 describe.each(JOURNEY_IDS)('creating a notification in %s', (journeyId) => {
   const { pageAddressOf } = journeyContext(journeyId)
@@ -223,5 +219,68 @@ describe('the notification type page', () => {
 
     expect(data.selectedSpecies).toEqual(['cattle-bos-taurus'])
     expect(info).not.toHaveBeenCalled()
+  })
+})
+
+describe('starting a notification with references in the CHED format', () => {
+  const journeyId = 'live-animals-research-round-2'
+  const { contextForPage, pageAddressOf } = journeyContext(journeyId)
+  const chedPage = notificationTypePageOf({
+    referenceFormat: CHED_REFERENCE_FORMAT
+  })
+
+  it('gives a germinal products start a CHEDP reference', () => {
+    quietInfoLog()
+
+    const { data } = createNotificationThrough(chedPage, journeyId, {
+      query: { category: 'germinal-products' }
+    })
+
+    expect(data.notificationReference).toMatch(/^GB\.2026\.\d{7} - CHEDP$/)
+  })
+
+  it('gives a start with no type a new CHEDA reference in place of the last one, and opens the notification type page', () => {
+    quietInfoLog()
+    vi.spyOn(Math, 'random').mockReturnValue(0)
+
+    const { data, res } = createNotificationThrough(chedPage, journeyId, {
+      data: liveAnimalsWithChedReferenceSession()
+    })
+
+    expect(data.notificationReference).toBe('GB.2026.7000000 - CHEDA')
+    expect(res.redirects).toEqual([pageAddressOf('notification-type')])
+  })
+
+  it('draws a CHEDP reference, and logs once, when germinal products is chosen as the first type on the notification type page', () => {
+    const info = quietInfoLog()
+    const { data } = createNotificationThrough(chedPage, journeyId)
+    const startReference = data.notificationReference
+    info.mockClear()
+    const ctx = contextForPage('notification-type', { data })
+
+    chedPage.process(ctx, { notificationType: 'germinal-products' })
+
+    expect(ctx.data.notificationReference).toMatch(/^GB\.2026\.\d{7} - CHEDP$/)
+    expectOneLog(
+      info,
+      'Draft reference drawn again for the first chosen type',
+      {
+        notificationType: 'germinal-products',
+        reference: ctx.data.notificationReference,
+        previousReference: startReference
+      },
+      ctx
+    )
+  })
+
+  it('keeps the reference when the type is changed', () => {
+    quietInfoLog()
+    const data = liveAnimalsWithChedReferenceSession()
+
+    chedPage.process(contextForPage('notification-type', { data }), {
+      notificationType: 'germinal-products'
+    })
+
+    expect(data.notificationReference).toBe(CHED_LIVE_ANIMALS_REFERENCE)
   })
 })

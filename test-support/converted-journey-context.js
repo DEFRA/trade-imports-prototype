@@ -103,6 +103,14 @@ export const germinalPackagesSession = (reference, packages) => {
   return data
 }
 
+export const CHED_LIVE_ANIMALS_REFERENCE = 'GB.2026.7123456 - CHEDA'
+
+export const liveAnimalsWithChedReferenceSession = (extra = {}) => ({
+  notificationType: 'live-animals',
+  notificationReference: CHED_LIVE_ANIMALS_REFERENCE,
+  ...extra
+})
+
 export const amendInProgressSession = (reference, extra = {}) => ({
   notificationReference: reference,
   amendedNotificationReference: reference,
@@ -185,6 +193,11 @@ export const journeyContext = (journeyId) => {
       links: pageLinksOf(pageId)
     })
 
+  const viewContextForPage = (pageId, options) => ({
+    ...contextForPage(pageId, options),
+    res: { locals: {} }
+  })
+
   const contextWithChosenImportType = (
     pageId,
     options,
@@ -240,6 +253,7 @@ export const journeyContext = (journeyId) => {
     pageLinksOf,
     completeSession,
     contextForPage,
+    viewContextForPage,
     contextWithChosenImportType,
     withPageWords,
     sessionWithSubmittedNotifications,
@@ -256,16 +270,12 @@ const addressDesignsOnSession = () =>
   })
 
 export const itLeavesTheAddressDesignsOff = (journeyId, hooks) => {
-  const { completeSession, contextForPage, pageWordsOf } =
+  const { completeSession, viewContextForPage, pageWordsOf } =
     journeyContext(journeyId)
-  const pageContext = (pageId, { data, query = {} }) => ({
-    ...contextForPage(pageId, { data, query }),
-    res: { locals: {} }
-  })
   const designsOnModelOf = (pageId, query) =>
     modelOf(
       hooks[pageId],
-      pageContext(pageId, {
+      viewContextForPage(pageId, {
         data: { ...completeSession(), ...addressDesignsOnSession() },
         query
       }),
@@ -274,7 +284,7 @@ export const itLeavesTheAddressDesignsOff = (journeyId, hooks) => {
   const designsOffModelOf = (pageId, query) =>
     modelOf(
       hooks[pageId],
-      pageContext(pageId, {
+      viewContextForPage(pageId, {
         data: { ...completeSession(), ...mergeablePairSession() },
         query
       }),
@@ -365,7 +375,7 @@ export const itLeavesTheAddressDesignsOff = (journeyId, hooks) => {
       const data = completeSession()
 
       hooks[pageId].load?.(
-        pageContext(pageId, {
+        viewContextForPage(pageId, {
           data,
           query: { 'address-book-design': 'combined' }
         })
@@ -428,6 +438,22 @@ export const recordedResponse = () => {
     redirect: (address) => response.redirects.push(address)
   }
   return response
+}
+
+export const createNotificationThrough = (
+  notificationTypePage,
+  journeyId,
+  { query = {}, data = {} } = {}
+) => {
+  const journey = loadJourney(journeyId)
+  const { router, handlerOf } = recordedRoutes()
+  notificationTypePage.routes(router, journey)
+  const res = recordedResponse()
+  handlerOf('GET', `${journey.basePath}/create-notification`)(
+    { query, session: { data } },
+    res
+  )
+  return { data, res }
 }
 
 export const withLinkAddresses = (ctx, addressesByText) => ({

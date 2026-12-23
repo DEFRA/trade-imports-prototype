@@ -1,4 +1,6 @@
-const { ensureDraftReference } = require('../converted-heroku/draft-reference')
+const {
+  matchDraftReferenceToFormat
+} = require('../converted-heroku/draft-reference')
 const { originPage } = require('../converted-heroku/origin')
 const {
   whatAreYouImportingPageOf
@@ -73,7 +75,7 @@ const asksForContactAddress = true
 
 const hooks = {
   context(ctx) {
-    ensureDraftReference(ctx.data)
+    matchDraftReferenceToFormat(ctx.data)
   },
 
   routes(router, journey) {

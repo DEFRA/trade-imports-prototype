@@ -5,7 +5,7 @@ const {
   listedNotificationOf,
   saveDraftNotification
 } = require('./dashboard-notifications')
-const { ensureDraftReference } = require('./draft-reference')
+const { matchDraftReferenceToFormat } = require('./draft-reference')
 const { startNotification } = require('./start-notification')
 const { notificationTypeOfCategoryLabel } = require('./notification-types')
 const { linkAddressOf } = require('./page-links')
@@ -296,7 +296,7 @@ const copyAsNewPageOf = ({ unknownReferenceAddressOf }) => ({
         answers.notificationType ||
         notificationTypeOfCategoryLabel(notification.categoryLabel)
     })
-    ensureDraftReference(ctx.data)
+    matchDraftReferenceToFormat(ctx.data)
     saveDraftNotification(ctx)
     console.info('Notification copied as new', {
       journeyId: ctx.journey.id,

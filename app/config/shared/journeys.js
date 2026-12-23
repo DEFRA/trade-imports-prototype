@@ -2,8 +2,7 @@
 /**
  * Shared journey registry
  *
- * Merges two sources into one list that the homepage, app/routes.js and the
- * e2e tests all read:
+ * Merges two sources into one list:
  *
  *  1. app/config/shared/journeys.yaml: the hand-coded journeys, with the
  *     family, version, status and copy shown on their homepage cards.
@@ -22,8 +21,6 @@
 const fs = require('fs')
 const path = require('path')
 const yaml = require('js-yaml')
-// Require the loader directly rather than the engine index so that tests can
-// import this file without pulling in multer and playwright.
 const {
   loadJourney,
   getJourneyIds,
@@ -216,11 +213,6 @@ function legacyJourneys() {
   return readRegistry().journeys.map((entry) => normaliseEntry(entry, 'legacy'))
 }
 
-/**
- * Card for a content journey. A broken definition must not take the homepage
- * down, so load errors become an 'error' card in the right family where the
- * raw YAML can still be read.
- */
 function contentJourney(id) {
   try {
     const journey = loadJourney(id)
@@ -231,7 +223,7 @@ function contentJourney(id) {
       'content',
       {
         basePath: journey.basePath,
-        entryPath: `/${journey.start}`,
+        entryPath: homepage.entryPath ?? `/${journey.start}`,
         toolsUrl: `/tools/journeys/${id}`,
         updatedOn: journeyUpdatedOn(id),
         snapshotSource: journeySource(id),
@@ -243,9 +235,7 @@ function contentJourney(id) {
           ? {
               count: handoffs.length,
               changed: handoffs.filter((page) => page.changed).length,
-              // The journey in handoff mode (every page from its newest
-              // handoff), once a stamp is committed
-              url: handoffs.some((page) => page.frozenUrl)
+              latestHandoffUrl: handoffs.some((page) => page.frozenUrl)
                 ? `/handoffs/${id}/latest?preview=1`
                 : null
             }
@@ -376,7 +366,6 @@ function isMounted(id) {
 
 /**
  * Get all journeys that have a start page
- * Useful for testing journey entry points
  */
 function getJourneysWithStartPage() {
   return getJourneys()

@@ -24,7 +24,9 @@ const { deleteNotificationPage, amendNotificationPage } =
     deletedNotificationAddressOf: () => deletedAddress
   })
 
-const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
+const { viewContextForPage, pageWordsOf } = journeyContext(
+  'sign-in-to-dashboard'
+)
 
 const [example] = listedNotifications(
   {},
@@ -32,10 +34,8 @@ const [example] = listedNotifications(
   'live-animals'
 )
 
-const contextFor = (pageId, reference, { data } = {}) => ({
-  ...contextForPage(pageId, { query: { reference }, data }),
-  res: { locals: {} }
-})
+const contextFor = (pageId, reference, { data } = {}) =>
+  viewContextForPage(pageId, { query: { reference }, data })
 
 afterEach(() => {
   vi.restoreAllMocks()

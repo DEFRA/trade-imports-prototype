@@ -10,6 +10,11 @@ const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
 const {
+  answerOrigin,
+  answerWhatAreYouImporting,
+  chooseCountryOfOrigin
+} = require('./helpers/notification-pages')
+const {
   readCannedYaml
 } = require('../../app/lib/converted-heroku/read-canned-yaml')
 const {
@@ -55,11 +60,6 @@ const consignmentAddressHeadings = (
   consignmentAddressSections.default
 ).map((sectionId) => textOf('roles-and-addresses').sections[sectionId].heading)
 
-async function chooseCountry(page, search, country) {
-  await page.getByRole('searchbox', { name: search }).fill(country)
-  await page.getByRole('button', { name: country, exact: true }).click()
-}
-
 everyPageIsOnTheConvertedLayout([JOURNEY_ID])
 
 test.describe('starting from the index of versions', () => {
@@ -89,10 +89,10 @@ test.describe('the origin of the import page', () => {
   test('chosen country shows its region of origin code prefix and the code is saved', async ({
     page
   }) => {
-    const { country, regionOfOrigin } = textOf('origin-of-the-import')
+    const { regionOfOrigin } = textOf('origin-of-the-import')
     await page.goto(`${copy.base}/start`)
 
-    await chooseCountry(page, country.searchPlaceholder, COUNTRY_OF_ORIGIN)
+    await chooseCountryOfOrigin(page, copy, COUNTRY_OF_ORIGIN)
     await page.getByRole('radio', { name: regionOfOrigin.yes }).check()
     await expect(page.locator('#region-of-origin-code-prefix')).toHaveText(
       REGION_PREFIX
@@ -134,29 +134,12 @@ const cattle = { search: 'cattle', speciesId: CATTLE_SPECIES_ID }
 const BEES_SPECIES_ID = speciesIdOf('bees')
 
 async function reachWhatAreYouImporting(page) {
-  const {
-    country,
-    regionOfOrigin,
-    continue: continueText
-  } = textOf('origin-of-the-import')
   await page.goto(`${copy.base}/start`)
-  await chooseCountry(page, country.searchPlaceholder, COUNTRY_OF_ORIGIN)
-  await page
-    .getByRole('radio', { name: regionOfOrigin.no, exact: true })
-    .check()
-  await page.getByRole('button', { name: continueText }).click()
+  await answerOrigin(page, copy)
 }
 
-async function chooseCommodity(page, { search, speciesId }) {
-  const commoditySearch = page.locator('#commodity-search')
-  await expect(commoditySearch).toBeEnabled()
-  await commoditySearch.fill(search)
-  const species = page.locator(`#commodity-species-${speciesId}`)
-  await species.check()
-  await expect(species).toBeChecked()
-  await page
-    .getByRole('button', { name: textOf('what-are-you-importing').continue })
-    .click()
+async function chooseCommodity(page, commodity) {
+  await answerWhatAreYouImporting(page, copy, commodity)
   await copy.expectHeading(page, 'reason-for-import')
 }
 
@@ -1068,7 +1051,7 @@ test.describe('the reason for import reveal', () => {
     page
   }) => {
     await reachWhatAreYouImporting(page)
-    await chooseCommodity(page, cattle)
+    await chooseCattle(page)
     const reasons = page.locator(
       '.govuk-radios__item:has(.govuk-radios__hint) input[name="importReason"][aria-controls]'
     )

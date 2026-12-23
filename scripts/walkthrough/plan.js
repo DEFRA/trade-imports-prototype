@@ -174,8 +174,11 @@ const buildComparisonPlan = (pairs) =>
     stories: withUniqueSlugs(pair.walks.flatMap(comparisonStoriesOf))
   }))
 
-const readComparisonPlan = () =>
-  buildComparisonPlan(readConversionRecord().pairs)
+const pairsToCompare = (pairs, pairId) =>
+  pairId ? pairs.filter((pair) => pair.id === pairId) : pairs
+
+const readComparisonPlan = ({ pairId = null } = {}) =>
+  buildComparisonPlan(pairsToCompare(readConversionRecord().pairs, pairId))
 
 const unknownJourneys = (plan, only) =>
   only.filter((id) => !plan.some((journey) => journey.id === id))
@@ -244,6 +247,7 @@ module.exports = {
   buildHandoffPlan,
   readHandoffPlan,
   buildComparisonPlan,
+  pairsToCompare,
   readComparisonPlan,
   unknownJourneys,
   readContentJourneys,

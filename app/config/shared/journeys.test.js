@@ -3,9 +3,11 @@ import { describe, it, expect } from 'vitest'
 const {
   SECTIONS,
   STATUSES,
+  getJourneys,
   groupJourneysIntoSections,
   normaliseEntry
 } = require('./journeys')
+const { loadJourney } = require('../../lib/journey-engine/loader')
 
 const families = [
   { id: 'live', label: 'Live', versioned: true },
@@ -110,6 +112,27 @@ describe('#normaliseEntry', () => {
     expect(
       normaliseEntry({ id: 'a', status: 'experimental' }, 'legacy').status
     ).toBe('experimental')
+  })
+})
+
+describe('#getJourneys entry address of a content journey', () => {
+  const cardOf = (id) => getJourneys().find((journey) => journey.id === id)
+
+  it('opens the entry path its homepage block sets', () => {
+    const journey = loadJourney('live-animals-research-round-2')
+
+    expect(cardOf(journey.id).entryUrl).toBe(
+      `${journey.basePath}${journey.homepage.entryPath}`
+    )
+  })
+
+  it('opens its start page when its homepage block sets no entry path', () => {
+    const journey = loadJourney('import-notification')
+
+    expect(journey.homepage.entryPath).toBeUndefined()
+    expect(cardOf(journey.id).entryUrl).toBe(
+      `${journey.basePath}/${journey.start}`
+    )
   })
 })
 

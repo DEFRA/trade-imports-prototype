@@ -1,4 +1,6 @@
-const { ensureDraftReference } = require('../converted-heroku/draft-reference')
+const {
+  matchDraftReferenceToFormat
+} = require('../converted-heroku/draft-reference')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
 const {
   REVIEW_OPTIONS,
@@ -72,7 +74,7 @@ const typeDashboardPage = typeDashboardPageOf({
 module.exports = {
   context(ctx) {
     if (isNotificationPage(ctx)) {
-      ensureDraftReference(ctx.data)
+      matchDraftReferenceToFormat(ctx.data)
       applyNotificationModeToView(ctx)
     }
   },

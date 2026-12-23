@@ -23,7 +23,9 @@ const pace = PACES[paceFromEnv(process.env.WALKTHROUGH_PACE).name]
 
 const planOfRun = () => {
   if (process.env.WALKTHROUGH_COMPARE) {
-    return readComparisonPlan()
+    return readComparisonPlan({
+      pairId: process.env.WALKTHROUGH_PAIR || null
+    })
   }
   return process.env.WALKTHROUGH_HANDOFF
     ? readHandoffPlan(handoffOf(process.env.WALKTHROUGH_HANDOFF))

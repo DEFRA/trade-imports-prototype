@@ -11,6 +11,7 @@ const { finishComparison } = require('./comparison-run')
 const {
   HEROKU_JOURNEY_ID,
   buildComparisonPlan,
+  pairsToCompare,
   readHandoffPlan,
   readPlan,
   unknownJourneys
@@ -72,11 +73,19 @@ const journeysToWalk = (plan, only) =>
 
 const serverFor = async () => ({ port: await pickFreePort() })
 
-const playwrightEnv = ({ journeys, handoff, compare, fast, server }) => ({
+const playwrightEnv = ({
+  journeys,
+  handoff,
+  compare,
+  pairId,
+  fast,
+  server
+}) => ({
   ...process.env,
   WALKTHROUGH_ONLY: journeys.join(','),
   WALKTHROUGH_HANDOFF: handoff ?? '',
   WALKTHROUGH_COMPARE: compare ? 'yes' : '',
+  WALKTHROUGH_PAIR: pairId ?? '',
   WALKTHROUGH_PACE: fast
     ? 'fast'
     : paceFromEnv(process.env.WALKTHROUGH_PACE).name,
@@ -247,7 +256,14 @@ const walkComparisons = async (options, recordFile) => {
     console.info(recordProblemLines.join('\n'))
     return 1
   }
-  if (record.pairs.length === 0) {
+  const pairs = pairsToCompare(record.pairs, options.pairId)
+  if (options.pairId && pairs.length === 0) {
+    console.info(
+      `The conversion-check record has no pair called "${options.pairId}" to compare.`
+    )
+    return 1
+  }
+  if (pairs.length === 0) {
     console.info(
       'The conversion-check record has no pairs, so there is nothing to compare.'
     )
@@ -255,7 +271,7 @@ const walkComparisons = async (options, recordFile) => {
   }
   runPlaywright({
     options,
-    plan: buildComparisonPlan(record.pairs),
+    plan: buildComparisonPlan(pairs),
     server: await serverFor()
   })
   return finishComparison({

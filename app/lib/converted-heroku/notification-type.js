@@ -1,6 +1,9 @@
 const { chooseSpecies } = require('./commodities')
 const { isNotificationType } = require('./notification-types')
-const { ensureDraftReference } = require('./draft-reference')
+const {
+  GBN_REFERENCE_FORMAT,
+  matchDraftReferenceToFormat
+} = require('./draft-reference')
 const { addressOfPage } = require('./journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
 const { listedAnswer } = require('./posted-values')
@@ -31,7 +34,7 @@ function logStart(
   console.info('Notification started', startedLogOf(journey, req, details))
 }
 
-function createNotification(journey) {
+function createNotification(journey, referenceFormat) {
   return (req, res) => {
     const requestedNotificationType = String(req.query.category ?? '')
     const notificationType = isNotificationType(requestedNotificationType)
@@ -42,7 +45,7 @@ function createNotification(journey) {
       notificationType,
       startedFromCategoryDashboard: notificationType !== null
     })
-    ensureDraftReference(req.session.data)
+    matchDraftReferenceToFormat(req.session.data, { format: referenceFormat })
     logStart(journey, req, { requestedNotificationType, notificationType })
     res.redirect(
       addressOfPage(
@@ -53,7 +56,43 @@ function createNotification(journey) {
   }
 }
 
-const notificationTypePage = {
+function drawReferenceAgainForFirstChosenType(
+  ctx,
+  { previousType, referenceFormat }
+) {
+  const previousReference = ctx.data.notificationReference
+  if (
+    previousType ||
+    !referenceFormat.carriesNotificationType ||
+    !previousReference
+  ) {
+    return
+  }
+  delete ctx.data.notificationReference
+  matchDraftReferenceToFormat(ctx.data, { format: referenceFormat })
+  console.info('Draft reference drawn again for the first chosen type', {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id,
+    notificationType: ctx.data.notificationType,
+    reference: ctx.data.notificationReference,
+    previousReference
+  })
+}
+
+/**
+ * The notification type page's hooks, writing each notification's draft
+ * reference in referenceFormat. When referenceFormat carries the notification
+ * type, choosing the notification's first type draws its reference again.
+ *
+ * @param {object} [options]
+ * @param {object} [options.referenceFormat] - the draft reference format, from
+ *   draft-reference, of each notification's reference; the GBN format when not
+ *   given
+ * @returns {object}
+ */
+const notificationTypePageOf = ({
+  referenceFormat = GBN_REFERENCE_FORMAT
+} = {}) => ({
   getOnError: true,
 
   get(ctx, model) {
@@ -103,13 +142,15 @@ const notificationTypePage = {
     }
     ctx.data.notificationType = notificationType
     ctx.data.startedFromCategoryDashboard = false
+    drawReferenceAgainForFirstChosenType(ctx, { previousType, referenceFormat })
+    matchDraftReferenceToFormat(ctx.data, { format: referenceFormat })
   },
 
   routes(router, journey) {
     const routePath = `${journey.basePath}/${CREATE_NOTIFICATION_ROUTE}`
-    router.get(routePath, createNotification(journey))
+    router.get(routePath, createNotification(journey, referenceFormat))
     return { CREATE_NOTIFICATION: routePath }
   }
-}
+})
 
-module.exports = { notificationTypePage }
+module.exports = { notificationTypePageOf }

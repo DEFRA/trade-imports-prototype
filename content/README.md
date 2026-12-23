@@ -27,7 +27,7 @@ The example journeys show everything below in use:
 - `review-juggling-applications`: an internal service on the `staff` layout
 - `page-type-examples`: a date page (with the GOV.UK date input and with the MoJ date picker), a radios page and a checkboxes page that reveal fields, a task list and an add-another list with its item page
 - `trade-imports-example`: the smallest journey, with a hub that has its own template and a plain Kit page
-- `cross-journey-dashboard`, `sign-in-to-dashboard` and `import-notification`: converted Heroku journeys on the converted layout
+- `cross-journey-dashboard`, `sign-in-to-dashboard`, `import-notification` and `live-animals-research-round-2`: converted Heroku journeys on the converted layout
 
 ## Editing a page
 
@@ -636,6 +636,7 @@ A snapshot journey's `journey.yaml` `preview.data` holds the last answer the fro
      status: in-progress # error | in-design | in-progress | in-production | testing | tested | experimental | spike; the status picks the homepage section (Latest design, Build, Testing, Experimental versions)
      title: Apply for a juggling licence (V2)
      description: One paragraph shown on the card.
+     entryPath: /create-notification # optional; the address under the journey's basePath the card opens, the start page when not set
      changes: # optional "Design changes" bullets; { heading, items } groups are allowed
        - What changed since the last version
    ```

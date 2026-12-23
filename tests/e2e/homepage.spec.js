@@ -7,6 +7,7 @@ const { longDate } = require('../../app/lib/journey-engine/dates')
 const {
   snapshotJourneyIds
 } = require('../../app/lib/journey-engine/snapshot-record')
+const { journeyCard } = require('./helpers/journey-card')
 
 const SECTION_IDS_WITH_CARDS = ['latest-design', 'testing', 'experimental']
 
@@ -18,12 +19,6 @@ const herokuEntry = yaml
     )
   )
   .journeys.find((journey) => journey.id === 'heroku')
-
-function herokuCard(page) {
-  return page.locator('.journey-card').filter({
-    has: page.getByRole('heading', { name: herokuEntry.title })
-  })
-}
 
 const snapshotHomepages = () =>
   snapshotJourneyIds().map(
@@ -117,7 +112,7 @@ test.describe('homepage', () => {
   }) => {
     await page.goto('/')
 
-    await expect(herokuCard(page)).toContainText(
+    await expect(journeyCard(page, herokuEntry.title)).toContainText(
       `Last updated: ${longDate(herokuEntry.lastUpdated)}`
     )
   })
@@ -129,7 +124,9 @@ test.describe('homepage', () => {
 
     const testing = SECTIONS.find((section) => section.id === 'testing')
     await expect(
-      page.locator(`#${testing.id}`).locator(herokuCard(page))
+      page
+        .locator(`#${testing.id}`)
+        .locator(journeyCard(page, herokuEntry.title))
     ).toHaveCount(1)
   })
 })

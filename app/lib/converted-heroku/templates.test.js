@@ -29,7 +29,9 @@ const { applyFormActions } = require('./notification-mode')
 const { REVIEW_OPTIONS, notificationPagesOf } = require('./notification-pages')
 const { completenessOf } = require('./notification-completeness')
 
-const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
+const { contextForPage, viewContextForPage, pageWordsOf } = journeyContext(
+  'sign-in-to-dashboard'
+)
 
 const exampleTemplateIds = exampleTemplates().map(({ id }) => id)
 const liveAnimalsTemplate = readHerokuOnlyData('dashboard-templates')[0]
@@ -52,14 +54,12 @@ const createTemplatePage = createTemplatePageOf()
 const templatesContext = ({ data } = {}) =>
   contextForPage('templates', { data })
 
-const deleteContext = (templateId, { body, data } = {}) => ({
-  ...contextForPage('delete-template', {
+const deleteContext = (templateId, { body, data } = {}) =>
+  viewContextForPage('delete-template', {
     query: { template: templateId },
     body,
     data
-  }),
-  res: { locals: {} }
-})
+  })
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -183,13 +183,11 @@ describe('the templates page', () => {
   })
 })
 
-const viewContext = (templateId, { data = {} } = {}) => ({
-  ...contextForPage('view-template', {
+const viewContext = (templateId, { data = {} } = {}) =>
+  viewContextForPage('view-template', {
     query: { template: templateId },
     data
-  }),
-  res: { locals: {} }
-})
+  })
 
 const viewTemplatePage = viewTemplatePageOf(REVIEW_OPTIONS)
 
@@ -831,10 +829,7 @@ describe('making and using templates in a journey that builds every template act
       })
     )
     const actionsOf = (data) => {
-      const ctx = {
-        ...pageContext('origin-of-the-import', { data }),
-        res: { locals: {} }
-      }
+      const ctx = journey.viewContextForPage('origin-of-the-import', { data })
       applyFormActions(ctx)
       return ctx.res.locals.formActions
     }

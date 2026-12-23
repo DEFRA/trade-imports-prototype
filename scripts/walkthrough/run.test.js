@@ -224,6 +224,55 @@ describe('npm run walkthrough -- --compare', () => {
     })
   })
 
+  it.each([
+    {
+      record: 'holds other pairs',
+      pairs: [
+        {
+          id: 'notification',
+          walks: [
+            {
+              name: 'Standard walk',
+              liftedStart: '/lifted/start',
+              convertedStart: '/converted/start'
+            }
+          ]
+        }
+      ]
+    },
+    { record: 'has no pairs', pairs: [] }
+  ])(
+    'refuses a --pair the record does not hold, naming it, and exits 1 without walking when the record $record',
+    async ({ pairs }) => {
+      const recordFile = recordFileHolding({ pairs, decisions: [] })
+
+      const { status, lines } = await quietly(() =>
+        walkthrough(['--compare', '--pair', 'no-such-pair'], { recordFile })
+      )
+
+      expect({ status, lines }).toEqual({
+        status: 1,
+        lines: [
+          'The conversion-check record has no pair called "no-such-pair" to compare.'
+        ]
+      })
+    }
+  )
+
+  it('tells the walkthrough spec the pair to compare, and no pair when none is named', () => {
+    const server = { port: 3999 }
+
+    expect([
+      playwrightEnv({
+        journeys: [],
+        compare: true,
+        pairId: 'notification',
+        server
+      }).WALKTHROUGH_PAIR,
+      playwrightEnv({ journeys: [], compare: true, server }).WALKTHROUGH_PAIR
+    ]).toEqual(['notification', ''])
+  })
+
   it('tells the walkthrough spec it is comparing, and tells it nothing otherwise', () => {
     const server = { port: 3999 }
 

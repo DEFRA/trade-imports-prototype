@@ -41,7 +41,8 @@ describe('the lifted pages of every converted Heroku journey, against the journe
     'heroku-pages',
     'heroku-first-notification',
     'cross-journey-dashboard',
-    'import-notification'
+    'import-notification',
+    'live-animals-research-round-2'
   ])('sets the converted layout for every page of %s', (journeyId) => {
     const { pages } = loadJourney(journeyId)
 
@@ -348,5 +349,30 @@ describe("the newest version's pages around the notification, against the import
         .filter((view) => view.startsWith('address-book'))
         .filter((view) => !isConverted(view))
     ).toEqual(['address-book-add-usage'])
+  })
+})
+
+describe('the lifted testing3 question pages, against the live-animals-research-round-2 journey', () => {
+  const QUESTION_VIEWS = [
+    'notification-type',
+    'origin-of-the-import',
+    'what-are-you-importing',
+    'reason-for-import',
+    'consignment-details',
+    'consignment-gross-weight',
+    'animal-identification-details',
+    'additional-animal-details'
+  ]
+
+  it('has a lifted view for each question page the journey converts', () => {
+    expect(htmlIdsIn(path.join(VIEWS, 'testing3'))).toEqual(
+      expect.arrayContaining(QUESTION_VIEWS)
+    )
+  })
+
+  it('serves each question page from the notification type to the additional animal details', () => {
+    expect(pageIdsOf('live-animals-research-round-2')).toEqual(
+      expect.arrayContaining(QUESTION_VIEWS)
+    )
   })
 })

@@ -4,6 +4,7 @@ const {
   buildPlan,
   buildComparisonPlan,
   buildHandoffPlan,
+  pairsToCompare,
   readContentJourneys,
   slugOf,
   unknownJourneys
@@ -266,6 +267,15 @@ describe('the comparison plan', () => {
       'postcode-lookup-postcode-sw1a-2aa',
       'postcode-lookup-postcode-bt1-1aa'
     ])
+  })
+
+  it('compares only the named pair when one is named, and every pair when none is', () => {
+    const otherPair = { id: 'dashboard', walks: pair.walks }
+
+    expect([
+      pairsToCompare([pair, otherPair], 'dashboard').map(({ id }) => id),
+      pairsToCompare([pair, otherPair], null).map(({ id }) => id)
+    ]).toEqual([['dashboard'], ['notification', 'dashboard']])
   })
 
   it('gives both sides their start paths and the same answers', () => {

@@ -27,6 +27,7 @@ const {
 const {
   completeSession,
   contextForPage,
+  viewContextForPage,
   pageAddressOf,
   pageWordsOf,
   sessionWithSubmittedNotifications
@@ -576,13 +577,12 @@ describe('the design switches on the pages that apply them', () => {
         [sessionKey]: false
       }
 
-      hooks[pageId].load({
-        ...contextForPage(pageId, {
+      hooks[pageId].load(
+        viewContextForPage(pageId, {
           data: sessionData,
           query: { ...pageQuery, ...query }
-        }),
-        res: { locals: {} }
-      })
+        })
+      )
 
       expect(sessionData[sessionKey]).toBe(true)
     }

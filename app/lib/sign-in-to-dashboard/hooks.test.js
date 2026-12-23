@@ -13,9 +13,8 @@ const hooks = require('./hooks')
 const { loadJourney } = require('../journey-engine/loader')
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
 
-const { contextForPage, pageAddressOf, pageWordsOf } = journeyContext(
-  'sign-in-to-dashboard'
-)
+const { contextForPage, viewContextForPage, pageAddressOf, pageWordsOf } =
+  journeyContext('sign-in-to-dashboard')
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -33,13 +32,10 @@ describe('deleting a notification in the sign-in journey', () => {
 
   const deleted = () => {
     const data = {}
-    const ctx = {
-      ...contextForPage('delete-notification', {
-        query: { reference: example.reference },
-        data
-      }),
-      res: { locals: {} }
-    }
+    const ctx = viewContextForPage('delete-notification', {
+      query: { reference: example.reference },
+      data
+    })
     const page = hooks['delete-notification']
     return { ctx, outcome: page.process(ctx, page.validate(ctx).value) }
   }

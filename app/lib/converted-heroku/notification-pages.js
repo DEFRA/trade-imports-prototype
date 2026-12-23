@@ -27,7 +27,7 @@ const {
   consignmentAddressSelectPageOf
 } = require('./consignment-address-select')
 const { consignmentAddAddressPageOf } = require('./consignment-add-address')
-const { notificationTypePage } = require('./notification-type')
+const { notificationTypePageOf } = require('./notification-type')
 const { grossWeightPage } = require('./gross-weight')
 const { linkAddressOf } = require('./page-links')
 const { SECTION_QUERY_NAME } = require('./picker-address')
@@ -54,10 +54,11 @@ function notificationPageHooksOf({
   recordOf,
   offersTransporterTypeFlow = false,
   offersAddressDesigns = false,
-  returnsTransportersToAddressBook = false
+  returnsTransportersToAddressBook = false,
+  referenceFormat
 }) {
   return {
-    'notification-type': notificationTypePage,
+    'notification-type': notificationTypePageOf({ referenceFormat }),
     'origin-of-the-import': originPage,
     'what-are-you-importing': whatAreYouImportingPageOf({
       ...IDENTIFICATION_OPTIONS,
@@ -184,6 +185,7 @@ const followingNotificationModeOnEachPage = (pages) =>
  * @param {boolean} [options.offersTransporterTypeFlow] - the transporter page and the add transporter pages offer the transporter type flow
  * @param {boolean} [options.offersAddressDesigns] - the roles and addresses page, the address pickers and the add address page follow the session's address types design
  * @param {boolean} [options.returnsTransportersToAddressBook] - the add transporter pages return to the address book while the session is adding a transporter from it
+ * @param {object} [options.referenceFormat] - the draft reference format, from draft-reference, of each notification's reference; the GBN format when not given
  * @returns {{ pages: object, isNotificationPage: function(object): boolean }}
  */
 function notificationPagesOf(options) {

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 const { trackTempDirs } = require('../../../test-support/content-folder')
 const {
   PICTURE_DIFFERENCE_LIMIT,
+  isSameTextApartFromNotificationReferences,
   pageStatusOf,
   readConversionRecord,
   recordProblems,
@@ -350,5 +351,41 @@ describe('whether a kept decision still applies', () => {
       pageStatusOf({ outcome: 'passed' }, []),
       pageStatusOf({ outcome: 'missing' }, [])
     ]).toEqual(['undecided', 'passed', 'missing'])
+  })
+})
+
+describe('comparing two page texts apart from notification references', () => {
+  it.each([
+    ['GBN-AG-26-074AYZ', 'GBN-AG-26-0N1W88'],
+    ['GB.2026.7123456 - CHEDA', 'GB.2026.9876543 - CHEDA'],
+    ['GB.2026.7123456-CHEDA', 'GB.2026.1111111-CHEDA']
+  ])(
+    'reads two texts that differ only in the notification references %s and %s as the same',
+    (liftedReference, convertedReference) => {
+      expect(
+        isSameTextApartFromNotificationReferences(
+          `Live animals - ${liftedReference} What are you importing?`,
+          `Live animals - ${convertedReference} What are you importing?`
+        )
+      ).toBe(true)
+    }
+  )
+
+  it('reads two texts that differ in a word beside a reference in the CHED format as different', () => {
+    expect(
+      isSameTextApartFromNotificationReferences(
+        'Live animals - GB.2026.7123456 - CHEDA What are you importing?',
+        'Germinal products - GB.2026.9876543 - CHEDA What are you importing?'
+      )
+    ).toBe(false)
+  })
+
+  it('reads two texts whose references in the CHED format differ only in their type suffix as different', () => {
+    expect(
+      isSameTextApartFromNotificationReferences(
+        'Live animals - GB.2026.7123456 - CHEDA What are you importing?',
+        'Live animals - GB.2026.7123456 - CHEDP What are you importing?'
+      )
+    ).toBe(false)
   })
 })

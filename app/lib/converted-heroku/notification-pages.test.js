@@ -3,10 +3,13 @@ import {
   amendInProgressSession,
   amendStartedSession,
   journeyContext,
+  createNotificationThrough,
   modelOf,
   quietInfoLog,
   templateBeingMadeSession
 } from '../../../test-support/converted-journey-context'
+
+const { CHED_REFERENCE_FORMAT } = require('./draft-reference')
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -58,6 +61,28 @@ describe('the notification pages', () => {
     expect(blankArrival(templateBeingMadeSession()).ok).toBe(true)
     expect(blankArrival({}).ok).toBe(false)
   })
+
+  it.each([
+    ['the CHED format', CHED_REFERENCE_FORMAT, /^GB\.2026\.\d{7} - CHEDA$/],
+    ['no format', undefined, /^GBN-AG-26-[A-Z0-9]{6}$/]
+  ])(
+    'starts a notification from the notification type page with a draft reference in the format of a map built with %s',
+    (_, referenceFormat, expectedReference) => {
+      quietInfoLog()
+      const { pages } = notificationPagesOf({
+        ...fixedOptions,
+        referenceFormat
+      })
+
+      const { data } = createNotificationThrough(
+        pages['notification-type'],
+        'cross-journey-dashboard',
+        { query: { category: 'live-animals' } }
+      )
+
+      expect(data.notificationReference).toMatch(expectedReference)
+    }
+  )
 
   it('counts a find address page as a notification page only for an address section', () => {
     const { isNotificationPage } = notificationPagesOf(fixedOptions)

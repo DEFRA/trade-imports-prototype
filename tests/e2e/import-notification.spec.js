@@ -9,6 +9,13 @@ const {
 } = require('./helpers/converted-layout')
 const { fillTransporterAddress } = require('./helpers/transporter-address')
 const {
+  answerOrigin,
+  chooseCountryOfOrigin,
+  chooseNotificationType,
+  statusReference,
+  statusTag
+} = require('./helpers/notification-pages')
+const {
   ADDRESSES_AT_POSTCODE,
   FOUND_ADDRESS_CONTACT,
   POSTCODE_WITH_ADDRESSES
@@ -20,8 +27,9 @@ const { exampleTemplates } = require('../../app/lib/converted-heroku/templates')
 
 const journeyId = 'import-notification'
 const present = hasJourney(journeyId)
+const copy = present ? copyOf(journeyId) : {}
 const { base, expectHeading, expectOnPage, heading, journey, pageOf, text } =
-  present ? copyOf(journeyId) : {}
+  copy
 
 const PRIVATE_TRANSPORTER_NAME =
   transporterContactDetails['aberdeen-livestock'].name
@@ -38,24 +46,6 @@ const tableRowNamed = (page, name) =>
   page.getByRole('row').filter({ hasText: name })
 
 const [exampleTemplate] = exampleTemplates()
-
-async function chooseLiveAnimals(page) {
-  await page
-    .getByLabel(
-      text('notification-type', 'options').find(
-        ({ value }) => value === 'live-animals'
-      ).text
-    )
-    .check()
-  await page
-    .getByRole('button', { name: text('notification-type', 'continue') })
-    .click()
-}
-
-const statusReference = (page) =>
-  page.locator('.app-notification-status__reference').first()
-
-const statusTag = (page) => page.locator('.app-notification-status .govuk-tag')
 
 async function referenceShownOnOverview(page) {
   const [reference] = (await statusReference(page).textContent()).match(
@@ -139,7 +129,7 @@ test.describe('import notification', () => {
   }) => {
     await page.goto(`${base}/create-notification`)
 
-    await chooseLiveAnimals(page)
+    await chooseNotificationType(page, copy, 'live-animals')
 
     await expectOnPage(page, 'origin-of-the-import')
     await expectHeading(page, 'origin-of-the-import')
@@ -148,28 +138,11 @@ test.describe('import notification', () => {
   test("live animals type and origin lead on, the review's origin Change link opens the origin page, and the declaration submits to the submitted page", async ({
     page
   }) => {
-    const countryOfOrigin = 'France'
-    const origin = text('origin-of-the-import', 'country')
     const reviewOrigin = text('review-notification', 'origin')
     await page.goto(`${base}/create-notification`)
-    await chooseLiveAnimals(page)
+    await chooseNotificationType(page, copy, 'live-animals')
     await expectOnPage(page, 'origin-of-the-import')
-    await page.waitForLoadState()
-    await page
-      .getByRole('searchbox', { name: origin.searchPlaceholder })
-      .fill(countryOfOrigin)
-    await page
-      .getByRole('button', { name: countryOfOrigin, exact: true })
-      .click()
-    await page
-      .getByRole('radio', {
-        name: text('origin-of-the-import', 'regionOfOrigin').no,
-        exact: true
-      })
-      .check()
-    await page
-      .getByRole('button', { name: text('origin-of-the-import', 'continue') })
-      .click()
+    await answerOrigin(page, copy)
     await expectOnPage(page, 'what-are-you-importing')
 
     await page.goto(pageOf('review-notification').path)
@@ -373,7 +346,7 @@ test.describe('import notification dashboards', () => {
 
   async function startLiveAnimalsNotification(page) {
     await page.goto(`${base}/create-notification`)
-    await chooseLiveAnimals(page)
+    await chooseNotificationType(page, copy, 'live-animals')
     await expectOnPage(page, 'origin-of-the-import')
   }
 
@@ -526,7 +499,7 @@ test.describe('import notification dashboards', () => {
       .getByRole('button', { name: text('templates', 'createTemplate') })
       .click()
     await expectOnPage(page, 'notification-type')
-    await chooseLiveAnimals(page)
+    await chooseNotificationType(page, copy, 'live-animals')
     await expectOnPage(page, 'create-template')
     await page.getByRole('textbox').fill(name)
     await page
@@ -640,12 +613,11 @@ test.describe('import notification dashboards', () => {
       .click()
     await expectOnPage(page, 'origin-of-the-import')
     await page.waitForLoadState()
-    await page
-      .getByRole('searchbox', {
-        name: text('origin-of-the-import', 'country').searchPlaceholder
-      })
-      .fill('France')
-    await page.getByRole('button', { name: 'France', exact: true }).click()
+    await chooseCountryOfOrigin(
+      page,
+      copy,
+      copy.sampleAnswer('countryOfOrigin')
+    )
 
     await page
       .getByRole('button', {

@@ -12,20 +12,22 @@ const {
   dashboardInspectionPage
 } = require('./notification-lists')
 
-const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
+const { viewContextForPage, pageWordsOf } = journeyContext(
+  'sign-in-to-dashboard'
+)
 
 const modelWithLinkAddressesOf = (
   page,
   pageId,
   { query, data, linkAddresses = {} } = {}
 ) =>
-  modelOf(page, {
-    ...withLinkAddresses(
-      contextForPage(pageId, { query, data }),
+  modelOf(
+    page,
+    withLinkAddresses(
+      viewContextForPage(pageId, { query, data }),
       linkAddresses
-    ),
-    res: { locals: {} }
-  })
+    )
+  )
 
 describe('the cross-type dashboard', () => {
   it('links the dashboard of each type with its tasks and updates, and leaves the plants links open', () => {

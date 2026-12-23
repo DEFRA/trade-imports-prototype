@@ -10,7 +10,9 @@ const {
   placeholderDashboardPage,
   typeDashboardPageIdOf
 } = require('./import-type')
-const { ensureDraftReference } = require('../converted-heroku/draft-reference')
+const {
+  matchDraftReferenceToFormat
+} = require('../converted-heroku/draft-reference')
 const { addressOfPage } = require('../converted-heroku/journey-pages')
 const {
   REVIEW_OPTIONS,
@@ -112,7 +114,7 @@ const hooks = {
 
   context(ctx) {
     if (isNotificationPage(ctx)) {
-      ensureDraftReference(ctx.data)
+      matchDraftReferenceToFormat(ctx.data)
       applyNotificationModeToView(ctx)
     }
     applyChosenImportType(ctx.req, ctx.res)

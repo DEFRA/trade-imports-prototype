@@ -1,0 +1,262 @@
+id: live-animals-research-round-2
+name: Round 2 (Live animals)
+serviceName: Import of products, animals, food and feed service
+basePath: /live-animals-research-round-2
+start: notification-type
+layout: converted-heroku
+
+homepage:
+  family: other
+  status: experimental
+  title: Round 2 (Live animals)
+  entryPath: /create-notification
+  description: >-
+    The second round of live animals research: the notification from its type
+    to the additional animal details, with the reference in the research
+    round's format. Its other pages open the newest design's import
+    notification journey.
+  changesTitle: Design changes
+  changes:
+    - The notification from its type to the additional animal details is a content journey
+    - The notification overview, the later questions, the dashboard, templates and the address book open the newest design's import notification journey
+    - Its answers sit in the prototype's one session, shared with the other journeys
+
+header:
+  menu:
+    links:
+      - { text: Dashboard, href: /import-notification/live-animals }
+      - { text: Templates, href: /import-notification/templates }
+      - { text: Address book, href: /import-notification/address-book }
+      - { text: Manage account, href: '#' }
+
+text:
+  errorSummaryTitle: There is a problem
+  notificationTypeNames:
+    live-animals: Live animals
+    germinal-products: Germinal products
+  notificationStatus:
+    template: Template
+    draft: Draft
+    amend: Amend
+    cancelAmend: Cancel amend
+  formActions:
+    templateSection:
+      saveAndReturn: Save and return
+      cancel: Cancel
+    template:
+      saveAndReturn: Save and return to template
+      cancel: Cancel and return to template
+    amend:
+      saveAndReturn: Save and return
+      returnToOverview: Save and return to overview
+
+session:
+  - notificationReference
+  - notificationStatus
+  - notificationType
+  - templateBeingMade
+  - amendedNotificationReference
+  - answersBeforeAmend
+  - startedFromCategoryDashboard
+  - countryOfOrigin
+  - regionOfOriginRequired
+  - regionOfOriginCodeSuffix
+  - regionOfOriginCode
+  - internalReference
+  - selectedSpecies
+  - commoditySelections
+  - commodityId
+  - commodityCode
+  - commodityName
+  - needsAnimalIdentification
+  - germinalProductsOnly
+  - grossWeight
+  - germinalPackages
+  - germinalQuantity
+  - numberOfPackages
+  - storageTemperature
+  - unweanedAnimals
+  - numberOfAnimals
+  - animalIdentifiers
+  - certificationPurpose
+  - importReason
+  - internalMarketPurpose
+  - transhipmentDestinationCountry
+  - transitExitBorderControlPost
+  - transitDestinationCountry
+  - temporaryAdmissionExitDate
+  - temporaryAdmissionPortOfExit
+  - arrivalDateAtPort
+  - portOfEntry
+  - meansOfTransport
+  - transportIdentification
+  - transportDocumentReference
+  - needsTransitCountries
+  - transitCountries
+  - transporterId
+  - transporter
+  - addedTransporters
+  - transporterAddType
+  - addingTransporterFromAddressBook
+  - transporterSuccessMessage
+  - deletedTemplateIds
+  - templatesBanner
+  - savedTemplates
+  - deletedNotificationReferences
+  - deletedNotificationReference
+  - addressBookAddedAddresses
+  - addressBookAddressCategory
+  - addressBookAddressType
+  - foundAddress
+  - findAddressPostcode
+  - addressBookDeletedAddressIds
+  - addressBookSuccessMessage
+  - addressBookUpdatedEntries
+  - addressBookPreselectedUse
+  - addressTypesAddedByChoice
+  - addressTypeAddedBanner
+  - consigneeAddress
+  - consigneeAddressId
+  - consignmentAddedAddresses
+  - consignmentAddressSuccessMessage
+  - consignorAddress
+  - consignorAddressId
+  - cphNumber
+  - declarationConfirmedAt
+  - draftNotifications
+  - importerAddress
+  - importerAddressId
+  - notificationComplete
+  - permanentAddress
+  - permanentAddressId
+  - permanentAddressSameAsDestination
+  - permanentAddressSummary
+  - permanentAnimalAddresses
+  - placeOfDestinationAddress
+  - placeOfDestinationAddressId
+  - placeOfOriginAddress
+  - placeOfOriginAddressId
+  - submittedNotifications
+  - uploadedDocuments
+
+preview:
+  data:
+    notificationType: live-animals
+    countryOfOrigin: France
+    regionOfOriginRequired: 'No'
+    selectedSpecies:
+      - cattle-bos-taurus
+    needsAnimalIdentification: true
+    numberOfAnimals:
+      cattle-bos-taurus: '2'
+    animalIdentifiers:
+      cattle-bos-taurus:
+        - ear-tag: UK123456789012
+          passport: PP-0001
+        - ear-tag: UK123456789013
+          passport: PP-0002
+    certificationPurpose: Further keeping
+    importReason: Internal market
+    internalMarketPurpose: Breeding
+    unweanedAnimals: 'No'
+
+pages:
+  - id: notification-type
+    type: custom
+    template: includes/converted-heroku/notification-pages/notification-type
+    handler: custom
+    back: /import-notification/live-animals
+    next: origin-of-the-import
+    links:
+      - { goto: /import-notification/live-animals, text: Dashboard }
+
+  - id: origin-of-the-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
+    handler: custom
+    back:
+      - when:
+          all:
+            - { key: startedFromCategoryDashboard, truthy: true }
+            - { key: notificationType, equals: germinal-products }
+        goto: /import-notification/germinal-products
+      - when: { key: startedFromCategoryDashboard, truthy: true }
+        goto: /import-notification/live-animals
+      - goto: notification-type
+    next: what-are-you-importing
+
+  - id: what-are-you-importing
+    type: custom
+    template: includes/converted-heroku/notification-pages/what-are-you-importing
+    handler: custom
+    back: origin-of-the-import
+    next: reason-for-import
+    preview:
+      data:
+        commoditySearch: Bos taurus
+    links:
+      - &overview-link { goto: /import-notification/notification-hub, text: Notification overview }
+
+  - id: reason-for-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/reason-for-import
+    handler: custom
+    back: what-are-you-importing
+    next: consignment-details
+    links:
+      - *overview-link
+
+  - id: consignment-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-details
+    handler: custom
+    back: what-are-you-importing
+    next:
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - what-are-you-importing
+      - *overview-link
+
+  - id: consignment-gross-weight
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-gross-weight
+    handler: custom
+    back: consignment-details
+    next:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - *overview-link
+
+  - id: animal-identification-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/animal-identification-details
+    handler: custom
+    back:
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - goto: consignment-details
+    next: additional-animal-details
+    links:
+      - what-are-you-importing
+      - consignment-details
+      - *overview-link
+
+  - id: additional-animal-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/additional-animal-details
+    handler: custom
+    back:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - goto: consignment-details
+    next: /import-notification/arrival-details
+    links:
+      - *overview-link

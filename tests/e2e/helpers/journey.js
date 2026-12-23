@@ -329,6 +329,13 @@ function copyOf(journeyId) {
     return String(journey.preview.data[key])
   }
 
+  function pageSampleAnswer(id, key) {
+    const pageData = pageOf(id).preview.data ?? {}
+    return Object.hasOwn(pageData, key)
+      ? String(pageData[key])
+      : sampleAnswer(key)
+  }
+
   // Open the research link's page in this tab (the footer would open a new
   // one), having checked the link is there
   async function followResearchLink(page, id, target) {
@@ -519,6 +526,7 @@ function copyOf(journeyId) {
     journeyFeedbackUrl,
     journeyResearchLinks,
     sampleAnswer,
+    pageSampleAnswer,
     followResearchLink,
     notificationTitle,
     text,

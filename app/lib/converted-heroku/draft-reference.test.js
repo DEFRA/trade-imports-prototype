@@ -1,37 +1,40 @@
 import { describe, expect, it, vi } from 'vitest'
 
 const { readHerokuOnlyData } = require('./heroku-only-data')
-const { ensureDraftReference } = require('./draft-reference')
+const {
+  CHED_REFERENCE_FORMAT,
+  matchDraftReferenceToFormat
+} = require('./draft-reference')
 
-const FORMAT = /^GBN-AG-26-[A-Z0-9]{6}$/
+const GBN_FORMAT = /^GBN-AG-26-[A-Z0-9]{6}$/
 const REPEATED_DRAWS = 40
 
 const randomGivingCode = (code) =>
   (parseInt(code, 36) + 0.5) / 36 ** code.length
 
 describe('the draft notification reference', () => {
-  it('is made in the root version format when the session has none', () => {
+  it('is made in the GBN format when the session has none', () => {
     const data = {}
 
-    ensureDraftReference(data)
+    matchDraftReferenceToFormat(data)
 
-    expect(data.notificationReference).toMatch(FORMAT)
+    expect(data.notificationReference).toMatch(GBN_FORMAT)
   })
 
   it('keeps the reference the session already has', () => {
     const data = { notificationReference: 'GBN-AG-26-KEPT01' }
 
-    ensureDraftReference(data)
+    matchDraftReferenceToFormat(data)
 
     expect(data.notificationReference).toBe('GBN-AG-26-KEPT01')
   })
 
-  it('replaces a reference that is not in the root version format', () => {
+  it('replaces a reference that is not in the GBN format', () => {
     const data = { notificationReference: 'GB.2026.7000001-ABC' }
 
-    ensureDraftReference(data)
+    matchDraftReferenceToFormat(data)
 
-    expect(data.notificationReference).toMatch(FORMAT)
+    expect(data.notificationReference).toMatch(GBN_FORMAT)
   })
 
   it('keeps drawing until the reference is unused, however many draws are taken', () => {
@@ -43,10 +46,10 @@ describe('the draft notification reference', () => {
     }
     const data = { draftNotifications: [{ reference: takenReference }] }
 
-    ensureDraftReference(data)
+    matchDraftReferenceToFormat(data)
     random.mockRestore()
 
-    expect(data.notificationReference).toMatch(FORMAT)
+    expect(data.notificationReference).toMatch(GBN_FORMAT)
     expect(data.notificationReference).not.toBe(takenReference)
   })
 
@@ -78,10 +81,109 @@ describe('the draft notification reference', () => {
       .spyOn(Math, 'random')
       .mockReturnValueOnce(randomGivingCode(takenCode))
 
-    ensureDraftReference(data)
+    matchDraftReferenceToFormat(data)
     random.mockRestore()
 
-    expect(data.notificationReference).toMatch(FORMAT)
+    expect(data.notificationReference).toMatch(GBN_FORMAT)
     expect(data.notificationReference).not.toBe(takenReference)
+  })
+})
+
+describe('the draft notification reference in the CHED format', () => {
+  const matchToChedFormat = (data) =>
+    matchDraftReferenceToFormat(data, { format: CHED_REFERENCE_FORMAT })
+
+  const randomGivingSequence = (sequence) =>
+    (sequence - 7000000 + 0.5) / 3000000
+
+  it.each([
+    ['live animals', 'live-animals', /^GB\.2026\.\d{7} - CHEDA$/],
+    ['germinal products', 'germinal-products', /^GB\.2026\.\d{7} - CHEDP$/]
+  ])(
+    'is made with the year, a 7 digit sequence and the type of %s',
+    (_, notificationType, expectedFormat) => {
+      const data = { notificationType }
+
+      matchToChedFormat(data)
+
+      expect(data.notificationReference).toMatch(expectedFormat)
+    }
+  )
+
+  it('draws its sequence from 7000000 up to 9999999', () => {
+    const random = vi
+      .spyOn(Math, 'random')
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(0.9999999)
+    const first = { notificationType: 'live-animals' }
+    const last = { notificationType: 'live-animals' }
+
+    matchToChedFormat(first)
+    matchToChedFormat(last)
+    random.mockRestore()
+
+    expect([first, last].map((data) => data.notificationReference)).toEqual([
+      'GB.2026.7000000 - CHEDA',
+      'GB.2026.9999999 - CHEDA'
+    ])
+  })
+
+  it('keeps a reference already in the format, whatever the type', () => {
+    const data = {
+      notificationType: 'germinal-products',
+      notificationReference: 'GB.2026.7123456 - CHEDA'
+    }
+
+    matchToChedFormat(data)
+
+    expect(data.notificationReference).toBe('GB.2026.7123456 - CHEDA')
+  })
+
+  it('replaces a reference in the GBN format', () => {
+    const data = {
+      notificationType: 'live-animals',
+      notificationReference: 'GBN-AG-26-KEPT01'
+    }
+
+    matchToChedFormat(data)
+
+    expect(data.notificationReference).toMatch(/^GB\.2026\.\d{7} - CHEDA$/)
+  })
+
+  it('gives a draft with no notification type a CHEDA reference in the CHED format', () => {
+    const data = {
+      notificationType: null,
+      notificationReference: 'GBN-AG-26-KEPT01'
+    }
+
+    matchToChedFormat(data)
+
+    expect(data.notificationReference).toMatch(/^GB\.2026\.\d{7} - CHEDA$/)
+  })
+
+  it.each([
+    [
+      'a draft',
+      { draftNotifications: [{ reference: 'GB.2026.7100000 - CHEDA' }] },
+      7100000
+    ],
+    [
+      'a submitted notification',
+      { submittedNotifications: [{ reference: 'GB.2026.7200000 - CHEDA' }] },
+      7200000
+    ]
+  ])('never equals the reference of %s', (_, data, takenSequence) => {
+    const random = vi
+      .spyOn(Math, 'random')
+      .mockReturnValueOnce(randomGivingSequence(takenSequence))
+    const session = { ...data, notificationType: 'live-animals' }
+
+    matchToChedFormat(session)
+    random.mockRestore()
+
+    expect(session.notificationReference).toMatch(/^GB\.2026\.\d{7} - CHEDA$/)
+    expect(session.notificationReference).not.toBe(
+      `GB.2026.${takenSequence} - CHEDA`
+    )
   })
 })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-const { parseWalkthroughArgs, handoffOf } = require('./options')
+const { USAGE, parseWalkthroughArgs, handoffOf } = require('./options')
 
 describe('walkthrough options', () => {
   it('walks every journey and opens the demo page with no options', () => {
@@ -8,6 +8,7 @@ describe('walkthrough options', () => {
       options: {
         journeys: [],
         handoff: null,
+        pairId: null,
         open: true,
         show: false,
         compare: false,
@@ -42,10 +43,37 @@ describe('walkthrough options', () => {
       const { problems } = parseWalkthroughArgs(['--compare', ...withValue])
 
       expect(problems).toContain(
-        `--compare walks every pair in the conversion-check record, so it cannot go with ${flag}.`
+        `--compare walks pairs of the conversion-check record, so it cannot go with ${flag}.`
       )
     }
   )
+
+  it('reads --pair with --compare as the one pair to compare', () => {
+    const { options, problems } = parseWalkthroughArgs([
+      '--compare',
+      '--pair',
+      'import-notification'
+    ])
+
+    expect({ pairId: options.pairId, problems }).toEqual({
+      pairId: 'import-notification',
+      problems: []
+    })
+  })
+
+  it('refuses --pair without --compare', () => {
+    expect(
+      parseWalkthroughArgs(['--pair', 'import-notification']).problems
+    ).toEqual([
+      '--pair names a pair of the conversion-check record to compare, so it only goes with --compare.'
+    ])
+  })
+
+  it('says what is wrong with a --pair that has no id', () => {
+    expect(parseWalkthroughArgs(['--compare', '--pair']).problems).toEqual([
+      '--pair needs a pair id after it, like --pair import-notification.'
+    ])
+  })
 
   it('takes journey ids from repeated and comma separated values, once each', () => {
     const { options } = parseWalkthroughArgs([
@@ -146,6 +174,21 @@ describe('walkthrough options', () => {
       problems: [],
       handoff: 'handoff/a-journey/2026-10-23'
     })
+  })
+})
+
+describe('the walkthrough usage', () => {
+  it('starts every option description and continuation line at column 26', () => {
+    const usageLines = USAGE.split('\n')
+    const optionLines = usageLines.slice(usageLines.indexOf('Options:') + 1)
+
+    const descriptionStarts = optionLines.map((line) =>
+      line.search(/\S/) === 2
+        ? line.search(/(?<=\S {2,})\S/)
+        : line.search(/\S/)
+    )
+
+    expect(new Set(descriptionStarts)).toEqual(new Set([25]))
   })
 })
 

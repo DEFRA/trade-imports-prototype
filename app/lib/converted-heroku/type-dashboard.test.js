@@ -33,16 +33,14 @@ const withAddedLiveAnimalsDrafts = (file, ...rest) => {
 
 vi.spyOn(fs, 'readFileSync').mockImplementation(withAddedLiveAnimalsDrafts)
 
-const { contextForPage, pageWordsOf } = journeyContext(
+const { viewContextForPage, pageWordsOf } = journeyContext(
   'cross-journey-dashboard'
 )
 
 const dashboardWords = () => pageWordsOf('live-animals').dashboard
 
-const dashboardContext = (pageId, { query = {}, data = {} } = {}) => ({
-  ...contextForPage(pageId, { query, data }),
-  res: { locals: {} }
-})
+const dashboardContext = (pageId, { query = {}, data = {} } = {}) =>
+  viewContextForPage(pageId, { query, data })
 
 const typeDashboardPage = typeDashboardPageOf()
 

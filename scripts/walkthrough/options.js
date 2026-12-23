@@ -16,6 +16,9 @@ const USAGE = [
   '                         text and picture of each page. It cannot go with',
   '                         --handoff, --journey or --show. It exits 1 unless',
   '                         every page passed or a person accepted it',
+  '  --pair <id>            with --compare, walk only this pair of the',
+  '                         conversion-check record, such as',
+  '                         --pair import-notification',
   '  --no-open              do not open the demo page when done (agents',
   '                         always use this: opening it waits for Ctrl+C)',
   '  --show                 open the last demo page again, without walking',
@@ -37,13 +40,14 @@ const FLAGS = Object.freeze({
   '-h': 'help'
 })
 
-const VALUE_FLAGS = ['--journey', '--handoff']
+const VALUE_FLAGS = ['--journey', '--handoff', '--pair']
 
 const NEEDS_VALUE = {
   '--journey':
     '--journey needs a journey id after it, like --journey apply-juggling-licence.',
   '--handoff':
-    '--handoff needs a tag after it, like --handoff handoff/apply-juggling-licence/2026-10-23.'
+    '--handoff needs a tag after it, like --handoff handoff/apply-juggling-licence/2026-10-23.',
+  '--pair': '--pair needs a pair id after it, like --pair import-notification.'
 }
 
 const splitList = (value) =>
@@ -55,6 +59,7 @@ const splitList = (value) =>
 const emptyOptions = () => ({
   journeys: [],
   handoff: null,
+  pairId: null,
   open: true,
   show: false,
   compare: false,
@@ -80,6 +85,8 @@ const readFlagValue = (argv, index, flag) => {
 const applyValue = (options, flag, value) => {
   if (flag === '--journey') {
     options.journeys.push(...splitList(value))
+  } else if (flag === '--pair') {
+    options.pairId = value
   } else {
     options.handoff = value
   }
@@ -100,8 +107,8 @@ const handoffProblems = (options) => {
   return problems
 }
 
-const compareProblems = (options) =>
-  [
+const compareProblems = (options) => {
+  const problems = [
     { flag: '--handoff', given: Boolean(options.handoff) },
     { flag: '--journey', given: options.journeys.length > 0 },
     { flag: '--show', given: options.show }
@@ -109,8 +116,15 @@ const compareProblems = (options) =>
     .filter(({ given }) => options.compare && given)
     .map(
       ({ flag }) =>
-        `--compare walks every pair in the conversion-check record, so it cannot go with ${flag}.`
+        `--compare walks pairs of the conversion-check record, so it cannot go with ${flag}.`
     )
+  if (options.pairId && !options.compare) {
+    problems.push(
+      '--pair names a pair of the conversion-check record to compare, so it only goes with --compare.'
+    )
+  }
+  return problems
+}
 
 const parseWalkthroughArgs = (argv) => {
   const options = emptyOptions()

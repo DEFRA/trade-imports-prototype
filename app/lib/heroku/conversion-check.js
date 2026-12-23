@@ -5,6 +5,10 @@ const {
   isPlainName,
   pictureFileIn
 } = require('../journey-engine/snapshot-record')
+const {
+  GBN_REFERENCE_FORMAT,
+  CHED_REFERENCE_FORMAT
+} = require('../converted-heroku/draft-reference')
 
 const RECORD_FILE = path.join(REPO_ROOT, 'conversion-check.json')
 const RESULT_FILE_NAME = 'result.json'
@@ -13,16 +17,22 @@ const DECISION_OUTCOMES = ['accepted', 'sentBack']
 
 /**
  * Whether two pages' texts are the same once every notification reference in
- * each is read as one fixed reference.
+ * each, in the GBN format (`GBN-AG-26-ABC123`) or the CHED format
+ * (`GB.2026.7123456 - CHEDA`), is read as one fixed reference of its format.
+ * A reference in the CHED format keeps its type suffix.
  *
  * @param {string} text one page's text
  * @param {string} otherText the other page's text
  * @returns {boolean}
  */
 const isSameTextApartFromNotificationReferences = (text, otherText) => {
-  const asFixedReference = (pageText) =>
-    pageText.replace(/GBN-[A-Z]{2}-\d{2}-[0-9A-Z]{6}/g, 'GBN-XX-00-XXXXXX')
-  return asFixedReference(text) === asFixedReference(otherText)
+  const asFixedReferences = (pageText) =>
+    [GBN_REFERENCE_FORMAT, CHED_REFERENCE_FORMAT].reduce(
+      (masked, format) =>
+        masked.replace(new RegExp(format.source, 'gi'), format.maskReplacement),
+      pageText
+    )
+  return asFixedReferences(text) === asFixedReferences(otherText)
 }
 
 const readConversionRecord = (file = RECORD_FILE) => {

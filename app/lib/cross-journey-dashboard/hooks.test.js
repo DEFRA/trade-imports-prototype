@@ -10,7 +10,7 @@ import { listedNotifications } from '../converted-heroku/dashboard-notifications
 
 const hooks = require('./hooks')
 
-const { contextForPage, pageWordsOf } = journeyContext(
+const { viewContextForPage, pageWordsOf } = journeyContext(
   'cross-journey-dashboard'
 )
 
@@ -21,10 +21,8 @@ const [liveAnimalsExample] = listedNotifications(
   'live-animals'
 )
 
-const contextFor = (pageId, { query = {}, data = {} } = {}) => ({
-  ...contextForPage(pageId, { query, data }),
-  res: { locals: {} }
-})
+const contextFor = (pageId, { query = {}, data = {} } = {}) =>
+  viewContextForPage(pageId, { query, data })
 
 afterEach(() => {
   vi.restoreAllMocks()

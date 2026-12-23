@@ -1,4 +1,6 @@
-const { ensureDraftReference } = require('../converted-heroku/draft-reference')
+const {
+  matchDraftReferenceToFormat
+} = require('../converted-heroku/draft-reference')
 const {
   REVIEW_OPTIONS,
   notificationPagesOf,
@@ -126,7 +128,7 @@ module.exports = {
 
   context(ctx) {
     if (isNotificationPage(ctx) || isTransporterTypeFlowPage(ctx)) {
-      ensureDraftReference(ctx.data)
+      matchDraftReferenceToFormat(ctx.data)
       applyNotificationModeToView(ctx)
     }
   },
