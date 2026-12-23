@@ -3,7 +3,8 @@ import {
   expectOneLog,
   journeyContext,
   recordedResponse,
-  recordedRoutes
+  recordedRoutes,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 import { loadJourney } from '../journey-engine/loader'
 
@@ -33,7 +34,7 @@ describe.each(JOURNEY_IDS)('creating a notification in %s', (journeyId) => {
   const { pageAddressOf } = journeyContext(journeyId)
 
   it('starts a draft of a known notification type, marks it as started from a dashboard, opens origin and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
 
     const { data, res } = createNotification(journeyId, {
       query: { category: 'germinal-products' }
@@ -56,7 +57,7 @@ describe.each(JOURNEY_IDS)('creating a notification in %s', (journeyId) => {
   })
 
   it('starts a draft with no type when no notification type is given, opens the notification type page and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
 
     const { data, res } = createNotification(journeyId)
 
@@ -93,7 +94,7 @@ describe.each(JOURNEY_IDS)('creating a notification in %s', (journeyId) => {
   })
 
   it('removes the answers of an earlier notification and keeps the signed-in account', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const account = { email: 'jo@example.com' }
 
     const { data } = createNotification(journeyId, {
@@ -110,7 +111,7 @@ describe.each(JOURNEY_IDS)('creating a notification in %s', (journeyId) => {
   })
 
   it('gives each new notification its own draft reference', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
 
     const { data } = createNotification(journeyId, {
       data: { notificationReference: 'GBN-AG-26-ABC123' }
@@ -182,7 +183,7 @@ describe('the notification type page', () => {
   })
 
   it('stores the chosen type and clears the chosen species and logs once when the type changes', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {
       notificationType: 'live-animals',
       notificationReference: 'GBN-AG-26-ABC123',
@@ -207,7 +208,7 @@ describe('the notification type page', () => {
   })
 
   it('keeps the chosen species and logs nothing when the type is the same', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {
       notificationType: 'live-animals',
       selectedSpecies: ['cattle-bos-taurus']

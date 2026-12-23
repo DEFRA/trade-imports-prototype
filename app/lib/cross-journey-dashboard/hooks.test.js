@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   expectOneLog,
+  itLeavesTheAddressDesignsOff,
   journeyContext,
-  withLinkAddresses
+  withLinkAddresses,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 import { listedNotifications } from '../converted-heroku/dashboard-notifications'
 
@@ -30,7 +32,7 @@ afterEach(() => {
 
 describe('deleting a notification on the cross-journey dashboard', () => {
   it('stores the deletion, logs once, returns to the home, and the type dashboard then shows the deleted reference', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {}
     const ctx = contextFor('delete-notification', {
       query: { reference: liveAnimalsExample.reference },
@@ -132,4 +134,8 @@ describe('the amend and Use template links follow the addresses their pages decl
       `/elsewhere/${model.templates[0].id}/use`
     )
   })
+})
+
+describe('the address designs on the cross-journey dashboard', () => {
+  itLeavesTheAddressDesignsOff('cross-journey-dashboard', hooks)
 })

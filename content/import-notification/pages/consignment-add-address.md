@@ -21,6 +21,19 @@ text:
     email: Email address
     phone: Phone number
     phoneHint: For international numbers include the country code
+  addressTypesDesignManualFields:
+    addressHeading: Address
+    nameOrOrganisation: Name or organisation
+    addressLine1: Address line 1
+    addressLine2: Address line 2 (optional)
+    townOrCity: Town or city
+    postcode: Postcode or Zip code
+    country: Country
+    selectCountry: Select one
+    contactDetailsHeading: Contact details
+    email: Email address
+    phone: Phone number
+    phoneHint: For international numbers include the country code
   foundAddressFields:
     addressHeading: Address
     nameOrOrganisation: Name or organisation
@@ -43,6 +56,12 @@ text:
     phone: Enter a phone number
   uses:
     legend: Add to your address book
+    savedAs:
+      place-of-origin: This address will be added to your address book as a place of origin.
+      consignor-or-exporter: This address will be added to your address book as a consignor.
+      consignee: This address will be added to your address book as a consignee.
+      importer: This address will be added to your address book as an importer.
+      place-of-destination: This address will be added to your address book as a place of destination.
     hints:
       place-of-origin: This address will be added to your address book as a Place of origin. Select any other types of address this can also be used for.
       consignor-or-exporter: This address will be added to your address book as a Consignor. Select any other types of address this can also be used for.

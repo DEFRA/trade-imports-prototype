@@ -3,7 +3,8 @@ import {
   expectOneLog,
   journeyContext,
   submitPage,
-  transporterTypeFlowSession
+  transporterTypeFlowSession,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 
 const { transporterTypePage } = require('./transporter-type')
@@ -29,7 +30,7 @@ describe('the transporter type question', () => {
   it.each(['commercial', 'private'])(
     'sends a visitor who chose %s to that type of transporters and logs once',
     (transporterType) => {
-      const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+      const info = quietInfoLog()
       const ctx = onTypeQuestion({ body: { transporterType } })
 
       const outcome = submitPage(transporterTypePage, ctx)
@@ -47,7 +48,7 @@ describe('the transporter type question', () => {
   )
 
   it("refuses no type with the page file's message and logs nothing", () => {
-    const info = vi.spyOn(console, 'info')
+    const info = quietInfoLog()
     const warn = vi.spyOn(console, 'warn')
 
     const outcome = submitPage(transporterTypePage, onTypeQuestion())
@@ -83,16 +84,6 @@ describe('the transporter type question', () => {
       { reference: 'GBN-1' },
       ctx
     )
-  })
-
-  it('opens for a visitor who switches the flow on with ?transporter-design=new', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
-    const ctx = contextForPage('transporter-type', {
-      data: {},
-      query: { 'transporter-design': 'new' }
-    })
-
-    expect(transporterTypePage.load(ctx)).toBeUndefined()
   })
 
   it("checks the chosen transporter's type", () => {

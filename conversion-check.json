@@ -2013,6 +2013,303 @@
           "answers": {}
         },
         {
+          "name": "The address book without tabs",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=combined&transporter-design=original",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=combined&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The address book without tabs, searched",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=combined&transporter-design=original&search=farm",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=combined&transporter-design=original&search=farm",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The address book without tabs, filtered to consignors",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=combined&transporter-design=original&type=Consignor",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=combined&transporter-design=original&type=Consignor",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The address book without tabs, page 2",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=combined&transporter-design=original&page=2",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=combined&transporter-design=original&page=2",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The add address type page in the address book without tabs",
+          "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=combined&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-add?address-types=original&address-book-design=combined&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/address-book/add",
+          "convertedEnd": "/import-notification/address-book-add",
+          "answers": {}
+        },
+        {
+          "name": "The address book with a transporters tab",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The address book with a transporters tab, searched",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original&search=farm",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original&search=farm",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The transporters tab",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original&tab=transporters",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original&tab=transporters",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The transporters tab, searched",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original&tab=transporters&search=farm",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original&tab=transporters&search=farm",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The roles and addresses with address types added as you use them",
+          "liftedStart": "/design-release-2.1/roles-and-addresses?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/roles-and-addresses?address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "The address book with address types added as you use them",
+          "liftedStart": "/design-release-2.1/address-book?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book?address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Choosing a place of origin with address types added as you use them",
+          "liftedStart": "/design-release-2.1/place-of-origin?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/consignment-address-select?section=place-of-origin&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {
+            "placeOfOriginAddressId": "origin-farm-2",
+            "addressId": "origin-farm"
+          }
+        },
+        {
+          "name": "Choosing a place of origin from all types",
+          "liftedStart": "/design-release-2.1/place-of-origin?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "convertedStart": "/import-notification/consignment-address-select?section=place-of-origin&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "Choosing a consignor with address types added as you use them",
+          "liftedStart": "/design-release-2.1/consignor-or-exporter?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/consignment-address-select?section=consignor-or-exporter&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "Choosing a consignor from all types",
+          "liftedStart": "/design-release-2.1/consignor-or-exporter?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "convertedStart": "/import-notification/consignment-address-select?section=consignor-or-exporter&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "Choosing a consignee with address types added as you use them",
+          "liftedStart": "/design-release-2.1/consignee?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/consignment-address-select?section=consignee&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {
+            "consigneeAddressId": "british-livestock-ltd-3",
+            "addressId": "british-livestock-ltd"
+          }
+        },
+        {
+          "name": "Choosing a consignee from all types",
+          "liftedStart": "/design-release-2.1/consignee?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "convertedStart": "/import-notification/consignment-address-select?section=consignee&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "Choosing an importer with address types added as you use them",
+          "liftedStart": "/design-release-2.1/importer?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/consignment-address-select?section=importer&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {
+            "importerAddressId": "import-co-uk-4",
+            "addressId": "import-co-uk"
+          }
+        },
+        {
+          "name": "Choosing an importer from all types",
+          "liftedStart": "/design-release-2.1/importer?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "convertedStart": "/import-notification/consignment-address-select?section=importer&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "Choosing a place of destination with address types added as you use them",
+          "liftedStart": "/design-release-2.1/place-of-destination?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/consignment-address-select?section=place-of-destination&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "Choosing a place of destination from all types",
+          "liftedStart": "/design-release-2.1/place-of-destination?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "convertedStart": "/import-notification/consignment-address-select?section=place-of-destination&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From choosing Consignor in the address book without tabs to the address details",
+          "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=combined&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-add?address-types=original&address-book-design=combined&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/address-book/add/lookup",
+          "convertedEnd": "/import-notification/address-book-lookup",
+          "answers": {
+            "addressType": "consignor"
+          }
+        },
+        {
+          "name": "From choosing Commercial transporter in the address book without tabs to the commercial transporter page",
+          "liftedStart": "/design-release-2.1/address-book/add?address-types=original&address-book-design=combined&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-add?address-types=original&address-book-design=combined&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/transporter/add/commercial",
+          "convertedEnd": "/import-notification/transporter-add-commercial",
+          "answers": {
+            "addressType": "commercial-transporter"
+          }
+        },
+        {
+          "name": "The transporters tab, filtered to commercial transporters",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original&tab=transporters&type=Commercial%20transporter",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=transporters-tab&transporter-design=original&tab=transporters&type=Commercial%20transporter",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Clearing the search and filter of the address book without tabs",
+          "liftedStart": "/design-release-2.1/address-book?address-types=original&address-book-design=combined&transporter-design=original&search=farm&type=Consignor",
+          "convertedStart": "/import-notification/address-book?address-types=original&address-book-design=combined&transporter-design=original&search=farm&type=Consignor",
+          "follow": "Clear search and filter",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The add address page of the place of origin with address types added as you use them",
+          "liftedStart": "/design-release-2.1/place-of-origin/add-address?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/consignment-add-address?section=place-of-origin&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/place-of-origin/add-address",
+          "convertedEnd": "/import-notification/consignment-add-address",
+          "answers": {}
+        },
+        {
+          "name": "The add address page of the consignee after a postcode lookup with address types added as you use them",
+          "liftedStart": "/design-release-2.1/consignee/find-address?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/find-address?section=consignee&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/consignee/add-address",
+          "convertedEnd": "/import-notification/consignment-add-address",
+          "answers": {},
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Choosing a consignor-only address as the place of origin from all types",
+          "liftedStart": "/design-release-2.1/place-of-origin?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "convertedStart": "/import-notification/consignment-address-select?section=place-of-origin&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+          "liftedEnd": "/design-release-2.1/roles-and-addresses",
+          "convertedEnd": "/import-notification/roles-and-addresses",
+          "answers": {
+            "placeOfOriginAddressId": "astra-rosales-0",
+            "addressId": "astra-rosales"
+          }
+        },
+        {
+          "name": "Viewing an address that gained a type by being chosen",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/place-of-origin?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+            "convertedStart": "/import-notification/consignment-address-select?section=place-of-origin&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+            "liftedEnd": "/design-release-2.1/roles-and-addresses",
+            "convertedEnd": "/import-notification/roles-and-addresses",
+            "answers": {
+              "placeOfOriginAddressId": "astra-rosales-0",
+              "addressId": "astra-rosales"
+            }
+          },
+          "liftedStart": "/design-release-2.1/address-book/astra-rosales-0?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-view?addressId=astra-rosales&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/address-book/astra-rosales-0",
+          "convertedEnd": "/import-notification/address-book-view",
+          "answers": {}
+        },
+        {
+          "name": "Changing an address that gained a type by being chosen",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/place-of-origin?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+            "convertedStart": "/import-notification/consignment-address-select?section=place-of-origin&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+            "liftedEnd": "/design-release-2.1/roles-and-addresses",
+            "convertedEnd": "/import-notification/roles-and-addresses",
+            "answers": {
+              "placeOfOriginAddressId": "astra-rosales-0",
+              "addressId": "astra-rosales"
+            }
+          },
+          "liftedStart": "/design-release-2.1/address-book/astra-rosales-0/edit?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/address-book-lookup?addressId=astra-rosales&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/address-book/astra-rosales-0/edit",
+          "convertedEnd": "/import-notification/address-book-lookup",
+          "answers": {}
+        },
+        {
+          "name": "Deleting an address that gained a type by being chosen",
+          "setUp": {
+            "liftedStart": "/design-release-2.1/place-of-origin?address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+            "convertedStart": "/import-notification/consignment-address-select?section=place-of-origin&address-types=inferred&address-book-design=original&transporter-design=original&type=all",
+            "liftedEnd": "/design-release-2.1/roles-and-addresses",
+            "convertedEnd": "/import-notification/roles-and-addresses",
+            "answers": {
+              "placeOfOriginAddressId": "astra-rosales-0",
+              "addressId": "astra-rosales"
+            }
+          },
+          "liftedStart": "/design-release-2.1/address-book/astra-rosales-0/delete?address-types=inferred&address-book-design=original&transporter-design=original",
+          "convertedStart": "/import-notification/delete-address?addressId=astra-rosales&address-types=inferred&address-book-design=original&transporter-design=original",
+          "liftedEnd": "/design-release-2.1/address-book",
+          "convertedEnd": "/import-notification/address-book",
+          "answers": {}
+        },
+        {
           "name": "Tasks requiring attention",
           "liftedStart": "/design-release-2.1/actions?address-types=original&address-book-design=original&transporter-design=original",
           "convertedStart": "/import-notification/actions",

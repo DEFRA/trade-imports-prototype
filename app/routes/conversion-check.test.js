@@ -5,6 +5,7 @@ import { load } from 'cheerio'
 
 import { trackTempDirs } from '../../test-support/content-folder'
 import { cleanUp } from '../../test-support/clean-up'
+import { quietInfoLog } from '../../test-support/converted-journey-context'
 import { recordWarnings, startToolsApp } from '../../test-support/tools-app'
 import { createConversionCheckRouter } from './conversion-check'
 
@@ -184,7 +185,7 @@ describe('the side-by-side wall', () => {
   })
 
   it('writes an accepted decision to the record and then shows the page as accepted', async () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const { origin, recordFile } = await startWall({ pages: [failedPage()] })
 
     const response = await decide(origin, {

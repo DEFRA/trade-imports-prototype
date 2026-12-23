@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { journeySession } from '../../../test-support/heroku-first-notification-context'
-import { journeyContext } from '../../../test-support/converted-journey-context'
+import {
+  addressDesignsSession,
+  journeyContext
+} from '../../../test-support/converted-journey-context'
 
 const { startNotification } = require('./start-notification')
 
@@ -73,5 +76,27 @@ describe.each([
       notificationStatus: 'Draft',
       startedFromCategoryDashboard: true
     })
+  })
+})
+
+describe('starting a notification in the journey that offers the address designs', () => {
+  const importSession = journeyContext('import-notification').journeySession()
+
+  it('keeps the address designs chosen and clears the types added by choice and the transporter type flow', () => {
+    const data = addressDesignsSession({
+      listDesign: 'combined',
+      addressTypes: true,
+      addressTypesAddedByChoice: { 'added-origin': ['consignor'] },
+      transporterTypeFlow: true
+    })
+
+    startNotification(data, { sessionKeys: importSession })
+
+    expect(data).toMatchObject({
+      addressBookDesign: 'combined',
+      addressTypesDesign: true
+    })
+    expect(data.addressTypesAddedByChoice).toBeUndefined()
+    expect(data.transporterTypeFlow).toBeUndefined()
   })
 })

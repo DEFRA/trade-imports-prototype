@@ -16,12 +16,16 @@
 
   <form method="post" action="{{ formAction }}" novalidate class="app-address-book-lookup-form">
     <div class="app-address-book-lookup-page__manual" id="address-book-manual-address">
-      {% set text = words.foundAddressFields if findsByPostcode else words.manualFields %}
-      {% set omitsCounty = findsByPostcode %}
+      {% set text = addressFieldWords %}
       {% include "includes/converted-heroku/address-book-manual-address-fields.html" %}
     </div>
 
-    {% if useItems | length %}
+    {% if savedAsText %}
+      <div class="app-consignment-add-address-page__usage">
+        <h2 class="govuk-heading-m app-consignment-add-address-page__usage-heading">{{ words.uses.legend }}</h2>
+        <p class="govuk-body">{{ savedAsText }}</p>
+      </div>
+    {% elif useItems | length %}
       {{ govukCheckboxes({
         idPrefix: "address-use",
         name: "addressUses",

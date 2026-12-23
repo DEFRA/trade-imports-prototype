@@ -2,6 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   expectOneLog,
   journeyContext,
+  modelOf,
+  quietInfoLog,
   snapshotCommercialTransporter,
   submitPage,
   transporterTypeFlowSession
@@ -18,12 +20,6 @@ const [firstTransporter] = realData.transporters()
 
 const onTransporterPage = ({ body = {}, data = {}, query = {} } = {}) =>
   contextForPage('transporter', { body, data, query })
-
-const modelOf = (page, ctx) => {
-  const model = {}
-  page.get(ctx, model)
-  return model
-}
 
 const chosen = {
   transporterId: firstTransporter.id,
@@ -65,7 +61,7 @@ describe('the transporter page built with its options', () => {
   })
 
   it('clears the chosen transporter and logs once when it is removed', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = onTransporterPage({
       body: { action: 'remove-transporter' },
       data: { ...chosen, notificationReference: 'GBN-1' }
@@ -171,53 +167,6 @@ describe('the transporter page offering the transporter type flow', () => {
       body
     })
 
-  it('switches the flow on with ?transporter-design=new and sends a visitor with no transporter to the type question, logging the switch and the redirect', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
-    const ctx = flowPage({ query: { 'transporter-design': 'new' } })
-    const logOf = (details) => ({
-      journeyId: ctx.journey.id,
-      pageId: ctx.page.id,
-      reference: 'GBN-1',
-      ...details
-    })
-
-    const outcome = page.load(ctx)
-
-    expect(ctx.data.transporterTypeFlow).toBe(true)
-    expect(outcome).toEqual({ redirect: typeQuestionAddress })
-    expect(info.mock.calls).toEqual([
-      [
-        'Transporter type flow switched for the session',
-        logOf({ choice: 'new' })
-      ],
-      ['Transporter page sent to the transporter type question', logOf({})]
-    ])
-  })
-
-  it('switches the flow off with ?transporter-design=original, logs once and lists every transporter', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
-    const ctx = flowPage({
-      data: transporterTypeFlowSession(),
-      query: { 'transporter-design': 'original' }
-    })
-
-    const outcome = page.load(ctx)
-    const model = modelOf(page, ctx)
-
-    expect(outcome).toBeUndefined()
-    expect(ctx.data.transporterTypeFlow).toBe(false)
-    expect(model.typeList).toBeUndefined()
-    expect(model.transporters.map(({ id }) => id)).toEqual(
-      realData.transporters().map(({ id }) => id)
-    )
-    expectOneLog(
-      info,
-      'Transporter type flow switched for the session',
-      { reference: 'GBN-1', choice: 'original' },
-      ctx
-    )
-  })
-
   it('shows the chosen transporter as a summary, with no redirect, when no Change is asked for', () => {
     const ctx = flowPage({
       data: transporterTypeFlowSession({ chosen: northernIrelandTransporter })
@@ -253,7 +202,7 @@ describe('the transporter page offering the transporter type flow', () => {
   })
 
   it('sends a visitor with a chosen transporter to the type question on ?change-type=1', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const ctx = flowPage({
       data: transporterTypeFlowSession({ chosen: northernIrelandTransporter }),
       query: { 'change-type': '1' }
@@ -352,15 +301,28 @@ describe('the transporter page offering the transporter type flow', () => {
     expect(outcome).toEqual(returnToOverview(ctx))
   })
 
-  it('ignores ?transporter-design=new and lists every transporter when built without the option', () => {
-    const ctx = flowPage({ query: { 'transporter-design': 'new' } })
+  it('sends a visitor with the flow on and no transporter to the type question, logging the redirect once', () => {
+    const info = quietInfoLog()
+    const ctx = flowPage({ data: transporterTypeFlowSession() })
+
+    expect(page.load(ctx)).toEqual({ redirect: typeQuestionAddress })
+    expectOneLog(
+      info,
+      'Transporter page sent to the transporter type question',
+      { reference: 'GBN-1' },
+      ctx
+    )
+  })
+
+  it('lists every transporter with no redirect when built without the option, with the flow on', () => {
+    const ctx = flowPage({ data: transporterTypeFlowSession() })
     const plainPage = transporterPageOf({ showsChosenTransporterSummary: true })
 
     const outcome = plainPage.load(ctx)
     const model = modelOf(plainPage, ctx)
 
     expect(outcome).toBeUndefined()
-    expect(ctx.data.transporterTypeFlow).toBeUndefined()
+    expect(model.typeList).toBeUndefined()
     expect(model.transporters.map(({ id }) => id)).toEqual(
       realData.transporters().map(({ id }) => id)
     )

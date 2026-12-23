@@ -3,10 +3,10 @@ const { readHerokuOnlyData } = require('./heroku-only-data')
 
 const TRANSPORTER_TYPES = ['commercial', 'private']
 const TRANSPORTER_BANNER_KEY = 'transporterSuccessMessage'
+const ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY =
+  'addingTransporterFromAddressBook'
 const COMMERCIAL_TRANSPORTER_COUNTRY = 'Northern Ireland'
 const NORTHERN_IRELAND_APPROVER = 'Northern Ireland'
-
-const isTransporterTypeFlowOn = (data) => data.transporterTypeFlow === true
 
 const searchTextOf = ({ name, address, approvalNumber, type, status }) =>
   [name, address, approvalNumber, type, status].join(' ').toLowerCase()
@@ -186,9 +186,9 @@ function deleteTransporter(data, transporterId) {
 }
 
 module.exports = {
+  ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY,
   COMMERCIAL_TRANSPORTER_COUNTRY,
   TRANSPORTER_BANNER_KEY,
-  isTransporterTypeFlowOn,
   isPrivateTransporter,
   transporterTypeOf,
   contactLinesOf,

@@ -15,9 +15,9 @@ const {
 } = require('../converted-heroku/page-subject')
 const { trimmed } = require('../converted-heroku/posted-values')
 const {
-  applyTransporterTypeFlowChoice,
-  logOf
-} = require('../converted-heroku/transporter')
+  isTransporterTypeFlowOn
+} = require('../converted-heroku/design-switches')
+const { logOf } = require('../converted-heroku/transporter')
 const { transporterRecordOf } = require('../converted-heroku/transporter-add')
 const {
   COMMERCIAL_TRANSPORTER_COUNTRY,
@@ -26,7 +26,6 @@ const {
   contactLinesOf,
   deleteTransporter,
   isPrivateTransporter,
-  isTransporterTypeFlowOn,
   manageableTransporter,
   transporterTypeOf
 } = require('../converted-heroku/transporters')
@@ -74,7 +73,6 @@ function redirectForUnmanageableTransporter(ctx, transporterId) {
 }
 
 function loadManageableTransporter(ctx) {
-  applyTransporterTypeFlowChoice(ctx)
   const { transporterId, transporter } = requestedTransporter(ctx)
   return transporter
     ? undefined

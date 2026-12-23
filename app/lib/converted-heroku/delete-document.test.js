@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   expectOneLog,
-  journeyContext
+  journeyContext,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 
 const { deleteDocumentPage } = require('./delete-document')
@@ -60,7 +61,7 @@ describe('removing a document with confirmation', () => {
   })
 
   it('removes a document straight from the upload page and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = contextForPage('upload-documents', {
       data: sessionWithDocument(),
       body: { action: 'remove:doc-1' }
@@ -97,7 +98,7 @@ describe('removing a document with confirmation', () => {
   })
 
   it('removes the document, logs once and returns to the upload page', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = contextFor('doc-1')
 
     const outcome = deleteDocumentPage.validate(ctx)

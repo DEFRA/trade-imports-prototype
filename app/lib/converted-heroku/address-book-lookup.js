@@ -32,6 +32,8 @@ const {
 } = require('./page-subject')
 const { pickerAddressOfSection } = require('./picker-address')
 const { checkedValuesOf } = require('./posted-values')
+const { PRESELECTED_USE_KEY } = require('./address-book-add')
+const { addressReadOptionsFor } = require('./design-switches')
 
 const isChangeMode = (ctx) =>
   Boolean(requestedValue(ctx, ADDRESS_ID_QUERY_NAME))
@@ -75,12 +77,14 @@ function startingManualAddress(ctx) {
   }
 }
 
-function offeredUsesOf(ctx, { changesUses }) {
+function offeredUsesOf(ctx, { changesUses, mergesAddressTypes }) {
   if (!isChangeMode(ctx)) {
     return chosenCategoryOf(ctx)?.uses ?? []
   }
   return changesUses
-    ? changeableUsesOfTypes(addressRecordOf(ctx).entry.types)
+    ? changeableUsesOfTypes(
+        addressRecordOf(ctx, { mergesAddressTypes }).entry.types
+      )
     : []
 }
 
@@ -156,13 +160,16 @@ function addressFieldsOf(ctx, { category, manualAddress }) {
 const usesLabelOf = (ctx, uses) =>
   uses.map((use) => ctx.page.content.text.uses.options[use]).join(', ')
 
-const entryUsesOf = (ctx) =>
-  isChangeMode(ctx) ? usesOfTypes(addressRecordOf(ctx).entry.types) : []
+const startingUsesOf = (ctx, { mergesAddressTypes }) =>
+  isChangeMode(ctx)
+    ? usesOfTypes(addressRecordOf(ctx, { mergesAddressTypes }).entry.types)
+    : [ctx.data[PRESELECTED_USE_KEY]].filter(Boolean)
 
 function clearChosenCategory(data) {
   Object.assign(data, {
     addressBookAddressCategory: null,
     addressBookAddressType: null,
+    [PRESELECTED_USE_KEY]: null,
     foundAddress: null
   })
 }
@@ -280,104 +287,118 @@ function changeAddress(ctx, { manualAddress, uses }) {
  * @param {object} [options]
  * @param {boolean} [options.changesUses] Whether changing an entry also asks what it can be used for, and says the change leaves existing notifications as they are.
  * @param {boolean} [options.asksForContactAddress] Whether the page adds an address for the contact address page, when opened from it.
+ * @param {boolean} [options.offersAddressDesigns] Follows the session's address designs: in add mode the uses start with the one the individual address type chosen on the add page stands for, and in change mode the page reads and changes the entry the address types design merges.
  */
 const addressBookLookupPageOf = ({
   changesUses = false,
-  asksForContactAddress = false
-} = {}) => ({
-  getOnError: true,
+  asksForContactAddress = false,
+  offersAddressDesigns = false
+} = {}) => {
+  return {
+    getOnError: true,
 
-  load(ctx) {
-    if (isChangeMode(ctx)) {
-      const { redirect } = addressRecordOf(ctx)
-      return redirect ? { redirect } : undefined
-    }
-    const returnTarget = returnOf(ctx, { asksForContactAddress })
-    warnOfUnknownReturn(ctx, returnTarget)
-    if (!addressTypeOf(ctx, returnTarget)) {
-      console.warn('Address type not chosen, redirected', {
-        journeyId: ctx.journey.id,
-        pageId: ctx.page.id
+    load(ctx) {
+      if (isChangeMode(ctx)) {
+        const { redirect } = addressRecordOf(
+          ctx,
+          addressReadOptionsFor(ctx.data, { offersAddressDesigns })
+        )
+        return redirect ? { redirect } : undefined
+      }
+      const returnTarget = returnOf(ctx, { asksForContactAddress })
+      warnOfUnknownReturn(ctx, returnTarget)
+      if (!addressTypeOf(ctx, returnTarget)) {
+        console.warn('Address type not chosen, redirected', {
+          journeyId: ctx.journey.id,
+          pageId: ctx.page.id
+        })
+        return { redirect: addressOfPage(ctx.journey, 'address-book-add') }
+      }
+      return undefined
+    },
+
+    get(ctx, model) {
+      const words = ctx.page.content.text
+      const changeMode = isChangeMode(ctx)
+      const errors = model.errors ?? {}
+      const exits = exitsOf(ctx, returnOf(ctx, { asksForContactAddress }))
+      const category = chosenCategoryOf(ctx)
+      const readOptions = addressReadOptionsFor(ctx.data, {
+        offersAddressDesigns
       })
-      return { redirect: addressOfPage(ctx.journey, 'address-book-add') }
-    }
-    return undefined
-  },
+      const offeredUses = offeredUsesOf(ctx, { changesUses, ...readOptions })
+      const findsByPostcode = Boolean(category?.findsByPostcode)
+      const manualAddress =
+        model.values?.manualAddress ??
+        (changeMode
+          ? addressRecordOf(ctx, readOptions).entry.details
+          : startingManualAddress(ctx))
+      Object.assign(model, {
+        asksForUses: offeredUses.length > 0,
+        ...(offeredUses.length
+          ? {
+              usesFieldset: usesFieldsetOf(ctx, findsByPostcode),
+              useItems: useItemsOf(
+                ctx,
+                offeredUses,
+                model.values?.uses ?? startingUsesOf(ctx, readOptions)
+              )
+            }
+          : { useItems: [] }),
+        changeNotice:
+          changeMode && changesUses ? words.changeNotice : undefined,
+        errors,
+        errorList: errorListOf(errors),
+        manualAddress,
+        ...addressFieldsOf(ctx, { category, manualAddress }),
+        formAction: addressOfPage(
+          ctx.journey,
+          'address-book-lookup',
+          queryOf(ctx)
+        ),
+        isChange: changeMode,
+        isManualShown: changeMode || Boolean(category) || Boolean(model.values),
+        searchOptionsJson:
+          changeMode || category ? '' : JSON.stringify(searchOptions()),
+        heading: changeMode ? words.headings.change : words.headings.add,
+        ...exits,
+        backLink: exits.backHref
+      })
+    },
 
-  get(ctx, model) {
-    const words = ctx.page.content.text
-    const changeMode = isChangeMode(ctx)
-    const errors = model.errors ?? {}
-    const exits = exitsOf(ctx, returnOf(ctx, { asksForContactAddress }))
-    const category = chosenCategoryOf(ctx)
-    const offeredUses = offeredUsesOf(ctx, { changesUses })
-    const findsByPostcode = Boolean(category?.findsByPostcode)
-    const manualAddress =
-      model.values?.manualAddress ??
-      (changeMode
-        ? addressRecordOf(ctx).entry.details
-        : startingManualAddress(ctx))
-    Object.assign(model, {
-      asksForUses: offeredUses.length > 0,
-      ...(offeredUses.length
-        ? {
-            usesFieldset: usesFieldsetOf(ctx, findsByPostcode),
-            useItems: useItemsOf(
-              ctx,
-              offeredUses,
-              model.values?.uses ?? entryUsesOf(ctx)
-            )
-          }
-        : { useItems: [] }),
-      changeNotice: changeMode && changesUses ? words.changeNotice : undefined,
-      errors,
-      errorList: errorListOf(errors),
-      manualAddress,
-      ...addressFieldsOf(ctx, { category, manualAddress }),
-      formAction: addressOfPage(
-        ctx.journey,
-        'address-book-lookup',
-        queryOf(ctx)
-      ),
-      isChange: changeMode,
-      isManualShown: changeMode || Boolean(category) || Boolean(model.values),
-      searchOptionsJson:
-        changeMode || category ? '' : JSON.stringify(searchOptions()),
-      heading: changeMode ? words.headings.change : words.headings.add,
-      ...exits,
-      backLink: exits.backHref
-    })
-  },
+    validate(ctx) {
+      if (ctx.body.action === 'cancel') {
+        return { ok: true, value: { cancelled: true } }
+      }
+      if (!isChangeMode(ctx)) {
+        warnOfUnknownReturn(ctx, returnOf(ctx, { asksForContactAddress }))
+      }
+      const readOptions = addressReadOptionsFor(ctx.data, {
+        offersAddressDesigns
+      })
+      const offeredUses = offeredUsesOf(ctx, { changesUses, ...readOptions })
+      const manualAddress = postedManualAddress(ctx.body)
+      const uses = offeredUses.length ? postedUses(ctx, offeredUses) : undefined
+      const errors = {
+        ...manualAddressErrors(manualAddress, ctx.page.content.text),
+        ...(offeredUses.length ? usesErrorsOf(ctx, offeredUses, uses) : {})
+      }
+      return Object.keys(errors).length
+        ? refusal({ errors, values: { manualAddress, uses } })
+        : { ok: true, value: { manualAddress, uses } }
+    },
 
-  validate(ctx) {
-    if (ctx.body.action === 'cancel') {
-      return { ok: true, value: { cancelled: true } }
+    process(ctx, { cancelled, manualAddress, uses }) {
+      const returnTarget = returnOf(ctx, { asksForContactAddress })
+      if (cancelled) {
+        clearChosenCategory(ctx.data)
+        return { redirect: exitsOf(ctx, returnTarget).cancelHref }
+      }
+      return isChangeMode(ctx)
+        ? changeAddress(ctx, { manualAddress, uses })
+        : addAddress(ctx, { manualAddress, uses, returnTarget })
     }
-    if (!isChangeMode(ctx)) {
-      warnOfUnknownReturn(ctx, returnOf(ctx, { asksForContactAddress }))
-    }
-    const offeredUses = offeredUsesOf(ctx, { changesUses })
-    const manualAddress = postedManualAddress(ctx.body)
-    const uses = offeredUses.length ? postedUses(ctx, offeredUses) : undefined
-    const errors = {
-      ...manualAddressErrors(manualAddress, ctx.page.content.text),
-      ...(offeredUses.length ? usesErrorsOf(ctx, offeredUses, uses) : {})
-    }
-    return Object.keys(errors).length
-      ? refusal({ errors, values: { manualAddress, uses } })
-      : { ok: true, value: { manualAddress, uses } }
-  },
-
-  process(ctx, { cancelled, manualAddress, uses }) {
-    const returnTarget = returnOf(ctx, { asksForContactAddress })
-    if (cancelled) {
-      clearChosenCategory(ctx.data)
-      return { redirect: exitsOf(ctx, returnTarget).cancelHref }
-    }
-    return isChangeMode(ctx)
-      ? changeAddress(ctx, { manualAddress, uses })
-      : addAddress(ctx, { manualAddress, uses, returnTarget })
   }
-})
+}
 
 module.exports = { addressBookLookupPageOf }

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { journeyContext } from '../../../test-support/converted-journey-context'
+import {
+  journeyContext,
+  modelOf
+} from '../../../test-support/converted-journey-context'
 
 const { importTypeDashboardPage } = require('./dashboard')
 
@@ -9,18 +12,15 @@ const { contextForPage, pageAddressOf, pageWordsOf } = journeyContext(
 
 const dashboardWords = () => pageWordsOf('live-animals').dashboard
 
-const modelOf = (pageId, { locals = {} } = {}) => {
-  const model = {}
-  importTypeDashboardPage.get(
-    { ...contextForPage(pageId), res: { locals } },
-    model
-  )
-  return model
-}
+const dashboardModelOf = (pageId, { locals = {} } = {}) =>
+  modelOf(importTypeDashboardPage, {
+    ...contextForPage(pageId),
+    res: { locals }
+  })
 
 describe('an import type dashboard', () => {
   it('heads the page with its type name', () => {
-    const model = modelOf('germinal-products')
+    const model = dashboardModelOf('germinal-products')
 
     expect(model.dashboardPageHeading).toBe(
       pageWordsOf('germinal-products').notificationTypeNames[
@@ -30,7 +30,7 @@ describe('an import type dashboard', () => {
   })
 
   it('offers the change import type link to the choose page', () => {
-    expect(modelOf('live-animals').changeImportType).toEqual({
+    expect(dashboardModelOf('live-animals').changeImportType).toEqual({
       href: pageAddressOf('choose'),
       text: dashboardWords().changeImportType
     })
@@ -38,7 +38,7 @@ describe('an import type dashboard', () => {
 
   it('names the next service update and how many more there are', () => {
     const serviceUpdate = { id: 'one', heading: 'Heading', text: 'Text' }
-    const model = modelOf('live-animals', {
+    const model = dashboardModelOf('live-animals', {
       locals: { serviceUpdate, moreServiceUpdatesCount: 2 }
     })
 
@@ -52,7 +52,7 @@ describe('an import type dashboard', () => {
   })
 
   it('offers all service updates when there is none more to read', () => {
-    const model = modelOf('live-animals', {
+    const model = dashboardModelOf('live-animals', {
       locals: {
         serviceUpdate: { id: 'one', heading: 'Heading', text: 'Text' },
         moreServiceUpdatesCount: 0

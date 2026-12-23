@@ -7,19 +7,15 @@ const {
   returnToOverview
 } = require('../converted-heroku/save-and-return')
 const {
-  applyTransporterTypeFlowChoice,
-  logOf
-} = require('../converted-heroku/transporter')
-const {
-  isTransporterTypeFlowOn,
-  transporterTypeOf
-} = require('../converted-heroku/transporters')
+  isTransporterTypeFlowOn
+} = require('../converted-heroku/design-switches')
+const { logOf } = require('../converted-heroku/transporter')
+const { transporterTypeOf } = require('../converted-heroku/transporters')
 
 const transporterTypePage = {
   getOnError: true,
 
   load(ctx) {
-    applyTransporterTypeFlowChoice(ctx)
     if (isTransporterTypeFlowOn(ctx.data)) {
       return undefined
     }

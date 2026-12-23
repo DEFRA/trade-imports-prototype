@@ -11,11 +11,15 @@ function initRowFilter(root) {
 
   const visibleCount = document.querySelector('[data-row-filter-visible]')
 
+  const isExcluded = (row) => row.hasAttribute('data-row-filter-excluded')
+
+  const matchesQuery = (row, query) =>
+    !query || normalised(row.dataset.searchText).includes(query)
+
   function filterRows() {
     const query = normalised(input.value)
     rows.forEach((row) => {
-      row.hidden =
-        Boolean(query) && !normalised(row.dataset.searchText).includes(query)
+      row.hidden = isExcluded(row) || !matchesQuery(row, query)
     })
     if (visibleCount) {
       visibleCount.textContent = rows.filter((row) => !row.hidden).length

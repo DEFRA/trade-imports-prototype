@@ -212,6 +212,7 @@ session:
   - transporter
   - addedTransporters
   - transporterAddType
+  - addingTransporterFromAddressBook
   - transporterSuccessMessage
   - transporterTypeFlow
   - transporterEdits
@@ -229,6 +230,9 @@ session:
   - addressBookDeletedAddressIds
   - addressBookSuccessMessage
   - addressBookUpdatedEntries
+  - addressBookPreselectedUse
+  - addressTypesAddedByChoice
+  - addressTypeAddedBanner
   - consigneeAddress
   - consigneeAddressId
   - consignmentAddedAddresses
@@ -526,6 +530,7 @@ pages:
     links:
       - { goto: home, text: Dashboard }
       - { goto: transporter, text: Private transporters }
+      - { goto: address-book, text: Address book }
 
   - id: transporter-add-commercial
     type: custom
@@ -541,6 +546,7 @@ pages:
     links:
       - { goto: home, text: Dashboard }
       - { goto: transporter, text: Commercial transporters }
+      - { goto: address-book, text: Address book }
 
   - id: upload-documents
     type: custom
@@ -971,6 +977,8 @@ pages:
     links:
       - find-address
       - transporter-add
+      - transporter-add-commercial
+      - transporter-add-private
 
   - id: address-book-lookup
     type: custom

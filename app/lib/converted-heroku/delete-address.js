@@ -2,6 +2,7 @@ const { deleteEntry } = require('./address-book-entries')
 const { filled } = require('./filled-text')
 const { addressOfPage } = require('./journey-pages')
 const { ADDRESS_ID_QUERY_NAME, addressRecordOf } = require('./page-subject')
+const { addressReadOptionsFor } = require('./design-switches')
 
 const viewAddressOf = (ctx, entry) =>
   addressOfPage(ctx.journey, 'address-book-view', {
@@ -20,8 +21,8 @@ function refuseDeletingNonEntry(ctx, entry) {
   return { redirect: viewAddressOf(ctx, entry) }
 }
 
-function deletableAddressOf(ctx) {
-  const { redirect, entry, isEntry } = addressRecordOf(ctx)
+function deletableAddressOf(ctx, readOptions) {
+  const { redirect, entry, isEntry } = addressRecordOf(ctx, readOptions)
   if (redirect) {
     return { redirect }
   }
@@ -44,45 +45,68 @@ function addressLinesOf(entry) {
  * The delete address page's hooks.
  * @param {object} [options]
  * @param {boolean} [options.summarisesAddress] Whether the page shows the address it deletes, line by line.
+ * @param {boolean} [options.offersAddressDesigns] Follows the session's address types design: with it on, the page names, summarises and deletes the entry the design merges, by the id it keeps.
  */
-const deleteAddressPageOf = ({ summarisesAddress = false } = {}) => ({
-  load(ctx) {
-    const { redirect } = deletableAddressOf(ctx)
-    return redirect ? { redirect } : undefined
-  },
+const deleteAddressPageOf = ({
+  summarisesAddress = false,
+  offersAddressDesigns = false
+} = {}) => {
+  return {
+    load(ctx) {
+      const { redirect } = deletableAddressOf(
+        ctx,
+        addressReadOptionsFor(ctx.data, { offersAddressDesigns })
+      )
+      return redirect ? { redirect } : undefined
+    },
 
-  get(ctx, model) {
-    const { entry } = addressRecordOf(ctx)
-    const words = ctx.page.content.text
-    Object.assign(model, {
-      heading: filled(words.heading, { name: entry.name }),
-      summaryRows: summarisesAddress
-        ? [{ key: { text: words.addressLabel }, lines: addressLinesOf(entry) }]
-        : [],
-      deleteAction: addressOfPage(ctx.journey, 'delete-address', {
-        [ADDRESS_ID_QUERY_NAME]: entry.id
-      }),
-      backLink: viewAddressOf(ctx, entry)
-    })
-  },
+    get(ctx, model) {
+      const { entry } = addressRecordOf(
+        ctx,
+        addressReadOptionsFor(ctx.data, { offersAddressDesigns })
+      )
+      const words = ctx.page.content.text
+      Object.assign(model, {
+        heading: filled(words.heading, { name: entry.name }),
+        summaryRows: summarisesAddress
+          ? [
+              {
+                key: { text: words.addressLabel },
+                lines: addressLinesOf(entry)
+              }
+            ]
+          : [],
+        deleteAction: addressOfPage(ctx.journey, 'delete-address', {
+          [ADDRESS_ID_QUERY_NAME]: entry.id
+        }),
+        backLink: viewAddressOf(ctx, entry)
+      })
+    },
 
-  validate(ctx) {
-    return { ok: true, value: deletableAddressOf(ctx) }
-  },
+    validate(ctx) {
+      return {
+        ok: true,
+        value: deletableAddressOf(
+          ctx,
+          addressReadOptionsFor(ctx.data, { offersAddressDesigns })
+        )
+      }
+    },
 
-  process(ctx, { redirect, entry }) {
-    if (redirect) {
-      return { redirect }
+    process(ctx, { redirect, entry }) {
+      if (redirect) {
+        return { redirect }
+      }
+      deleteEntry(ctx.data, entry.id)
+      ctx.data.addressBookSuccessMessage = { kind: 'deleted', name: entry.name }
+      console.info('Address deleted from the address book', {
+        journeyId: ctx.journey.id,
+        pageId: ctx.page.id,
+        addressId: entry.id
+      })
+      return { redirect: addressOfPage(ctx.journey, 'address-book') }
     }
-    deleteEntry(ctx.data, entry.id)
-    ctx.data.addressBookSuccessMessage = { kind: 'deleted', name: entry.name }
-    console.info('Address deleted from the address book', {
-      journeyId: ctx.journey.id,
-      pageId: ctx.page.id,
-      addressId: entry.id
-    })
-    return { redirect: addressOfPage(ctx.journey, 'address-book') }
   }
-})
+}
 
 module.exports = { deleteAddressPageOf }

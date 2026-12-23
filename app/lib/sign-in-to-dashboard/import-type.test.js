@@ -4,7 +4,8 @@ import {
   journeyContext,
   recordedResponse,
   recordedRoutes,
-  requestWithCookie
+  requestWithCookie,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 
 const {
@@ -72,7 +73,7 @@ describe('the import type pages', () => {
 
 describe('choosing an import type', () => {
   it('sets the type cookie, goes to that type dashboard and logs once with the type', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const res = recordedResponse()
 
     routeOf('GET', '/sign-in-to-dashboard/go/:type')(
@@ -118,7 +119,7 @@ describe('choosing an import type', () => {
 
 describe('hiding the next sign-in notice', () => {
   it('sets its cookie, returns to the page it came from and logs once with that page', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const res = recordedResponse()
 
     routeOf('GET', '/sign-in-to-dashboard/hide-next-sign-in-notice')(

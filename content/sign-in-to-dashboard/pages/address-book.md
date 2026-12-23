@@ -29,7 +29,9 @@ text:
     - id: branch
       label: Branch
       heading: Branch addresses
-  resultsText: 'Showing {from}-{to} of {total}'
+  results:
+    one: 'Showing {from}-{to} of {total}'
+    other: 'Showing {from}-{to} of {total}'
   noResults: Showing 0 of 0
   previous: Previous
   next: Next

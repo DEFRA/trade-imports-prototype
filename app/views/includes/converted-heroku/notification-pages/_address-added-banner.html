@@ -1,0 +1,17 @@
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% if addedMessage and showsAddressTypesDesign %}
+  {{ govukNotificationBanner({
+    type: "success",
+    titleText: words.addressTypesDesign.bannerTitle,
+    html: '<p class="govuk-notification-banner__heading">' + (addedMessage | escape) + '</p>',
+    classes: addedBannerClasses
+  }) }}
+{% elif addedMessage %}
+  {{ govukNotificationBanner({
+    type: "success",
+    titleText: words.addedBannerTitle,
+    text: addedMessage,
+    classes: addedBannerClasses
+  }) }}
+{% endif %}

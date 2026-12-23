@@ -1,7 +1,7 @@
 {% extends "journey-engine/_page.html" %}
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
 {% block content %}
@@ -10,13 +10,7 @@
   <div class="govuk-grid-column-full app-consignment-address-select-page">
     {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
 
-    {% if addedMessage %}
-      {{ govukNotificationBanner({
-        type: "success",
-        titleText: words.addedBannerTitle,
-        text: addedMessage
-      }) }}
-    {% endif %}
+    {% include "includes/converted-heroku/notification-pages/_address-added-banner.html" %}
 
     {% set addAddressButton = govukButton({
       text: words.addAddress,
@@ -35,7 +29,13 @@
     </div>
 
     <div class="app-consignment-address-select-page__guidance">
-      <p class="app-consignment-address-select-page__intro">{{ sectionHint }}</p>
+      {% if showsAddressTypesDesign %}
+        {% for paragraph in addressTypesFilter.introParagraphs %}
+          <p class="govuk-body govuk-!-width-two-thirds">{{ paragraph }}</p>
+        {% endfor %}
+      {% else %}
+        <p class="app-consignment-address-select-page__intro">{{ sectionHint }}</p>
+      {% endif %}
       {% if sectionWarning %}
         {{ govukWarningText({
           text: sectionWarning,
@@ -59,6 +59,7 @@
           <input
             class="govuk-input app-consignment-address-select-page__search-input"
             id="address-search"
+            {% if showsAddressTypesDesign %}name="search" value="{{ addressTypesFilter.searchText }}"{% endif %}
             data-row-filter-input
             type="search"
             autocomplete="off"
@@ -70,10 +71,32 @@
         </div>
       </div>
 
+      {% if showsAddressTypesDesign %}
+        <div class="app-consignment-address-select-page__type-filter">
+          <input type="hidden" name="{{ addressTypesFilter.sectionQuery.name }}" value="{{ addressTypesFilter.sectionQuery.value }}">
+          {{ govukSelect({
+            id: "address-type-filter",
+            name: "type",
+            label: { text: words.typeLabel, classes: "govuk-!-font-weight-bold" },
+            items: addressTypesFilter.typeFilterItems
+          }) }}
+          {{ govukButton({
+            text: words.applyFilter,
+            classes: "govuk-button--secondary",
+            preventDoubleClick: true,
+            attributes: {
+              formmethod: "get",
+              formaction: formAction,
+              formnovalidate: "formnovalidate"
+            }
+          }) }}
+        </div>
+      {% endif %}
+
       <div class="app-consignment-address-select-page__results">
         <h2 class="app-consignment-address-select-page__results-heading">{{ words.selectHeading }}</h2>
         <p class="app-consignment-address-select-page__results-count">
-          {{ words.count.before }} <span data-row-filter-visible>{{ addresses.length }}</span> {{ words.count.between }} <span>{{ addresses.length }}</span> {{ words.count.after }}
+          {{ words.count.before }} <span data-row-filter-visible>{{ resultCounts.visible }}</span> {{ words.count.between }} {{ resultCounts.total }} {{ words.count.after }}
         </p>
       </div>
 
@@ -90,6 +113,9 @@
                 <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">{{ words.table.name }}</th>
                 <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">{{ words.table.address }}</th>
                 <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">{{ words.table.country }}</th>
+                {% if showsAddressTypesDesign %}
+                  <th scope="col" class="govuk-table__header app-consignment-address-select-table__header">{{ words.table.type }}</th>
+                {% endif %}
                 <th scope="col" class="govuk-table__header app-consignment-address-select-table__header app-consignment-address-select-table__header--action">
                   <span class="govuk-visually-hidden">{{ words.table.action }}</span>
                 </th>
@@ -97,7 +123,7 @@
             </thead>
             <tbody class="govuk-table__body" data-row-filter-results>
               {% for address in addresses %}
-                <tr class="govuk-table__row app-consignment-address-select-table__row" data-row-filter-row data-search-text="{{ address.searchText }}">
+                <tr class="govuk-table__row app-consignment-address-select-table__row" data-row-filter-row data-search-text="{{ address.searchText }}"{% if address.excludedByType %} data-row-filter-excluded{% endif %}{% if address.hidden %} hidden{% endif %}>
                   <td class="govuk-table__cell app-consignment-address-select-table__cell app-consignment-address-select-table__cell--select">
                     <div class="govuk-radios app-consignment-address-select-table__radio">
                       <div class="govuk-radios__item">
@@ -122,6 +148,9 @@
                     {% endfor %}
                   </td>
                   <td class="govuk-table__cell app-consignment-address-select-table__cell">{{ address.country }}</td>
+                  {% if showsAddressTypesDesign %}
+                    <td class="govuk-table__cell app-consignment-address-select-table__cell">{{ address.typeLabels | join(", ") }}</td>
+                  {% endif %}
                   <td class="govuk-table__cell app-consignment-address-select-table__cell app-consignment-address-select-table__cell--action">
                     <a class="govuk-link" href="{{ address.viewHref }}">{{ words.table.viewDetails }}</a>
                   </td>

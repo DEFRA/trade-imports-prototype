@@ -3,7 +3,8 @@ import {
   expectOneLog,
   journeyContext,
   recordedResponse,
-  recordedRoutes
+  recordedRoutes,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 
 const {
@@ -47,7 +48,7 @@ describe('marking a service update read', () => {
   }
 
   it('saves a known update as read, goes back to the page and logs once with the update', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
 
     const res = markRead(firstUpdate.id)
 
@@ -103,7 +104,7 @@ describe('marking a service update unread', () => {
   }
 
   it('removes the update from the read ones, goes to the read list and logs once with the update', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
 
     const res = markUnread(firstUpdate.id, `${READ_COOKIE}=${firstUpdate.id}`)
 
@@ -138,7 +139,7 @@ describe('marking a service update unread', () => {
 
 describe('the service updates demo', () => {
   it('switches the banner on with the updates that start read already read and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const res = recordedResponse()
 
     handlerOf('GET', '/sign-in-to-dashboard/service-updates-demo')(
@@ -161,7 +162,7 @@ describe('the service updates demo', () => {
   })
 
   it('is switched off by the start page, logging once only when it was on', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const startCtx = contextForPage('start')
 
     const off = recordedResponse()

@@ -1,10 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  addressDesignsSession,
   expectOneLog,
   expectUnlistedAnswerWarning,
   journeyContext,
+  modelOf,
+  quietInfoLog,
   transporterTypeFlowSession
 } from '../../../test-support/converted-journey-context'
+
+const { addressBookAddPageOf } = require('./address-book-add')
+const { ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY } = require('./transporters')
 
 const {
   transporterAddPage,
@@ -111,7 +117,7 @@ describe('the private transporter page', () => {
   })
 
   it('adds the transporter first, chooses it, keeps its name for the banner and logs once', async () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {
       notificationReference: 'GBN-AG-26-ABC123',
       addedTransporters: [{ id: 'earlier' }]
@@ -146,7 +152,7 @@ describe('the private transporter page', () => {
   })
 
   it('goes to the address the dashboard option gives on cancel, logs once and adds nothing', async () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = { notificationReference: 'GBN-AG-26-ABC123' }
     const { ctx, result } = await submitted(
       'transporter-add-private',
@@ -187,7 +193,7 @@ describe('the commercial transporter page', () => {
   })
 
   it('adds a Northern Ireland transporter with the authorisation number as its approval number', async () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const data = {}
     const { ctx, result } = await submitted(
       'transporter-add-commercial',
@@ -216,7 +222,7 @@ describe('the transporter pages with an address lookup', () => {
     addressLookup: true
   })
 
-  const modelOf = (ctx, page, result) => {
+  const rerenderedModelOf = (ctx, page, result) => {
     const model = { errors: result.errors, values: result.values }
     page.get(ctx, model)
     return model
@@ -278,7 +284,7 @@ describe('the transporter pages with an address lookup', () => {
       }
     )
 
-    const model = modelOf(ctx, privatePage, result)
+    const model = rerenderedModelOf(ctx, privatePage, result)
 
     expect(model).toMatchObject({
       lookupStep: 'results',
@@ -341,7 +347,7 @@ describe('the transporter pages with an address lookup', () => {
       }
     )
 
-    const model = modelOf(ctx, privatePage, result)
+    const model = rerenderedModelOf(ctx, privatePage, result)
 
     expect(model.errorList[0].text).toBe(
       ctx.page.content.text.errors.lookupAddressNotSelected
@@ -360,7 +366,7 @@ describe('the transporter pages with an address lookup', () => {
       }
     )
 
-    const model = modelOf(ctx, privatePage, result)
+    const model = rerenderedModelOf(ctx, privatePage, result)
 
     expect(model.lookupStep).toBe('details')
     expect(model.formValues).toMatchObject({
@@ -382,7 +388,7 @@ describe('the transporter pages with an address lookup', () => {
       }
     )
 
-    const model = modelOf(ctx, privatePage, result)
+    const model = rerenderedModelOf(ctx, privatePage, result)
 
     expect(model.lookupStep).toBe('details')
     expect(model.formValues).toMatchObject({
@@ -400,7 +406,9 @@ describe('the transporter pages with an address lookup', () => {
       }
     )
 
-    expect(modelOf(ctx, privatePage, result).lookupStep).toBe('postcode')
+    expect(rerenderedModelOf(ctx, privatePage, result).lookupStep).toBe(
+      'postcode'
+    )
   })
 
   it('refuses a postcode outside Northern Ireland on the commercial page', async () => {
@@ -428,7 +436,9 @@ describe('the transporter pages with an address lookup', () => {
       }
     )
 
-    expect(modelOf(ctx, commercialPage, result).lookupStep).toBe('postcode')
+    expect(rerenderedModelOf(ctx, commercialPage, result).lookupStep).toBe(
+      'postcode'
+    )
   })
 
   it('keeps the commercial page on the authorisation number step when it is missing', async () => {
@@ -441,7 +451,7 @@ describe('the transporter pages with an address lookup', () => {
       }
     )
 
-    const model = modelOf(ctx, commercialPage, result)
+    const model = rerenderedModelOf(ctx, commercialPage, result)
 
     expect(model.lookupStep).toBe('transporter')
     expect(model.errorList[0].text).toBe(
@@ -459,7 +469,7 @@ describe('the transporter pages with an address lookup', () => {
       }
     )
 
-    const model = modelOf(ctx, privatePage, result)
+    const model = rerenderedModelOf(ctx, privatePage, result)
 
     expect(model.lookupStep).toBe('details')
     expect(model.errors.transporterPrivateEmail.text).toBe(
@@ -595,4 +605,157 @@ describe('the transporter add pages offering the transporter type flow', () => {
     expect(model.duplicateWarning).toBeUndefined()
     expect(model.typeListGuidance).toBeUndefined()
   })
+})
+
+describe('adding a commercial transporter from the address book', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const importJourney = journeyContext('import-notification')
+  const typeChoicePage = addressBookAddPageOf({
+    choosesCategory: true,
+    offersAddressDesigns: true,
+    returnsTransportersToAddressBook: true
+  })
+  const commercialPage = buildTransporterAddCommercialPage({
+    dashboardAddressOf,
+    addressLookup: true,
+    returnsTransportersToAddressBook: true
+  })
+  const addressBookTransportersAddress = `${importJourney.pageAddressOf('address-book')}?category=transporter`
+
+  const startedFromAddressBook = () => {
+    const data = addressDesignsSession({ listDesign: 'combined' })
+    const choice = importJourney.contextForPage('address-book-add', {
+      data,
+      body: { addressType: 'commercial-transporter' }
+    })
+    typeChoicePage.load(choice)
+    typeChoicePage.process(choice, typeChoicePage.validate(choice).value)
+    return data
+  }
+
+  const submittedOnCommercialPage = async (data, body) => {
+    const ctx = importJourney.contextForPage('transporter-add-commercial', {
+      data,
+      body
+    })
+    const outcome = await commercialPage.validate(ctx)
+    return { ctx, result: commercialPage.process(ctx, outcome.value) }
+  }
+
+  it("offers the page file's words to cancel and return to the address book", () => {
+    const model = {}
+
+    commercialPage.get(
+      importJourney.contextForPage('transporter-add-commercial', {
+        data: startedFromAddressBook()
+      }),
+      model
+    )
+
+    expect(model.cancelText).toBe(
+      importJourney.pageWordsOf('transporter-add-commercial')
+        .cancelToAddressBook
+    )
+  })
+
+  it("offers the page file's words to cancel and return to the dashboard when the add started elsewhere", () => {
+    const model = {}
+
+    commercialPage.get(
+      importJourney.contextForPage('transporter-add-commercial', { data: {} }),
+      model
+    )
+
+    expect(model.cancelText).toBe(
+      importJourney.pageWordsOf('transporter-add-commercial').cancel
+    )
+  })
+
+  it("returns to the address book's transporters on cancel, stops adding from it and logs once", async () => {
+    const info = quietInfoLog()
+    const data = startedFromAddressBook()
+
+    const { ctx, result } = await submittedOnCommercialPage(data, {
+      action: 'cancel'
+    })
+
+    expect(result).toEqual({ redirect: addressBookTransportersAddress })
+    expect(data.addingTransporterFromAddressBook).toBe(false)
+    expect(data.transporterAddType).toBeNull()
+    expectOneLog(
+      info,
+      'Adding a transporter from the address book cancelled',
+      {
+        reference: undefined,
+        addressBookAddress: addressBookTransportersAddress
+      },
+      ctx
+    )
+  })
+
+  it("adds the saved transporter to the address book with its banner, returns to the address book's transporters and logs once", async () => {
+    const info = quietInfoLog()
+    const data = startedFromAddressBook()
+
+    const { ctx, result } = await submittedOnCommercialPage(
+      data,
+      commercialForm
+    )
+
+    const [entry] = data.addressBookAddedAddresses
+    expect(result).toEqual({ redirect: addressBookTransportersAddress })
+    expect(entry).toMatchObject({
+      name: 'Acme Hauliers',
+      types: ['transporter'],
+      typeLabel: 'Commercial',
+      approvalNumber: 'NI-1234',
+      country: 'Northern Ireland'
+    })
+    expect(data.transporterId).toBe(entry.id)
+    expect(data.addressBookSuccessMessage).toEqual({
+      kind: 'added',
+      name: 'Acme Hauliers'
+    })
+    expect(data.transporterSuccessMessage).toBeUndefined()
+    expect(data.addingTransporterFromAddressBook).toBe(false)
+    expectOneLog(
+      info,
+      'Transporter added to the address book',
+      {
+        reference: undefined,
+        transporterId: entry.id,
+        addressBookAddress: addressBookTransportersAddress
+      },
+      ctx
+    )
+  })
+
+  it.each([
+    ['transporter-add-commercial', buildTransporterAddCommercialPage],
+    ['transporter-add-private', buildTransporterAddPrivatePage]
+  ])(
+    'opens %s with the transporter type flow on with no duplicate warning and no way back to the transporters list',
+    (pageId, buildPage) => {
+      const page = buildPage({
+        dashboardAddressOf,
+        addressLookup: true,
+        offersTransporterTypeFlow: true,
+        returnsTransportersToAddressBook: true
+      })
+      const data = addressDesignsSession({
+        listDesign: 'combined',
+        transporterTypeFlow: true,
+        [ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY]: true
+      })
+
+      const model = modelOf(
+        page,
+        importJourney.contextForPage(pageId, { data })
+      )
+
+      expect(model.duplicateWarning).toBeUndefined()
+      expect(model.backLink).toBeUndefined()
+    }
+  )
 })

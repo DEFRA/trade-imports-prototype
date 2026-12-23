@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   expectOneLog,
   journeyContext,
-  ukCategorySession
+  ukCategorySession,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 import {
   ADDRESSES_AT_POSTCODE,
@@ -140,7 +141,7 @@ describe('the find address results page', () => {
   })
 
   it('returns the chosen address to the address details, filled in, and logs once', async () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = contextForPage('find-address-select', {
       data: ukCategorySession({ findAddressPostcode: POSTCODE_WITH_ADDRESSES }),
       body: { foundAddressId: '0' }
@@ -244,7 +245,7 @@ describe('the find address pages opened from a picker section', () => {
   })
 
   it('returns the chosen address to the section add address page and logs once', async () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = contextForPage('find-address-select', {
       data: { findAddressPostcode: POSTCODE_WITH_ADDRESSES },
       query: sectionQuery,

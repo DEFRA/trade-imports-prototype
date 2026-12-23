@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   expectOneLog,
+  itLeavesTheAddressDesignsOff,
   journeyContext,
   recordedResponse,
-  requestWithCookie
+  requestWithCookie,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 import { listedNotifications } from '../converted-heroku/dashboard-notifications'
 
@@ -47,7 +49,7 @@ describe('deleting a notification in the sign-in journey', () => {
   })
 
   it('returns to the dashboard of the notification type', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
 
     expect(deleted().outcome).toEqual({
       redirect: pageAddressOf('live-animals')
@@ -55,7 +57,7 @@ describe('deleting a notification in the sign-in journey', () => {
   })
 
   it('returns to the home and warns once with the notification when no type dashboard has its type name', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     delete notificationTypeNames()['live-animals']
 
@@ -81,7 +83,7 @@ describe('the transporter add pages of the sign-in journey', () => {
   it.each(['transporter-add-private', 'transporter-add-commercial'])(
     'send %s cancel to the dashboard of the chosen import type',
     (pageId) => {
-      vi.spyOn(console, 'info').mockImplementation(() => {})
+      quietInfoLog()
       const ctx = withImportType(
         contextForPage(pageId, { body: { action: 'cancel' } }),
         'germinal-products'
@@ -237,4 +239,8 @@ describe('the import type of the sign-in journey on the templates and address bo
       })
     }
   )
+})
+
+describe('the address designs in the sign-in journey', () => {
+  itLeavesTheAddressDesignsOff('sign-in-to-dashboard', hooks)
 })

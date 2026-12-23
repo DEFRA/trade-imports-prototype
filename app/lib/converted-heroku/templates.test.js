@@ -364,7 +364,7 @@ describe('deleting a template', () => {
   })
 
   it('stores the deletion, names the template for the banner, logs once and returns to the templates', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {}
     const ctx = deleteContext(liveAnimalsTemplate.id, { data })
     const { value } = deleteTemplatePage.validate(ctx)

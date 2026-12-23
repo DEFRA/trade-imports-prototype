@@ -1,7 +1,11 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
 const {
-  everyPageIsOnTheConvertedLayout
+  readCannedYaml
+} = require('../../app/lib/converted-heroku/read-canned-yaml')
+const {
+  everyPageIsOnTheConvertedLayout,
+  expectConvertedLayout
 } = require('./helpers/converted-layout')
 const { fillTransporterAddress } = require('./helpers/transporter-address')
 const {
@@ -30,7 +34,7 @@ const successBanner = (page) =>
 
 const backLink = (page) => page.getByRole('link', { name: 'Back' })
 
-const transporterRow = (page, name) =>
+const tableRowNamed = (page, name) =>
   page.getByRole('row').filter({ hasText: name })
 
 const [exampleTemplate] = exampleTemplates()
@@ -77,6 +81,42 @@ async function openCommercialTransporters(page) {
   await page
     .getByRole('button', { name: text('transporter-type', 'continue') })
     .click()
+}
+
+const expectedAddresses = () =>
+  ADDRESSES_AT_POSTCODE.map(
+    (address) => `${address}, ${POSTCODE_WITH_ADDRESSES}`
+  )
+
+async function findAddressesAtPostcode(page) {
+  await page
+    .getByLabel(text('find-address', 'postcodeLabel'))
+    .fill(POSTCODE_WITH_ADDRESSES)
+  await page.getByRole('button', { name: text('find-address', 'find') }).click()
+  await expectHeading(page, 'find-address-select')
+}
+
+async function openConsigneeAddAddressAfterLookup(page) {
+  const [chosenAddress] = expectedAddresses()
+  await page.goto(
+    `${pageOf('consignment-address-select').path}?section=consignee`
+  )
+  await page
+    .getByRole('button', {
+      name: text('consignment-address-select', 'addAddress')
+    })
+    .first()
+    .click()
+  await findAddressesAtPostcode(page)
+  await page
+    .getByLabel(text('find-address-select', 'selectLabel'))
+    .selectOption({ label: chosenAddress })
+  await page
+    .getByRole('button', { name: text('find-address-select', 'continue') })
+    .click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    text('consignment-add-address', 'headings').consignee
+  )
 }
 
 everyPageIsOnTheConvertedLayout([journeyId])
@@ -194,7 +234,7 @@ test.describe('import notification', () => {
         typeListHeading('commercial')
       )
       for (const northernIreland of northernIrelandTransporters) {
-        await expect(transporterRow(page, northernIreland.name)).toContainText(
+        await expect(tableRowNamed(page, northernIreland.name)).toContainText(
           northernIreland.details.phone
         )
       }
@@ -214,8 +254,8 @@ test.describe('import notification', () => {
         .getByRole('searchbox', { name: text('transporter', 'search').label })
         .fill(northernIreland.name)
 
-      await expect(transporterRow(page, northernIreland.name)).toBeVisible()
-      await expect(transporterRow(page, greatBritain.name)).toBeHidden()
+      await expect(tableRowNamed(page, northernIreland.name)).toBeVisible()
+      await expect(tableRowNamed(page, greatBritain.name)).toBeHidden()
     })
 
     test('adding a Northern Ireland transporter with a BT postcode shows it as the chosen transporter with the added banner', async ({
@@ -642,16 +682,6 @@ test.describe('import notification address book with the postcode lookup', () =>
       .locator('option')
       .allTextContents()
 
-  async function findAddressesAtPostcode(page) {
-    await page
-      .getByLabel(text('find-address', 'postcodeLabel'))
-      .fill(POSTCODE_WITH_ADDRESSES)
-    await page
-      .getByRole('button', { name: text('find-address', 'find') })
-      .click()
-    await expectHeading(page, 'find-address-select')
-  }
-
   async function startAddingAddressOfCategory(page, categoryValue) {
     await page.goto(pageOf('address-book').path)
     await page
@@ -669,11 +699,6 @@ test.describe('import notification address book with the postcode lookup', () =>
       .getByRole('button', { name: text('address-book-add', 'continue') })
       .click()
   }
-
-  const expectedAddresses = () =>
-    ADDRESSES_AT_POSTCODE.map(
-      (address) => `${address}, ${POSTCODE_WITH_ADDRESSES}`
-    )
 
   test('adding a destination address to the address book lists the addresses at the postcode', async ({
     page
@@ -735,5 +760,317 @@ test.describe('import notification address book with the postcode lookup', () =>
     await findAddressesAtPostcode(page)
 
     expect((await addressesListed(page)).slice(1)).toEqual(expectedAddresses())
+  })
+})
+
+test.describe('the address designs of the newest version', () => {
+  test.skip(
+    !present || !hasJourney('heroku-pages'),
+    'import-notification or heroku-pages is not present'
+  )
+
+  const versionCards = () =>
+    readCannedYaml({
+      journeyId: 'heroku-pages',
+      pageId: 'index',
+      fileName: 'versions.yaml'
+    }).sections.flatMap((section) => section.versions)
+  const designCards = () =>
+    versionCards().filter(({ href }) =>
+      /address-book-design=(combined|transporters-tab)|address-types=inferred/.test(
+        href ?? ''
+      )
+    )
+  const designCardWith = (query) =>
+    designCards().find(({ href }) => href.includes(query))
+  const listWords = () => text('address-book', 'listDesign')
+  const typeNameOf = (typeId) =>
+    listWords().typeOrder.find(({ id }) => id === typeId).text
+  const pickerWords = () => pageOf('consignment-address-select').content.text
+  const placeOfOriginPicker = () =>
+    `${pageOf('consignment-address-select').path}?section=place-of-origin`
+  const CONSIGNOR_ONLY_NAME = 'Astra Rosales'
+  const CONSIGNOR_ONLY_BANNER_NAME = 'Astra rosales'
+  const PLACE_OF_ORIGIN_NAME = 'Origin Farm'
+  const visibleCount = (page) => page.locator('[data-row-filter-visible]')
+
+  test('opens each address design card on the converted layout of the journey', async ({
+    page
+  }) => {
+    const cards = designCards()
+
+    expect(cards).toHaveLength(3)
+    for (const { href } of cards) {
+      expect(new URL(href, 'http://localhost').pathname.startsWith(base)).toBe(
+        true
+      )
+      await expectConvertedLayout(page, href)
+    }
+  })
+
+  test('lists the address book without tabs, with a type column, and puts the tabs back for ?address-book-design=original', async ({
+    page
+  }) => {
+    await page.goto(
+      `${pageOf('address-book').path}?address-book-design=combined`
+    )
+
+    await expect(
+      page.getByRole('columnheader', {
+        name: text('address-book', 'table').type
+      })
+    ).toBeVisible()
+    await expect(page.getByRole('tab')).toHaveCount(0)
+
+    await page.goto(
+      `${pageOf('address-book').path}?address-book-design=original`
+    )
+
+    for (const { label } of text('address-book', 'categories')) {
+      await expect(page.getByRole('tab', { name: label })).toBeVisible()
+    }
+  })
+
+  test('shows transporters in a tab of their own with their approval number', async ({
+    page
+  }) => {
+    const listWords = text('address-book', 'listDesign')
+
+    await page.goto(
+      `${pageOf('address-book').path}?address-book-design=transporters-tab`
+    )
+    await page
+      .getByRole('tab', { name: listWords.tabs.transporters.label })
+      .click()
+
+    await expect(
+      page.getByRole('heading', { name: listWords.tabs.transporters.heading })
+    ).toBeVisible()
+    await expect(
+      page.getByRole('columnheader', {
+        name: text('address-book', 'table').approvalNumber
+      })
+    ).toBeVisible()
+  })
+
+  test('the newest version card puts the tabbed address book back after another design card', async ({
+    page
+  }) => {
+    const withoutTabsCard = designCardWith('address-book-design=combined')
+    const [newestVersionCard] = versionCards()
+
+    await page.goto(withoutTabsCard.href)
+    await page.goto(newestVersionCard.href)
+    await page.goto(pageOf('address-book').path)
+
+    for (const { label } of text('address-book', 'categories')) {
+      await expect(page.getByRole('tab', { name: label })).toBeVisible()
+    }
+  })
+
+  test('filtering the list without tabs by a type keeps only the rows of that type', async ({
+    page
+  }) => {
+    const consignor = typeNameOf('consignor')
+
+    await page.goto(
+      `${pageOf('address-book').path}?address-book-design=combined`
+    )
+    await page
+      .getByLabel(text('address-book', 'typeLabel'))
+      .selectOption({ label: consignor })
+    await page
+      .getByRole('button', { name: text('address-book', 'applyFilter') })
+      .click()
+    await page.waitForURL((url) => url.searchParams.get('type') === consignor)
+
+    const typeCells = await page
+      .locator('.app-address-book-combined__table tbody tr')
+      .locator('td:nth-child(2)')
+      .allTextContents()
+    expect(typeCells.length).toBeGreaterThan(0)
+    expect(typeCells.filter((cell) => !cell.includes(consignor))).toEqual([])
+  })
+
+  test('adding a commercial transporter from the list without tabs returns to the transporters of the address book on cancel and on save', async ({
+    page
+  }) => {
+    const addWords = pageOf('transporter-add-commercial').content.text
+    const { fields } = addWords
+    const transportersOfAddressBook = `${pageOf('address-book').path}?category=transporter`
+    const addAddress = () =>
+      page
+        .getByRole('button', { name: text('address-book', 'addAddress') })
+        .click()
+    const chooseCommercialTransporter = async () => {
+      await expectOnPage(page, 'address-book-add')
+      await page
+        .getByLabel(
+          text('address-book-add', 'individualTypeOptions').find(
+            ({ value }) => value === 'commercial-transporter'
+          ).text
+        )
+        .check()
+      await page
+        .getByRole('button', { name: text('address-book-add', 'continue') })
+        .click()
+      await expectHeading(page, 'transporter-add-commercial')
+    }
+    const urlPath = () => {
+      const { pathname, search } = new URL(page.url())
+      return `${pathname}${search}`
+    }
+
+    await page.goto(
+      `${pageOf('address-book').path}?address-book-design=combined`
+    )
+    await addAddress()
+    await expect(page.getByRole('radio')).toHaveCount(
+      text('address-book-add', 'individualTypeOptions').length
+    )
+    await chooseCommercialTransporter()
+    await page
+      .getByRole('button', { name: addWords.cancelToAddressBook })
+      .click()
+    await expectHeading(page, 'address-book')
+    expect(urlPath()).toBe(transportersOfAddressBook)
+
+    await addAddress()
+    await chooseCommercialTransporter()
+    await page.getByLabel(fields.authorisationNumber).fill('UK/NI/T1/0002')
+    await page.getByRole('button', { name: fields.continue }).click()
+    await page.getByRole('button', { name: fields.enterManually }).click()
+    await fillTransporterAddress(page, fields, {
+      nameOrOrganisation: 'Glen Haulage',
+      addressLine1: '5 Quay Street',
+      townOrCity: 'Larne',
+      postcode: 'BT40 1AA',
+      email: 'glen@example.com',
+      phone: '028 9000 0002'
+    })
+    await page.getByRole('button', { name: addWords.continue }).click()
+    expect(urlPath()).toBe(transportersOfAddressBook)
+  })
+
+  test('choosing a consignor as the place of origin adds the type, shown on the roles page, in the address book and on its view, then deleted', async ({
+    page
+  }) => {
+    const addressTypesCard = designCardWith('address-types=inferred')
+    const words = pickerWords()
+    const rolesDesignWords = text('roles-and-addresses', 'addressTypesDesign')
+    const viewWords = pageOf('address-book-view').content.text
+
+    await page.goto(addressTypesCard.href)
+    await page.goto(placeOfOriginPicker())
+
+    await expect(tableRowNamed(page, PLACE_OF_ORIGIN_NAME)).toBeVisible()
+    await expect(tableRowNamed(page, CONSIGNOR_ONLY_NAME)).toBeHidden()
+    await page.getByRole('searchbox', { name: words.searchLabel }).fill('land')
+    await expect(tableRowNamed(page, PLACE_OF_ORIGIN_NAME)).toBeVisible()
+    await expect(tableRowNamed(page, CONSIGNOR_ONLY_NAME)).toBeHidden()
+    await expect(visibleCount(page)).toHaveText('1')
+    await page.getByRole('searchbox', { name: words.searchLabel }).fill('')
+    await expect(tableRowNamed(page, CONSIGNOR_ONLY_NAME)).toBeHidden()
+
+    await page
+      .getByLabel(words.typeLabel)
+      .selectOption({ label: words.allTypes })
+    await page.getByRole('button', { name: words.applyFilter }).click()
+    await expect(tableRowNamed(page, CONSIGNOR_ONLY_NAME)).toBeVisible()
+
+    await page
+      .getByLabel(words.table.selectRow.replace('{name}', CONSIGNOR_ONLY_NAME))
+      .check()
+    await page.getByRole('button', { name: words.continue }).click()
+    await expectOnPage(page, 'roles-and-addresses')
+    await expect(successBanner(page)).toContainText(
+      rolesDesignWords.typeAddedBanners['place-of-origin'].replace(
+        '{name}',
+        CONSIGNOR_ONLY_NAME
+      )
+    )
+
+    await page.goto(
+      `${pageOf('address-book').path}?address-book-design=combined`
+    )
+    const addressBookRow = tableRowNamed(page, CONSIGNOR_ONLY_NAME)
+    await expect(addressBookRow).toContainText(typeNameOf('place-of-origin'))
+    await expect(addressBookRow).toContainText(typeNameOf('consignor'))
+
+    await addressBookRow.getByRole('link').click()
+    const usesRow = page
+      .locator('.govuk-summary-list__row')
+      .filter({ hasText: viewWords.usesLabel })
+    await expect(usesRow).toContainText(viewWords.useLabels['place-of-origin'])
+    await expect(usesRow).toContainText(viewWords.useLabels.consignor)
+
+    await page.getByRole('button', { name: viewWords.delete }).click()
+    await page
+      .getByRole('button', { name: text('delete-address', 'confirm') })
+      .click()
+    await expectHeading(page, 'address-book')
+    await expect(successBanner(page)).toContainText(
+      text('address-book', 'banner').deleted.replace(
+        '{name}',
+        CONSIGNOR_ONLY_BANNER_NAME
+      )
+    )
+  })
+
+  test('the consignee add address page after a postcode lookup says the type it saves as, with no use checkboxes', async ({
+    page
+  }) => {
+    const addressTypesCard = designCardWith('address-types=inferred')
+
+    await page.goto(addressTypesCard.href)
+    await openConsigneeAddAddressAfterLookup(page)
+
+    await expect(
+      page.getByText(
+        text('consignment-add-address', 'uses').savedAs.consignee,
+        { exact: true }
+      )
+    ).toBeVisible()
+    await expect(page.getByRole('checkbox')).toHaveCount(0)
+  })
+
+  test('?address-types=original on the home puts the place of origin picker back to its default', async ({
+    page
+  }) => {
+    const addressTypesCard = designCardWith('address-types=inferred')
+
+    await page.goto(addressTypesCard.href)
+    await page.goto(`${pageOf('home').path}?address-types=original`)
+    await page.goto(placeOfOriginPicker())
+
+    await expect(page.getByLabel(pickerWords().typeLabel)).toHaveCount(0)
+    await expect(
+      page.getByText(
+        text('roles-and-addresses', 'sections')['place-of-origin'].hint,
+        { exact: true }
+      )
+    ).toBeVisible()
+  })
+
+  test('the roles page banner after adding an address with the designs off carries the roles page success banner class', async ({
+    page
+  }) => {
+    const fields = text('consignment-add-address', 'foundAddressFields')
+    const { name, email, phone } = FOUND_ADDRESS_CONTACT
+
+    await openConsigneeAddAddressAfterLookup(page)
+    await page.getByLabel(fields.nameOrOrganisation).fill(name)
+    await page.getByLabel(fields.email).fill(email)
+    await page.getByLabel(fields.phone).fill(phone)
+    await page
+      .getByRole('button', {
+        name: text('consignment-add-address', 'save').select
+      })
+      .click()
+
+    await expectOnPage(page, 'roles-and-addresses')
+    await expect(successBanner(page)).toHaveClass(
+      /app-roles-and-addresses-page__success-banner/
+    )
   })
 })

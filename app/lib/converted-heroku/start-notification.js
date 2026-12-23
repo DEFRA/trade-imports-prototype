@@ -1,3 +1,8 @@
+const {
+  ADDRESS_BOOK_DESIGN_KEY,
+  ADDRESS_TYPES_DESIGN_KEY
+} = require('./design-switches')
+
 const KEYS_KEPT_ACROSS_NOTIFICATIONS = [
   'account',
   'addressBookAddedAddresses',
@@ -5,7 +10,9 @@ const KEYS_KEPT_ACROSS_NOTIFICATIONS = [
   'deletedNotificationReferences',
   'submittedNotifications',
   'savedTemplates',
-  'deletedTemplateIds'
+  'deletedTemplateIds',
+  ADDRESS_BOOK_DESIGN_KEY,
+  ADDRESS_TYPES_DESIGN_KEY
 ]
 
 /**

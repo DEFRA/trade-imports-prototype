@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { journeyContext } from '../../../test-support/converted-journey-context'
+import {
+  MERGEABLE_PAIR_IDS,
+  journeyContext,
+  mergeablePairSession
+} from '../../../test-support/converted-journey-context'
 
 const realData = require('./real-data')
 const {
+  addTypeByChoice,
   addressBookEntries,
   addressLinesOf,
   addEntry,
@@ -278,5 +283,123 @@ describe('the lines of a manual address', () => {
         { placeOnOneLine: true }
       )
     ).toEqual(['14 Holme Vale', 'Rossendale, BB4 4AF'])
+  })
+})
+
+describe('the address book with the address types design', () => {
+  const mergedOf = (entries) =>
+    entries.find(({ id }) => id === MERGEABLE_PAIR_IDS[0])
+
+  it('lists one entry for a category of the same name, address and country, with each type as its use and the first id', () => {
+    const entries = addressBookEntries(mergeablePairSession(), words, {
+      mergesAddressTypes: true
+    })
+
+    expect(mergedOf(entries).types).toEqual(['place-of-origin', 'consignor'])
+    expect(entries.map(({ id }) => id)).not.toContain(MERGEABLE_PAIR_IDS[1])
+  })
+
+  it('lists an entry given no types by choice with each type as its use and the type label of those uses', () => {
+    const data = {
+      addressBookAddedAddresses: [
+        {
+          ...addedRecord,
+          id: 'added-consignor-or-exporter',
+          types: ['consignor-or-exporter'],
+          typeLabel: 'Consignor or exporter'
+        }
+      ]
+    }
+
+    const entry = addressBookEntries(data, words, {
+      mergesAddressTypes: true
+    }).find(({ id }) => id === 'added-consignor-or-exporter')
+
+    expect(entry.types).toEqual(['consignor'])
+    expect(entry.typeLabel).toBe(words.addressTypeLabels.consignor)
+  })
+
+  it('lists each record as its own entry without the design', () => {
+    const entries = addressBookEntries(mergeablePairSession(), words)
+
+    expect(
+      entries.filter(({ id }) => MERGEABLE_PAIR_IDS.includes(id))
+    ).toHaveLength(2)
+  })
+
+  it('adds the types the session gave the entry by choosing it', () => {
+    const data = mergeablePairSession()
+    addTypeByChoice(data, MERGEABLE_PAIR_IDS[0], 'consignee')
+
+    const entries = addressBookEntries(data, words, {
+      mergesAddressTypes: true
+    })
+
+    expect(mergedOf(entries).types).toEqual([
+      'place-of-origin',
+      'consignor',
+      'consignee'
+    ])
+  })
+
+  it('finds the merged entry with all its types', () => {
+    const { entry, isEntry } = findViewableAddress(
+      mergeablePairSession(),
+      words,
+      MERGEABLE_PAIR_IDS[0],
+      { mergesAddressTypes: true }
+    )
+
+    expect(isEntry).toBe(true)
+    expect(entry.types).toEqual(['place-of-origin', 'consignor'])
+  })
+
+  it("lists the group's other record with its own type once the merged entry is deleted", () => {
+    const data = mergeablePairSession()
+    deleteEntry(data, MERGEABLE_PAIR_IDS[0])
+
+    const entries = addressBookEntries(data, words, {
+      mergesAddressTypes: true
+    })
+
+    expect(
+      entries.find(({ id }) => id === MERGEABLE_PAIR_IDS[1]).types
+    ).toEqual(['consignor'])
+  })
+})
+
+describe('the page of entries with a page size', () => {
+  it('holds as many entries as the page size and reads the single result words for one', () => {
+    const entries = addressBookEntries({}, words)
+    const listWords = {
+      results: { one: 'One of {total}', other: '{from} to {to} of {total}' },
+      noResults: 'None',
+      previous: 'Previous',
+      next: 'Next'
+    }
+
+    const page = listedEntries(
+      entries,
+      {},
+      {
+        basePath: '/book',
+        words: listWords,
+        pageSize: 10
+      }
+    )
+    const single = listedEntries(
+      entries.slice(0, 1),
+      {},
+      {
+        basePath: '/book',
+        words: listWords
+      }
+    )
+
+    expect(page.rows).toHaveLength(Math.min(10, entries.length))
+    expect(page.resultsText).toBe(
+      `1 to ${page.rows.length} of ${entries.length}`
+    )
+    expect(single.resultsText).toBe('One of 1')
   })
 })

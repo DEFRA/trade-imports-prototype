@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import {
   journeyContext,
+  modelOf,
   useFixedClock,
   withLinkAddresses
 } from '../../../test-support/converted-journey-context'
@@ -42,12 +43,6 @@ const dashboardContext = (pageId, { query = {}, data = {} } = {}) => ({
   ...contextForPage(pageId, { query, data }),
   res: { locals: {} }
 })
-
-const modelOf = (page, ctx) => {
-  const model = {}
-  page.get(ctx, model)
-  return model
-}
 
 const typeDashboardPage = typeDashboardPageOf()
 

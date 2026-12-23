@@ -3,6 +3,8 @@ const {
   listedEntries,
   successMessageOf
 } = require('./address-book-entries')
+const { addressBookListOf } = require('./address-book-list-designs')
+const { addressReadOptionsFor, listDesignFor } = require('./design-switches')
 const { trimmed } = require('./posted-values')
 const { takeBannerChange } = require('./success-banner')
 const { linkAddressOf } = require('./page-links')
@@ -64,57 +66,91 @@ const tabsOf = (words, categoryId, { path, search }) =>
     })}`
   }))
 
+const withViewHrefs = (ctx, rows) =>
+  rows.map((entry) => ({
+    ...entry,
+    viewHref: linkAddressOf(ctx, ctx.page.content.text.table.view, {
+      query: { addressId: entry.id }
+    })
+  }))
+
+function tabbedModelOf(ctx, entries) {
+  const { page, query } = ctx
+  const words = page.content.text
+  const categoryId = categoryIdOf(query)
+  const { rows, resultsText, pagination } = listedEntries(
+    entries.filter((entry) => belongsToCategory(entry, categoryId)),
+    query,
+    {
+      basePath: page.path,
+      words,
+      extraQuery: { [ADDRESS_CATEGORY_QUERY_NAME]: categoryId }
+    }
+  )
+  const searchText = trimmed(query.search)
+  return {
+    categoryId,
+    categoryHeading: words.categories.find(({ id }) => id === categoryId)
+      .heading,
+    categoryTabs: tabsOf(words, categoryId, {
+      path: page.path,
+      search: searchText
+    }),
+    isTransporterCategory: categoryId === TRANSPORTER_CATEGORY_ID,
+    rows: withViewHrefs(ctx, rows),
+    resultsText,
+    pagination,
+    searchText,
+    typeItems: typeItemsOf(words, categoryId, trimmed(query.type))
+  }
+}
+
+function listDesignModelOf(ctx, entries, design) {
+  const list = addressBookListOf(entries, {
+    design,
+    query: ctx.query,
+    basePath: ctx.page.path,
+    words: ctx.page.content.text
+  })
+  return {
+    listDesign: { ...list, rows: withViewHrefs(ctx, list.rows) },
+    searchText: trimmed(ctx.query.search)
+  }
+}
+
 /**
  * The address book page's hooks.
  * @param {object} [options]
  * @param {function(object): ({ name: string }|undefined)} [options.chosenImportTypeOf] - the import type, given the hook context, that captions the page
  * @param {function(object): ({ href: string, text: string }|undefined)} [options.changeImportTypeLinkOf] - the link, given the hook context, that changes the import type
+ * @param {boolean} [options.offersAddressDesigns] - the page follows the session's address designs: the list design it chose in place of the tabs, and the entries merged by the address types design
  */
 const addressBookPageOf = ({
   chosenImportTypeOf = () => undefined,
-  changeImportTypeLinkOf = () => undefined
+  changeImportTypeLinkOf = () => undefined,
+  offersAddressDesigns = false
 } = {}) => ({
   get(ctx, model) {
-    const { page, query } = ctx
-    const words = page.content.text
-    const categoryId = categoryIdOf(query)
-    const { rows, resultsText, pagination } = listedEntries(
-      addressBookEntries(ctx.data, words).filter((entry) =>
-        belongsToCategory(entry, categoryId)
-      ),
-      query,
+    const words = ctx.page.content.text
+    const entries = addressBookEntries(
+      ctx.data,
+      words,
+      addressReadOptionsFor(ctx.data, { offersAddressDesigns })
+    )
+    const listDesign = listDesignFor(ctx.data, { offersAddressDesigns })
+    const change = takeBannerChange(ctx.data, 'addressBookSuccessMessage')
+    Object.assign(
+      model,
+      listDesign
+        ? listDesignModelOf(ctx, entries, listDesign)
+        : tabbedModelOf(ctx, entries),
       {
-        basePath: page.path,
-        words,
-        extraQuery: { [ADDRESS_CATEGORY_QUERY_NAME]: categoryId }
+        addAddressHref: linkAddressOf(ctx, words.addAddress),
+        successMessage: change ? successMessageOf(words, change) : '',
+        typeCaption: chosenImportTypeOf(ctx)?.name,
+        changeImportType: changeImportTypeLinkOf(ctx)
       }
     )
-    const change = takeBannerChange(ctx.data, 'addressBookSuccessMessage')
-    const searchText = trimmed(query.search)
-    Object.assign(model, {
-      categoryId,
-      categoryHeading: words.categories.find(({ id }) => id === categoryId)
-        .heading,
-      categoryTabs: tabsOf(words, categoryId, {
-        path: page.path,
-        search: searchText
-      }),
-      isTransporterCategory: categoryId === TRANSPORTER_CATEGORY_ID,
-      rows: rows.map((entry) => ({
-        ...entry,
-        viewHref: linkAddressOf(ctx, words.table.view, {
-          query: { addressId: entry.id }
-        })
-      })),
-      resultsText,
-      pagination,
-      searchText,
-      typeItems: typeItemsOf(words, categoryId, trimmed(query.type)),
-      addAddressHref: linkAddressOf(ctx, words.addAddress),
-      successMessage: change ? successMessageOf(words, change) : '',
-      typeCaption: chosenImportTypeOf(ctx)?.name,
-      changeImportType: changeImportTypeLinkOf(ctx)
-    })
   }
 })
 

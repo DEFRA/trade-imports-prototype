@@ -1,8 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  MERGEABLE_PAIR_IDS,
+  addressDesignsSession,
   expectOneLog,
   expectUnlistedAnswerWarning,
   journeyContext,
+  mergeablePairSession,
+  modelOf,
   quietInfoLog,
   submitPage,
   UK_ADDRESS_CATEGORY,
@@ -170,7 +174,7 @@ describe('the add details page', () => {
   })
 
   it('adds the entry first, clears the type and goes to the address book with the name for the banner', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const { ctx, result } = submitted(
       'address-book-lookup',
       addressBookLookupPage,
@@ -197,7 +201,7 @@ describe('the add details page', () => {
   })
 
   it('chooses the new address for the picker section it came from and returns to the picker', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const { ctx, result } = submitted(
       'address-book-lookup',
       addressBookLookupPage,
@@ -214,7 +218,7 @@ describe('the add details page', () => {
   })
 
   it('chooses the new address as the contact address and returns to the contact address page', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const { ctx, result } = submitted(
       'address-book-lookup',
       addressBookLookupPage,
@@ -231,7 +235,7 @@ describe('the add details page', () => {
   })
 
   it('treats an unknown return as none and warns once with the return', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { ctx, result } = submitted(
       'address-book-lookup',
@@ -313,7 +317,7 @@ describe('the add details page', () => {
     })
 
     it('records the update of a base entry, goes to the address book with the updated banner and logs once', () => {
-      const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+      const info = quietInfoLog()
       const addressId = baseEntryId()
       const { ctx, result } = submitted(
         'address-book-lookup',
@@ -513,7 +517,7 @@ describe('an address book entry where the page asks what it can be used for', ()
   })
 
   it('saves the ticked uses as the entry types', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const page = addressBookLookupPageOf({ changesUses: true })
     const ctx = signInConsignorContext('address-book-lookup', {
       body: { ...manualPosted, addressUses: ['place-of-origin', 'consignor'] }
@@ -567,7 +571,7 @@ describe('the delete page', () => {
   })
 
   it('removes an added entry, goes to the address book with the deleted banner and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {}
     addEntry(data, {
       id: 'added-1',
@@ -595,7 +599,7 @@ describe('the delete page', () => {
   })
 
   it('records the id of a deleted base entry', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const data = {}
     const { id } = firstEntryOf(
       data,
@@ -608,7 +612,7 @@ describe('the delete page', () => {
   })
 
   it('refuses to delete an address that is not an entry, redirects to its view and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {
       addedTransporters: [
         { id: 'added-transporter-1', name: 'Jo', address: 'Leeds, LS1 1AA, UK' }
@@ -799,7 +803,7 @@ describe('the address details for a chosen category', () => {
   })
 
   it('saves the address with the chosen uses, clears the category, opens the address book on that category and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = signIn.contextForPage('address-book-lookup', {
       data: ukCategorySession({
         foundAddress: {
@@ -833,5 +837,171 @@ describe('the address details for a chosen category', () => {
       { addressId: added.id, addressTypes: ['consignee', 'importer'] },
       ctx
     )
+  })
+})
+
+describe('the address book pages offering the address designs', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const importJourney = journeyContext('import-notification')
+  const designOptions = { offersAddressDesigns: true }
+  const typeChoicePage = addressBookAddPageOf({
+    choosesCategory: true,
+    ...designOptions
+  })
+  const detailsPage = addressBookLookupPageOf({
+    changesUses: true,
+    ...designOptions
+  })
+  const viewPage = addressBookViewPageOf({ showsUses: true, ...designOptions })
+  const deletePage = deleteAddressPageOf({
+    summarisesAddress: true,
+    ...designOptions
+  })
+  const listDesignSession = () =>
+    addressDesignsSession({ listDesign: 'combined' })
+  const mergedSession = () =>
+    addressDesignsSession({ addressTypes: true, ...mergeablePairSession() })
+  const onAddressPage = (pageId, data) =>
+    importJourney.contextForPage(pageId, {
+      data,
+      query: { addressId: MERGEABLE_PAIR_IDS[0] }
+    })
+
+  it("offers the page file's individual types with a list design", () => {
+    const ctx = importJourney.contextForPage('address-book-add', {
+      data: listDesignSession()
+    })
+
+    const items = modelOf(typeChoicePage, ctx).choice.items
+
+    expect(items.map(({ text }) => text)).toEqual(
+      importJourney
+        .pageWordsOf('address-book-add')
+        .individualTypeOptions.map(({ text }) => text)
+    )
+  })
+
+  it('records the origin category for Consignor and starts the details page with Consignor ticked', () => {
+    const data = listDesignSession()
+    const choice = importJourney.contextForPage('address-book-add', {
+      data,
+      body: { addressType: 'consignor' }
+    })
+
+    submitPage(typeChoicePage, choice)
+    const useItems = modelOf(
+      detailsPage,
+      importJourney.contextForPage('address-book-lookup', { data })
+    ).useItems
+
+    expect(data.addressBookAddressCategory).toBe('origin-and-consignor')
+    expect(
+      useItems.filter(({ checked }) => checked).map(({ value }) => value)
+    ).toEqual(['consignor'])
+  })
+
+  it('opens the commercial transporter add page for the commercial transporter type', () => {
+    const data = listDesignSession()
+    const ctx = importJourney.contextForPage('address-book-add', {
+      data,
+      body: { addressType: 'commercial-transporter' }
+    })
+
+    expect(submitPage(typeChoicePage, ctx)).toEqual({
+      redirect: importJourney.pageAddressOf('transporter-add-commercial')
+    })
+    expect(data.transporterAddType).toBe('commercial')
+  })
+
+  it.each([
+    ['commercial-transporter', true],
+    ['consignor', false]
+  ])(
+    'records whether the session is adding a transporter from the address book when %s is chosen: %s',
+    (addressType, addingTransporterFromAddressBook) => {
+      const returningTypeChoicePage = addressBookAddPageOf({
+        choosesCategory: true,
+        returnsTransportersToAddressBook: true,
+        ...designOptions
+      })
+      const data = listDesignSession()
+
+      submitPage(
+        returningTypeChoicePage,
+        importJourney.contextForPage('address-book-add', {
+          data,
+          body: { addressType }
+        })
+      )
+
+      expect(data.addingTransporterFromAddressBook).toBe(
+        addingTransporterFromAddressBook
+      )
+    }
+  )
+
+  it("refuses an unlisted type with the page file's error", () => {
+    const ctx = importJourney.contextForPage('address-book-add', {
+      data: listDesignSession(),
+      body: { addressType: 'packer' }
+    })
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const outcome = submitPage(typeChoicePage, ctx)
+
+    expect(outcome.errors.addressType.text).toBe(
+      importJourney.pageWordsOf('address-book-add').errors.addressCategory
+    )
+  })
+
+  it("shows the merged entry's types on the view and the change page", () => {
+    const viewModel = modelOf(
+      viewPage,
+      onAddressPage('address-book-view', mergedSession())
+    )
+    const changeModel = modelOf(
+      detailsPage,
+      onAddressPage('address-book-lookup', mergedSession())
+    )
+    const { useLabels, usesLabel } =
+      importJourney.pageWordsOf('address-book-view')
+
+    expect(viewModel.heading).toBe('Hillside Farm')
+    expect(viewModel.summaryRows.at(-1)).toEqual({
+      key: { text: usesLabel },
+      value: {
+        html: `${useLabels['place-of-origin']}<br>${useLabels.consignor}`
+      }
+    })
+    expect(
+      changeModel.useItems
+        .filter(({ checked }) => checked)
+        .map(({ value }) => value)
+    ).toEqual(['place-of-origin', 'consignor'])
+  })
+
+  it("deletes the merged entry, leaving the group's other record as its own entry", () => {
+    quietInfoLog()
+    const data = mergedSession()
+    const ctx = onAddressPage('delete-address', data)
+
+    expect(modelOf(deletePage, ctx).summaryRows[0].lines[0]).toBe(
+      'Hillside Farm'
+    )
+    submitPage(deletePage, ctx)
+    const left = addressBookEntries(
+      data,
+      importJourney.pageWordsOf('address-book'),
+      { mergesAddressTypes: true }
+    ).filter(({ name }) => name === 'Hillside Farm')
+
+    expect(left.map(({ id, types }) => ({ id, types }))).toEqual([
+      { id: MERGEABLE_PAIR_IDS[1], types: ['consignor'] }
+    ])
+    expect(data.addressBookSuccessMessage).toEqual({
+      kind: 'deleted',
+      name: 'Hillside Farm'
+    })
   })
 })

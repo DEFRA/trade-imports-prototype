@@ -320,4 +320,33 @@ describe("the newest version's pages around the notification, against the import
       expect.arrayContaining(addressBookViews)
     )
   })
+
+  it('leaves only address-book-add-usage of the address book root views unconverted', () => {
+    const addressBookTemplate = fs.readFileSync(
+      path.join(
+        __dirname,
+        '..',
+        '..',
+        'views',
+        'includes',
+        'converted-heroku',
+        'dashboard-pages',
+        'address-book.html'
+      ),
+      'utf8'
+    )
+    const pageIds = pageIdsOf('import-notification')
+    const addressBookServesListDesign = addressBookTemplate.includes(
+      'includes/converted-heroku/dashboard-pages/_address-book-list.html'
+    )
+    const isConverted = (view) =>
+      pageIds.includes(view) ||
+      (view === 'address-book-combined' && addressBookServesListDesign)
+
+    expect(
+      htmlIdsIn(VIEWS)
+        .filter((view) => view.startsWith('address-book'))
+        .filter((view) => !isConverted(view))
+    ).toEqual(['address-book-add-usage'])
+  })
 })

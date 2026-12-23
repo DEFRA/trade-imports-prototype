@@ -4,7 +4,8 @@ import {
   journeyContext,
   submitPage,
   transporterTypeFlowList,
-  transporterTypeFlowSession
+  transporterTypeFlowSession,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 
 const { readHerokuOnlyData } = require('../converted-heroku/heroku-only-data')
@@ -62,7 +63,7 @@ afterEach(() => {
 
 describe('changing a transporter', () => {
   it('stores the change, keeps the chosen transporter in step, stores the updated banner, returns to its type and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = onPage('change-transporter', {
       manageTransporterId: northernIrelandTransporter.id,
       body: commercialForm
@@ -136,7 +137,7 @@ describe('changing a transporter', () => {
   )
 
   it('accepts a private postcode that is only given, and leaves email and phone optional', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const ctx = onPage('change-transporter', {
       manageTransporterId: PRIVATE_TRANSPORTER_ID,
       body: privateForm
@@ -206,7 +207,7 @@ describe('changing a transporter', () => {
 
 describe('deleting a transporter', () => {
   it('drops the transporter from the list, clears it when chosen, stores the deleted banner, returns to its type and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = onPage('delete-transporter', {
       manageTransporterId: northernIrelandTransporter.id
     })

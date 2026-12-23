@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  addressDesignsSession,
   expectOneLog,
-  journeyContext
+  journeyContext,
+  modelOf,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 import {
   completeSession,
@@ -137,7 +140,7 @@ describe('removing what a section holds', () => {
   })
 
   it('clears the section address and id, stays on the page and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const ctx = signInJourney.contextForPage('roles-and-addresses', {
       data: withPlaceOfOrigin(),
       body: { action: 'remove-address:place-of-origin' }
@@ -157,7 +160,7 @@ describe('removing what a section holds', () => {
   })
 
   it('clears the CPH number', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const ctx = signInJourney.contextForPage('roles-and-addresses', {
       data: { cphNumber: '12/345/6789' },
       body: { action: 'remove-address:cph' }
@@ -169,7 +172,7 @@ describe('removing what a section holds', () => {
   })
 
   it('clears the permanent address, its id, its answers and every animal address', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const ctx = signInJourney.contextForPage('roles-and-addresses', {
       data: {
         permanentAddress: { name: 'Hill Farm' },
@@ -206,5 +209,56 @@ describe('removing what a section holds', () => {
     }).validate(ctx)
 
     expect(value.removedSectionId).toBeUndefined()
+  })
+})
+
+describe('the roles and addresses page with the address types design', () => {
+  const importJourney = journeyContext('import-notification')
+  const rolesWords = importJourney.pageWordsOf('roles-and-addresses')
+  const designModelOf = (page, data) =>
+    modelOf(page, importJourney.contextForPage('roles-and-addresses', { data }))
+
+  it('names the type an address gained by choosing it, once, with the section hints, and marks the page with the address types design', () => {
+    const page = rolesAndAddressesPageOf({ offersAddressDesigns: true })
+    const data = addressDesignsSession({
+      addressTypes: true,
+      addressTypeAddedBanner: {
+        name: 'Hillside Farm',
+        sectionId: 'place-of-origin'
+      }
+    })
+
+    const model = designModelOf(page, data)
+    const again = designModelOf(page, data)
+
+    expect(model.addedMessage).toBe(
+      rolesWords.addressTypesDesign.typeAddedBanners['place-of-origin'].replace(
+        '{name}',
+        'Hillside Farm'
+      )
+    )
+    expect(again.addedMessage).toBe('')
+    expect(model.showsAddressTypesDesign).toBe(true)
+    expect(model.sections.find(({ id }) => id === 'place-of-origin').hint).toBe(
+      rolesWords.addressTypesDesign.hints['place-of-origin']
+    )
+  })
+
+  it('keeps the section words and the added banner when built without the option', () => {
+    const model = designModelOf(
+      rolesAndAddressesPageOf({}),
+      addressDesignsSession({
+        addressTypes: true,
+        consignmentAddressSuccessMessage: 'Hillside Farm'
+      })
+    )
+
+    expect(model.showsAddressTypesDesign).toBeUndefined()
+    expect(model.sections.find(({ id }) => id === 'place-of-origin').hint).toBe(
+      rolesWords.sections['place-of-origin'].hint
+    )
+    expect(model.addedMessage).toBe(
+      rolesWords.addedBanner.replace('{name}', 'Hillside Farm')
+    )
   })
 })

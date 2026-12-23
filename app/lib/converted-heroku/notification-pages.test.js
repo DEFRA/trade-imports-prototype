@@ -3,6 +3,7 @@ import {
   amendInProgressSession,
   amendStartedSession,
   journeyContext,
+  modelOf,
   quietInfoLog,
   templateBeingMadeSession
 } from '../../../test-support/converted-journey-context'
@@ -82,14 +83,11 @@ describe('the overview and the review by mode', () => {
   const hubWords = pageWordsOf('notification-hub')
   const reviewWords = pageWordsOf('review-notification')
 
-  const modelOf = (pageId, data) => {
-    const model = {}
-    pages[pageId].get(contextForPage(pageId, { data }), model)
-    return model
-  }
+  const notificationPageModelOf = (pageId, data) =>
+    modelOf(pages[pageId], contextForPage(pageId, { data }))
 
   it('offers to review the template or return to the templates while a template is made, with no documents task', () => {
-    const model = modelOf(
+    const model = notificationPageModelOf(
       'notification-hub',
       templateBeingMadeSession({ name: 'Cattle' })
     )
@@ -112,7 +110,7 @@ describe('the overview and the review by mode', () => {
   })
 
   it('offers to review and submit or return to the dashboard out of the mode', () => {
-    const model = modelOf('notification-hub', {})
+    const model = notificationPageModelOf('notification-hub', {})
 
     expect(model.tasklistHeading).toBe(hubWords.tasklistHeading)
     expect(model.primaryAction).toEqual({
@@ -123,7 +121,7 @@ describe('the overview and the review by mode', () => {
   })
 
   it('reviews a template with its heading, no errors, no arrival date or documents, and save and discard', () => {
-    const model = modelOf(
+    const model = notificationPageModelOf(
       'review-notification',
       templateBeingMadeSession({ name: 'Cattle' })
     )
@@ -148,7 +146,7 @@ describe('the overview and the review by mode', () => {
   })
 
   it('reviews an amend with unanswered questions with no errors on any card or row, and no save template', () => {
-    const model = modelOf(
+    const model = notificationPageModelOf(
       'review-notification',
       amendInProgressSession('GBN-AG-26-AMEND1')
     )
@@ -164,14 +162,16 @@ describe('the overview and the review by mode', () => {
     const changed = amendStartedSession('GBN-AG-26-AMEND1', answers)
     changed.countryOfOrigin = 'Spain'
 
-    expect(modelOf('review-notification', unchanged).heading).toBeUndefined()
-    expect(modelOf('review-notification', changed).heading).toBe(
-      reviewWords.amend.changedHeading
-    )
+    expect(
+      notificationPageModelOf('review-notification', unchanged).heading
+    ).toBeUndefined()
+    expect(
+      notificationPageModelOf('review-notification', changed).heading
+    ).toBe(reviewWords.amend.changedHeading)
   })
 
   it('reviews a notification with its errors', () => {
-    const model = modelOf('review-notification', {})
+    const model = notificationPageModelOf('review-notification', {})
 
     expect(model.errorList.length).toBeGreaterThan(0)
   })

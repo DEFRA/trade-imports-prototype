@@ -4,7 +4,9 @@ const {
   listedNotificationOf
 } = require('../converted-heroku/dashboard-notifications')
 const { startNotification } = require('../converted-heroku/start-notification')
-const { switchTransporterTypeFlow } = require('../converted-heroku/transporter')
+const {
+  switchTransporterTypeFlowOn
+} = require('../converted-heroku/design-switches')
 
 const transporterShortcutPage = {
   load(ctx) {
@@ -15,7 +17,7 @@ const transporterShortcutPage = {
       exampleReference
     )
     if (!notification) {
-      switchTransporterTypeFlow(ctx, 'new')
+      switchTransporterTypeFlowOn(ctx)
       console.warn('Transporter example not found, redirected to the home', {
         journeyId: ctx.journey.id,
         pageId: ctx.page.id,
@@ -29,7 +31,7 @@ const transporterShortcutPage = {
       structuredClone(answersOfListedNotification(notification)),
       { notificationReference: notification.reference, transporter: null }
     )
-    switchTransporterTypeFlow(ctx, 'new')
+    switchTransporterTypeFlowOn(ctx)
     console.info('Transporter example loaded', {
       journeyId: ctx.journey.id,
       pageId: ctx.page.id,

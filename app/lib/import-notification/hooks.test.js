@@ -3,7 +3,11 @@ import {
   expectOneLogAmongOthers,
   expectOneLog,
   journeyContext,
+  modelOf,
+  quietInfoLog,
+  snapshotCommercialTransporter,
   templateBeingMadeSession,
+  transporterTypeFlowSession,
   withLinkAddresses
 } from '../../../test-support/converted-journey-context'
 import {
@@ -272,7 +276,7 @@ describe('the dashboard the import notification returns to', () => {
   })
 
   it('is the declared dashboard link of an add transporter page when the visitor cancels', async () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const ctx = withLinkAddresses(
       contextForPage('transporter-add-private', { body: { action: 'cancel' } }),
       { Dashboard: movedDashboard }
@@ -308,7 +312,7 @@ describe('the dashboard the import notification returns to', () => {
   )
 
   it('is the declared dashboard link of the delete notification page once the notification is deleted', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const ctx = withLinkAddresses(
       contextForPage('delete-notification', {
         data: sessionWithSubmittedNotifications(1),
@@ -343,7 +347,7 @@ describe('the dashboards of the import notification', () => {
   })
 
   it('reviews a notification submitted in this journey read only, with its actions addressed to this journey', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const data = sessionWithSubmittedNotifications(1)
     const ctx = contextForPage('review-notification', {
       data,
@@ -414,7 +418,7 @@ describe('finding an address for a place of destination on the import notificati
   })
 
   it('lists the addresses at the postcode and returns the chosen one to the section add address page', async () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const ctx = contextForPage('find-address-select', {
       data: { findAddressPostcode: POSTCODE_WITH_ADDRESSES },
       query: sectionQuery,
@@ -454,23 +458,9 @@ describe('finding an address for a place of destination on the import notificati
   })
 })
 
-describe('the transporter type flow from the dashboards and the shortcut', () => {
-  it.each(['home', 'live-animals', 'germinal-products'])(
-    'switches the transporter type flow on from %s with transporter-design=new',
-    (pageId) => {
-      vi.spyOn(console, 'info').mockImplementation(() => {})
-      const data = {}
-
-      hooks[pageId].load(
-        contextForPage(pageId, { data, query: { 'transporter-design': 'new' } })
-      )
-
-      expect(data.transporterTypeFlow).toBe(true)
-    }
-  )
-
+describe('the transporter example shortcut', () => {
   it('loads the transporter example with the flow on and no transporter, and opens the overview', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {}
     const ctx = contextForPage('transporter-shortcut', { data })
     const { answers } = listedNotificationRecordOf(
@@ -496,7 +486,7 @@ describe('the transporter type flow from the dashboards and the shortcut', () =>
   })
 
   it('loads the transporter example with its arrival details complete', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const data = {}
     const ctx = contextForPage('transporter-shortcut', { data })
 
@@ -506,7 +496,7 @@ describe('the transporter type flow from the dashboards and the shortcut', () =>
   })
 
   it('switches the flow on and opens the home, warning once, when the example is deleted', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const data = { deletedNotificationReferences: ['GBN-AG-26-7K8M2S'] }
     const ctx = contextForPage('transporter-shortcut', { data })
@@ -520,6 +510,168 @@ describe('the transporter type flow from the dashboards and the shortcut', () =>
       'Transporter example not found, redirected to the home',
       { reference: 'GBN-AG-26-7K8M2S' },
       ctx
+    )
+  })
+})
+
+describe('the design switches on the pages that apply them', () => {
+  const transporterDesignOn = {
+    query: { 'transporter-design': 'new' },
+    sessionKey: 'transporterTypeFlow'
+  }
+  const addressTypesDesignOn = {
+    query: { 'address-types': 'inferred' },
+    sessionKey: 'addressTypesDesign'
+  }
+  const chosenTransporterSession = () =>
+    transporterTypeFlowSession({ chosen: snapshotCommercialTransporter() })
+  const placeOfOriginQuery = { section: 'place-of-origin' }
+  const switchCases = {
+    home: addressTypesDesignOn,
+    'live-animals': transporterDesignOn,
+    'germinal-products': transporterDesignOn,
+    transporter: transporterDesignOn,
+    'transporter-type': transporterDesignOn,
+    'change-transporter': {
+      ...transporterDesignOn,
+      sessionOf: chosenTransporterSession
+    },
+    'delete-transporter': {
+      ...transporterDesignOn,
+      sessionOf: chosenTransporterSession
+    },
+    'address-book': addressTypesDesignOn,
+    'address-book-add': addressTypesDesignOn,
+    'address-book-view': addressTypesDesignOn,
+    'roles-and-addresses': addressTypesDesignOn,
+    'consignment-address-select': {
+      ...addressTypesDesignOn,
+      pageQuery: placeOfOriginQuery
+    },
+    'consignment-add-address': {
+      ...addressTypesDesignOn,
+      pageQuery: placeOfOriginQuery
+    }
+  }
+
+  it('names a switch case for every page that applies the design switches', () => {
+    expect(Object.keys(switchCases).sort()).toEqual(
+      [...hooks.designSwitchingPageIds].sort()
+    )
+  })
+
+  it.each(Object.keys(switchCases))(
+    'sets the session key of a design switch from its query on %s',
+    (pageId) => {
+      quietInfoLog()
+      const {
+        query,
+        sessionKey,
+        pageQuery = {},
+        sessionOf = () => ({})
+      } = switchCases[pageId]
+      const sessionData = {
+        ...completeSession(),
+        ...sessionOf(),
+        [sessionKey]: false
+      }
+
+      hooks[pageId].load({
+        ...contextForPage(pageId, {
+          data: sessionData,
+          query: { ...pageQuery, ...query }
+        }),
+        res: { locals: {} }
+      })
+
+      expect(sessionData[sessionKey]).toBe(true)
+    }
+  )
+
+  it('shows the address book with a transporters tab after ?address-book-design=transporters-tab on it', () => {
+    quietInfoLog()
+    const data = {}
+    const ctx = contextForPage('address-book', {
+      data,
+      query: { 'address-book-design': 'transporters-tab' }
+    })
+
+    const model = modelOf(hooks['address-book'], ctx, { loadsFirst: true })
+
+    expect(data.addressBookDesign).toBe('transporters-tab')
+    expect(model.listDesign.tabs.map(({ label }) => label)).toEqual([
+      pageWordsOf('address-book').listDesign.tabs.addresses.label,
+      pageWordsOf('address-book').listDesign.tabs.transporters.label
+    ])
+  })
+
+  it('applies the place of origin type on the picker after ?address-types=inferred on the home', () => {
+    quietInfoLog()
+    const data = completeSession()
+    hooks.home.load(
+      contextForPage('home', { data, query: { 'address-types': 'inferred' } })
+    )
+
+    const model = modelOf(
+      hooks['consignment-address-select'],
+      contextForPage('consignment-address-select', {
+        data,
+        query: { section: 'place-of-origin' }
+      }),
+      { loadsFirst: true }
+    )
+
+    expect(model.addressTypesFilter.appliedType).toBe('place-of-origin')
+  })
+
+  it.each(['home', 'live-animals', 'germinal-products', 'transporter-type'])(
+    'switches the transporter type flow on from %s with transporter-design=new',
+    (pageId) => {
+      quietInfoLog()
+      const data = { notificationReference: 'GBN-1' }
+
+      hooks[pageId].load(
+        contextForPage(pageId, { data, query: { 'transporter-design': 'new' } })
+      )
+
+      expect(data.transporterTypeFlow).toBe(true)
+    }
+  )
+
+  it('switches the flow on from the transporter page and sends a visitor with no transporter to the type question', () => {
+    quietInfoLog()
+    const data = { notificationReference: 'GBN-1' }
+    const ctx = contextForPage('transporter', {
+      data,
+      query: { 'transporter-design': 'new' }
+    })
+
+    expect(hooks.transporter.load(ctx)).toEqual({
+      redirect: pageAddressOf('transporter-type')
+    })
+    expect(data.transporterTypeFlow).toBe(true)
+  })
+
+  it('changes no design from a page that does not apply the switches', () => {
+    const info = quietInfoLog()
+    const data = completeSession()
+    const ctx = contextForPage('review-notification', {
+      data,
+      query: {
+        'transporter-design': 'new',
+        'address-book-design': 'combined',
+        'address-types': 'inferred'
+      }
+    })
+
+    hooks['review-notification'].load?.(ctx)
+
+    expect(data.transporterTypeFlow).toBeUndefined()
+    expect(data.addressBookDesign).toBeUndefined()
+    expect(data.addressTypesDesign).toBeUndefined()
+    expect(info).not.toHaveBeenCalledWith(
+      'Design switched for the session',
+      expect.anything()
     )
   })
 })

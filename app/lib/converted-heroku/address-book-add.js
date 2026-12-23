@@ -1,7 +1,14 @@
-const { addressCategoryNamed } = require('./address-categories')
+const {
+  addressCategoryNamed,
+  individualAddressTypeNamed
+} = require('./address-categories')
+const { listDesignFor } = require('./design-switches')
 const { addressOfPage } = require('./journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
 const { listedAnswer } = require('./posted-values')
+const { ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY } = require('./transporters')
+
+const PRESELECTED_USE_KEY = 'addressBookPreselectedUse'
 
 const listedAddressTypes = (ctx) =>
   ctx.page.content.text.addressTypeOptions.filter(({ divider }) => !divider)
@@ -57,59 +64,112 @@ function firstPageOfCategory(journey, category) {
   )
 }
 
-const addressCategoryPage = {
-  getOnError: true,
+function chooseCategory(
+  ctx,
+  addressCategory,
+  { returnsTransportersToAddressBook }
+) {
+  const category = addressCategoryNamed(addressCategory)
+  Object.assign(ctx.data, {
+    addressBookAddressCategory: category.value,
+    addressBookAddressType: category.defaultAddressType
+  })
+  if (returnsTransportersToAddressBook) {
+    ctx.data[ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY] =
+      category.addsTransporter
+  }
+  return { redirect: firstPageOfCategory(ctx.journey, category) }
+}
 
-  load(ctx) {
-    Object.assign(ctx.data, {
-      addressBookAddressCategory: null,
-      addressBookAddressType: null,
-      foundAddress: null
-    })
-  },
+function chooseIndividualType(ctx, value, options) {
+  const { category, addressType, transporterType } =
+    individualAddressTypeNamed(value)
+  const { redirect } = chooseCategory(ctx, category, options)
+  if (transporterType) {
+    ctx.data.transporterAddType = transporterType
+    return {
+      redirect: addressOfPage(ctx.journey, `transporter-add-${transporterType}`)
+    }
+  }
+  Object.assign(ctx.data, {
+    addressBookAddressType: addressType,
+    [PRESELECTED_USE_KEY]: addressType
+  })
+  return { redirect }
+}
 
-  get(ctx, model) {
-    const errors = model.errors ?? {}
-    Object.assign(model, {
-      errors,
-      errorList: errorListOf(errors),
-      choice: {
-        name: 'addressCategory',
-        idPrefix: 'address-category',
-        items: radioItemsOf(
-          ctx.page.content.text.categoryOptions,
-          model.values?.addressCategory
-        )
+const addressCategoryPageOf = ({
+  offersAddressDesigns,
+  returnsTransportersToAddressBook
+}) => {
+  const choiceOptions = { returnsTransportersToAddressBook }
+  const choiceOf = (ctx) =>
+    listDesignFor(ctx.data, { offersAddressDesigns })
+      ? {
+          field: 'addressType',
+          idPrefix: 'address-type',
+          optionsKey: 'individualTypeOptions'
+        }
+      : {
+          field: 'addressCategory',
+          idPrefix: 'address-category',
+          optionsKey: 'categoryOptions'
+        }
+
+  return {
+    getOnError: true,
+
+    load(ctx) {
+      Object.assign(ctx.data, {
+        addressBookAddressCategory: null,
+        addressBookAddressType: null,
+        [PRESELECTED_USE_KEY]: null,
+        foundAddress: null
+      })
+      if (returnsTransportersToAddressBook) {
+        ctx.data[ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY] = false
       }
-    })
-  },
+    },
 
-  validate(ctx) {
-    const words = ctx.page.content.text
-    const addressCategory = listedAnswer(ctx, {
-      field: 'addressCategory',
-      options: words.categoryOptions
-    })
-    return addressCategory
-      ? { ok: true, value: { addressCategory } }
-      : refusal({
-          errors: {
-            addressCategory: {
-              text: words.errors.addressCategory,
-              href: '#address-category'
-            }
-          },
-          values: {}
-        })
-  },
+    get(ctx, model) {
+      const errors = model.errors ?? {}
+      const { field, idPrefix, optionsKey } = choiceOf(ctx)
+      Object.assign(model, {
+        errors,
+        errorList: errorListOf(errors),
+        choice: {
+          name: field,
+          idPrefix,
+          items: radioItemsOf(
+            ctx.page.content.text[optionsKey],
+            model.values?.[field]
+          )
+        }
+      })
+    },
 
-  process(ctx, { addressCategory }) {
-    const category = addressCategoryNamed(addressCategory)
-    Object.assign(ctx.data, {
-      addressBookAddressCategory: category.value,
-      addressBookAddressType: category.defaultAddressType
-    })
-    return { redirect: firstPageOfCategory(ctx.journey, category) }
+    validate(ctx) {
+      const words = ctx.page.content.text
+      const { field, idPrefix, optionsKey } = choiceOf(ctx)
+      const chosen = listedAnswer(ctx, { field, options: words[optionsKey] })
+      return chosen
+        ? { ok: true, value: { [field]: chosen } }
+        : refusal({
+            errors: {
+              [field]: {
+                text: words.errors.addressCategory,
+                href: `#${idPrefix}`
+              }
+            },
+            values: {}
+          })
+    },
+
+    process(ctx, { addressCategory, addressType }) {
+      return addressType
+        ? chooseIndividualType(ctx, addressType, choiceOptions)
+        : chooseCategory(ctx, addressCategory, choiceOptions)
+    }
   }
 }
 
@@ -117,8 +177,21 @@ const addressCategoryPage = {
  * The address book's add page: with `choosesCategory`, the visitor chooses a
  * category of address, which decides the pages that follow; otherwise one
  * address type.
+ * @param {object} [options]
+ * @param {boolean} [options.choosesCategory] The visitor chooses a category of address.
+ * @param {boolean} [options.offersAddressDesigns] With `choosesCategory`, follows the session's address book list design: with one chosen, the page offers the page file's `individualTypeOptions` in place of the categories, records the address type an individual type stands for as the use to start with, and opens a transporter type's own add page.
+ * @param {boolean} [options.returnsTransportersToAddressBook] With `choosesCategory`, records in the session whether the visitor is adding a transporter from the address book, so the add transporter pages return there.
  */
-const addressBookAddPageOf = ({ choosesCategory = false } = {}) =>
-  choosesCategory ? addressCategoryPage : addressTypePage
+const addressBookAddPageOf = ({
+  choosesCategory = false,
+  offersAddressDesigns = false,
+  returnsTransportersToAddressBook = false
+} = {}) =>
+  choosesCategory
+    ? addressCategoryPageOf({
+        offersAddressDesigns,
+        returnsTransportersToAddressBook
+      })
+    : addressTypePage
 
-module.exports = { addressBookAddPageOf }
+module.exports = { PRESELECTED_USE_KEY, addressBookAddPageOf }

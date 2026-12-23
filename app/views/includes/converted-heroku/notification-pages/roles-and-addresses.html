@@ -1,6 +1,5 @@
 {% extends "journey-engine/_page.html" %}
 
-{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
 {% macro sectionActions(section, words) %}
@@ -22,13 +21,8 @@
 <div class="app-roles-and-addresses-page">
   {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
 
-  {% if addedMessage %}
-    {{ govukNotificationBanner({
-      type: "success",
-      titleText: words.addedBannerTitle,
-      text: addedMessage
-    }) }}
-  {% endif %}
+  {% set addedBannerClasses = "app-roles-and-addresses-page__success-banner" %}
+  {% include "includes/converted-heroku/notification-pages/_address-added-banner.html" %}
 
   <div class="app-roles-and-addresses-page__header">
     <p class="app-roles-and-addresses-page__caption">{{ words.caption }}</p>
@@ -88,6 +82,9 @@
           </p>
         {% endif %}
       </section>
+      {% if showsAddressTypesDesign %}
+        <hr class="govuk-section-break govuk-section-break--visible app-roles-and-addresses-page__type-break">
+      {% endif %}
     {% endfor %}
 
     {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}

@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   expectOneLog,
-  journeyContext
+  journeyContext,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 import { dashboardNotificationExample } from '../converted-heroku/heroku-only-data'
 import { listedNotifications } from '../converted-heroku/dashboard-notifications'
@@ -75,7 +76,7 @@ describe('reviewing a dashboard notification by its reference', () => {
   })
 
   it('warns that an action required notification needs its health certificate and continues to the overview', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const example = exampleOf('action-required')
     const ctx = reviewContextFor(example.reference)
 
@@ -121,7 +122,7 @@ describe('reviewing a dashboard notification by its reference', () => {
   })
 
   it('loads a draft into the session, logs once and offers its continue button', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const example = exampleOf('draft')
     const data = { notificationReference: 'GBN-OWN-1' }
     const ctx = reviewContextFor(example.reference, { data })

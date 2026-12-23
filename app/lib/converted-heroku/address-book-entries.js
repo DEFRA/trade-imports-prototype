@@ -5,6 +5,9 @@ const { typesOf } = require('./consignment-addresses')
 const { filled } = require('./filled-text')
 const { trimmed } = require('./posted-values')
 const { sentenceCasedName } = require('./success-banner')
+const { multiUseCategoryOfType, usesOfTypes } = require('./address-categories')
+
+const TYPES_ADDED_BY_CHOICE_KEY = 'addressTypesAddedByChoice'
 
 const splitIntoParts = (addressLines) =>
   addressLines
@@ -75,26 +78,119 @@ function entryOf(record, words) {
 }
 
 /**
+ * The key two records share when they hold the same name, address and
+ * country within one group, ignoring case and surrounding spaces.
+ *
+ * @param {{ name: string, addressLines: string[], country: string }} record the record
+ * @param {string} groupValue the group the record is keyed within
+ * @returns {string}
+ */
+const sameAddressKeyOf = (record, groupValue) =>
+  [groupValue, record.name, record.addressLines.join(','), record.country]
+    .map((part) =>
+      String(part ?? '')
+        .trim()
+        .toLowerCase()
+    )
+    .join('|')
+
+function recordsMergedBySameAddress(records) {
+  const mergedByKey = new Map()
+  const merged = []
+  for (const record of records) {
+    const category = multiUseCategoryOfType(record.types[0])
+    const key = category ? sameAddressKeyOf(record, category.value) : ''
+    const earlier = mergedByKey.get(key)
+    if (earlier) {
+      earlier.types.push(...record.types)
+      continue
+    }
+    const copy = { ...record, types: [...record.types], mergesTypes: !!key }
+    if (key) {
+      mergedByKey.set(key, copy)
+    }
+    merged.push(copy)
+  }
+  return merged
+}
+
+function typesAsUses(record) {
+  return { ...record, types: usesOfTypes(record.types), typeLabel: undefined }
+}
+
+function withTypesAddedByChoice(record, typesAddedById) {
+  return {
+    ...record,
+    types: usesOfTypes([...record.types, ...(typesAddedById[record.id] ?? [])])
+  }
+}
+
+function recordsWithMergedTypes(records, data) {
+  const typesAddedById = data[TYPES_ADDED_BY_CHOICE_KEY] ?? {}
+  return recordsMergedBySameAddress(records).map(
+    ({ mergesTypes, ...record }) =>
+      mergesTypes
+        ? withTypesAddedByChoice(typesAsUses(record), typesAddedById)
+        : record
+  )
+}
+
+/**
  * The address book: the entries added in this notification, then the base
  * entries the session has not deleted, each with the session's update.
+ *
+ * @param {object} data the session data
+ * @param {object} words the page's words
+ * @param {object} [options]
+ * @param {boolean} [options.mergesAddressTypes] Lists the entries of one multi-use category with the same name, address and country as one entry, keeping the first one's id, with all their types, each type as the use it stands for, and the types the session added to it by choosing it.
+ * @returns {object[]}
  */
-function addressBookEntries(data, words) {
+function addressBookEntries(data, words, { mergesAddressTypes = false } = {}) {
   const deletedIds = new Set(data.addressBookDeletedAddressIds ?? [])
   const updates = data.addressBookUpdatedEntries ?? {}
   const base = baseRecords()
     .filter(({ id }) => !deletedIds.has(id))
     .map((record) => ({ ...record, ...updates[record.id] }))
-  return [...(data.addressBookAddedAddresses ?? []), ...base].map((record) =>
-    entryOf(record, words)
-  )
+  const records = [...(data.addressBookAddedAddresses ?? []), ...base]
+  return (
+    mergesAddressTypes ? recordsWithMergedTypes(records, data) : records
+  ).map((record) => entryOf(record, words))
+}
+
+/**
+ * Adds the address type to the types the session gave the address book entry
+ * by choosing it.
+ *
+ * @param {object} data the session data
+ * @param {string} addressId the address book entry's id
+ * @param {string} type the address type added
+ */
+function addTypeByChoice(data, addressId, type) {
+  const typesAddedById = data[TYPES_ADDED_BY_CHOICE_KEY] ?? {}
+  data[TYPES_ADDED_BY_CHOICE_KEY] = {
+    ...typesAddedById,
+    [addressId]: [...(typesAddedById[addressId] ?? []), type]
+  }
 }
 
 /**
  * The address with this id among the address book entries and the address
  * search addresses, and whether it is an address book entry.
+ *
+ * @param {object} data the session data
+ * @param {object} words the page's words
+ * @param {string} addressId the address's id
+ * @param {object} [options]
+ * @param {boolean} [options.mergesAddressTypes] Searches the address book entries as `addressBookEntries` lists them with the same option.
+ * @returns {{ entry: object, isEntry: boolean }|undefined}
  */
-function findViewableAddress(data, words, addressId) {
-  const entry = addressBookEntries(data, words).find(
+function findViewableAddress(
+  data,
+  words,
+  addressId,
+  { mergesAddressTypes = false } = {}
+) {
+  const entry = addressBookEntries(data, words, { mergesAddressTypes }).find(
     ({ id }) => id === addressId
   )
   if (entry) {
@@ -109,36 +205,63 @@ function findViewableAddress(data, words, addressId) {
   return other ? { entry: entryOf(other, words), isEntry: false } : undefined
 }
 
+const filledValuesOf = (values) =>
+  Object.fromEntries(Object.entries(values).filter(([, value]) => value))
+
 function pageHrefOf(basePath, extraQuery, { search, type }, pageNumber) {
   const query = new URLSearchParams(
     Object.entries({
-      ...extraQuery,
-      search,
-      type,
-      page: pageNumber > 1 ? pageNumber : ''
-    })
-      .filter(([, value]) => value)
-      .map(([name, value]) => [name, String(value)])
+      ...filledValuesOf(extraQuery),
+      ...filledValuesOf({
+        search,
+        type,
+        page: pageNumber > 1 ? pageNumber : ''
+      })
+    }).map(([name, value]) => [name, String(value)])
   ).toString()
   return query ? `${basePath}?${query}` : basePath
 }
 
 /**
+ * Whether the entry's search text holds the search, ignoring case. Every
+ * entry matches an empty search.
+ *
+ * @param {{ searchText: string }} entry the entry
+ * @param {string} search the search text
+ * @returns {boolean}
+ */
+const matchesSearch = (entry, search) =>
+  !search || entry.searchText.includes(search.toLowerCase())
+
+const resultsWordsOf = ({ results }, total) =>
+  total === 1 ? results.one : results.other
+
+/**
  * The page of entries the filter leaves: those of the type, then those
  * matching the search text, with the results range and the links to the
- * other pages, each carrying the extraQuery names and values as well.
+ * other pages, each carrying the extraQuery names and values as well. A
+ * single result reads `words.results.one`, any other count
+ * `words.results.other`.
+ *
+ * @param {object[]} entries the entries
+ * @param {{ search?: string, type?: string, page?: string }} filter the search, the type and the page asked for
+ * @param {object} options
+ * @param {string} options.basePath the page's address
+ * @param {object} options.words the results words, and the previous and next link words when set
+ * @param {object} [options.extraQuery] query names and values each page link carries
+ * @param {number} [options.pageSize] the entries a page holds, 8 unless set
+ * @returns {{ rows: object[], resultsText: string, pagination: object }}
  */
 function listedEntries(
   entries,
   { search, type, page },
-  { basePath, words, extraQuery = {} }
+  { basePath, words, extraQuery = {}, pageSize = 8 }
 ) {
-  const pageSize = 8
   const filter = { search: trimmed(search), type: trimmed(type) }
   const matching = entries.filter(
     (entry) =>
       (!filter.type || entry.types.includes(filter.type)) &&
-      (!filter.search || entry.searchText.includes(filter.search.toLowerCase()))
+      matchesSearch(entry, filter.search)
   )
   const pageCount = Math.max(1, Math.ceil(matching.length / pageSize))
   const current = Math.min(
@@ -151,7 +274,7 @@ function listedEntries(
   return {
     rows,
     resultsText: matching.length
-      ? filled(words.resultsText, {
+      ? filled(resultsWordsOf(words, matching.length), {
           from: start + 1,
           to: start + rows.length,
           total: matching.length
@@ -214,6 +337,20 @@ function addEntry(data, record) {
 }
 
 /**
+ * Adds the transporter to the address book as a transporter entry, with the
+ * details it was added with.
+ *
+ * @param {object} data the session data
+ * @param {{ id: string, name: string, type: string, address: string, approvalNumber: string, details: object }} transporter the added transporter
+ */
+function addTransporterEntry(data, transporter) {
+  addEntry(data, {
+    ...transporterRecordOf(transporter),
+    details: transporter.details
+  })
+}
+
+/**
  * Replaces the entry's address with the manual address, and its types and
  * type label with those given, else keeping its own: an added entry in
  * place, a base entry as a session update.
@@ -266,13 +403,18 @@ function successMessageOf(words, { kind, name }) {
 }
 
 module.exports = {
+  TYPES_ADDED_BY_CHOICE_KEY,
+  addTypeByChoice,
   addressBookEntries,
   addressLinesOf,
   addEntry,
+  addTransporterEntry,
   changeEntry,
   deleteEntry,
   findViewableAddress,
   listedEntries,
+  matchesSearch,
   recordOfManualAddress,
+  sameAddressKeyOf,
   successMessageOf
 }

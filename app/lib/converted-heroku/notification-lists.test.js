@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   journeyContext,
+  modelOf,
   withLinkAddresses
 } from '../../../test-support/converted-journey-context'
 
@@ -13,24 +14,25 @@ const {
 
 const { contextForPage, pageWordsOf } = journeyContext('sign-in-to-dashboard')
 
-const modelOf = (page, pageId, { query, data, linkAddresses = {} } = {}) => {
-  const model = {}
-  page.get(
-    {
-      ...withLinkAddresses(
-        contextForPage(pageId, { query, data }),
-        linkAddresses
-      ),
-      res: { locals: {} }
-    },
-    model
-  )
-  return model
-}
+const modelWithLinkAddressesOf = (
+  page,
+  pageId,
+  { query, data, linkAddresses = {} } = {}
+) =>
+  modelOf(page, {
+    ...withLinkAddresses(
+      contextForPage(pageId, { query, data }),
+      linkAddresses
+    ),
+    res: { locals: {} }
+  })
 
 describe('the cross-type dashboard', () => {
   it('links the dashboard of each type with its tasks and updates, and leaves the plants links open', () => {
-    const { sections } = modelOf(dashboardHomePage, 'dashboard-home')
+    const { sections } = modelWithLinkAddressesOf(
+      dashboardHomePage,
+      'dashboard-home'
+    )
 
     expect(
       sections.map(({ id, dashboardHref, tasksHref, updatesHref }) => ({
@@ -66,7 +68,7 @@ describe('the cross-type dashboard', () => {
   })
 
   it('opens Create new at the address its link declares', () => {
-    const { createNotificationHref } = modelOf(
+    const { createNotificationHref } = modelWithLinkAddressesOf(
       dashboardHomePage,
       'dashboard-home',
       {
@@ -82,7 +84,7 @@ describe('the cross-type dashboard', () => {
   it('opens View tasks, View updates and Use template at the addresses their links declare', () => {
     const words = pageWordsOf('dashboard-home')
 
-    const { sections, templatesHref } = modelOf(
+    const { sections, templatesHref } = modelWithLinkAddressesOf(
       dashboardHomePage,
       'dashboard-home',
       {
@@ -104,7 +106,10 @@ describe('the cross-type dashboard', () => {
 
 describe('the actions list', () => {
   it('lists only notifications that need action', () => {
-    const { list } = modelOf(dashboardActionsPage, 'dashboard-actions')
+    const { list } = modelWithLinkAddressesOf(
+      dashboardActionsPage,
+      'dashboard-actions'
+    )
 
     expect(list.notifications.length).toBeGreaterThan(0)
     expect(list.notifications.every(({ needsAction }) => needsAction)).toBe(
@@ -113,7 +118,7 @@ describe('the actions list', () => {
   })
 
   it('lists only the notification type asked for and goes back to its dashboard', () => {
-    const { list, backLink } = modelOf(
+    const { list, backLink } = modelWithLinkAddressesOf(
       dashboardActionsPage,
       'dashboard-actions',
       { query: { category: 'germinal-products' } }
@@ -128,28 +133,42 @@ describe('the actions list', () => {
   })
 
   it('goes back to the cross-type dashboard without a notification type', () => {
-    const { backLink } = modelOf(dashboardActionsPage, 'dashboard-actions')
+    const { backLink } = modelWithLinkAddressesOf(
+      dashboardActionsPage,
+      'dashboard-actions'
+    )
 
     expect(backLink).toBe('/sign-in-to-dashboard/dashboard-home')
   })
 
   it('goes back to the address its Back link declares without a notification type', () => {
-    const { backLink } = modelOf(dashboardActionsPage, 'dashboard-actions', {
-      linkAddresses: {
-        [pageWordsOf('dashboard-actions').dashboard.back]: '/elsewhere/home'
+    const { backLink } = modelWithLinkAddressesOf(
+      dashboardActionsPage,
+      'dashboard-actions',
+      {
+        linkAddresses: {
+          [pageWordsOf('dashboard-actions').dashboard.back]: '/elsewhere/home'
+        }
       }
-    })
+    )
 
     expect(backLink).toBe('/elsewhere/home')
   })
 
   it('leaves out a deleted notification', () => {
-    const { list } = modelOf(dashboardActionsPage, 'dashboard-actions')
+    const { list } = modelWithLinkAddressesOf(
+      dashboardActionsPage,
+      'dashboard-actions'
+    )
     const [first] = list.notifications
 
-    const afterDelete = modelOf(dashboardActionsPage, 'dashboard-actions', {
-      data: { deletedNotificationReferences: [first.reference] }
-    })
+    const afterDelete = modelWithLinkAddressesOf(
+      dashboardActionsPage,
+      'dashboard-actions',
+      {
+        data: { deletedNotificationReferences: [first.reference] }
+      }
+    )
 
     expect(
       afterDelete.list.notifications.map(({ reference }) => reference)
@@ -157,12 +176,16 @@ describe('the actions list', () => {
   })
 
   it('opens each View link at the address the page declares, with the reference', () => {
-    const { list } = modelOf(dashboardActionsPage, 'dashboard-actions', {
-      linkAddresses: {
-        [pageWordsOf('dashboard-actions').dashboard.card.view]:
-          '/elsewhere/view'
+    const { list } = modelWithLinkAddressesOf(
+      dashboardActionsPage,
+      'dashboard-actions',
+      {
+        linkAddresses: {
+          [pageWordsOf('dashboard-actions').dashboard.card.view]:
+            '/elsewhere/view'
+        }
       }
-    })
+    )
 
     expect(list.notifications[0].viewHref).toBe(
       `/elsewhere/view?reference=${list.notifications[0].reference}`
@@ -170,9 +193,13 @@ describe('the actions list', () => {
   })
 
   it('shows the results range and the sort items with the chosen one selected', () => {
-    const { list } = modelOf(dashboardActionsPage, 'dashboard-actions', {
-      query: { sort: 'newest' }
-    })
+    const { list } = modelWithLinkAddressesOf(
+      dashboardActionsPage,
+      'dashboard-actions',
+      {
+        query: { sort: 'newest' }
+      }
+    )
 
     expect(list.resultsText).toMatch(/^Show 1-\d+ of \d+ results$/)
     expect(list.sortItems.find(({ selected }) => selected).value).toBe('newest')
@@ -181,7 +208,10 @@ describe('the actions list', () => {
 
 describe('the changes list', () => {
   it('groups the changed notifications under the section headings that have any', () => {
-    const { sections } = modelOf(dashboardChangesPage, 'dashboard-changes')
+    const { sections } = modelWithLinkAddressesOf(
+      dashboardChangesPage,
+      'dashboard-changes'
+    )
 
     expect(sections.map(({ heading }) => heading)).toEqual([
       'Passed inspection',
@@ -196,7 +226,7 @@ describe('the changes list', () => {
 
 describe('the inspection list', () => {
   it('lists only notifications chosen for inspection and goes back to the cross-type dashboard', () => {
-    const { list, backLink } = modelOf(
+    const { list, backLink } = modelWithLinkAddressesOf(
       dashboardInspectionPage,
       'dashboard-inspection'
     )

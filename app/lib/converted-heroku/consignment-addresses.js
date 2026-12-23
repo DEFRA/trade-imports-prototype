@@ -57,4 +57,9 @@ function addressesOfSection(data, section) {
   ]).map((address) => ({ ...address, searchText: searchTextOf(address) }))
 }
 
-module.exports = { addressesOfSection, typesOf }
+module.exports = {
+  addressesOfSection,
+  asConsignmentAddress,
+  searchTextOf,
+  typesOf
+}

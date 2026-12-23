@@ -1,9 +1,9 @@
 const { addressOfPage } = require('./journey-pages')
 const { showsAuthorisationGuidance } = require('./notification-types')
 const { linkAddressOf } = require('./page-links')
+const { isTransporterTypeFlowOn } = require('./design-switches')
 const {
   MANAGE_TRANSPORTER_ID_QUERY_NAME,
-  TRANSPORTER_DESIGN_QUERY_NAME,
   requestedValue
 } = require('./page-subject')
 const { trimmed } = require('./posted-values')
@@ -14,7 +14,6 @@ const {
   TRANSPORTER_BANNER_KEY,
   chooseTransporter,
   clearChosenTransporter,
-  isTransporterTypeFlowOn,
   listedTransporters,
   transporterTypeOf
 } = require('./transporters')
@@ -31,38 +30,6 @@ const logOf = (ctx, details = {}) => ({
   reference: ctx.data.notificationReference,
   ...details
 })
-
-const TRANSPORTER_TYPE_FLOW_IS_ON_FOR = { new: true, original: false }
-
-/**
- * Switches the transporter type flow on for the session for the choice
- * `new`, and off for `original`, logging the switch.
- *
- * @param {object} ctx the hook context
- * @param {'new'|'original'} choice the transporter design chosen
- */
-function switchTransporterTypeFlow(ctx, choice) {
-  ctx.data.transporterTypeFlow = TRANSPORTER_TYPE_FLOW_IS_ON_FOR[choice]
-  console.info(
-    'Transporter type flow switched for the session',
-    logOf(ctx, { choice })
-  )
-}
-
-/**
- * Switches the transporter type flow on for the session when the query's
- * `transporter-design` is `new`, and off when it is `original`, logging the
- * switch. Any other value, or none, leaves the session as it is.
- */
-function applyTransporterTypeFlowChoice(ctx) {
-  const choice = requestedValue(
-    ctx,
-    TRANSPORTER_DESIGN_QUERY_NAME
-  ).toLowerCase()
-  if (Object.hasOwn(TRANSPORTER_TYPE_FLOW_IS_ON_FOR, choice)) {
-    switchTransporterTypeFlow(ctx, choice)
-  }
-}
 
 const hasChosenTransporter = (ctx) => Boolean(ctx.data.transporter?.name)
 
@@ -145,7 +112,7 @@ function typeListModelOf(ctx, transporterType) {
  * @param {boolean} [options.showsChosenTransporterSummary] Shows a chosen transporter as a summary with Change and Remove.
  * @param {boolean} [options.addButtonBesideSearch] Puts Add a transporter next to the search.
  * @param {boolean} [options.guidanceNeedsChosenLiveAnimals] Hides the authorisation guidance until live animals is chosen as the notification type.
- * @param {boolean} [options.offersTransporterTypeFlow] Lets `?transporter-design=new` switch on, and `=original` off, for the session, the transporter type flow: the transporter type is asked first on the page `transporter-type`, then `?type=` lists that type's transporters, each one the visitor may manage with links to the pages `change-transporter` and `delete-transporter`.
+ * @param {boolean} [options.offersTransporterTypeFlow] Follows the session's transporter type flow: with it on, the transporter type is asked first on the page `transporter-type`, then `?type=` lists that type's transporters, each one the visitor may manage with links to the pages `change-transporter` and `delete-transporter`.
  */
 function transporterPageOf({
   showsChosenTransporterSummary = false,
@@ -180,10 +147,6 @@ function transporterPageOf({
 
   return {
     load(ctx) {
-      if (!offersTransporterTypeFlow) {
-        return undefined
-      }
-      applyTransporterTypeFlowChoice(ctx)
       if (flowIsOn(ctx) && asksTransporterTypeFirst(ctx)) {
         console.info(
           'Transporter page sent to the transporter type question',
@@ -252,8 +215,6 @@ function transporterPageOf({
 }
 
 module.exports = {
-  applyTransporterTypeFlowChoice,
   logOf,
-  switchTransporterTypeFlow,
   transporterPageOf
 }

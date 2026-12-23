@@ -50,6 +50,19 @@ text:
       removedItem: permanent address
   addedBannerTitle: Success
   addedBanner: '{name} address added to your address book.'
+  addressTypesDesign:
+    bannerTitle: Address book updated
+    typeAddedBanners:
+      place-of-origin: '{name} can now also be used as a place of origin in your address book'
+      consignor-or-exporter: '{name} can now also be used as a consignor in your address book'
+      consignee: '{name} can now also be used as a consignee in your address book'
+      importer: '{name} can now also be used as an importer in your address book'
+      place-of-destination: '{name} can now also be used as a place of destination in your address book'
+    hints:
+      place-of-origin: The address where the animals begin their journey to Great Britain.
+      consignor-or-exporter: The person or business sending the consignment.
+      consignee: The person or business receiving or buying the consignment.
+      place-of-destination: Where the animals will be unloaded and accommodated for at least 48 hours. If a health certificate is required, it will show this address.
   continue: Save and continue
   saveAndReturn: Save and return to overview
   cancelAndReturn: Cancel and return to overview

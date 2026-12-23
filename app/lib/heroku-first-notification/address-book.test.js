@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { itLeavesTheAddressDesignsOff } from '../../../test-support/converted-journey-context'
 import {
+  JOURNEY_ID,
   contextForPage,
   pageAddressOf
 } from '../../../test-support/heroku-first-notification-context'
@@ -36,4 +38,8 @@ describe('the address book page', () => {
       `${pageAddressOf('address-book-view')}?addressId=${model.rows[0].id}`
     )
   })
+})
+
+describe('the address designs on the address book page', () => {
+  itLeavesTheAddressDesignsOff(JOURNEY_ID, { 'address-book': addressBookPage })
 })

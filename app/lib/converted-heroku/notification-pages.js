@@ -26,7 +26,7 @@ const { permanentAddressAnimalsPageOf } = require('./permanent-address-animals')
 const {
   consignmentAddressSelectPageOf
 } = require('./consignment-address-select')
-const { consignmentAddAddressPage } = require('./consignment-add-address')
+const { consignmentAddAddressPageOf } = require('./consignment-add-address')
 const { notificationTypePage } = require('./notification-type')
 const { grossWeightPage } = require('./gross-weight')
 const { linkAddressOf } = require('./page-links')
@@ -52,7 +52,9 @@ const REVIEW_OPTIONS = {
 function notificationPageHooksOf({
   dashboardAddressOf,
   recordOf,
-  offersTransporterTypeFlow = false
+  offersTransporterTypeFlow = false,
+  offersAddressDesigns = false,
+  returnsTransportersToAddressBook = false
 }) {
   return {
     'notification-type': notificationTypePage,
@@ -80,12 +82,14 @@ function notificationPageHooksOf({
     'transporter-add-private': transporterAddPrivatePageOf({
       dashboardAddressOf,
       addressLookup: true,
-      offersTransporterTypeFlow
+      offersTransporterTypeFlow,
+      returnsTransportersToAddressBook
     }),
     'transporter-add-commercial': transporterAddCommercialPageOf({
       dashboardAddressOf,
       addressLookup: true,
-      offersTransporterTypeFlow
+      offersTransporterTypeFlow,
+      returnsTransportersToAddressBook
     }),
     'upload-documents': leftOutWhileMakingTemplate(
       uploadDocumentsPageOf({ confirmsRemoval: true }),
@@ -95,7 +99,8 @@ function notificationPageHooksOf({
     'roles-and-addresses': rolesAndAddressesPageOf({
       asksForContactAddress: false,
       offersRemove: true,
-      identificationOptions: IDENTIFICATION_OPTIONS
+      identificationOptions: IDENTIFICATION_OPTIONS,
+      offersAddressDesigns
     }),
     'review-notification': reviewNotificationPageOf({
       ...REVIEW_OPTIONS,
@@ -125,9 +130,12 @@ function notificationPageHooksOf({
     'consignment-address-select': consignmentAddressSelectPageOf({
       addsThroughSectionPages: true,
       addButtonBesideHeading: true,
-      offersSaveAndReturn: true
+      offersSaveAndReturn: true,
+      offersAddressDesigns
     }),
-    'consignment-add-address': consignmentAddAddressPage,
+    'consignment-add-address': consignmentAddAddressPageOf({
+      offersAddressDesigns
+    }),
     'cph-number': cphNumberPageOf({ offersSaveAndReturn: true }),
     'permanent-address-animals': permanentAddressAnimalsPageOf({
       speciesWithCommonName: IDENTIFICATION_OPTIONS.speciesWithCommonName
@@ -174,6 +182,8 @@ const followingNotificationModeOnEachPage = (pages) =>
  * @param {function(object): string} options.dashboardAddressOf - the dashboard address, given the hook context
  * @param {function(object, string): (object|undefined)} [options.recordOf] - the record, given the hook context and a reference, the review page shows
  * @param {boolean} [options.offersTransporterTypeFlow] - the transporter page and the add transporter pages offer the transporter type flow
+ * @param {boolean} [options.offersAddressDesigns] - the roles and addresses page, the address pickers and the add address page follow the session's address types design
+ * @param {boolean} [options.returnsTransportersToAddressBook] - the add transporter pages return to the address book while the session is adding a transporter from it
  * @returns {{ pages: object, isNotificationPage: function(object): boolean }}
  */
 function notificationPagesOf(options) {

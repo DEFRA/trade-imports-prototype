@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { expectOneLog } from '../../../test-support/converted-journey-context'
+import {
+  expectOneLog,
+  quietInfoLog
+} from '../../../test-support/converted-journey-context'
 import {
   contextForPage,
   dogSession,
@@ -33,7 +36,7 @@ describe('the permanent address page', () => {
   afterEach(() => vi.restoreAllMocks())
 
   it('clears a stored permanent address and logs once when opened without the not-at-destination answer', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {
       ...dogSession(),
       permanentAddressSameAsDestination: 'yes',
@@ -54,7 +57,7 @@ describe('the permanent address page', () => {
   })
 
   it('keeps the stored address and logs nothing when opened with the not-at-destination answer', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
     const data = {
       ...dogSession(),
       permanentAddressSameAsDestination: 'no',

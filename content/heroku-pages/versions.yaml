@@ -4,7 +4,7 @@ sections:
       - title: Design release 2
         description: The current design for live animals and germinal products, with a dashboard, templates and an address book.
         updated: 9 December 2026
-        href: /import-notification
+        href: /import-notification/home?transporter-design=original&address-book-design=original&address-types=original
         status: In design
         statusColour: purple
   - heading: Build
@@ -68,19 +68,19 @@ sections:
       - title: Address book without tabs
         description: Design release 2's address book as one list instead of four tabs, with a column for the type of each address and a column for the approval number.
         updated: 9 December 2026
-        href: /design-release-2.1/address-book?address-book-design=combined&address-types=original
+        href: /import-notification/address-book?address-book-design=combined&address-types=original
         status: Experimental
         statusColour: blue
       - title: Address book with a transporters tab
         description: 'The address book without tabs, but with transporters in a tab of their own. Two tabs: Addresses and Transporters.'
         updated: 9 December 2026
-        href: /design-release-2.1/address-book?address-book-design=transporters-tab&address-types=original
+        href: /import-notification/address-book?address-book-design=transporters-tab&address-types=original
         status: Experimental
         statusColour: blue
       - title: Address types added as you use them
         description: Design release 2 where a new address added in a notification takes its type from the page it was added on, with no checkboxes. Choosing an address on another type's page, for example a consignor as the place of origin, adds that type to it in the address book.
         updated: 15 December 2026
-        href: /design-release-2.1?transporter-design=original&address-book-design=original&address-types=inferred
+        href: /import-notification/home?transporter-design=original&address-book-design=original&address-types=inferred
         status: Experimental
         statusColour: blue
       - title: Cross-journey dashboard

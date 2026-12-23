@@ -11,12 +11,15 @@ const { showsAddTransporterBanner } = require('./notification-types')
 const { errorListOf, refusal } = require('./page-errors')
 const { listedAnswer, trimmed } = require('./posted-values')
 const {
+  ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY,
   COMMERCIAL_TRANSPORTER_COUNTRY,
   TRANSPORTER_BANNER_KEY,
-  chooseTransporter,
-  isTransporterTypeFlowOn
+  chooseTransporter
 } = require('./transporters')
+const { addTransporterEntry } = require('./address-book-entries')
+const { ADDRESS_CATEGORY_QUERY_NAME } = require('./page-subject')
 const { BLANK_ADDRESS, lookupStepOf } = require('./address-lookup-step')
+const { isTransporterTypeFlowOn } = require('./design-switches')
 const { logOf } = require('./transporter')
 const { isNorthernIrelandPostcode } = require('../postcode-lookup/postcode')
 
@@ -69,16 +72,57 @@ const addedTransporterOf = (form, { type, status, approvalNumber }) => ({
   statusTagClass: 'app-transporter-table__tag--new'
 })
 
-function addChosenTransporter(ctx, transporter) {
-  const { data } = ctx
+function clearTransporterAddType(data) {
+  data.transporterAddType = null
+}
+
+function storeChosenAddedTransporter(data, transporter) {
   data.addedTransporters = [transporter, ...(data.addedTransporters ?? [])]
   chooseTransporter(data, transporter.id)
-  data[TRANSPORTER_BANNER_KEY] = { kind: 'added', name: transporter.name }
-  data.transporterAddType = null
+  clearTransporterAddType(data)
+}
+
+function addChosenTransporter(ctx, transporter) {
+  storeChosenAddedTransporter(ctx.data, transporter)
+  ctx.data[TRANSPORTER_BANNER_KEY] = { kind: 'added', name: transporter.name }
   console.info(
     'Transporter added',
     logOf(ctx, { transporterId: transporter.id })
   )
+}
+
+const addressBookTransportersAddressOf = (ctx) =>
+  addressOfPage(ctx.journey, 'address-book', {
+    [ADDRESS_CATEGORY_QUERY_NAME]: 'transporter'
+  })
+
+function stopAddingTransporterFromAddressBook(data) {
+  data[ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY] = false
+}
+
+function addChosenTransporterToAddressBook(ctx, transporter) {
+  const { data } = ctx
+  storeChosenAddedTransporter(data, transporter)
+  addTransporterEntry(data, transporter)
+  data.addressBookSuccessMessage = { kind: 'added', name: transporter.name }
+  stopAddingTransporterFromAddressBook(data)
+  const addressBookAddress = addressBookTransportersAddressOf(ctx)
+  console.info(
+    'Transporter added to the address book',
+    logOf(ctx, { transporterId: transporter.id, addressBookAddress })
+  )
+  return { redirect: addressBookAddress }
+}
+
+function cancelAddingTransporterFromAddressBook(ctx) {
+  stopAddingTransporterFromAddressBook(ctx.data)
+  clearTransporterAddType(ctx.data)
+  const addressBookAddress = addressBookTransportersAddressOf(ctx)
+  console.info(
+    'Adding a transporter from the address book cancelled',
+    logOf(ctx, { addressBookAddress })
+  )
+  return { redirect: addressBookAddress }
 }
 
 function authorisationBannerOf(ctx) {
@@ -111,7 +155,13 @@ const rerenderAtStep = ({
 
 function transporterTypeFlowModelOf(
   ctx,
-  { step, transporterType, firstStep, addressLookup }
+  {
+    step,
+    transporterType,
+    firstStep,
+    addressLookup,
+    addingTransporterFromAddressBook
+  }
 ) {
   const words = ctx.page.content.text
   const flowWords = words.transporterTypeFlow
@@ -119,21 +169,25 @@ function transporterTypeFlowModelOf(
     type: transporterType
   })
   const opensOnFirstStep = !addressLookup || step === firstStep
+  const goesBackToTypeList =
+    !addingTransporterFromAddressBook &&
+    (transporterType === 'private' || opensOnFirstStep)
   return {
     caption: flowWords.caption,
     heading:
       step === 'results'
         ? (flowWords.selectAddressHeading ?? words.selectAddressHeading)
         : flowWords.heading,
-    duplicateWarning: opensOnFirstStep ? flowWords.duplicateWarning : undefined,
+    duplicateWarning:
+      opensOnFirstStep && !addingTransporterFromAddressBook
+        ? flowWords.duplicateWarning
+        : undefined,
     typeListGuidance:
       step === 'transporter' && flowWords.guidance
         ? { ...flowWords.guidance, listAddress: typeListAddress }
         : undefined,
     authorisationBanner: undefined,
-    ...(transporterType === 'private' || opensOnFirstStep
-      ? { backLink: typeListAddress }
-      : {})
+    ...(goesBackToTypeList ? { backLink: typeListAddress } : {})
   }
 }
 
@@ -147,9 +201,13 @@ function transporterFormPage({
   addressLookup,
   firstStep,
   acceptsPostcode,
-  offersTransporterTypeFlow
+  offersTransporterTypeFlow,
+  returnsTransportersToAddressBook
 }) {
   const postedName = (field) => `${prefix}${upperFirst(field)}`
+  const isAddingTransporterFromAddressBook = (ctx) =>
+    returnsTransportersToAddressBook &&
+    ctx.data[ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY] === true
   const idOf = (field) =>
     `transporter-${prefix.replace('transporter', '').toLowerCase()}-${kebabCased(field)}`
 
@@ -231,6 +289,9 @@ function transporterFormPage({
         country: fixedCountry ?? HOME_COUNTRY,
         ...posted
       }
+      const words = ctx.page.content.text
+      const addingTransporterFromAddressBook =
+        isAddingTransporterFromAddressBook(ctx)
       const bannerShown =
         fixedCountry &&
         (!addressLookup ||
@@ -240,15 +301,15 @@ function transporterFormPage({
         errors,
         errorList: errorListOf(errors),
         formValues,
-        transporterFieldText: ctx.page.content.text.fields,
+        transporterFieldText: words.fields,
         showAddressLookup: addressLookup,
         lookupStep: step,
         lookupPostcode: lookup.postcode ?? '',
         lookupResultItems: lookup.resultItems ?? [],
-        heading:
-          step === 'results'
-            ? ctx.page.content.text.selectAddressHeading
-            : undefined,
+        heading: step === 'results' ? words.selectAddressHeading : undefined,
+        cancelText: addingTransporterFromAddressBook
+          ? words.cancelToAddressBook
+          : words.cancel,
         countryItems: fixedCountry
           ? [{ value: fixedCountry, text: fixedCountry, selected: true }]
           : countryItemsOf(formValues.country),
@@ -264,7 +325,8 @@ function transporterFormPage({
             step,
             transporterType,
             firstStep,
-            addressLookup
+            addressLookup,
+            addingTransporterFromAddressBook
           })
         )
       }
@@ -294,6 +356,11 @@ function transporterFormPage({
     },
 
     process(ctx, { cancelled, form }) {
+      const addingTransporterFromAddressBook =
+        isAddingTransporterFromAddressBook(ctx)
+      if (cancelled && addingTransporterFromAddressBook) {
+        return cancelAddingTransporterFromAddressBook(ctx)
+      }
       if (cancelled) {
         const dashboardAddress = dashboardAddressOf(ctx)
         console.info(
@@ -303,13 +370,15 @@ function transporterFormPage({
         return { redirect: dashboardAddress }
       }
       const { addedTransporter } = ctx.page.content.text
-      addChosenTransporter(
-        ctx,
-        addedTransporterOf(form, {
-          ...addedTransporter,
-          approvalNumber: approvalNumberOf(form, addedTransporter)
-        })
-      )
+      const transporter = addedTransporterOf(form, {
+        ...addedTransporter,
+        approvalNumber: approvalNumberOf(form, addedTransporter)
+      })
+      if (addingTransporterFromAddressBook) {
+        return addChosenTransporterToAddressBook(ctx, transporter)
+      }
+      addChosenTransporter(ctx, transporter)
+      return undefined
     }
   }
 }
@@ -317,14 +386,15 @@ function transporterFormPage({
 /**
  * The private transporter add page's hooks.
  * @param {object} options
- * @param {(ctx: object) => string} options.dashboardAddressOf The address Cancel returns to.
  * @param {boolean} [options.addressLookup] Finds the address by postcode before the details.
  * @param {boolean} [options.offersTransporterTypeFlow] With the session's transporter type flow on, shows the page file's `transporterTypeFlow` words and a duplicate warning, and goes back to the private transporters list.
+ * @param {boolean} [options.returnsTransportersToAddressBook] While the session is adding a transporter from the address book, Cancel says the page file's `cancelToAddressBook` words and returns to the address book's transporters, and saving also adds the transporter to the address book and returns there with its banner, with no duplicate warning or way back to the transporters list.
  */
 const transporterAddPrivatePageOf = ({
   dashboardAddressOf,
   addressLookup = false,
-  offersTransporterTypeFlow = false
+  offersTransporterTypeFlow = false,
+  returnsTransportersToAddressBook = false
 }) =>
   transporterFormPage({
     prefix: 'transporterPrivate',
@@ -335,20 +405,22 @@ const transporterAddPrivatePageOf = ({
     addressLookup,
     firstStep: 'postcode',
     acceptsPostcode: () => true,
-    offersTransporterTypeFlow
+    offersTransporterTypeFlow,
+    returnsTransportersToAddressBook
   })
 
 /**
  * The commercial transporter add page's hooks.
  * @param {object} options
- * @param {(ctx: object) => string} options.dashboardAddressOf The address Cancel returns to.
  * @param {boolean} [options.addressLookup] Asks the authorisation number, then finds the address by postcode before the details.
  * @param {boolean} [options.offersTransporterTypeFlow] With the session's transporter type flow on, shows the page file's `transporterTypeFlow` words, a duplicate warning and the Northern Ireland guidance in place of the authorisation banner, and goes back to the commercial transporters list.
+ * @param {boolean} [options.returnsTransportersToAddressBook] While the session is adding a transporter from the address book, Cancel says the page file's `cancelToAddressBook` words and returns to the address book's transporters, and saving also adds the transporter to the address book and returns there with its banner, with no duplicate warning or way back to the transporters list.
  */
 const transporterAddCommercialPageOf = ({
   dashboardAddressOf,
   addressLookup = false,
-  offersTransporterTypeFlow = false
+  offersTransporterTypeFlow = false,
+  returnsTransportersToAddressBook = false
 }) =>
   transporterFormPage({
     prefix: 'transporterCommercial',
@@ -360,7 +432,8 @@ const transporterAddCommercialPageOf = ({
     addressLookup,
     firstStep: 'transporter',
     acceptsPostcode: isNorthernIrelandPostcode,
-    offersTransporterTypeFlow
+    offersTransporterTypeFlow,
+    returnsTransportersToAddressBook
   })
 
 const transporterAddPage = {

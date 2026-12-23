@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { journeyContext } from '../../../test-support/converted-journey-context'
+import {
+  MERGEABLE_PAIR_IDS,
+  addressDesignsSession,
+  journeyContext,
+  mergeablePairSession
+} from '../../../test-support/converted-journey-context'
 import { addressBookEntries } from './address-book-entries'
 
 const { addressBookPageOf } = require('./address-book')
@@ -160,5 +165,42 @@ describe('the address book page of a journey with import types', () => {
 
     expect(model.typeCaption).toBeUndefined()
     expect(model.changeImportType).toBeUndefined()
+  })
+})
+
+describe('the address book page offering the address designs', () => {
+  const importJourney = journeyContext('import-notification')
+  const designPage = addressBookPageOf({ offersAddressDesigns: true })
+
+  const designModelOf = (page, data) => {
+    const model = {}
+    page.get(importJourney.contextForPage('address-book', { data }), model)
+    return model
+  }
+
+  it('shows the list design the session chose', () => {
+    const model = designModelOf(
+      designPage,
+      addressDesignsSession({ listDesign: 'combined' })
+    )
+
+    expect(model.listDesign.hasTransportersTab).toBe(false)
+    expect(model.categoryTabs).toBeUndefined()
+  })
+
+  it("lists each record on its own when built without the option, whatever the session's designs", () => {
+    const model = designModelOf(
+      addressBookPageOf(),
+      addressDesignsSession({
+        listDesign: 'combined',
+        addressTypes: true,
+        ...mergeablePairSession()
+      })
+    )
+
+    expect(model.listDesign).toBeUndefined()
+    expect(model.rows.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(MERGEABLE_PAIR_IDS)
+    )
   })
 })

@@ -12,6 +12,8 @@ const DOCUMENT_ID_QUERY_NAME = 'documentId'
 const ADDRESS_CATEGORY_QUERY_NAME = 'category'
 const MANAGE_TRANSPORTER_ID_QUERY_NAME = 'manageTransporterId'
 const TRANSPORTER_DESIGN_QUERY_NAME = 'transporter-design'
+const ADDRESS_BOOK_DESIGN_QUERY_NAME = 'address-book-design'
+const ADDRESS_TYPES_DESIGN_QUERY_NAME = 'address-types'
 
 const PAGE_QUERY_NAMES = [
   SECTION_QUERY_NAME,
@@ -22,7 +24,9 @@ const PAGE_QUERY_NAMES = [
   DOCUMENT_ID_QUERY_NAME,
   ADDRESS_CATEGORY_QUERY_NAME,
   MANAGE_TRANSPORTER_ID_QUERY_NAME,
-  TRANSPORTER_DESIGN_QUERY_NAME
+  TRANSPORTER_DESIGN_QUERY_NAME,
+  ADDRESS_BOOK_DESIGN_QUERY_NAME,
+  ADDRESS_TYPES_DESIGN_QUERY_NAME
 ]
 
 const requestedValue = (ctx, name) =>
@@ -45,10 +49,19 @@ function pickerSectionOf(ctx) {
 /**
  * The address the page acts on, as `{ entry, isEntry }`, or a redirect to the
  * address book when the query names none the journey can show.
+ *
+ * @param {object} ctx the hook context
+ * @param {object} [options]
+ * @param {boolean} [options.mergesAddressTypes] Reads the address book with the address types design: one entry for each group's addresses of one name, address and country.
  */
-function addressRecordOf(ctx) {
+function addressRecordOf(ctx, { mergesAddressTypes = false } = {}) {
   const addressId = requestedValue(ctx, ADDRESS_ID_QUERY_NAME)
-  const found = findViewableAddress(ctx.data, ctx.page.content.text, addressId)
+  const found = findViewableAddress(
+    ctx.data,
+    ctx.page.content.text,
+    addressId,
+    { mergesAddressTypes }
+  )
   if (found) {
     return found
   }
@@ -61,8 +74,10 @@ function addressRecordOf(ctx) {
 }
 
 module.exports = {
+  ADDRESS_BOOK_DESIGN_QUERY_NAME,
   ADDRESS_CATEGORY_QUERY_NAME,
   ADDRESS_ID_QUERY_NAME,
+  ADDRESS_TYPES_DESIGN_QUERY_NAME,
   DOCUMENT_ID_QUERY_NAME,
   FROM_QUERY_NAME,
   MANAGE_TRANSPORTER_ID_QUERY_NAME,

@@ -61,6 +61,7 @@ import {
 import {
   expectOneLog,
   expectUnlistedAnswerWarning,
+  itLeavesTheAddressDesignsOff,
   quietInfoLog,
   recordedRoutes,
   speciesIdOf
@@ -1925,4 +1926,8 @@ describe('the preview session', () => {
       isArrivalDateWithinPickerBounds(completeSession().arrivalDateAtPort)
     ).toBe(true)
   })
+})
+
+describe('the address designs in the Heroku first notification', () => {
+  itLeavesTheAddressDesignsOff(JOURNEY_ID, hooks)
 })

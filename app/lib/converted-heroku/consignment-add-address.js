@@ -17,6 +17,7 @@ const { storeEnteredAddressInSection } = require('./address-sections')
 const { foundAddressFor } = require('./find-address')
 const { addressOfPage } = require('./journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
+const { followsAddressTypesDesign } = require('./design-switches')
 const { pickerSectionOf } = require('./page-subject')
 const {
   SECTION_QUERY_NAME,
@@ -41,8 +42,13 @@ function sectionAddingOf(ctx) {
   return redirect ? { redirect } : { adding: addingOf(section) }
 }
 
-const startingManualAddress = (ctx, { section }) => ({
+const startingManualAddress = (
+  ctx,
+  { section, findsByPostcode },
+  { followsAddressTypes }
+) => ({
   ...emptyManualAddress(),
+  ...(followsAddressTypes && !findsByPostcode ? { country: '' } : {}),
   ...foundAddressFor(ctx.data, section.id)
 })
 
@@ -64,98 +70,150 @@ function backHrefOf(journey, adding) {
     : pickerAddressOfSection(journey, adding.section.id)
 }
 
+function addressFieldsOf(
+  words,
+  adding,
+  { manualAddress, followsAddressTypes }
+) {
+  if (adding.findsByPostcode) {
+    return {
+      addressFieldWords: words.foundAddressFields,
+      omitsCounty: true,
+      countryItems: homeCountryItems()
+    }
+  }
+  if (followsAddressTypes) {
+    const fieldWords = words.addressTypesDesignManualFields
+    return {
+      addressFieldWords: fieldWords,
+      omitsCounty: true,
+      countryItems: [
+        {
+          value: '',
+          text: fieldWords.selectCountry,
+          selected: !manualAddress.country
+        },
+        ...countryItemsOf(manualAddress.country)
+      ]
+    }
+  }
+  return {
+    addressFieldWords: words.manualFields,
+    omitsCounty: false,
+    countryItems: countryItemsOf(manualAddress.country)
+  }
+}
+
 function postedAddressOf(ctx, adding) {
   const posted = postedManualAddress(ctx.body)
   return adding.findsByPostcode ? { ...posted, country: HOME_COUNTRY } : posted
 }
 
-const consignmentAddAddressPage = {
-  getOnError: true,
+/**
+ * The consignment add address page's hooks.
+ * @param {object} [options]
+ * @param {boolean} [options.offersAddressDesigns] Follows the session's address types design: with it on, the page asks for an address not found by postcode in the page file's `addressTypesDesignManualFields` words, with no county and no country chosen to start with, offers no other uses, says in the page file's `uses.savedAs` words the type the address is saved as, and saves it with the section's type only.
+ */
+const consignmentAddAddressPageOf = ({ offersAddressDesigns = false } = {}) => {
+  return {
+    getOnError: true,
 
-  load(ctx) {
-    const { redirect } = sectionAddingOf(ctx)
-    return redirect ? { redirect } : undefined
-  },
+    load(ctx) {
+      const { redirect } = sectionAddingOf(ctx)
+      return redirect ? { redirect } : undefined
+    },
 
-  get(ctx, model) {
-    const words = ctx.page.content.text
-    const { adding } = sectionAddingOf(ctx)
-    const errors = model.errors ?? {}
-    const manualAddress =
-      model.values?.manualAddress ?? startingManualAddress(ctx, adding)
-    Object.assign(model, {
-      errors,
-      errorList: errorListOf(errors),
-      heading: words.headings[adding.section.id],
-      usesHint: words.uses.hints[adding.section.id],
-      manualAddress,
-      findsByPostcode: adding.findsByPostcode,
-      countryItems: adding.findsByPostcode
-        ? homeCountryItems()
-        : countryItemsOf(manualAddress.country),
-      useItems: useItemsOf(words, adding, model.values?.uses ?? []),
-      formAction: addressOfPage(
-        ctx.journey,
-        ctx.page.id,
-        sectionQueryOf(adding)
-      ),
-      backLink: backHrefOf(ctx.journey, adding),
-      cancelHref: addressOfPage(ctx.journey, 'notification-hub')
-    })
-  },
-
-  validate(ctx) {
-    const { adding, redirect } = sectionAddingOf(ctx)
-    if (redirect) {
-      return { ok: true, value: { redirect } }
-    }
-    const manualAddress = postedAddressOf(ctx, adding)
-    const uses = postedUses(ctx, adding)
-    const errors = manualAddressErrors(manualAddress, ctx.page.content.text)
-    if (Object.keys(errors).length) {
-      return refusal({ errors, values: { manualAddress, uses } })
-    }
-    return {
-      ok: true,
-      value: {
-        adding,
+    get(ctx, model) {
+      const words = ctx.page.content.text
+      const { adding } = sectionAddingOf(ctx)
+      const errors = model.errors ?? {}
+      const followsAddressTypes = followsAddressTypesDesign(ctx.data, {
+        offersAddressDesigns
+      })
+      const manualAddress =
+        model.values?.manualAddress ??
+        startingManualAddress(ctx, adding, { followsAddressTypes })
+      Object.assign(model, {
+        errors,
+        errorList: errorListOf(errors),
+        heading: words.headings[adding.section.id],
+        usesHint: words.uses.hints[adding.section.id],
         manualAddress,
-        uses,
-        chosenForSection: ctx.body.action !== 'return'
-      }
-    }
-  },
+        ...addressFieldsOf(words, adding, {
+          manualAddress,
+          followsAddressTypes
+        }),
+        useItems: followsAddressTypes
+          ? []
+          : useItemsOf(words, adding, model.values?.uses ?? []),
+        savedAsText: followsAddressTypes
+          ? words.uses.savedAs[adding.section.id]
+          : undefined,
+        formAction: addressOfPage(
+          ctx.journey,
+          ctx.page.id,
+          sectionQueryOf(adding)
+        ),
+        backLink: backHrefOf(ctx.journey, adding),
+        cancelHref: addressOfPage(ctx.journey, 'notification-hub')
+      })
+    },
 
-  process(ctx, { redirect, adding, manualAddress, uses, chosenForSection }) {
-    if (redirect) {
-      return { redirect }
-    }
-    const { data, journey, page } = ctx
-    const record = recordOfManualAddress({
-      id: `added-address-${Date.now()}`,
-      types: [adding.sectionUse, ...uses],
-      manualAddress
-    })
-    addEntry(data, record)
-    data.foundAddress = null
-    console.info('Address added for a section', {
-      journeyId: journey.id,
-      pageId: page.id,
-      sectionId: adding.section.id,
-      addressId: record.id,
-      notificationReference: data.notificationReference ?? null,
-      chosenForSection
-    })
-    data.consignmentAddressSuccessMessage = record.name
-    if (chosenForSection) {
-      storeEnteredAddressInSection(data, adding.section.id, {
-        id: record.id,
+    validate(ctx) {
+      const { adding, redirect } = sectionAddingOf(ctx)
+      if (redirect) {
+        return { ok: true, value: { redirect } }
+      }
+      const manualAddress = postedAddressOf(ctx, adding)
+      const uses = followsAddressTypesDesign(ctx.data, { offersAddressDesigns })
+        ? []
+        : postedUses(ctx, adding)
+      const errors = manualAddressErrors(manualAddress, ctx.page.content.text)
+      if (Object.keys(errors).length) {
+        return refusal({ errors, values: { manualAddress, uses } })
+      }
+      return {
+        ok: true,
+        value: {
+          adding,
+          manualAddress,
+          uses,
+          chosenForSection: ctx.body.action !== 'return'
+        }
+      }
+    },
+
+    process(ctx, { redirect, adding, manualAddress, uses, chosenForSection }) {
+      if (redirect) {
+        return { redirect }
+      }
+      const { data, journey, page } = ctx
+      const record = recordOfManualAddress({
+        id: `added-address-${Date.now()}`,
+        types: [adding.sectionUse, ...uses],
         manualAddress
       })
-      return { redirect: addressOfPage(journey, 'roles-and-addresses') }
+      addEntry(data, record)
+      data.foundAddress = null
+      console.info('Address added for a section', {
+        journeyId: journey.id,
+        pageId: page.id,
+        sectionId: adding.section.id,
+        addressId: record.id,
+        notificationReference: data.notificationReference ?? null,
+        chosenForSection
+      })
+      data.consignmentAddressSuccessMessage = record.name
+      if (chosenForSection) {
+        storeEnteredAddressInSection(data, adding.section.id, {
+          id: record.id,
+          manualAddress
+        })
+        return { redirect: addressOfPage(journey, 'roles-and-addresses') }
+      }
+      return { redirect: pickerAddressOfSection(journey, adding.section.id) }
     }
-    return { redirect: pickerAddressOfSection(journey, adding.section.id) }
   }
 }
 
-module.exports = { consignmentAddAddressPage }
+module.exports = { consignmentAddAddressPageOf }

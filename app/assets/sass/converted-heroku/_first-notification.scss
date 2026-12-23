@@ -2021,6 +2021,15 @@ $commodity-search-stripe-colour: #f3f2f1;
     margin-bottom: 0;
   }
 
+  &__success-banner {
+    width: 100%;
+    max-width: none;
+
+    .govuk-notification-banner__content > * {
+      max-width: none;
+    }
+  }
+
   &__header {
     max-width: 630px;
   }

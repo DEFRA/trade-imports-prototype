@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import commodities from '../app/lib/converted-heroku/commodities'
 import { saveDraftNotification } from '../app/lib/converted-heroku/dashboard-notifications'
 import { keepAnswersBeforeAmend } from '../app/lib/converted-heroku/notification-mode'
@@ -28,6 +28,64 @@ export const transporterTypeFlowSession = ({ chosen, ...extra } = {}) => ({
       }
     : {}),
   ...extra
+})
+
+export const addressDesignsSession = ({
+  listDesign,
+  addressTypes = false,
+  ...extra
+} = {}) => ({
+  ...(listDesign ? { addressBookDesign: listDesign } : {}),
+  ...(addressTypes ? { addressTypesDesign: true } : {}),
+  ...extra
+})
+
+const hillsideFarmAddress = (id, types) => ({
+  id,
+  name: 'Hillside Farm',
+  types,
+  addressLines: ['1 Hill Road', 'Ayr'],
+  country: 'United Kingdom',
+  details: {
+    nameOrOrganisation: 'Hillside Farm',
+    addressLine1: '1 Hill Road',
+    townOrCity: 'Ayr',
+    country: 'United Kingdom'
+  }
+})
+
+export const MERGEABLE_PAIR_IDS = ['added-origin', 'added-consignor']
+
+export const mergeablePairSession = (extra = {}) => ({
+  addressBookAddedAddresses: [
+    hillsideFarmAddress(MERGEABLE_PAIR_IDS[0], ['place-of-origin']),
+    hillsideFarmAddress(MERGEABLE_PAIR_IDS[1], ['consignor-or-exporter'])
+  ],
+  ...extra
+})
+
+export const consignorOnlyAddressSession = (extra = {}) =>
+  addressDesignsSession({
+    addressTypes: true,
+    addressBookAddedAddresses: [
+      hillsideFarmAddress(MERGEABLE_PAIR_IDS[1], ['consignor-or-exporter'])
+    ],
+    ...extra
+  })
+
+export const manyAddressesOfTypeSession = (
+  type,
+  count,
+  { typeLabel } = {}
+) => ({
+  addressBookAddedAddresses: Array.from({ length: count }, (_, index) => ({
+    id: `added-${type}-${index + 1}`,
+    name: `Meadow Holding ${index + 1}`,
+    types: [type],
+    ...(typeLabel ? { typeLabel } : {}),
+    addressLines: [`${index + 1} Meadow Lane`, 'Ayr'],
+    country: 'United Kingdom'
+  }))
 })
 
 export const templateBeingMadeSession = ({ name, ...extra } = {}) => ({
@@ -66,6 +124,15 @@ export const snapshotCommercialTransporter = () =>
 export const submitPage = (page, ctx) => {
   const outcome = page.validate(ctx)
   return outcome.ok ? page.process(ctx, outcome.value) : outcome
+}
+
+export const modelOf = (page, ctx, { loadsFirst = false } = {}) => {
+  if (loadsFirst) {
+    page.load?.(ctx)
+  }
+  const model = {}
+  page.get(ctx, model)
+  return model
 }
 
 export const quietInfoLog = () =>
@@ -179,6 +246,134 @@ export const journeyContext = (journeyId) => {
     sessionWithDraftNotifications,
     pageAddressOf: (pageId) => journey.byId.get(pageId).path
   }
+}
+
+const addressDesignsOnSession = () =>
+  addressDesignsSession({
+    listDesign: 'combined',
+    addressTypes: true,
+    ...mergeablePairSession()
+  })
+
+export const itLeavesTheAddressDesignsOff = (journeyId, hooks) => {
+  const { completeSession, contextForPage, pageWordsOf } =
+    journeyContext(journeyId)
+  const pageContext = (pageId, { data, query = {} }) => ({
+    ...contextForPage(pageId, { data, query }),
+    res: { locals: {} }
+  })
+  const designsOnModelOf = (pageId, query) =>
+    modelOf(
+      hooks[pageId],
+      pageContext(pageId, {
+        data: { ...completeSession(), ...addressDesignsOnSession() },
+        query
+      }),
+      { loadsFirst: true }
+    )
+  const designsOffModelOf = (pageId, query) =>
+    modelOf(
+      hooks[pageId],
+      pageContext(pageId, {
+        data: { ...completeSession(), ...mergeablePairSession() },
+        query
+      }),
+      { loadsFirst: true }
+    )
+  const hasPage = (pageId) => Boolean(hooks[pageId])
+  const firstPairAddressQuery = { addressId: MERGEABLE_PAIR_IDS[0] }
+  const placeOfOriginQuery = { section: 'place-of-origin' }
+
+  it.runIf(hasPage('address-book'))(
+    'lists the address book in the tabs, with both addresses of the same name, address and country',
+    () => {
+      const model = designsOnModelOf('address-book')
+
+      expect(model.listDesign).toBeUndefined()
+      expect(model.rows.map(({ id }) => id)).toEqual(
+        expect.arrayContaining(MERGEABLE_PAIR_IDS)
+      )
+      expect(model).toEqual(designsOffModelOf('address-book'))
+    }
+  )
+
+  it.runIf(hasPage('address-book-view'))(
+    'shows the view page as it is with the address designs off',
+    () => {
+      expect(
+        designsOnModelOf('address-book-view', firstPairAddressQuery)
+      ).toEqual(designsOffModelOf('address-book-view', firstPairAddressQuery))
+    }
+  )
+
+  it.runIf(hasPage('delete-address'))(
+    'shows the delete page as it is with the address designs off',
+    () => {
+      expect(designsOnModelOf('delete-address', firstPairAddressQuery)).toEqual(
+        designsOffModelOf('delete-address', firstPairAddressQuery)
+      )
+    }
+  )
+
+  it.runIf(hasPage('consignment-address-select'))(
+    'lists the picker with no type filter',
+    () => {
+      const model = designsOnModelOf(
+        'consignment-address-select',
+        placeOfOriginQuery
+      )
+
+      expect(model.showsAddressTypesDesign).toBeUndefined()
+      expect(model).toEqual(
+        designsOffModelOf('consignment-address-select', placeOfOriginQuery)
+      )
+    }
+  )
+
+  it.runIf(hasPage('consignment-add-address'))(
+    'offers the uses on the add address page',
+    () => {
+      const model = designsOnModelOf(
+        'consignment-add-address',
+        placeOfOriginQuery
+      )
+
+      expect(model.useItems.length).toBeGreaterThan(0)
+      expect(model).toEqual(
+        designsOffModelOf('consignment-add-address', placeOfOriginQuery)
+      )
+    }
+  )
+
+  it.runIf(hasPage('roles-and-addresses'))(
+    'shows the default section hints on the roles page',
+    () => {
+      const model = designsOnModelOf('roles-and-addresses')
+
+      expect(model.showsAddressTypesDesign).toBeUndefined()
+      expect(
+        model.sections.find(({ id }) => id === 'place-of-origin').hint
+      ).toBe(
+        pageWordsOf('roles-and-addresses').sections['place-of-origin'].hint
+      )
+    }
+  )
+
+  it.each(['address-book', 'home'].filter(hasPage))(
+    'chooses no address book design from ?address-book-design=combined on %s',
+    (pageId) => {
+      const data = completeSession()
+
+      hooks[pageId].load?.(
+        pageContext(pageId, {
+          data,
+          query: { 'address-book-design': 'combined' }
+        })
+      )
+
+      expect(data.addressBookDesign).toBeUndefined()
+    }
+  )
 }
 
 export const useFixedClock = (now = new Date(2026, 11, 17)) => {

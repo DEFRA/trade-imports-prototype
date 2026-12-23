@@ -1,15 +1,19 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  addressDesignsSession,
   expectOneLog,
   expectUnlistedAnswerWarning,
-  journeyContext
+  journeyContext,
+  quietInfoLog
 } from '../../../test-support/converted-journey-context'
 import { POSTCODE_WITH_ADDRESSES } from '../../../tests/e2e/helpers/postcode-lookup'
 
 const { emptyManualAddress } = require('./address-book-manual-address')
-const { consignmentAddAddressPage } = require('./consignment-add-address')
+const { consignmentAddAddressPageOf } = require('./consignment-add-address')
 const { findAddressSelectPage } = require('./find-address')
 const { rolesAndAddressesPageOf } = require('./roles-and-addresses')
+
+const consignmentAddAddressPage = consignmentAddAddressPageOf()
 
 const { contextForPage, pageAddressOf } = journeyContext('sign-in-to-dashboard')
 
@@ -114,7 +118,7 @@ describe('adding an address from a picker', () => {
   })
 
   it('saves the address with the section use and the chosen uses, chooses it for the section with its banner name and logs once', () => {
-    const info = vi.spyOn(console, 'info').mockImplementation(() => {})
+    const info = quietInfoLog()
 
     const { ctx, result } = savedFrom('consignee', {
       ...posted,
@@ -150,7 +154,7 @@ describe('adding an address from a picker', () => {
   })
 
   it('saves without choosing and returns to the picker with its banner name', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
 
     const { ctx, result } = savedFrom('place-of-origin', {
       ...posted,
@@ -168,7 +172,7 @@ describe('adding an address from a picker', () => {
   })
 
   it('shows the added address banner once on roles and addresses after choosing it for the section', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const { ctx } = savedFrom('consignee', { ...posted, action: 'select' })
     const rolesPage = rolesAndAddressesPageOf({ asksForContactAddress: false })
     const rolesContext = contextForPage('roles-and-addresses', {
@@ -214,7 +218,7 @@ describe('adding an address from a picker', () => {
   )
 
   it('saves only the listed uses and warns once for an unlisted one', () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     const { ctx } = savedFrom('consignee', {
@@ -229,7 +233,7 @@ describe('adding an address from a picker', () => {
   })
 
   it('opens with an empty form for a section other than the one the address was found for', async () => {
-    vi.spyOn(console, 'info').mockImplementation(() => {})
+    quietInfoLog()
     const findContext = contextForPage('find-address-select', {
       data: { findAddressPostcode: POSTCODE_WITH_ADDRESSES },
       query: { section: 'consignee' },
@@ -245,5 +249,79 @@ describe('adding an address from a picker', () => {
     consignmentAddAddressPage.get(importerContext, model)
 
     expect(model.manualAddress).toEqual(emptyManualAddress())
+  })
+})
+
+describe('adding an address with the address types design', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const importJourney = journeyContext('import-notification')
+  const designPage = consignmentAddAddressPageOf({ offersAddressDesigns: true })
+  const onDesignPage = (sectionId, body = {}) =>
+    importJourney.contextForPage('consignment-add-address', {
+      data: addressDesignsSession({ addressTypes: true }),
+      body,
+      query: { section: sectionId }
+    })
+
+  it("offers no other uses and says the type the address is saved as in the page file's words", () => {
+    const model = {}
+
+    designPage.get(onDesignPage('place-of-origin'), model)
+
+    expect(model.useItems).toEqual([])
+    expect(model.savedAsText).toBe(
+      importJourney.pageWordsOf('consignment-add-address').uses.savedAs[
+        'place-of-origin'
+      ]
+    )
+  })
+
+  it("asks for a manual address in the page file's address types design fields, with no county and a country to select", () => {
+    const model = {}
+
+    designPage.get(onDesignPage('place-of-origin'), model)
+
+    const fieldWords = importJourney.pageWordsOf(
+      'consignment-add-address'
+    ).addressTypesDesignManualFields
+    expect(model.addressFieldWords).toBe(fieldWords)
+    expect(model.omitsCounty).toBe(true)
+    expect(model.countryItems[0]).toEqual({
+      value: '',
+      text: fieldWords.selectCountry,
+      selected: true
+    })
+  })
+
+  it("asks for a manual address in the page file's manual fields, with a county, without the address types design", () => {
+    const model = {}
+    const ctx = importJourney.contextForPage('consignment-add-address', {
+      data: {},
+      query: { section: 'place-of-origin' }
+    })
+
+    designPage.get(ctx, model)
+
+    expect(model.addressFieldWords).toBe(
+      importJourney.pageWordsOf('consignment-add-address').manualFields
+    )
+    expect(model.omitsCounty).toBe(false)
+    expect(model.countryItems.every(({ value }) => value)).toBe(true)
+  })
+
+  it('saves the address with the section type only', () => {
+    quietInfoLog()
+    const ctx = onDesignPage('place-of-origin', {
+      ...posted,
+      addressUses: ['consignor'],
+      action: 'select'
+    })
+
+    designPage.process(ctx, designPage.validate(ctx).value)
+
+    expect(ctx.data.addressBookAddedAddresses[0].types).toEqual([
+      'place-of-origin'
+    ])
   })
 })

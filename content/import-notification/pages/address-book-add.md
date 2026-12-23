@@ -17,6 +17,23 @@ text:
     - value: branch
       text: Branch
       hint: Branch address
+  individualTypeOptions:
+    - value: place-of-origin
+      text: Place of origin
+    - value: consignor
+      text: Consignor
+    - value: place-of-destination
+      text: Place of destination
+    - value: consignee
+      text: Consignee
+    - value: importer
+      text: Importer
+    - value: commercial-transporter
+      text: Commercial transporter
+    - value: private-transporter
+      text: Private transporter
+    - value: branch-address
+      text: Branch
   errors:
     addressCategory: Select an address type
 ---

@@ -29,7 +29,9 @@ text:
     - id: branch
       label: Branch
       heading: Branch addresses
-  resultsText: 'Showing {from}-{to} of {total}'
+  results:
+    one: 'Showing {from}-{to} of {total}'
+    other: 'Showing {from}-{to} of {total}'
   noResults: Showing 0 of 0
   previous: Previous
   next: Next
@@ -41,6 +43,50 @@ text:
     country: Country
     action: Action
     view: View
+  listDesign:
+    typeOrder:
+      - id: place-of-origin
+        text: Place of origin
+      - id: consignor
+        text: Consignor
+      - id: place-of-destination
+        text: Place of destination
+      - id: consignee
+        text: Consignee
+      - id: importer
+        text: Importer
+      - id: commercial-transporter
+        text: Commercial transporter
+      - id: private-transporter
+        text: Private transporter
+      - id: branch-address
+        text: Branch
+    approvalNotApplicable: Not applicable
+    approvalNotProvided: Not provided
+    clearFilters: Clear search and filter
+    searchSummary:
+      one: '{count} result'
+      other: '{count} results'
+      forSearchText: 'for "{search}" across addresses and transporters'
+    tabs:
+      addresses:
+        label: Addresses
+        labelWithCount: 'Addresses ({count})'
+        heading: Addresses
+        caption: Your addresses
+        results:
+          one: 'Showing {from} to {to} of {total} address'
+          other: 'Showing {from} to {to} of {total} addresses'
+        noResults: No addresses match your search
+      transporters:
+        label: Transporters
+        labelWithCount: 'Transporters ({count})'
+        heading: Transporters
+        caption: Your transporters
+        results:
+          one: 'Showing {from} to {to} of {total} transporter'
+          other: 'Showing {from} to {to} of {total} transporters'
+        noResults: No transporters match your search
 ---
 
 # Address book

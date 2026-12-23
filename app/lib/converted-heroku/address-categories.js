@@ -31,6 +31,31 @@ const CATEGORIES = [
 ]
 
 /**
+ * The individual address type of the value given: its category's value, and
+ * the address type or the transporter type it stands for.
+ *
+ * @param {string} value the individual type's value
+ * @returns {{ value: string, category: string, addressType?: string, transporterType?: string }|undefined}
+ */
+function individualAddressTypeNamed(value) {
+  const transporterTypes = {
+    'commercial-transporter': 'commercial',
+    'private-transporter': 'private'
+  }
+  if (Object.hasOwn(transporterTypes, value)) {
+    return {
+      value,
+      category: 'transporter',
+      transporterType: transporterTypes[value]
+    }
+  }
+  const category = CATEGORIES.find(({ uses }) => uses.includes(value))
+  return category
+    ? { value, category: category.value, addressType: value }
+    : undefined
+}
+
+/**
  * The address book category of the value given: its default address type,
  * the address types it can be used for, and whether it is found by postcode
  * or added as a transporter.
@@ -82,20 +107,29 @@ function usesOfTypes(types) {
 }
 
 /**
+ * The address book category of more than one use that holds the use this
+ * address type stands for. Nothing for a type of any other category.
+ */
+function multiUseCategoryOfType(type) {
+  const [use] = usesOfTypes([type])
+  return CATEGORIES.find(({ uses }) => uses.length > 1 && uses.includes(use))
+}
+
+/**
  * The uses an entry of these address types can change between: the uses of
  * the category holding its first use when that category has more than one,
  * else none.
  */
 function changeableUsesOfTypes(types) {
-  const [firstUse] = usesOfTypes(types)
-  const category = CATEGORIES.find(({ uses }) => uses.includes(firstUse))
-  return category?.uses.length > 1 ? category.uses : []
+  return multiUseCategoryOfType(types[0])?.uses ?? []
 }
 
 module.exports = {
   addressCategoryNamed,
   addressCategoryOfSection,
   changeableUsesOfTypes,
+  individualAddressTypeNamed,
+  multiUseCategoryOfType,
   usesInConsignmentOrder,
   usesOfTypes
 }

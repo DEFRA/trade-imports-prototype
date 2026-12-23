@@ -29,7 +29,7 @@ pages:
     handler: custom
     links:
       - { goto: /import-notification, text: Design release 2 }
-      - { goto: /design-release-2.1, text: Address types added as you use them }
+      - { goto: /import-notification/home, text: Address types added as you use them }
       - { goto: /heroku-first-notification/start, text: Design release 1 (as designed) }
       - { goto: /design-release-1-built/create-notification, text: Design release 1 (as built) }
       - { goto: /testing3, text: Round 2 (Live animals) }
@@ -43,7 +43,7 @@ pages:
       - { goto: /sign-in-to-dashboard/choose-5, text: 'Choose import type: cards, two by two' }
       - { goto: /sign-in-to-dashboard/choose-6, text: 'Choose import type: cards, stacked' }
       - { goto: /sign-in-to-dashboard/service-updates-demo, text: Service updates on the dashboard }
-      - { goto: /design-release-2.1/address-book, text: Address book }
+      - { goto: /import-notification/address-book, text: Address book }
       - { goto: /cross-journey-dashboard/home, text: Cross-journey dashboard }
       - { goto: /import-notification/transporter-shortcut, text: Commercial transporter redesign }
 
