@@ -12,13 +12,13 @@ homepage:
   entryPath: /create-notification
   description: >-
     The first round of germinal products research: the notification from its
-    type to the additional animal details, with the reference in the research
-    round's format. Its other pages open the second round of live animals
-    research.
+    type to the documents, with the transporter and adding one, and uploading
+    and deleting a document, with the reference in the research round's
+    format. Its other pages open the second round of live animals research.
   changesTitle: Design changes
   changes:
-    - The notification from its type to the additional animal details is a content journey
-    - The notification overview, the later questions, the dashboard, templates and the address book open the second round of live animals research
+    - The notification from its type to the documents is a content journey, with the transporter and adding one, and uploading and deleting a document
+    - The notification overview, roles and addresses onwards, the dashboard, templates and the address book open the second round of live animals research
     - Its answers sit in the prototype's one session, shared with the other journeys
 
 header:
@@ -159,6 +159,21 @@ preview:
     importReason: Internal market
     internalMarketPurpose: Breeding
     certificationPurpose: Germinal products
+    arrivalDateAtPort: 16/6/2027
+    portOfEntry: Aberdeen Airport - GB DYC
+    meansOfTransport: Road
+    transportIdentification: AB12 CDE
+    transportDocumentReference: CMR-4471
+    needsTransitCountries: true
+    transitCountries:
+      - Belgium
+    transporterId: garcia-livestock-transport
+    transporter:
+      name: García Livestock Transport SL
+      address: 43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor, Quasoccaecat ut ear, 30055, Switzerland
+      approvalNumber: ES-T2-45001294
+      type: Commercial
+      status: Approved
 
 pages:
   - id: notification-type
@@ -168,7 +183,7 @@ pages:
     back: /live-animals-research-round-2/germinal-products
     next: origin-of-the-import
     links:
-      - { goto: /live-animals-research-round-2/germinal-products, text: Dashboard }
+      - &dashboard-link { goto: /live-animals-research-round-2/germinal-products, text: Dashboard }
 
   - id: origin-of-the-import
     type: custom
@@ -257,6 +272,105 @@ pages:
       - when: { key: germinalProductsOnly, truthy: true }
         goto: consignment-gross-weight
       - goto: consignment-details
-    next: /live-animals-research-round-2/arrival-details
+    next: arrival-details
     links:
       - *overview-link
+
+  - id: arrival-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/arrival-details
+    handler: custom
+    back: additional-animal-details
+    next:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: transporter
+    links:
+      - *overview-link
+
+  - id: transit-countries
+    type: custom
+    template: includes/converted-heroku/notification-pages/transit-countries
+    handler: custom
+    back: arrival-details
+    next: transporter
+    preview:
+      data:
+        transitCountrySearch: Belgium
+    links:
+      - *overview-link
+
+  - id: transporter
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter
+    handler: custom
+    back: /live-animals-research-round-2/notification-hub
+    next: upload-documents
+    links:
+      - *overview-link
+      - { goto: transporter-add, text: Add a transporter }
+      - { goto: /live-animals-research-round-2/address-book-view, text: View details }
+
+  - id: transporter-add
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add
+    handler: custom
+    back: transporter
+    next:
+      - when: { key: transporterAddType, equals: private }
+        goto: transporter-add-private
+      - goto: transporter-add-commercial
+
+  - id: transporter-add-private
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-private
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: private, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - *dashboard-link
+      - { goto: transporter, text: Private transporters }
+
+  - id: transporter-add-commercial
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-commercial
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: commercial, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - *dashboard-link
+      - { goto: transporter, text: Commercial transporters }
+
+  - id: upload-documents
+    type: custom
+    template: includes/converted-heroku/notification-pages/upload-documents
+    handler: custom
+    back: /live-animals-research-round-2/notification-hub
+    next: /live-animals-research-round-2/roles-and-addresses
+    links:
+      - *overview-link
+      - delete-document
+
+  - id: delete-document
+    type: custom
+    template: includes/converted-heroku/notification-pages/delete-document
+    handler: custom
+    back: upload-documents
+    next: upload-documents
+    links:
+      - *overview-link
+    preview:
+      data:
+        documentId: doc-preview
+        uploadedDocuments:
+          - id: doc-preview
+            documentReference: DOC-2026-001
+            documentType: health-certificate
+            documentTypeLabel: Health certificate
+            dateOfIssue: 27/3/2026
+            fileName: certificate.pdf
+            virusStatus: passed

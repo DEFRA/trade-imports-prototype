@@ -1,5 +1,7 @@
 const { expect } = require('@playwright/test')
 const { optionText } = require('./journey')
+const { uploadDocument } = require('./file-upload')
+const { chooseFoundAddress } = require('./postcode-lookup')
 const {
   readConversionRecord
 } = require('../../../app/lib/heroku/conversion-check')
@@ -220,6 +222,169 @@ async function identifyAnimals(page, { text }, { speciesId, identifierSets }) {
 }
 
 /**
+ * Chooses certificationPurpose and, when given, unweanedAnimals on the
+ * additional animal details page, and continues.
+ */
+async function answerAdditionalAnimalDetails(
+  page,
+  { pageOf },
+  { certificationPurpose, unweanedAnimals }
+) {
+  const words = pageOf('additional-animal-details').content.text
+  await page
+    .getByRole('radio', {
+      name: optionText(
+        words.certificationPurpose.options,
+        certificationPurpose
+      ),
+      exact: true
+    })
+    .check()
+  if (unweanedAnimals !== undefined) {
+    await page
+      .getByRole('radio', {
+        name: optionText(words.unweanedAnimals.options, unweanedAnimals),
+        exact: true
+      })
+      .check()
+  }
+  await page.getByRole('button', { name: words.continue }).click()
+}
+
+/**
+ * The means of transport, transport identification and transport document
+ * reference sampleAnswer gives.
+ */
+const previewTransportOf = (sampleAnswer) => ({
+  meansOfTransport: sampleAnswer('meansOfTransport'),
+  transportIdentification: sampleAnswer('transportIdentification'),
+  transportDocumentReference: sampleAnswer('transportDocumentReference')
+})
+
+/**
+ * Chooses meansOfTransport and fills the transport identification and
+ * transport document reference on the arrival details page, without
+ * continuing.
+ */
+async function fillArrivalTransport(
+  page,
+  { pageOf },
+  { meansOfTransport, transportIdentification, transportDocumentReference }
+) {
+  const words = pageOf('arrival-details').content.text
+  await page
+    .getByLabel(words.meansOfTransport.label)
+    .selectOption(meansOfTransport)
+  await page
+    .getByLabel(words.transportIdentification.label, { exact: true })
+    .fill(transportIdentification)
+  await page
+    .getByLabel(words.transportDocumentReference.label, { exact: true })
+    .fill(transportDocumentReference)
+}
+
+/**
+ * Opens the transporter page of the journey of copy, presses Add a
+ * transporter and waits on the add transporter page.
+ */
+async function openAddTransporterFromTransporter(page, copy) {
+  await page.goto(`${copy.base}/transporter`)
+  await page
+    .getByRole('button', { name: copy.text('transporter', 'addTransporter') })
+    .click()
+  await copy.expectOnPage(page, 'transporter-add')
+}
+
+/**
+ * Chooses transporterType, by its option value, on the add transporter page
+ * and continues.
+ */
+async function chooseTransporterType(page, { pageOf }, transporterType) {
+  const words = pageOf('transporter-add').content.text
+  await page
+    .getByRole('radio', { name: optionText(words.options, transporterType) })
+    .check()
+  await page.getByRole('button', { name: words.continue }).click()
+}
+
+/**
+ * Adds a private transporter with the contact given through the postcode
+ * lookup on the add transporter pages of the journey of copy, and continues.
+ */
+async function addPrivateTransporterThroughPostcodeLookup(
+  page,
+  copy,
+  { name, email, phone }
+) {
+  const words = copy.pageOf('transporter-add-private').content.text
+  const { fields } = words
+  await openAddTransporterFromTransporter(page, copy)
+  await chooseTransporterType(page, copy, 'private')
+  await page.getByLabel(fields.nameOrOrganisation).fill(name)
+  await chooseFoundAddress(page, {
+    postcodeLabel: fields.postcodeLabel,
+    find: fields.findAddress,
+    selectLabel: fields.selectAnAddress,
+    continue: fields.continue
+  })
+  await page.getByLabel(fields.email, { exact: true }).fill(email)
+  await page.getByLabel(fields.phone).fill(phone)
+  await page.getByRole('button', { name: words.continue }).click()
+}
+
+/**
+ * The health certificate option's text in the upload documents page file of
+ * the journey of copy.
+ */
+const healthCertificateTypeTextOf = ({ text }) =>
+  optionText(
+    text('upload-documents', 'documentTypes').options,
+    'health-certificate'
+  )
+
+/**
+ * Opens upload documents in the journey of copy and uploads a health
+ * certificate with the reference given, in a file named after it.
+ */
+async function uploadHealthCertificate(page, copy, reference) {
+  await page.goto(`${copy.base}/upload-documents`)
+  await uploadDocument(page, copy.pageOf('upload-documents').content.text, {
+    reference,
+    typeText: healthCertificateTypeTextOf(copy),
+    fileName: `${reference}.pdf`
+  })
+}
+
+/**
+ * Uploads a health certificate and another document, of the commercial invoice
+ * type, with the references given on upload documents in the journey of copy,
+ * and returns the other document's type text and the uploaded documents table.
+ */
+async function uploadHealthCertificateAndOtherDocument(
+  page,
+  copy,
+  { healthCertificateReference, otherReference }
+) {
+  const words = copy.pageOf('upload-documents').content.text
+  const otherDocumentType = optionText(
+    words.documentTypes.options,
+    'commercial-invoice'
+  )
+  await uploadHealthCertificate(page, copy, healthCertificateReference)
+  await uploadDocument(page, words, {
+    reference: otherReference,
+    typeText: otherDocumentType,
+    fileName: `${otherReference}.pdf`
+  })
+  return {
+    otherDocumentType,
+    documentsTable: page.getByRole('table').filter({
+      has: page.getByRole('columnheader', { name: words.table.reference })
+    })
+  }
+}
+
+/**
  * The answers of the walk of the conversion check's pair pairId that starts
  * a notification of notificationType.
  */
@@ -253,6 +418,15 @@ module.exports = {
   continuePastConsignmentDetails,
   continueGerminalProductsToGrossWeight,
   identifyAnimals,
+  answerAdditionalAnimalDetails,
+  previewTransportOf,
+  fillArrivalTransport,
+  openAddTransporterFromTransporter,
+  chooseTransporterType,
+  addPrivateTransporterThroughPostcodeLookup,
+  healthCertificateTypeTextOf,
+  uploadHealthCertificate,
+  uploadHealthCertificateAndOtherDocument,
   notificationTypeWalkAnswersOf,
   previewReasonOf
 }

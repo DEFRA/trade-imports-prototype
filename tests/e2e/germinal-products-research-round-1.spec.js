@@ -1,19 +1,32 @@
 const { test, expect } = require('@playwright/test')
-const { copyOf, optionText } = require('./helpers/journey')
+const { copyOf } = require('./helpers/journey')
 const { journeyCard } = require('./helpers/journey-card')
 const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
 const {
+  addPrivateTransporterThroughPostcodeLookup,
+  answerAdditionalAnimalDetails,
   answerOrigin,
   chooseNotificationType,
+  chooseTransporterType,
   continueGerminalProductsToGrossWeight,
   continuePastConsignmentDetails,
+  fillArrivalTransport,
+  healthCertificateTypeTextOf,
   identifyAnimals,
   notificationTypeWalkAnswersOf,
+  openAddTransporterFromTransporter,
   previewReasonOf,
-  statusReference
+  previewTransportOf,
+  statusReference,
+  uploadHealthCertificateAndOtherDocument
 } = require('./helpers/notification-pages')
+const { FOUND_ADDRESS_CONTACT } = require('./helpers/postcode-lookup')
+const { chooseSearchResult } = require('./helpers/search-results')
+const {
+  sentenceCasedName
+} = require('../../app/lib/converted-heroku/success-banner')
 
 const journeyId = 'germinal-products-research-round-1'
 const copy = copyOf(journeyId)
@@ -132,26 +145,160 @@ test.describe(`the ${journeyId} journey`, () => {
     ).toBeVisible()
   })
 
-  test('continuing a germinal products notification from the additional animal details opens the arrival details address the journey declares', async ({
+  test("a germinal products notification continued from the additional animal details opens the journey's own arrival details, then transit countries, then the transporter", async ({
     page
   }) => {
-    const words = pageOf('additional-animal-details').content.text
-    const [{ goto: arrivalDetailsAddress }] = pageOf(
-      'additional-animal-details'
-    ).next
+    const [transitCountry] = journey.preview.data.transitCountries
     await continueGerminalProductsToAdditionalAnimalDetails(page)
 
-    await page
-      .getByRole('radio', {
-        name: optionText(
-          words.certificationPurpose.options,
-          sampleAnswer('certificationPurpose')
-        ),
-        exact: true
-      })
-      .check()
-    await page.getByRole('button', { name: words.continue }).click()
+    await answerAdditionalAnimalDetails(page, copy, {
+      certificationPurpose: sampleAnswer('certificationPurpose')
+    })
 
-    await expect(page).toHaveURL(arrivalDetailsAddress)
+    await expectOnPage(page, 'arrival-details')
+    await expectHeading(page, 'arrival-details')
+    await fillArrivalTransport(page, copy, previewTransportOf(sampleAnswer))
+    await page
+      .getByRole('button', { name: text('arrival-details', 'continue') })
+      .click()
+    await expectOnPage(page, 'transit-countries')
+    await expectHeading(page, 'transit-countries')
+    await chooseSearchResult(page, {
+      input: page.getByLabel(text('transit-countries', 'search').label, {
+        exact: true
+      }),
+      text: transitCountry,
+      resultName: transitCountry
+    })
+    await page
+      .getByRole('button', { name: text('transit-countries', 'continue') })
+      .click()
+    await expectOnPage(page, 'transporter')
+    await expectHeading(page, 'transporter')
+  })
+
+  test('Save and return on the arrival details opens the notification overview address the page declares', async ({
+    page
+  }) => {
+    const [{ goto: overviewAddress }] = pageOf('arrival-details').links
+    await page.goto(`${base}/arrival-details`)
+
+    await page
+      .getByRole('button', { name: text('arrival-details', 'saveAndReturn') })
+      .click()
+
+    await expect(page).toHaveURL(overviewAddress)
+  })
+
+  test('Add a transporter on the transporter page opens the add page, which refuses no type with its page file error and opens the private transporter page for private', async ({
+    page
+  }) => {
+    await openAddTransporterFromTransporter(page, copy)
+
+    await page
+      .getByRole('button', { name: text('transporter-add', 'continue') })
+      .click()
+    await expect(page.locator('.govuk-error-summary')).toContainText(
+      text('transporter-add', 'errors').transporterType
+    )
+    await chooseTransporterType(page, copy, 'private')
+
+    await expectOnPage(page, 'transporter-add-private')
+    await expectHeading(page, 'transporter-add-private')
+  })
+
+  test('choosing commercial on the add transporter page opens the commercial transporter page', async ({
+    page
+  }) => {
+    await openAddTransporterFromTransporter(page, copy)
+
+    await chooseTransporterType(page, copy, 'commercial')
+
+    await expectOnPage(page, 'transporter-add-commercial')
+    await expectHeading(page, 'transporter-add-commercial')
+  })
+
+  test('a private transporter added through the postcode lookup returns to the transporter page with the added banner and the transporter chosen', async ({
+    page
+  }) => {
+    const { name } = FOUND_ADDRESS_CONTACT
+    await addPrivateTransporterThroughPostcodeLookup(
+      page,
+      copy,
+      FOUND_ADDRESS_CONTACT
+    )
+
+    await expectOnPage(page, 'transporter')
+    await expect(
+      page.locator('.govuk-notification-banner--success')
+    ).toContainText(
+      text('transporter', 'addedBanner').replace(
+        '{name}',
+        sentenceCasedName(name)
+      )
+    )
+    await expect(page.locator('.app-transporter-page__selected')).toContainText(
+      name
+    )
+  })
+
+  test('upload documents shows the page file intro and lists exactly the page file document types, the health certificate first', async ({
+    page
+  }) => {
+    const documentTypes = text('upload-documents', 'documentTypes')
+    await page.goto(`${base}/upload-documents`)
+
+    await expect(
+      page.getByText(text('upload-documents', 'intro'))
+    ).toBeVisible()
+    await expect(
+      page.getByLabel(documentTypes.label).locator('option')
+    ).toHaveText([
+      documentTypes.selectOne,
+      ...documentTypes.options.map((option) => option.text)
+    ])
+    await expect(
+      page.getByLabel(documentTypes.label).locator('option').nth(1)
+    ).toHaveText(healthCertificateTypeTextOf(copy))
+  })
+
+  test('a health certificate uploaded on upload documents is listed with its type, and confirming its removal leaves only the other document listed', async ({
+    page
+  }) => {
+    const words = pageOf('upload-documents').content.text
+    const { otherDocumentType, documentsTable } =
+      await uploadHealthCertificateAndOtherDocument(page, copy, {
+        healthCertificateReference: 'DOC-001',
+        otherReference: 'DOC-002'
+      })
+    await expect(
+      documentsTable.locator('tbody tr > td:nth-child(2)')
+    ).toHaveText([healthCertificateTypeTextOf(copy), otherDocumentType])
+
+    await page
+      .getByRole('link', { name: `${words.table.remove} DOC-001` })
+      .click()
+    await expectHeading(page, 'delete-document')
+    await page
+      .getByRole('button', { name: text('delete-document', 'yes') })
+      .click()
+
+    await expectOnPage(page, 'upload-documents')
+    await expect(
+      documentsTable.locator('tbody tr > td:first-child')
+    ).toHaveText(['DOC-002'])
+  })
+
+  test('continuing from upload documents opens the roles and addresses address the journey declares as its next page', async ({
+    page
+  }) => {
+    const [{ goto: rolesAndAddressesAddress }] = pageOf('upload-documents').next
+    await page.goto(`${base}/upload-documents`)
+
+    await page
+      .getByRole('button', { name: text('upload-documents', 'continue') })
+      .click()
+
+    await expect(page).toHaveURL(rolesAndAddressesAddress)
   })
 })

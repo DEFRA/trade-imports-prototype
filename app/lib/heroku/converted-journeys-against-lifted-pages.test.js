@@ -506,7 +506,15 @@ describe('the lifted testing4 notification pages, against the germinal-products-
     'consignment-details',
     'consignment-gross-weight',
     'animal-identification-details',
-    'additional-animal-details'
+    'additional-animal-details',
+    'arrival-details',
+    'transit-countries',
+    'transporter',
+    'transporter-add',
+    'transporter-add-private',
+    'transporter-add-commercial',
+    'upload-documents',
+    'delete-document'
   ]
 
   it('has a lifted view for each notification page the journey converts', () => {
@@ -515,7 +523,7 @@ describe('the lifted testing4 notification pages, against the germinal-products-
     )
   })
 
-  it('serves each notification page from the notification type to the additional animal details, and no other page', () => {
+  it('serves each notification page from the notification type to the documents, and no other page', () => {
     expect(pageIdsOf('germinal-products-research-round-1')).toEqual(
       NOTIFICATION_VIEWS
     )
