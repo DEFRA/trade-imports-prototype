@@ -26,7 +26,8 @@
     "walkthroughs:prepare": "node scripts/walkthrough/prepare-cli.js",
     "format": "prettier --write \"**/*.{cjs,js,mjs,json,md,scss}\"",
     "format:check": "prettier --check \"**/*.{cjs,js,mjs,json,md,scss}\"",
-    "format:check:content": "prettier --check \"content/**/*.md\""
+    "format:check:content": "prettier --check \"content/**/*.md\"",
+    "security-audit": "audit-ci --config audit-ci.jsonc"
   },
   "dependencies": {
     "@govuk-prototype-kit/common-templates": "3.0.1",
@@ -47,6 +48,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
+    "audit-ci": "7.1.1",
     "pixelmatch": "5.3.0",
     "pngjs": "7.0.0",
     "prettier": "3.10.2",
