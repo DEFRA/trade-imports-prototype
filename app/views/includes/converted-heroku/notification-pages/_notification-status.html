@@ -1,6 +1,6 @@
 {% set text = content.text.notificationStatus %}
 {% set statusModel = data | notificationStatusOf(text, content.text.notificationTypeNames, cancelAmendHref) %}
 {% include "includes/converted-heroku/notification-status.html" %}
-{% if statusModel.kind == "amend" %}
+{% if statusModel.kind == "amend" and not cancelAmendOpensPage %}
   {% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog.html" %}
 {% endif %}

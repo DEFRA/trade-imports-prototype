@@ -8,6 +8,9 @@
 
   <div class="app-notification-dashboard-notification-card__header">
     <div class="app-notification-dashboard-notification-card__heading">
+      {% if notification.caption %}
+        <span class="govuk-caption-m">{{ notification.caption }}</span>
+      {% endif %}
       <h3 class="app-notification-dashboard-notification-card__reference">{{ notification.reference }}</h3>
     </div>
     <div class="app-notification-dashboard-notification-card__actions">

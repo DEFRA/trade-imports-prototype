@@ -1,12 +1,11 @@
 const { readHerokuOnlyData } = require('./heroku-only-data')
+const { exampleReferencesIn } = require('./notification-examples')
 
 const referenceOf = (notification) => String(notification.reference).trim()
 
-const referencesInUse = (data) =>
+const referencesInUse = (data, format) =>
   new Set([
-    ...readHerokuOnlyData('dashboard-notifications').notifications.map(
-      referenceOf
-    ),
+    ...exampleReferencesIn(format),
     ...Object.values(readHerokuOnlyData('dashboard-notification-examples')).map(
       referenceOf
     ),
@@ -35,34 +34,50 @@ const chedTypeOf = (notificationType) =>
 
 /**
  * The GBN format: `GBN-AG-26-` and a random code. `source` matches a
- * reference in it, and `maskReplacement` replaces each match of `source`.
+ * reference in it, `maskReplacement` replaces each match of `source`, and
+ * `exampleReferenceOf` gives an example notification its stored reference.
  */
 const GBN_REFERENCE_FORMAT = {
   source: 'GBN-[A-Z]{2}-\\d{2}-[A-Z0-9]+',
   maskReplacement: 'GBN-XX-00-XXXXXX',
   carriesNotificationType: false,
-  draw: () => `GBN-AG-26-${randomCode()}`
+  draw: () => `GBN-AG-26-${randomCode()}`,
+  exampleReferenceOf: (storedReference) => storedReference
 }
 
 /**
  * The CHED format: `GB.2026.`, a 7 digit sequence, then ` - CHEDP` for
  * germinal products, else ` - CHEDA`. `source` matches a reference in it and
  * captures its type suffix, and `maskReplacement` replaces each match of
- * `source`.
+ * `source`. `exampleReferenceOf` gives an example notification, from its
+ * position in the list of examples, the sequence 7963913 plus that position,
+ * with ` - CHEDP` when its stored reference starts `GBN-GP-`, else ` - CHEDA`.
  */
 const CHED_REFERENCE_FORMAT = {
   source: 'GB\\.\\d{4}\\.\\d{7}(\\s*-\\s*[A-Z0-9]+)',
   maskReplacement: 'GB.0000.0000000$1',
   carriesNotificationType: true,
   draw: (data) =>
-    `GB.2026.${randomSequence()} - ${chedTypeOf(data.notificationType)}`
+    `GB.2026.${randomSequence()} - ${chedTypeOf(data.notificationType)}`,
+  exampleReferenceOf: (storedReference, position) => {
+    const firstExampleSequence = 7963913
+    const type = /^GBN-GP-/i.test(storedReference) ? 'CHEDP' : 'CHEDA'
+    return `GB.2026.${firstExampleSequence + position} - ${type}`
+  }
 }
 
-const isInFormat = (reference, format) =>
+/**
+ * Whether the reference is in the format.
+ *
+ * @param {string} reference a notification reference
+ * @param {object} format a format draft-reference exports
+ * @returns {boolean}
+ */
+const isReferenceInFormat = (reference, format) =>
   new RegExp(`^${format.source}$`, 'i').test(reference)
 
 const newDraftReference = (data, format) => {
-  const inUse = referencesInUse(data)
+  const inUse = referencesInUse(data, format)
   let reference = format.draw(data)
   while (inUse.has(reference)) {
     reference = format.draw(data)
@@ -85,7 +100,7 @@ function matchDraftReferenceToFormat(
   { format = GBN_REFERENCE_FORMAT } = {}
 ) {
   const currentReference = String(data.notificationReference ?? '').trim()
-  if (isInFormat(currentReference, format)) {
+  if (isReferenceInFormat(currentReference, format)) {
     return
   }
   data.notificationReference = newDraftReference(data, format)
@@ -94,5 +109,6 @@ function matchDraftReferenceToFormat(
 module.exports = {
   GBN_REFERENCE_FORMAT,
   CHED_REFERENCE_FORMAT,
+  isReferenceInFormat,
   matchDraftReferenceToFormat
 }

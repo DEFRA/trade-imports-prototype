@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  amendStartedSession,
+  CHED_LIVE_ANIMALS_REFERENCE,
   expectOneLogAmongOthers,
   expectOneLog,
   journeyContext,
@@ -8,6 +10,7 @@ import {
 } from '../../../test-support/converted-journey-context'
 import { dashboardNotificationExample } from './heroku-only-data'
 import { listedNotifications } from './dashboard-notifications'
+import { CHED_REFERENCE_FORMAT } from './draft-reference'
 
 const {
   speciesGroupsOf,
@@ -28,11 +31,9 @@ const { viewContextForPage, pageWordsOf } = journeyContext(
   'sign-in-to-dashboard'
 )
 
-const [example] = listedNotifications(
-  {},
-  pageWordsOf('live-animals'),
-  'live-animals'
-)
+const [example] = listedNotifications({}, pageWordsOf('live-animals'), {
+  notificationType: 'live-animals'
+})
 
 const contextFor = (pageId, reference, { data } = {}) =>
   viewContextForPage(pageId, { query: { reference }, data })
@@ -397,6 +398,132 @@ describe('the species of a notification', () => {
         reference: example.reference,
         speciesId: 'no-such-species'
       }
+    )
+  })
+})
+
+describe('the cancel amend of a journey that confirms it on its own page', () => {
+  const journey = journeyContext('live-animals-research-round-2')
+  const actions = notificationActionPagesOf({
+    unknownReferenceAddressOf: () => homeAddress,
+    deletedNotificationAddressOf: () => deletedAddress,
+    referenceFormat: CHED_REFERENCE_FORMAT,
+    confirmsCancelAmendOnItsOwnPage: true
+  })
+  const reviewAddress = journey.pageAddressOf('review-notification')
+  const amendingSession = () =>
+    amendStartedSession(CHED_LIVE_ANIMALS_REFERENCE, journey.completeSession())
+  const cancelAmendContext = (data, query = {}) =>
+    journey.contextForPage('cancel-amend', { data, query })
+  const cancelAmendModelOf = (ctx) => {
+    const model = {}
+    actions.cancelAmendPage.get(ctx, model)
+    return model
+  }
+
+  it('opens while amending with the amend kept, the amended answers summarised and a back link to the page it was opened from', () => {
+    const data = amendingSession()
+    const openedFrom = journey.pageAddressOf('notification-hub')
+    const ctx = cancelAmendContext(data, { return: openedFrom })
+
+    const loaded = actions.cancelAmendPage.load(ctx)
+    const model = cancelAmendModelOf(ctx)
+
+    expect(loaded).toBeUndefined()
+    expect(data.amendedNotificationReference).toBe(CHED_LIVE_ANIMALS_REFERENCE)
+    expect(model.summaryRows.map(({ value }) => value.text)).toEqual([
+      CHED_LIVE_ANIMALS_REFERENCE,
+      'Cattle (Bos Taurus)',
+      '2',
+      data.countryOfOrigin
+    ])
+    expect(model.backLink).toBe(openedFrom)
+    expect(model.cancelAmendAction).toBe(journey.pageAddressOf('cancel-amend'))
+  })
+
+  it.each([
+    ['outside the journey', '/import-notification/review-notification'],
+    [
+      'naming the cancel amend page',
+      '/live-animals-research-round-2/cancel-amend?return=x'
+    ]
+  ])(
+    'goes back to the review from a return %s, logging the refused return once',
+    (_, refusedReturn) => {
+      const info = quietInfoLog()
+      const ctx = cancelAmendContext(amendingSession(), {
+        return: refusedReturn
+      })
+
+      const { backLink } = cancelAmendModelOf(ctx)
+
+      expect(backLink).toBe(reviewAddress)
+      expectOneLog(
+        info,
+        'Return refused, the cancel amend returns to the review',
+        { reference: CHED_LIVE_ANIMALS_REFERENCE, refusedReturn },
+        ctx
+      )
+    }
+  )
+
+  it('cancels the amend when posted, returning to the review of the notification amended, logged once', () => {
+    const info = quietInfoLog()
+    const data = amendingSession()
+    const ctx = cancelAmendContext(data)
+
+    const outcome = actions.cancelAmendPage.process(ctx)
+
+    expect(outcome).toEqual({
+      redirect: `${reviewAddress}?${new URLSearchParams({ reference: CHED_LIVE_ANIMALS_REFERENCE })}`
+    })
+    expect(data.amendedNotificationReference).toBeUndefined()
+    expectOneLog(
+      info,
+      'Amend cancelled',
+      { reference: CHED_LIVE_ANIMALS_REFERENCE },
+      ctx
+    )
+  })
+
+  it('redirects opening with nothing amended to the address given and warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = cancelAmendContext({})
+
+    const opened = actions.cancelAmendPage.load(ctx)
+
+    expect(opened).toEqual({ redirect: homeAddress })
+    expectOneLog(warn, 'No notification is being amended, redirected', {}, ctx)
+  })
+
+  it('redirects posting with nothing amended to the address given and warns once', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = cancelAmendContext({})
+
+    const posted = actions.cancelAmendPage.process(ctx)
+
+    expect(posted).toEqual({ redirect: homeAddress })
+    expectOneLog(warn, 'No notification is being amended, redirected', {}, ctx)
+  })
+
+  it('copies a notification as new under a new reference in the CHED format', () => {
+    quietInfoLog()
+    const data = {}
+    const [chedExample] = listedNotifications(
+      data,
+      journey.pageWordsOf('live-animals'),
+      { referenceFormat: CHED_REFERENCE_FORMAT }
+    )
+
+    actions.copyAsNewPage.load(
+      journey.contextForPage('copy-as-new', {
+        data,
+        query: { reference: chedExample.reference }
+      })
+    )
+
+    expect(data.draftNotifications[0].reference).toMatch(
+      /^GB\.2026\.\d{7} - CHEDA$/
     )
   })
 })

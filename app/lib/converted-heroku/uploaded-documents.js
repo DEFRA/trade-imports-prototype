@@ -1,4 +1,5 @@
 const { listedAnswer, trimmed } = require('./posted-values')
+const { optionLabelOf } = require('./option-label')
 const { isRealDate } = require('./real-date')
 
 const MAXIMUM_DOCUMENTS = 15
@@ -6,6 +7,34 @@ const MAXIMUM_DOCUMENTS = 15
 const withDocumentLimit = (text) => text.replace('{limit}', MAXIMUM_DOCUMENTS)
 
 const documentTypeOptionsOf = (words) => words.documentTypes.options
+
+/**
+ * Tells whether a document type is a health certificate, under either of its types.
+ * @param {string} documentType
+ * @returns {boolean}
+ */
+const isCertificateDocumentType = (documentType) =>
+  ['itahc', 'health-certificate'].includes(documentType)
+
+/**
+ * Gives the label a document is shown under: its type's option text, else,
+ * for a certificate type the options do not list, the text of the certificate
+ * type they do list, else the type itself.
+ * @param {{value: string, text: string}[]} typeOptions the journey's document type options
+ * @param {string} documentType
+ * @returns {string}
+ */
+function documentTypeLabelOf(typeOptions, documentType) {
+  const resolvedDocumentType =
+    typeOptions.find(({ value }) => value === documentType)?.value ??
+    typeOptions.find(
+      ({ value }) =>
+        isCertificateDocumentType(documentType) &&
+        isCertificateDocumentType(value)
+    )?.value ??
+    documentType
+  return optionLabelOf(typeOptions, resolvedDocumentType)
+}
 
 const documentsOf = (data) => data.uploadedDocuments ?? []
 
@@ -130,6 +159,8 @@ function documentsWithStatus(data, statusWords) {
 
 module.exports = {
   documentTypeOptionsOf,
+  documentTypeLabelOf,
+  isCertificateDocumentType,
   withDocumentLimit,
   isAnythingEntered,
   postedDocumentOf,

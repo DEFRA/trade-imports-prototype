@@ -1,4 +1,5 @@
 const { cardFieldsOfAnswers } = require('./card-fields')
+const { isReferenceInFormat } = require('./draft-reference')
 const { dashboardNotificationExample } = require('./heroku-only-data')
 const { exampleNotifications } = require('./notification-examples')
 const { maySaveDraft } = require('./notification-mode')
@@ -100,27 +101,44 @@ function submittedCardOf(submitted, pageWords) {
 const isOfNotificationType = (notification, notificationType) =>
   notification.notificationType === notificationType
 
-/**
- * The notifications the dashboards list, in order: the visitor's drafts, then
- * the notifications they submitted, then the examples, leaving out every
- * notification deleted in this session, and only those of the notification
- * type given when one is.
- *
- * @param {object} data the journey's session answers
- * @param {object} pageWords the page's words, with the journey's dashboard words and notification type names
- * @param {string} [notificationType] a notification type id, such as live-animals
- * @returns {Array<object>}
- */
-function listedNotifications(data, pageWords, notificationType) {
-  const deleted = data.deletedNotificationReferences ?? []
-  return [
+const isInReferenceFormat = (notification, referenceFormat) =>
+  !referenceFormat ||
+  isReferenceInFormat(String(notification.reference), referenceFormat)
+
+const visitorNotificationsOf = (data, pageWords, referenceFormat) =>
+  [
     ...(data.draftNotifications ?? []).map((draft) =>
       draftCardOf(draft, pageWords)
     ),
     ...(data.submittedNotifications ?? []).map((submitted) =>
       submittedCardOf(submitted, pageWords)
-    ),
-    ...exampleNotifications(pageWords.dashboard)
+    )
+  ].filter((notification) => isInReferenceFormat(notification, referenceFormat))
+
+/**
+ * The notifications the dashboards list, in order: the visitor's drafts, then
+ * the notifications they submitted, then the examples, leaving out every
+ * notification deleted in this session. With a notification type, only the
+ * notifications of that type. With a reference format, only the visitor's
+ * notifications whose reference is in that format, and each example under
+ * its reference in that format.
+ *
+ * @param {object} data the journey's session answers
+ * @param {object} pageWords the page's words, with the journey's dashboard words and notification type names
+ * @param {object} [options]
+ * @param {string} [options.notificationType] a notification type id, such as live-animals
+ * @param {object} [options.referenceFormat] a format draft-reference exports
+ * @returns {Array<object>}
+ */
+function listedNotifications(
+  data,
+  pageWords,
+  { notificationType, referenceFormat } = {}
+) {
+  const deleted = data.deletedNotificationReferences ?? []
+  return [
+    ...visitorNotificationsOf(data, pageWords, referenceFormat),
+    ...exampleNotifications(pageWords.dashboard, { referenceFormat })
   ].filter(
     (notification) =>
       (!notificationType ||
@@ -136,10 +154,17 @@ function listedNotifications(data, pageWords, notificationType) {
  * @param {object} data the journey's session answers
  * @param {object} pageWords the page's words, as listedNotifications takes them
  * @param {string} reference a notification reference
+ * @param {object} [options]
+ * @param {object} [options.referenceFormat] the reference format, as listedNotifications takes it
  * @returns {object|undefined}
  */
-const listedNotificationOf = (data, pageWords, reference) =>
-  listedNotifications(data, pageWords).find(
+const listedNotificationOf = (
+  data,
+  pageWords,
+  reference,
+  { referenceFormat } = {}
+) =>
+  listedNotifications(data, pageWords, { referenceFormat }).find(
     (notification) => notification.reference === reference
   )
 
@@ -162,10 +187,12 @@ const answersOfListedNotification = (notification) =>
  * @param {object} data the journey's session answers
  * @param {object} pageWords the page's words, as listedNotifications takes them
  * @param {string} reference a notification reference
+ * @param {object} [options]
+ * @param {object} [options.referenceFormat] the reference format, as listedNotifications takes it
  * @returns {object|undefined}
  */
-function listedNotificationRecordOf(data, pageWords, reference) {
-  const notification = listedNotificationOf(data, pageWords, reference)
+function listedNotificationRecordOf(data, pageWords, reference, options) {
+  const notification = listedNotificationOf(data, pageWords, reference, options)
   if (!notification || notification.isAmend) {
     return undefined
   }

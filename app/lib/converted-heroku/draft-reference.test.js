@@ -162,6 +162,7 @@ describe('the draft notification reference in the CHED format', () => {
   })
 
   it.each([
+    ['the first example notification in the CHED format', {}, 7963913],
     [
       'a draft',
       { draftNotifications: [{ reference: 'GB.2026.7100000 - CHEDA' }] },

@@ -36,9 +36,7 @@ const {
 const { addressBookPageOf } = require('../converted-heroku/address-book')
 const {
   dashboardHomePage,
-  dashboardActionsPage,
-  dashboardChangesPage,
-  dashboardInspectionPage
+  notificationListPagesOf
 } = require('../converted-heroku/notification-lists')
 const {
   notificationActionPagesOf
@@ -102,6 +100,9 @@ const {
   unknownReferenceAddressOf: homeAddressOf,
   deletedNotificationAddressOf: addressAfterDeleting
 })
+
+const { dashboardActionsPage, dashboardChangesPage, dashboardInspectionPage } =
+  notificationListPagesOf()
 
 const importTypeOptions = { chosenImportTypeOf, changeImportTypeLinkOf }
 

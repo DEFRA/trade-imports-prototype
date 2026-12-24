@@ -34,7 +34,7 @@
               text: content.text.notificationStatus.cancelAmend,
               href: cancelAmendHref,
               classes: "govuk-button--secondary",
-              attributes: { "data-dialog-open": "cancel-amend-dialog" }
+              attributes: {} if cancelAmendOpensPage else { "data-dialog-open": "cancel-amend-dialog" }
             }) }}
           {% endif %}
           {% if deleteHref %}

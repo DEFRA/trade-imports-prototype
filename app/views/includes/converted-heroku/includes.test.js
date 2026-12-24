@@ -5,6 +5,7 @@ import { journeyContext } from '../../../../test-support/converted-journey-conte
 const { trackTempDirs } = require('../../../../test-support/content-folder')
 const { viewEngine } = require('../../../../test-support/view-engine')
 const {
+  amendingViewContextOf,
   includeCases
 } = require('../../../../test-support/converted-include-cases')
 
@@ -218,29 +219,7 @@ describe('the notification status of a converted notification page', () => {
     load(
       renderWith(
         '{% include "includes/converted-heroku/notification-pages/_notification-status.html" %}',
-        {
-          data: {
-            notificationReference: 'GBN-AG-26-AMEND1',
-            amendedNotificationReference: 'GBN-AG-26-AMEND1'
-          },
-          content: {
-            text: {
-              notificationStatus: {
-                template: 'Template',
-                draft: 'Draft',
-                amend: 'Amend',
-                cancelAmend: 'Cancel amend',
-                cancelAmendDialog: {
-                  heading: 'Dialog heading',
-                  confirm: 'Yes, cancel',
-                  back: 'No, go back'
-                }
-              },
-              notificationTypeNames: {}
-            }
-          },
-          cancelAmendHref
-        }
+        amendingViewContextOf({ cancelAmendHref })
       )
     )
 
@@ -459,5 +438,119 @@ describe('the transporter field includes', () => {
     expect(
       page('input[name="transporterCommercialCountry"]').attr('value')
     ).toBe('France')
+  })
+})
+
+const cancelAmendHref = '/journey/cancel-amend?return=%2Fjourney%2Freview'
+
+describe('the cancel amend control of a journey that confirms the cancel on its own page', () => {
+  const renderedIn = (template, { cancelAmendOpensPage }) =>
+    load(
+      renderWith(
+        template,
+        amendingViewContextOf({ cancelAmendHref, cancelAmendOpensPage })
+      )
+    )
+  const statusTemplate =
+    '{% include "includes/converted-heroku/notification-pages/_notification-status.html" %}'
+  const dialogScriptTemplate =
+    '{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}'
+  const dialogScriptsIn = (page) =>
+    page('script[src="/public/javascripts/confirmation-dialog.js"]')
+
+  it('links the cancel amend control to the cancel amend page, with no dialog to open', () => {
+    const status = renderedIn(statusTemplate, { cancelAmendOpensPage: true })
+
+    expect(status('a.app-notification-status__cancel-link').attr('href')).toBe(
+      cancelAmendHref
+    )
+    expect(status('[data-dialog-open]')).toHaveLength(0)
+    expect(status('#cancel-amend-dialog')).toHaveLength(0)
+  })
+
+  it('loads no confirmation dialog script when the cancel amend opens its own page', () => {
+    const page = renderedIn(dialogScriptTemplate, {
+      cancelAmendOpensPage: true
+    })
+
+    expect(dialogScriptsIn(page)).toHaveLength(0)
+  })
+
+  it('loads the confirmation dialog script once when the cancel amend opens a dialog', () => {
+    const page = renderedIn(dialogScriptTemplate, {
+      cancelAmendOpensPage: false
+    })
+
+    expect(dialogScriptsIn(page)).toHaveLength(1)
+  })
+})
+
+describe('the cancel amend button of the review of an amended notification', () => {
+  const reviewWith = ({ cancelAmendOpensPage }) => {
+    const context = amendingViewContextOf({
+      cancelAmendHref,
+      cancelAmendOpensPage,
+      text: { continue: 'Continue' }
+    })
+    const page = load(
+      renderWith(
+        '{% include "includes/converted-heroku/notification-pages/review-notification.html" %}',
+        { ...context, sections: [], page: { path: '/journey/review' } }
+      )
+    )
+    const cancelAmendButton = page('a.govuk-button').filter(
+      (_, element) =>
+        page(element).text().trim() ===
+        context.content.text.notificationStatus.cancelAmend
+    )
+    return { page, cancelAmendButton }
+  }
+
+  it('links the button to the cancel amend page, with no dialog to open, when the cancel amend opens its own page', () => {
+    const { page, cancelAmendButton } = reviewWith({
+      cancelAmendOpensPage: true
+    })
+
+    expect(cancelAmendButton.attr('href')).toBe(cancelAmendHref)
+    expect(cancelAmendButton.attr('data-dialog-open')).toBeUndefined()
+    expect(page('#cancel-amend-dialog')).toHaveLength(0)
+  })
+
+  it('makes the button open the cancel amend dialog when the cancel amend opens a dialog', () => {
+    const { cancelAmendButton } = reviewWith({ cancelAmendOpensPage: false })
+
+    expect(cancelAmendButton.attr('href')).toBe(cancelAmendHref)
+    expect(cancelAmendButton.attr('data-dialog-open')).toBe(
+      'cancel-amend-dialog'
+    )
+  })
+})
+
+describe('the notification card of a dashboard', () => {
+  const cardOf = (notification) =>
+    load(
+      renderWith(
+        '{% from "includes/converted-heroku/dashboard-pages/_notification-card.html" import notificationCard %}{{ notificationCard(notification, { notification: "Notification" }) }}',
+        { notification }
+      )
+    )
+
+  it('captions the card with the caption given, above its reference', () => {
+    const card = cardOf({
+      reference: 'GB.2026.7963913 - CHEDA',
+      caption: 'Live animals'
+    })
+
+    expect(
+      card(
+        '.app-notification-dashboard-notification-card__heading .govuk-caption-m'
+      ).text()
+    ).toBe('Live animals')
+  })
+
+  it('has no caption when none is given', () => {
+    expect(
+      cardOf({ reference: 'GB.2026.7963913 - CHEDA' })('.govuk-caption-m')
+    ).toHaveLength(0)
   })
 })

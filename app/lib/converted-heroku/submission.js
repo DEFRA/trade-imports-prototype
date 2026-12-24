@@ -6,6 +6,7 @@ const {
 } = require('./identification-entries')
 const { dateOfText, dayMonthNameYear } = require('./real-date')
 const { KEYS_KEPT_ACROSS_NOTIFICATIONS } = require('./start-notification')
+const { isCertificateDocumentType } = require('./uploaded-documents')
 
 const declarationDate = (now = new Date()) => dayMonthNameYear(now)
 
@@ -15,9 +16,8 @@ const declarationDate = (now = new Date()) => dayMonthNameYear(now)
  * @returns {string[]} 'attachCertificate' while no uploaded document has the type itahc or health-certificate, then 'completeIdentification' while the identification meets its minimum and is not complete
  */
 function outstandingFollowUps(data, identificationOptions) {
-  const certificateDocumentTypes = ['itahc', 'health-certificate']
   const hasCertificate = (data.uploadedDocuments ?? []).some(
-    ({ documentType }) => certificateDocumentTypes.includes(documentType)
+    ({ documentType }) => isCertificateDocumentType(documentType)
   )
   const identificationOutstanding =
     meetsIdentifierMinimum(data, identificationOptions) &&

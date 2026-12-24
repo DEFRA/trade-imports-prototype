@@ -691,4 +691,42 @@ const includeCases = [
   })
 ]
 
-module.exports = { includeCases }
+/**
+ * The view context of a converted notification page while a notification is
+ * amended: the amended notification in the session, the notification status
+ * words with the cancel amend dialog's, any other page words given, and the
+ * cancel amend address and whether it opens its own page.
+ * @param {{cancelAmendHref: string, cancelAmendOpensPage?: boolean, text?: object}} options
+ * @returns {object}
+ */
+const amendingViewContextOf = ({
+  cancelAmendHref,
+  cancelAmendOpensPage = false,
+  text = {}
+}) => ({
+  data: {
+    notificationReference: 'GBN-AG-26-AMEND1',
+    amendedNotificationReference: 'GBN-AG-26-AMEND1'
+  },
+  content: {
+    text: {
+      notificationStatus: {
+        template: 'Template',
+        draft: 'Draft',
+        amend: 'Amend',
+        cancelAmend: 'Cancel amend',
+        cancelAmendDialog: {
+          heading: 'Dialog heading',
+          confirm: 'Yes, cancel',
+          back: 'No, go back'
+        }
+      },
+      notificationTypeNames: {},
+      ...text
+    }
+  },
+  cancelAmendHref,
+  cancelAmendOpensPage
+})
+
+module.exports = { amendingViewContextOf, includeCases }

@@ -130,25 +130,56 @@ const withTypesAndQuantityLabels = (notifications, words) =>
     }
   })
 
+const storedExamples = () => [
+  ...readHerokuOnlyData('dashboard-notifications').notifications,
+  ...readHerokuOnlyData('dashboard-notifications-testing3')
+]
+
+const examplesInReferenceFormat = (referenceFormat) => {
+  const examples = storedExamples()
+  return referenceFormat
+    ? examples.map((example, position) => ({
+        ...example,
+        reference: referenceFormat.exampleReferenceOf(
+          example.reference,
+          position
+        )
+      }))
+    : examples
+}
+
+/**
+ * The reference of every example notification in list order, in the
+ * reference format given, or as stored when no format is given.
+ *
+ * @param {object} [referenceFormat] a format draft-reference exports
+ * @returns {Array<string>}
+ */
+const exampleReferencesIn = (referenceFormat) =>
+  examplesInReferenceFormat(referenceFormat).map(({ reference }) => reference)
+
 /**
  * Every example notification in list order, dated from today, with its
- * notification type, the quantity label of that type and its demo outcome:
- * its review variant, card variant, error message and whether it needs
- * action, changed status or was chosen for inspection.
+ * reference in the reference format given, or as stored when no format is
+ * given, its notification type, the quantity label of that type and its demo
+ * outcome: its review variant, card variant, error message and whether it
+ * needs action, changed status or was chosen for inspection.
  *
  * @param {object} words the journey's dashboard words
- * @param {Date} [today]
+ * @param {object} [options]
+ * @param {object} [options.referenceFormat] a format draft-reference exports
+ * @param {Date} [options.today]
  * @returns {Array<object>}
  */
-function exampleNotifications(words, today = new Date()) {
-  const examples = [
-    ...readHerokuOnlyData('dashboard-notifications').notifications,
-    ...readHerokuOnlyData('dashboard-notifications-testing3')
-  ]
+function exampleNotifications(
+  words,
+  { referenceFormat, today = new Date() } = {}
+) {
+  const examples = examplesInReferenceFormat(referenceFormat)
   return withDemoOutcomes(
     withDates(withTypesAndQuantityLabels(examples, words), today),
     words
   )
 }
 
-module.exports = { exampleNotifications }
+module.exports = { exampleNotifications, exampleReferencesIn }

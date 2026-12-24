@@ -3,7 +3,10 @@ const { addressOfPage } = require('./journey-pages')
 const { queryValueOf } = require('./posted-values')
 const { filled } = require('./filled-text')
 const { listedNotifications } = require('./dashboard-notifications')
-const { notificationCardOf } = require('./notification-cards')
+const {
+  notificationCardOf,
+  typeDashboardStatusOf
+} = require('./notification-cards')
 const {
   notificationsNeedingAction,
   notificationsWithStatusChange,
@@ -40,14 +43,21 @@ const matchesStatusFilter = (notification, { statusFilter, needsAction }) => {
 const selectItems = (items, selectedValue) =>
   items.map((item) => ({ ...item, selected: item.value === selectedValue }))
 
-function filterMatchesTextOf(total, words) {
+function countSentenceOf(total, { none, one, many }, values = {}) {
   if (total === 0) {
-    return words.noMatches
+    return filled(none, values)
   }
   return total === 1
-    ? words.oneMatch
-    : filled(words.manyMatches, { count: total })
+    ? filled(one, values)
+    : filled(many, { ...values, count: total })
 }
+
+const filterMatchesTextOf = (total, words) =>
+  countSentenceOf(total, {
+    none: words.noMatches,
+    one: words.oneMatch,
+    many: words.manyMatches
+  })
 
 function consumeDeletedNotificationReference(data) {
   const deletedReference = data.deletedNotificationReference
@@ -55,7 +65,36 @@ function consumeDeletedNotificationReference(data) {
   return deletedReference
 }
 
-function listingOf({ query }, typeNotifications) {
+const inTab =
+  (tab) =>
+  ({ reviewVariant }) =>
+    TABS.find(({ id }) => id === tab).variants.includes(reviewVariant)
+
+const searchableTextOf = (notification, words) =>
+  [
+    notification.reference,
+    notification.commodityLabel,
+    notification.commodities,
+    notification.categoryLabel,
+    notification.consignee,
+    notification.consignor,
+    notification.origin,
+    typeDashboardStatusOf(notification, words).text
+  ]
+    .flat()
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase()
+
+function matchesDashboardSearch(notification, search, words) {
+  const searchableText = searchableTextOf(notification, words)
+  return search
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => searchableText.includes(word))
+}
+
+function listingOf({ query }, typeNotifications, { activeSearch, words }) {
   const statusFilters = ['draft', 'amend', 'submitted', 'past']
   const requestedTab = queryValueOf(query, 'tab')
   const activeTab = TABS.some(({ id }) => id === requestedTab)
@@ -67,41 +106,81 @@ function listingOf({ query }, typeNotifications) {
     : ''
   const needsAction = queryValueOf(query, 'needsAction') === '1'
   const filtersActive = Boolean(statusFilter || needsAction)
-  const inTab =
-    (tab) =>
-    ({ reviewVariant }) =>
-      TABS.find(({ id }) => id === tab).variants.includes(reviewVariant)
+  const matching = activeSearch
+    ? typeNotifications.filter((notification) =>
+        matchesDashboardSearch(notification, activeSearch, words)
+      )
+    : typeNotifications
+  const searchedAcrossTabs = TABS.flatMap(({ id }) =>
+    matching.filter(inTab(id))
+  )
+  const acrossTabs = activeSearch ? searchedAcrossTabs : matching
   return {
     activeTab,
     statusFilter,
     needsAction,
     filtersActive,
-    notifications: filtersActive
-      ? typeNotifications.filter((notification) =>
-          matchesStatusFilter(notification, { statusFilter, needsAction })
-        )
-      : typeNotifications.filter(inTab(activeTab)),
+    notifications:
+      activeSearch || filtersActive
+        ? acrossTabs.filter((notification) =>
+            matchesStatusFilter(notification, { statusFilter, needsAction })
+          )
+        : matching.filter(inTab(activeTab)),
     tabCounts: Object.fromEntries(
-      TABS.map(({ id }) => [id, typeNotifications.filter(inTab(id)).length])
+      TABS.map(({ id }) => [id, matching.filter(inTab(id)).length])
     )
   }
 }
 
-function typeDashboardGet(ctx, model, typeNotifications) {
+const searchResultsTextOf = (total, search, words) =>
+  countSentenceOf(
+    total,
+    {
+      none: words.search.noResults,
+      one: words.search.oneResult,
+      many: words.search.manyResults
+    },
+    { search }
+  )
+
+const searchStateOf = ({ activeSearch, total, address, keptQuery }, words) => ({
+  clearHref: addressWithQuery(address, keptQuery),
+  resultsText: activeSearch
+    ? searchResultsTextOf(total, activeSearch, words)
+    : null
+})
+
+const sectionOf = (words, { activeSearch, listing }) => {
+  if (activeSearch) {
+    return words.sections.searched
+  }
+  return listing.filtersActive
+    ? words.sections.filtered
+    : words.sections[listing.activeTab]
+}
+
+const dashboardHeadingOf = ({ page }) =>
+  page.content.text.dashboard.typeHeadings?.[page.id] ??
+  page.content.text.notificationTypeNames[page.id]
+
+function typeDashboardGet(
+  ctx,
+  model,
+  typeNotifications,
+  { searches, showsCategoryCaption }
+) {
   const { query, journey, page, data } = ctx
   const words = page.content.text.dashboard
-  const notificationTypeName = page.content.text.notificationTypeNames[page.id]
   const address = addressOfPage(journey, page.id)
-  const listing = listingOf(ctx, typeNotifications)
-  const sort = queryValueOf(query, 'sort')
   const search = queryValueOf(query, 'search')
+  const activeSearch = searches ? search : ''
+  const listing = listingOf(ctx, typeNotifications, { activeSearch, words })
+  const sort = queryValueOf(query, 'sort')
   const dateRange = queryValueOf(query, 'dateRange')
   const startDate = queryValueOf(query, 'startDate')
   const endDate = queryValueOf(query, 'endDate')
   const tab = listing.activeTab === 'in-progress' ? '' : listing.activeTab
-  const section = listing.filtersActive
-    ? words.sections.filtered
-    : words.sections[listing.activeTab]
+  const section = sectionOf(words, { activeSearch, listing })
   const deletedReference = consumeDeletedNotificationReference(data)
   const { shown, currentPage, pagination } = pageOfNotifications(
     listing.notifications,
@@ -122,7 +201,7 @@ function typeDashboardGet(ctx, model, typeNotifications) {
     }
   )
   Object.assign(model, {
-    dashboardPageHeading: notificationTypeName,
+    dashboardPageHeading: dashboardHeadingOf(ctx),
     useTemplateHref: linkAddressOf(ctx, words.useTemplate),
     createNotificationHref: linkAddressOf(ctx, words.createNew, {
       query: { category: page.id }
@@ -163,11 +242,22 @@ function typeDashboardGet(ctx, model, typeNotifications) {
     notificationSectionDescription: section.description,
     clearFiltersHref: addressWithQuery(address, { tab, search, sort }),
     notifications: shown.map((notification) =>
-      notificationCardOf(ctx, notification, words)
+      notificationCardOf(ctx, notification, words, { showsCategoryCaption })
     ),
     currentPage,
     pagination
   })
+  if (searches) {
+    model.searchState = searchStateOf(
+      {
+        activeSearch,
+        total: listing.notifications.length,
+        address,
+        keptQuery: { tab, sort }
+      },
+      words
+    )
+  }
 }
 
 function summaryOf(ctx, typeNotifications) {
@@ -191,23 +281,32 @@ function summaryOf(ctx, typeNotifications) {
 
 /**
  * A type dashboard page's hooks: the notifications of the type the page id
- * names, in tabs, filtered, sorted, searched and paged as the query asks.
+ * names, in tabs, filtered, sorted and paged as the query asks, under the
+ * dashboard words' heading for that type, else the type's name.
  * @param {object} [options]
  * @param {boolean} [options.showsSummary=false] - adds the counts of the type's notifications that need action and that changed status, with the page's links to each list
  * @param {boolean} [options.showsBackLink=false] - adds a back link to the page's Back link
+ * @param {boolean} [options.searches=false] - lists only the notifications matching every word of the query's search, across every tab, and adds the search state: its results sentence and its Clear search address
+ * @param {boolean} [options.showsCategoryCaption=false] - gives each card its category as a caption
+ * @param {object} [options.referenceFormat] - lists in this format, a format draft-reference exports, as listedNotifications does
  */
 const typeDashboardPageOf = ({
   showsSummary = false,
-  showsBackLink = false
+  showsBackLink = false,
+  searches = false,
+  showsCategoryCaption = false,
+  referenceFormat
 } = {}) => ({
   get(ctx, model) {
     const pageWords = ctx.page.content.text
-    const typeNotifications = listedNotifications(
-      ctx.data,
-      pageWords,
-      ctx.page.id
-    )
-    typeDashboardGet(ctx, model, typeNotifications)
+    const typeNotifications = listedNotifications(ctx.data, pageWords, {
+      notificationType: ctx.page.id,
+      referenceFormat
+    })
+    typeDashboardGet(ctx, model, typeNotifications, {
+      searches,
+      showsCategoryCaption
+    })
     if (showsSummary) {
       model.summary = summaryOf(ctx, typeNotifications)
     }

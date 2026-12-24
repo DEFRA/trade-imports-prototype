@@ -401,4 +401,48 @@ describe('the lifted testing3 notification pages, against the live-animals-resea
       expect.arrayContaining(findAddressViews)
     )
   })
+
+  const PAGES_OF_DASHBOARD_AND_ACTION_VIEWS = {
+    dashboard: ['live-animals', 'germinal-products'],
+    'dashboard-actions': ['actions'],
+    'dashboard-changes': ['changes'],
+    'dashboard-inspection': ['inspection'],
+    'delete-notification': ['delete-notification'],
+    'amend-notification': ['amend-notification'],
+    'cancel-amend-notification': ['cancel-amend']
+  }
+
+  it('has a lifted view for each dashboard and notification action page the journey converts', () => {
+    expect(htmlIdsIn(path.join(VIEWS, 'testing3'))).toEqual(
+      expect.arrayContaining(Object.keys(PAGES_OF_DASHBOARD_AND_ACTION_VIEWS))
+    )
+  })
+
+  it('serves a page for each dashboard and notification action view', () => {
+    expect(pageIdsOf('live-animals-research-round-2')).toEqual(
+      expect.arrayContaining(
+        Object.values(PAGES_OF_DASHBOARD_AND_ACTION_VIEWS).flat()
+      )
+    )
+  })
+
+  it('maps every dashboard and notification action view of the version to a page, but the dashboard home and the templates dashboard', () => {
+    const dashboardAndActionViews = htmlIdsIn(
+      path.join(VIEWS, 'testing3')
+    ).filter(
+      (view) =>
+        view.startsWith('dashboard') ||
+        [
+          'delete-notification',
+          'amend-notification',
+          'cancel-amend-notification'
+        ].includes(view)
+    )
+
+    expect(
+      dashboardAndActionViews.filter(
+        (view) => !Object.hasOwn(PAGES_OF_DASHBOARD_AND_ACTION_VIEWS, view)
+      )
+    ).toEqual(['dashboard-home', 'dashboard-templates'])
+  })
 })

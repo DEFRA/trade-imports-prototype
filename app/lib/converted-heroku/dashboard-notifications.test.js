@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   amendInProgressSession,
+  CHED_LIVE_ANIMALS_REFERENCE,
   expectOneLog,
   germinalPackagesSession,
   journeyContext,
@@ -14,7 +15,11 @@ import {
   listedNotifications,
   saveDraftNotification
 } from './dashboard-notifications'
-import { exampleNotifications } from './notification-examples'
+import { CHED_REFERENCE_FORMAT } from './draft-reference'
+import {
+  exampleNotifications,
+  exampleReferencesIn
+} from './notification-examples'
 
 const {
   completeSession,
@@ -193,7 +198,9 @@ describe('the notifications the dashboards list', () => {
     const words = dashboardPageWords()
     const germinalName = words.notificationTypeNames['germinal-products']
 
-    const germinal = listedNotifications(data, words, 'germinal-products')
+    const germinal = listedNotifications(data, words, {
+      notificationType: 'germinal-products'
+    })
 
     expect(germinal.map(({ categoryLabel }) => categoryLabel)).toEqual(
       germinal.map(() => germinalName)
@@ -201,9 +208,10 @@ describe('the notifications the dashboards list', () => {
     expect(germinal.map(({ reference }) => reference)).not.toContain(
       'GBN-DRAFT-1'
     )
-    expect(listedNotifications(data, words, 'live-animals')[0].reference).toBe(
-      'GBN-DRAFT-1'
-    )
+    expect(
+      listedNotifications(data, words, { notificationType: 'live-animals' })[0]
+        .reference
+    ).toBe('GBN-DRAFT-1')
   })
 
   it('lists a germinal products example on the germinal products dashboard only', () => {
@@ -212,7 +220,7 @@ describe('the notifications the dashboards list', () => {
       ({ categoryLabel }) => categoryLabel.toLowerCase().includes('germinal')
     )
     const referencesOfType = (notificationType) =>
-      listedNotifications({}, words, notificationType).map(
+      listedNotifications({}, words, { notificationType }).map(
         ({ reference }) => reference
       )
 
@@ -222,6 +230,36 @@ describe('the notifications the dashboards list', () => {
     expect(referencesOfType('live-animals')).not.toContain(
       germinalExample.reference
     )
+  })
+})
+
+describe('the notifications listed in the CHED reference format', () => {
+  useFixedClock()
+
+  const listedInChedFormat = (data) =>
+    listedNotifications(data, dashboardPageWords(), {
+      referenceFormat: CHED_REFERENCE_FORMAT
+    }).map(({ reference }) => reference)
+
+  it('lists only the visitor drafts in the CHED format, then the examples under their CHED references', () => {
+    quietInfoLog()
+    const data = sessionWithDraftNotifications(1)
+    data.notificationReference = CHED_LIVE_ANIMALS_REFERENCE
+    saveDraftNotification(contextWith({ data }))
+
+    expect(listedInChedFormat(data)).toEqual([
+      CHED_LIVE_ANIMALS_REFERENCE,
+      ...exampleReferencesIn(CHED_REFERENCE_FORMAT)
+    ])
+  })
+
+  it('gives each example the CHED sequence of its position and the type of its stored reference', () => {
+    const [firstLiveAnimals, firstGerminal] = listedInChedFormat({})
+
+    expect([firstLiveAnimals, firstGerminal]).toEqual([
+      'GB.2026.7963913 - CHEDA',
+      'GB.2026.7963914 - CHEDP'
+    ])
   })
 })
 

@@ -183,6 +183,31 @@ describe('the cancel amend address given to a page view', () => {
   )
 })
 
+describe('the cancel amend address given to a page view of a journey that confirms the cancel on its own page', () => {
+  const round2 = journeyContext('live-animals-research-round-2')
+  const localsAfterApplying = (pageId, data) => {
+    const ctx = round2.viewContextForPage(pageId, { data })
+    applyCancelAmendAddress(ctx, { confirmsCancelAmendOnItsOwnPage: true })
+    return ctx.res.locals
+  }
+
+  it.each(['transporter', 'review-notification'])(
+    'opens the cancel amend page the review declares from %s, with that page as its return, while a notification is amended',
+    (pageId) => {
+      expect(
+        localsAfterApplying(pageId, amendInProgressSession('GBN-AG-26-AMEND1'))
+      ).toEqual({
+        cancelAmendHref: `${round2.pageAddressOf('cancel-amend')}?return=${encodeURIComponent(round2.pageAddressOf(pageId))}`,
+        cancelAmendOpensPage: true
+      })
+    }
+  )
+
+  it('is not given while no notification is amended', () => {
+    expect(localsAfterApplying('review-notification', {})).toEqual({})
+  })
+})
+
 describe('a question page while a template is made', () => {
   const page = refusingOnlyGivenAnswersWhileMakingTemplate(arrivalDetailsPage)
   const arrivalContext = (data, body) =>

@@ -3,6 +3,7 @@ const commodities = require('./commodities')
 const { identificationCards } = require('./identification-entries')
 const { completenessOf } = require('./notification-completeness')
 const { filled } = require('./filled-text')
+const { optionLabelOf } = require('./option-label')
 const { addressOfPage, wordsOfPage } = require('./journey-pages')
 const { listOf, trimmed } = require('./posted-values')
 const {
@@ -14,7 +15,10 @@ const {
   internalMarketPurposeOptionsOf,
   reasonOptionsOf
 } = require('./reason-for-import')
-const { documentTypeOptionsOf } = require('./uploaded-documents')
+const {
+  documentTypeLabelOf,
+  documentTypeOptionsOf
+} = require('./uploaded-documents')
 
 const titleCased = (text) =>
   text
@@ -22,9 +26,6 @@ const titleCased = (text) =>
     .filter(Boolean)
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
     .join(' ')
-
-const optionTextOf = (options, value) =>
-  options.find((option) => option.value === value)?.text ?? value
 
 const row = (key, value) => ({ key, value })
 
@@ -109,7 +110,7 @@ function importReasonRows(data, words, pageWords) {
     'Internal market': [
       row(
         words.purpose,
-        optionTextOf(
+        optionLabelOf(
           internalMarketPurposeOptionsOf(reasonPageWords),
           data.internalMarketPurpose
         )
@@ -130,7 +131,7 @@ function importReasonRows(data, words, pageWords) {
   return [
     row(
       words.reason,
-      optionTextOf(reasonOptionsOf(reasonPageWords, data), data.importReason)
+      optionLabelOf(reasonOptionsOf(reasonPageWords, data), data.importReason)
     ),
     ...(followUpRows[data.importReason] ?? [])
   ]
@@ -268,7 +269,7 @@ function documentCards(data, words, pageWords) {
       row(words.reference, document.documentReference),
       row(
         words.type,
-        optionTextOf(
+        documentTypeLabelOf(
           documentTypeOptionsOf(pageWords.upload),
           document.documentType
         )
@@ -294,7 +295,7 @@ function additionalDetailsRows(data, words, pageWords) {
   return [
     row(
       words.certifiedFor,
-      optionTextOf(
+      optionLabelOf(
         certificationPurposeOptionsOf(pageWords.additional),
         data.certificationPurpose
       )
@@ -303,7 +304,7 @@ function additionalDetailsRows(data, words, pageWords) {
       ? [
           row(
             words.unweaned,
-            optionTextOf(
+            optionLabelOf(
               unweanedOptionsOf(pageWords.additional),
               data.unweanedAnimals
             )
@@ -321,7 +322,7 @@ function arrivalRows(data, words, pageWords, { includesShipment }) {
       : []),
     row(
       words.meansOfTransport,
-      optionTextOf(
+      optionLabelOf(
         meansOfTransportOptionsOf(pageWords.arrival),
         data.meansOfTransport
       )

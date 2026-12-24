@@ -9,6 +9,37 @@ text:
   notApplicable: Not applicable
   continue: Continue
   deleteNotification: Delete
+  amend:
+    changedHeading: Review before re-submitting
+  recordHeader:
+    statuses:
+      draft: Draft
+      submitted: Submitted
+      action-required: Submitted
+      submission-complete: Past
+    dateCreated: 'Date created:'
+    dateSubmitted: 'Date submitted:'
+    actions:
+      amend: Amend
+      makeTemplate: Make template
+      copyAsNew: Copy as new
+      delete: Delete
+    actionsMenu: Actions
+    warningFallback: Warning
+    warnings:
+      identificationAndCertificate: You need to complete animal identifiers and upload a health certificate
+      identification: You need to complete animal identifiers
+      certificate: You need to upload a health certificate
+      missingInformation: You need to complete missing information before import
+    importReference:
+      title: Import reference number
+      warning: You must use the correct reference on the customs declaration or your consignment will be delayed.
+      notificationReference: Notification reference
+      copy: Copy
+      copyHidden: notification reference
+      copied: Copied
+      copiedStatus: Notification reference copied
+      copyFailed: Notification reference could not be copied. Select the text and copy it instead.
   sections:
     about: 1. About the consignment
     goods: 2. Description of the goods

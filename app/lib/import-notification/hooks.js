@@ -24,9 +24,7 @@ const {
 } = require('../converted-heroku/dashboard-notifications')
 const {
   dashboardSectionsPage,
-  dashboardActionsPage,
-  dashboardChangesPage,
-  dashboardInspectionPage
+  notificationListPagesOf
 } = require('../converted-heroku/notification-lists')
 const {
   notificationActionPagesOf
@@ -87,6 +85,9 @@ const {
   unknownReferenceAddressOf: dashboardAddressOf,
   deletedNotificationAddressOf: dashboardAddressOf
 })
+
+const { dashboardActionsPage, dashboardChangesPage, dashboardInspectionPage } =
+  notificationListPagesOf()
 
 const switchingDesigns = (page) => ({
   ...page,

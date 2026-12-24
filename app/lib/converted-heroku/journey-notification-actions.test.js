@@ -31,7 +31,7 @@ describe.each(JOURNEYS)(
     const [submittedExample] = listedNotifications(
       {},
       pageWordsOf('live-animals'),
-      'live-animals'
+      { notificationType: 'live-animals' }
     ).filter(({ reviewVariant }) => reviewVariant === 'submitted')
     const { reference } = submittedExample
     const [exampleTemplate] = exampleTemplates()

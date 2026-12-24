@@ -18,7 +18,7 @@ const homeAddress = '/cross-journey-dashboard/home'
 const [liveAnimalsExample] = listedNotifications(
   {},
   pageWordsOf('live-animals'),
-  'live-animals'
+  { notificationType: 'live-animals' }
 )
 
 const contextFor = (pageId, { query = {}, data = {} } = {}) =>

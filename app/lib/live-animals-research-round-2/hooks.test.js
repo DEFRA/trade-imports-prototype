@@ -79,3 +79,67 @@ describe('the journey hooks', () => {
     })
   })
 })
+
+describe('the dashboards and notification actions of the journey', () => {
+  const amendingSession = () => ({
+    ...completeSession(),
+    notificationReference: 'GB.2026.7963913 - CHEDA',
+    amendedNotificationReference: 'GB.2026.7963913 - CHEDA'
+  })
+
+  it('lists the live animals dashboard in the CHED format, searching and captioning its cards', () => {
+    const model = modelOf(
+      hooks['live-animals'],
+      viewContextForPage('live-animals', {
+        data: {},
+        query: { search: 'Alpaca' }
+      })
+    )
+
+    expect(model.notifications.map(({ reference }) => reference)).toEqual([
+      'GB.2026.7963926 - CHEDA'
+    ])
+    expect(model.notifications[0].caption).toBe('Live animals')
+    expect(model.searchState.resultsText).toContain('Alpaca')
+  })
+
+  it('lists the actions in the CHED format', () => {
+    const model = modelOf(
+      hooks.actions,
+      viewContextForPage('actions', { data: {} })
+    )
+
+    expect(model.list.notifications.length).toBeGreaterThan(0)
+    expect(
+      model.list.notifications.filter(
+        ({ reference }) => !/^GB\.2026\.\d{7} - CHED[AP]$/.test(reference)
+      )
+    ).toEqual([])
+  })
+
+  it('opens the cancel amend page from a question page while amending, returning to that page', () => {
+    const ctx = viewContextForPage('origin-of-the-import', {
+      data: amendingSession()
+    })
+
+    hooks.context(ctx)
+
+    expect(ctx.res.locals).toMatchObject({
+      cancelAmendHref: `${pageAddressOf('cancel-amend')}?return=${encodeURIComponent(pageAddressOf('origin-of-the-import'))}`,
+      cancelAmendOpensPage: true
+    })
+  })
+
+  it('cancels the amend on the cancel amend page, returning to the review', () => {
+    const data = amendingSession()
+
+    const outcome = hooks['cancel-amend'].process(
+      viewContextForPage('cancel-amend', { data })
+    )
+
+    expect(outcome).toEqual({
+      redirect: `${pageAddressOf('review-notification')}?${new URLSearchParams({ reference: 'GB.2026.7963913 - CHEDA' })}`
+    })
+    expect(data.amendedNotificationReference).toBeUndefined()
+  })
+})

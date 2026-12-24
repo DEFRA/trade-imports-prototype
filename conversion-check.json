@@ -3049,6 +3049,151 @@
           "answers": {
             "declarationConfirmed": "yes"
           }
+        },
+        {
+          "name": "The live animals dashboard",
+          "liftedStart": "/testing3/live-animals",
+          "convertedStart": "/live-animals-research-round-2/live-animals",
+          "liftedEnd": "/testing3/live-animals",
+          "convertedEnd": "/live-animals-research-round-2/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard, drafts tab",
+          "liftedStart": "/testing3/live-animals?tab=drafts",
+          "convertedStart": "/live-animals-research-round-2/live-animals?tab=drafts",
+          "liftedEnd": "/testing3/live-animals",
+          "convertedEnd": "/live-animals-research-round-2/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard, past tab",
+          "liftedStart": "/testing3/live-animals?tab=completed",
+          "convertedStart": "/live-animals-research-round-2/live-animals?tab=past",
+          "liftedEnd": "/testing3/live-animals",
+          "convertedEnd": "/live-animals-research-round-2/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard, filtered to submitted",
+          "liftedStart": "/testing3/live-animals?status=submitted",
+          "convertedStart": "/live-animals-research-round-2/live-animals?status=submitted",
+          "liftedEnd": "/testing3/live-animals",
+          "convertedEnd": "/live-animals-research-round-2/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard, searched",
+          "liftedStart": "/testing3/live-animals?search=Ireland",
+          "convertedStart": "/live-animals-research-round-2/live-animals?search=Ireland",
+          "liftedEnd": "/testing3/live-animals",
+          "convertedEnd": "/live-animals-research-round-2/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard",
+          "liftedStart": "/testing3/germinal-products",
+          "convertedStart": "/live-animals-research-round-2/germinal-products",
+          "liftedEnd": "/testing3/germinal-products",
+          "convertedEnd": "/live-animals-research-round-2/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Tasks requiring attention",
+          "liftedStart": "/testing3/actions",
+          "convertedStart": "/live-animals-research-round-2/actions",
+          "liftedEnd": "/testing3/actions",
+          "convertedEnd": "/live-animals-research-round-2/actions",
+          "answers": {}
+        },
+        {
+          "name": "Tasks requiring attention, live-animals",
+          "liftedStart": "/testing3/actions?category=live-animals",
+          "convertedStart": "/live-animals-research-round-2/actions?category=live-animals",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours",
+          "liftedStart": "/testing3/changes",
+          "convertedStart": "/live-animals-research-round-2/changes",
+          "liftedEnd": "/testing3/changes",
+          "convertedEnd": "/live-animals-research-round-2/changes",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours, live-animals",
+          "liftedStart": "/testing3/changes?category=live-animals",
+          "convertedStart": "/live-animals-research-round-2/changes?category=live-animals",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP",
+          "liftedStart": "/testing3/inspection",
+          "convertedStart": "/live-animals-research-round-2/inspection",
+          "liftedEnd": "/testing3/inspection",
+          "convertedEnd": "/live-animals-research-round-2/inspection",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP, live-animals",
+          "liftedStart": "/testing3/inspection?category=live-animals",
+          "convertedStart": "/live-animals-research-round-2/inspection?category=live-animals",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a submitted dashboard notification",
+          "liftedStart": "/testing3/review-notification?reference=GB.2026.7963918%20-%20CHEDA",
+          "convertedStart": "/live-animals-research-round-2/review-notification?reference=GB.2026.7963918%20-%20CHEDA",
+          "liftedEnd": "/testing3/review-notification",
+          "convertedEnd": "/live-animals-research-round-2/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a notification",
+          "liftedStart": "/testing3/notifications/delete?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/live-animals-research-round-2/delete-notification?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing3/notifications/delete",
+          "convertedEnd": "/live-animals-research-round-2/delete-notification",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification",
+          "liftedStart": "/testing3/notifications/amend?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/live-animals-research-round-2/amend-notification?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing3/notifications/amend",
+          "convertedEnd": "/live-animals-research-round-2/amend-notification",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification, answering Yes, amend",
+          "liftedStart": "/testing3/notifications/amend?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/live-animals-research-round-2/amend-notification?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing3/review-notification",
+          "convertedEnd": "/live-animals-research-round-2/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling an amend",
+          "setUp": {
+            "liftedStart": "/testing3/notifications/amend?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/live-animals-research-round-2/amend-notification?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing3/review-notification",
+            "convertedEnd": "/live-animals-research-round-2/review-notification",
+            "answers": {}
+          },
+          "liftedStart": "/testing3/notifications/cancel-amend",
+          "convertedStart": "/live-animals-research-round-2/cancel-amend",
+          "liftedEnd": "/testing3/review-notification",
+          "convertedEnd": "/live-animals-research-round-2/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Copying a notification as new",
+          "liftedStart": "/testing3/notifications/copy-as-new?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/live-animals-research-round-2/copy-as-new?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing3/notification-hub",
+          "convertedEnd": "/live-animals-research-round-2/notification-hub",
+          "answers": {}
         }
       ]
     }

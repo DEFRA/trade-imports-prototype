@@ -7,10 +7,12 @@ import {
 
 const {
   dashboardHomePage,
-  dashboardActionsPage,
-  dashboardChangesPage,
-  dashboardInspectionPage
+  notificationListPagesOf
 } = require('./notification-lists')
+const { CHED_REFERENCE_FORMAT } = require('./draft-reference')
+
+const { dashboardActionsPage, dashboardChangesPage, dashboardInspectionPage } =
+  notificationListPagesOf()
 
 const { viewContextForPage, pageWordsOf } = journeyContext(
   'sign-in-to-dashboard'
@@ -205,6 +207,30 @@ describe('the actions list', () => {
 
     expect(list.resultsText).toMatch(/^Show 1-\d+ of \d+ results$/)
     expect(list.sortItems.find(({ selected }) => selected).value).toBe('newest')
+  })
+})
+
+describe('the actions list of a journey listing in the CHED reference format', () => {
+  const chedListPages = notificationListPagesOf({
+    referenceFormat: CHED_REFERENCE_FORMAT,
+    showsCategoryCaption: true
+  })
+
+  it('lists the examples needing action under their CHED references, each captioned with its category', () => {
+    const { list } = modelWithLinkAddressesOf(
+      chedListPages.dashboardActionsPage,
+      'dashboard-actions'
+    )
+
+    expect(list.notifications.length).toBeGreaterThan(0)
+    expect(list.notifications.map(({ reference }) => reference)).toEqual(
+      list.notifications.map(() =>
+        expect.stringMatching(/^GB\.2026\.\d{7} - CHED[AP]$/)
+      )
+    )
+    expect(list.notifications.map(({ caption }) => caption)).toEqual(
+      list.notifications.map(({ categoryLabel }) => categoryLabel)
+    )
   })
 })
 

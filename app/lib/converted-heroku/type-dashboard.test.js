@@ -8,6 +8,8 @@ import {
 } from '../../../test-support/converted-journey-context'
 
 const { typeDashboardPageOf } = require('./type-dashboard')
+const { CHED_REFERENCE_FORMAT } = require('./draft-reference')
+const { filled } = require('./filled-text')
 
 const committedReadFileSync = fs.readFileSync
 
@@ -327,5 +329,111 @@ describe('the options of a type dashboard', () => {
 
     expect(model.backLink).toBe('/elsewhere/home')
     expect(model).not.toHaveProperty('summary')
+  })
+})
+
+describe('a type dashboard that searches, captions its cards and lists in the CHED format', () => {
+  const round2 = journeyContext('live-animals-research-round-2')
+  const searchingDashboardPage = typeDashboardPageOf({
+    searches: true,
+    showsCategoryCaption: true,
+    referenceFormat: CHED_REFERENCE_FORMAT
+  })
+  const round2DashboardWords = () =>
+    round2.pageWordsOf('live-animals').dashboard
+
+  const searchingModelOf = (pageId, query = {}) =>
+    modelOf(
+      searchingDashboardPage,
+      round2.viewContextForPage(pageId, { query, data: {} })
+    )
+
+  it('heads the live animals dashboard with the heading its words give the type, and the germinal products one with its type name', () => {
+    expect(searchingModelOf('live-animals').dashboardPageHeading).toBe(
+      round2DashboardWords().typeHeadings['live-animals']
+    )
+    expect(searchingModelOf('germinal-products').dashboardPageHeading).toBe(
+      round2.pageWordsOf('germinal-products').notificationTypeNames[
+        'germinal-products'
+      ]
+    )
+  })
+
+  it('lists, across every tab, exactly the notifications holding every word of the search, and counts them on each tab', () => {
+    const model = searchingModelOf('live-animals', {
+      search: 'Republic Ireland'
+    })
+
+    expect(referencesOf(model)).toEqual([
+      'GB.2026.7963913 - CHEDA',
+      'GB.2026.7963918 - CHEDA',
+      'GB.2026.7963924 - CHEDA'
+    ])
+    expect(model.tabItems.map(({ count }) => count)).toEqual([2, 0, 1])
+    expect(model.notificationSectionHeading).toBe(
+      round2DashboardWords().sections.searched.heading
+    )
+  })
+
+  it.each([
+    ['none', 'Zebra', 'noResults', 0],
+    ['one', 'Alpaca', 'oneResult', 1],
+    ['many', 'Republic Ireland', 'manyResults', 3]
+  ])(
+    'counts %s found in a sentence quoting the search',
+    (_, search, sentenceKey, count) => {
+      const { searchState } = searchingModelOf('live-animals', { search })
+
+      expect(searchState.resultsText).toBe(
+        filled(round2DashboardWords().search[sentenceKey], { search, count })
+      )
+    }
+  )
+
+  it('clears the search to the dashboard address keeping the sort and tab', () => {
+    const { searchState } = searchingModelOf('live-animals', {
+      search: 'Alpaca',
+      tab: 'past',
+      sort: 'newest'
+    })
+
+    expect(searchState.clearHref).toBe(
+      `${round2.pageAddressOf('live-animals')}?tab=past&sort=newest`
+    )
+  })
+
+  it('gives a dashboard with no search a Clear search address and no results sentence', () => {
+    expect(searchingModelOf('live-animals').searchState).toEqual({
+      clearHref: round2.pageAddressOf('live-animals'),
+      resultsText: null
+    })
+  })
+
+  it('captions each card with its category', () => {
+    const { notifications } = searchingModelOf('germinal-products', {
+      tab: 'past'
+    })
+
+    expect(notifications.map(({ caption }) => caption)).toEqual(
+      notifications.map(
+        () =>
+          round2.pageWordsOf('germinal-products').notificationTypeNames[
+            'germinal-products'
+          ]
+      )
+    )
+  })
+})
+
+describe('a type dashboard that does not search', () => {
+  it('lists the tab as it is whatever the query searches for, with no search state', () => {
+    const searched = dashboardModelOf('live-animals', {
+      query: { search: 'Republic Ireland' }
+    })
+
+    expect(referencesOf(searched)).toEqual(
+      referencesOf(dashboardModelOf('live-animals'))
+    )
+    expect(searched).not.toHaveProperty('searchState')
   })
 })

@@ -122,6 +122,38 @@ describe('the review by commodity', () => {
   })
 })
 
+describe('the documents of a review in a journey that lists the health certificate type', () => {
+  const roundTwo = journeyContext('live-animals-research-round-2')
+
+  it('shows a stored itahc document under the health certificate option text', () => {
+    const data = Object.assign(roundTwo.completeSession(), {
+      uploadedDocuments: [
+        {
+          id: 'doc-1',
+          documentReference: 'ITAHC-1',
+          documentType: 'itahc',
+          dateOfIssue: '2026-01-01',
+          fileName: 'certificate.pdf'
+        }
+      ]
+    })
+    const healthCertificate = roundTwo
+      .pageWordsOf('upload-documents')
+      .documentTypes.options.find(({ value }) => value === 'health-certificate')
+
+    const review = reviewOf(
+      roundTwo.contextForPage('review-notification', { data }),
+      { ...reviewOptions, layout: 'by-commodity' }
+    )
+
+    const typeRow = cardWithId(review, 'review-uploaded-documents-1').rows.find(
+      ({ key }) =>
+        key === roundTwo.pageWordsOf('review-notification').documents.type
+    )
+    expect(typeRow.value).toBe(healthCertificate.text)
+  })
+})
+
 describe('the errors of an incomplete review by commodity', () => {
   const incompleteSession = () => {
     const data = completeSession()

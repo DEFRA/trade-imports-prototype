@@ -25,9 +25,7 @@ const { addressBookPageOf } = require('../converted-heroku/address-book')
 const { typeDashboardPageOf } = require('../converted-heroku/type-dashboard')
 const {
   dashboardHomePage,
-  dashboardActionsPage,
-  dashboardChangesPage,
-  dashboardInspectionPage
+  notificationListPagesOf
 } = require('../converted-heroku/notification-lists')
 const {
   notificationActionPagesOf
@@ -65,6 +63,9 @@ const {
   unknownReferenceAddressOf: homeAddressOf,
   deletedNotificationAddressOf: homeAddressOf
 })
+
+const { dashboardActionsPage, dashboardChangesPage, dashboardInspectionPage } =
+  notificationListPagesOf()
 
 const typeDashboardPage = typeDashboardPageOf({
   showsSummary: true,

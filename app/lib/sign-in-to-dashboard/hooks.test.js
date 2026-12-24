@@ -24,11 +24,9 @@ describe('deleting a notification in the sign-in journey', () => {
   const notificationTypeNames = () =>
     loadJourney('sign-in-to-dashboard').text.notificationTypeNames
   const liveAnimalsName = notificationTypeNames()['live-animals']
-  const [example] = listedNotifications(
-    {},
-    pageWordsOf('live-animals'),
-    'live-animals'
-  )
+  const [example] = listedNotifications({}, pageWordsOf('live-animals'), {
+    notificationType: 'live-animals'
+  })
 
   const deleted = () => {
     const data = {}

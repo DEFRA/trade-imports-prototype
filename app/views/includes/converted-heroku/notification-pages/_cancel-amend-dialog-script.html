@@ -1,3 +1,3 @@
-{% if (data | notificationStatusOf(content.text.notificationStatus)).kind == "amend" %}
+{% if (data | notificationStatusOf(content.text.notificationStatus)).kind == "amend" and not cancelAmendOpensPage %}
 <script defer src="/public/javascripts/confirmation-dialog.js"></script>
 {% endif %}

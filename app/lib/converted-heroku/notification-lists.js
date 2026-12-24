@@ -14,8 +14,11 @@ const notificationTypeOf = ({ query }) => {
   return isNotificationType(requested) ? requested : ''
 }
 
-const notificationsOf = (ctx, notificationType) =>
-  listedNotifications(ctx.data, ctx.page.content.text, notificationType)
+const notificationsOf = (ctx, notificationType, { referenceFormat }) =>
+  listedNotifications(ctx.data, ctx.page.content.text, {
+    notificationType,
+    referenceFormat
+  })
 
 const backLinkOf = (ctx, notificationType) =>
   notificationType
@@ -96,7 +99,11 @@ function pageOfNotifications(
   }
 }
 
-function pagedListOf(ctx, notifications, { notificationType }) {
+function pagedListOf(
+  ctx,
+  notifications,
+  { notificationType, showsCategoryCaption }
+) {
   const { journey, page, query } = ctx
   const words = page.content.text.dashboard
   const sort = queryValueOf(query, 'sort')
@@ -112,7 +119,9 @@ function pagedListOf(ctx, notifications, { notificationType }) {
   )
   return {
     notifications: shown.map((notification) =>
-      crossTypeNotificationCardOf(ctx, notification, words)
+      crossTypeNotificationCardOf(ctx, notification, words, {
+        showsCategoryCaption
+      })
     ),
     notificationType,
     currentPage,
@@ -187,57 +196,92 @@ const dashboardSectionsPage = {
   }
 }
 
-const dashboardActionsPage = {
+const dashboardActionsPageOf = (listOptions) => ({
   get(ctx, model) {
     const notificationType = notificationTypeOf(ctx)
     Object.assign(model, {
       list: pagedListOf(
         ctx,
-        notificationsNeedingAction(notificationsOf(ctx, notificationType)),
-        { notificationType }
+        notificationsNeedingAction(
+          notificationsOf(ctx, notificationType, listOptions)
+        ),
+        { notificationType, ...listOptions }
       ),
       backLink: backLinkOf(ctx, notificationType)
     })
   }
-}
+})
 
-const dashboardInspectionPage = {
+const dashboardInspectionPageOf = (listOptions) => ({
   get(ctx, model) {
     Object.assign(model, {
       list: pagedListOf(
         ctx,
-        notificationsOf(ctx, '').filter(
+        notificationsOf(ctx, '', listOptions).filter(
           ({ chosenForInspection }) => chosenForInspection
         ),
-        { notificationType: '' }
+        { notificationType: '', ...listOptions }
       ),
       backLink: backLinkOf(ctx, '')
     })
   }
-}
+})
 
-const dashboardChangesPage = {
+const changedNotificationsOfSection = (ctx, changed, section, listOptions) =>
+  changed
+    .filter(({ statusChangeCategory }) => statusChangeCategory === section.id)
+    .map((notification) =>
+      crossTypeNotificationCardOf(
+        ctx,
+        notification,
+        ctx.page.content.text.dashboard,
+        listOptions
+      )
+    )
+
+const dashboardChangesPageOf = (listOptions) => ({
   get(ctx, model) {
     const notificationType = notificationTypeOf(ctx)
-    const words = ctx.page.content.text
     const changed = notificationsWithStatusChange(
-      notificationsOf(ctx, notificationType)
+      notificationsOf(ctx, notificationType, listOptions)
     )
     Object.assign(model, {
       backLink: backLinkOf(ctx, notificationType),
-      sections: words.sections
+      sections: ctx.page.content.text.sections
         .map((section) => ({
           ...section,
-          notifications: changed
-            .filter(
-              ({ statusChangeCategory }) => statusChangeCategory === section.id
-            )
-            .map((notification) =>
-              crossTypeNotificationCardOf(ctx, notification, words.dashboard)
-            )
+          notifications: changedNotificationsOfSection(
+            ctx,
+            changed,
+            section,
+            listOptions
+          )
         }))
         .filter(({ notifications }) => notifications.length > 0)
     })
+  }
+})
+
+/**
+ * The hooks of the pages that list notifications across types: those that
+ * need action, those whose status changed, grouped by the change, and those
+ * chosen for inspection. Each lists the notification type the query's
+ * category asks for, or every type, and goes back to that type's dashboard,
+ * or to the page's Back link.
+ * @param {object} [options]
+ * @param {object} [options.referenceFormat] - lists in this format, a format draft-reference exports, as listedNotifications does
+ * @param {boolean} [options.showsCategoryCaption=false] - gives each card its category as a caption
+ * @returns {{ dashboardActionsPage: object, dashboardChangesPage: object, dashboardInspectionPage: object }}
+ */
+const notificationListPagesOf = ({
+  referenceFormat,
+  showsCategoryCaption = false
+} = {}) => {
+  const listOptions = { referenceFormat, showsCategoryCaption }
+  return {
+    dashboardActionsPage: dashboardActionsPageOf(listOptions),
+    dashboardChangesPage: dashboardChangesPageOf(listOptions),
+    dashboardInspectionPage: dashboardInspectionPageOf(listOptions)
   }
 }
 
@@ -247,7 +291,5 @@ module.exports = {
   pageOfNotifications,
   dashboardHomePage,
   dashboardSectionsPage,
-  dashboardActionsPage,
-  dashboardChangesPage,
-  dashboardInspectionPage
+  notificationListPagesOf
 }

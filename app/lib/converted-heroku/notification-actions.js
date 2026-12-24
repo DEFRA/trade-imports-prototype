@@ -10,13 +10,18 @@ const { startNotification } = require('./start-notification')
 const { notificationTypeOfCategoryLabel } = require('./notification-types')
 const { linkAddressOf } = require('./page-links')
 const { keepAnswersBeforeAmend } = require('./notification-mode')
-const { REFERENCE_QUERY_NAME, requestedValue } = require('./page-subject')
+const {
+  REFERENCE_QUERY_NAME,
+  RETURN_QUERY_NAME,
+  requestedValue
+} = require('./page-subject')
 
-const notificationRequestedBy = (ctx) =>
+const notificationRequestedBy = (ctx, { referenceFormat }) =>
   listedNotificationOf(
     ctx.data,
     ctx.page.content.text,
-    requestedValue(ctx, REFERENCE_QUERY_NAME)
+    requestedValue(ctx, REFERENCE_QUERY_NAME),
+    { referenceFormat }
   )
 
 function redirectForUnknownNotification(ctx, unknownReferenceAddressOf) {
@@ -72,11 +77,10 @@ const animalCountOf = ({ numberOfAnimals }) =>
     0
   )
 
-function summaryRowsOf(ctx, notification) {
+function summaryRowsOf(ctx, { reference, answers }) {
   const words = ctx.page.content.text
-  const answers = answersOfListedNotification(notification)
   return [
-    [words.referenceLabel, notification.reference],
+    [words.referenceLabel, reference],
     [words.commodityLabel, speciesLabelOf(ctx, answers)],
     [words.numberLabel, String(animalCountOf(answers))],
     [words.originLabel, answers.countryOfOrigin]
@@ -89,7 +93,10 @@ const addressOfNotificationPage = (ctx, pageId, notification) =>
   })
 
 const confirmationModelOf = (ctx, notification, cancelText) => ({
-  summaryRows: summaryRowsOf(ctx, notification),
+  summaryRows: summaryRowsOf(ctx, {
+    reference: notification.reference,
+    answers: answersOfListedNotification(notification)
+  }),
   backLink: linkAddressOf(ctx, cancelText, {
     query: { [REFERENCE_QUERY_NAME]: notification.reference }
   })
@@ -97,16 +104,17 @@ const confirmationModelOf = (ctx, notification, cancelText) => ({
 
 const deleteNotificationPageOf = ({
   unknownReferenceAddressOf,
-  deletedNotificationAddressOf
+  deletedNotificationAddressOf,
+  referenceFormat
 }) => ({
   load(ctx) {
-    return notificationRequestedBy(ctx)
+    return notificationRequestedBy(ctx, { referenceFormat })
       ? undefined
       : redirectForUnknownNotification(ctx, unknownReferenceAddressOf)
   },
 
   get(ctx, model) {
-    const notification = notificationRequestedBy(ctx)
+    const notification = notificationRequestedBy(ctx, { referenceFormat })
     Object.assign(
       model,
       confirmationModelOf(
@@ -125,7 +133,7 @@ const deleteNotificationPageOf = ({
   },
 
   validate(ctx) {
-    const notification = notificationRequestedBy(ctx)
+    const notification = notificationRequestedBy(ctx, { referenceFormat })
     return {
       ok: true,
       value: notification
@@ -179,9 +187,12 @@ function startAmend(ctx, notification) {
 
 const isResumeRequested = (ctx) => requestedValue(ctx, 'resume') === '1'
 
-const amendNotificationPageOf = ({ unknownReferenceAddressOf }) => ({
+const amendNotificationPageOf = ({
+  unknownReferenceAddressOf,
+  referenceFormat
+}) => ({
   load(ctx) {
-    const notification = notificationRequestedBy(ctx)
+    const notification = notificationRequestedBy(ctx, { referenceFormat })
     if (!notification) {
       return redirectForUnknownNotification(ctx, unknownReferenceAddressOf)
     }
@@ -189,7 +200,7 @@ const amendNotificationPageOf = ({ unknownReferenceAddressOf }) => ({
   },
 
   get(ctx, model) {
-    const notification = notificationRequestedBy(ctx)
+    const notification = notificationRequestedBy(ctx, { referenceFormat })
     Object.assign(
       model,
       confirmationModelOf(ctx, notification, ctx.page.content.text.cancel),
@@ -202,7 +213,7 @@ const amendNotificationPageOf = ({ unknownReferenceAddressOf }) => ({
   },
 
   validate(ctx) {
-    const notification = notificationRequestedBy(ctx)
+    const notification = notificationRequestedBy(ctx, { referenceFormat })
     return {
       ok: true,
       value: notification
@@ -216,25 +227,86 @@ const amendNotificationPageOf = ({ unknownReferenceAddressOf }) => ({
   }
 })
 
-const cancelAmendPageOf = ({ unknownReferenceAddressOf }) => ({
+function refuseCancelAmendWithNothingAmended(ctx, unknownReferenceAddressOf) {
+  console.warn('No notification is being amended, redirected', {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id
+  })
+  return { redirect: unknownReferenceAddressOf(ctx) }
+}
+
+function cancelAmend(ctx, reference) {
+  startNotification(ctx.data, { sessionKeys: ctx.journey.session })
+  console.info('Amend cancelled', {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id,
+    reference
+  })
+  return { redirect: reviewAddressOf(ctx, reference) }
+}
+
+const cancelAmendRequested = (ctx, unknownReferenceAddressOf) => {
+  const reference = ctx.data.amendedNotificationReference
+  return reference
+    ? cancelAmend(ctx, reference)
+    : refuseCancelAmendWithNothingAmended(ctx, unknownReferenceAddressOf)
+}
+
+const isAddressOfPage = (address, pageAddress) =>
+  address === pageAddress || address.startsWith(`${pageAddress}?`)
+
+function cancelAmendBackAddressOf(ctx, reference) {
+  const requested = requestedValue(ctx, RETURN_QUERY_NAME)
+  const reviewAddress = addressOfPage(ctx.journey, 'review-notification')
+  if (!requested) {
+    return reviewAddress
+  }
+  const honoured =
+    requested.startsWith(`${ctx.journey.basePath}/`) &&
+    !isAddressOfPage(requested, ctx.page.path)
+  if (honoured) {
+    return requested
+  }
+  console.info('Return refused, the cancel amend returns to the review', {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id,
+    reference,
+    refusedReturn: requested
+  })
+  return reviewAddress
+}
+
+const cancelAmendDirectlyPageOf = ({ unknownReferenceAddressOf }) => ({
   load(ctx) {
-    const reference = ctx.data.amendedNotificationReference
-    if (!reference) {
-      console.warn('No notification is being amended, redirected', {
-        journeyId: ctx.journey.id,
-        pageId: ctx.page.id
-      })
-      return { redirect: unknownReferenceAddressOf(ctx) }
-    }
-    startNotification(ctx.data, { sessionKeys: ctx.journey.session })
-    console.info('Amend cancelled', {
-      journeyId: ctx.journey.id,
-      pageId: ctx.page.id,
-      reference
-    })
-    return { redirect: reviewAddressOf(ctx, reference) }
+    return cancelAmendRequested(ctx, unknownReferenceAddressOf)
   }
 })
+
+const cancelAmendConfirmedOnItsOwnPageOf = ({ unknownReferenceAddressOf }) => ({
+  load(ctx) {
+    return ctx.data.amendedNotificationReference
+      ? undefined
+      : refuseCancelAmendWithNothingAmended(ctx, unknownReferenceAddressOf)
+  },
+
+  get(ctx, model) {
+    const reference = ctx.data.amendedNotificationReference
+    Object.assign(model, {
+      summaryRows: summaryRowsOf(ctx, { reference, answers: ctx.data }),
+      backLink: cancelAmendBackAddressOf(ctx, reference),
+      cancelAmendAction: ctx.page.path
+    })
+  },
+
+  process(ctx) {
+    return cancelAmendRequested(ctx, unknownReferenceAddressOf)
+  }
+})
+
+const cancelAmendPageOf = (options) =>
+  options.confirmsCancelAmendOnItsOwnPage
+    ? cancelAmendConfirmedOnItsOwnPageOf(options)
+    : cancelAmendDirectlyPageOf(options)
 
 function carriedOverAnswersOf(answers) {
   const carriedOverAnswerKeys = [
@@ -283,9 +355,9 @@ function carriedOverAnswersOf(answers) {
   )
 }
 
-const copyAsNewPageOf = ({ unknownReferenceAddressOf }) => ({
+const copyAsNewPageOf = ({ unknownReferenceAddressOf, referenceFormat }) => ({
   load(ctx) {
-    const notification = notificationRequestedBy(ctx)
+    const notification = notificationRequestedBy(ctx, { referenceFormat })
     if (!notification) {
       return redirectForUnknownNotification(ctx, unknownReferenceAddressOf)
     }
@@ -296,7 +368,7 @@ const copyAsNewPageOf = ({ unknownReferenceAddressOf }) => ({
         answers.notificationType ||
         notificationTypeOfCategoryLabel(notification.categoryLabel)
     })
-    matchDraftReferenceToFormat(ctx.data)
+    matchDraftReferenceToFormat(ctx.data, { format: referenceFormat })
     saveDraftNotification(ctx)
     console.info('Notification copied as new', {
       journeyId: ctx.journey.id,
@@ -308,9 +380,12 @@ const copyAsNewPageOf = ({ unknownReferenceAddressOf }) => ({
   }
 })
 
-const makeTemplatePageOf = ({ unknownReferenceAddressOf }) => ({
+const makeTemplatePageOf = ({
+  unknownReferenceAddressOf,
+  referenceFormat
+}) => ({
   load(ctx) {
-    const notification = notificationRequestedBy(ctx)
+    const notification = notificationRequestedBy(ctx, { referenceFormat })
     if (!notification) {
       return redirectForUnknownNotification(ctx, unknownReferenceAddressOf)
     }
@@ -357,6 +432,8 @@ const cancelMakeTemplatePageOf = ({ unknownReferenceAddressOf }) => ({
  * @param {object} options
  * @param {function(object): string} options.unknownReferenceAddressOf - the address, given the hook context, a reference no listed notification has redirects to
  * @param {function(object, object): string} options.deletedNotificationAddressOf - the address, given the hook context and the deleted notification, a delete redirects to
+ * @param {object} [options.referenceFormat] - finds each notification among those listed in this format, a format draft-reference exports, as listedNotifications does, and writes a copy's new reference in it, or in the GBN format when none is given
+ * @param {boolean} [options.confirmsCancelAmendOnItsOwnPage=false] - the cancel amend page shows the amended notification's summary and a back link to the page its return query names, when that is a page of the journey other than itself, else to the review, and cancels the amend when posted; without it, opening the page cancels the amend
  * @returns {{ deleteNotificationPage: object, amendNotificationPage: object, cancelAmendPage: object, copyAsNewPage: object, makeTemplatePage: object, cancelMakeTemplatePage: object }}
  */
 const notificationActionPagesOf = (options) => ({

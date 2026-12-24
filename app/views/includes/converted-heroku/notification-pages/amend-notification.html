@@ -1,21 +1,16 @@
 {% extends "journey-engine/_page.html" %}
 
-{% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "includes/converted-heroku/notification-pages/_confirmation.html" import notificationConfirmation %}
 
 {% block pageBody %}
 {% set words = content.text %}
-<h1 class="govuk-heading-l">{{ content.heading }}</h1>
-
-{{ govukSummaryList({ rows: summaryRows }) }}
-
-<p class="govuk-body">{{ words.confirmText }}</p>
-
-<form method="post" action="{{ amendAction }}">
-  <div class="govuk-button-group">
-    {{ govukButton({ text: words.confirm }) }}
-
-    <a class="govuk-link" href="{{ backLink }}">{{ words.cancel }}</a>
-  </div>
-</form>
+{{ notificationConfirmation({
+  heading: content.heading,
+  summaryRows: summaryRows,
+  confirmText: words.confirmText,
+  action: amendAction,
+  confirm: words.confirm,
+  cancel: words.cancel,
+  cancelHref: backLink
+}) }}
 {% endblock %}

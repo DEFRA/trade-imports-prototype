@@ -1,6 +1,7 @@
 const { asSaveAndReturn } = require('./save-and-return')
 const { addressOfPage } = require('./journey-pages')
-const { linkAddressOf } = require('./page-links')
+const { addressWithQuery, linkAddressOf } = require('./page-links')
+const { RETURN_QUERY_NAME } = require('./page-subject')
 const { snapshotOf } = require('./submission')
 const { refusal } = require('./page-errors')
 
@@ -138,14 +139,29 @@ const cancelAmendAddressOf = (ctx) =>
 
 /**
  * While a notification is amended, gives the page's view the address of the
- * cancel amend link as cancelAmendHref.
+ * cancel amend link as cancelAmendHref. When the cancel amend is confirmed
+ * on its own page, that address returns to the current page, and the view
+ * is told the link opens a page as cancelAmendOpensPage.
  *
  * @param {object} ctx the hook context
+ * @param {object} [options]
+ * @param {boolean} [options.confirmsCancelAmendOnItsOwnPage=false] the cancel amend link opens a page that confirms it
  */
-function applyCancelAmendAddress(ctx) {
-  if (isAmending(ctx.data)) {
-    ctx.res.locals.cancelAmendHref = cancelAmendAddressOf(ctx)
+function applyCancelAmendAddress(
+  ctx,
+  { confirmsCancelAmendOnItsOwnPage = false } = {}
+) {
+  if (!isAmending(ctx.data)) {
+    return
   }
+  if (!confirmsCancelAmendOnItsOwnPage) {
+    ctx.res.locals.cancelAmendHref = cancelAmendAddressOf(ctx)
+    return
+  }
+  ctx.res.locals.cancelAmendHref = addressWithQuery(cancelAmendAddressOf(ctx), {
+    [RETURN_QUERY_NAME]: ctx.page.path
+  })
+  ctx.res.locals.cancelAmendOpensPage = true
 }
 
 function formActionsOf(ctx) {
@@ -187,13 +203,16 @@ function applyFormActions(ctx) {
 
 /**
  * Gives the page's view what the notification's mode shows on it: the cancel
- * amend address while a notification is amended, and the form actions of a
- * template section, template or amend mode.
+ * amend address while a notification is amended, as applyCancelAmendAddress
+ * gives it, and the form actions of a template section, template or amend
+ * mode.
  *
  * @param {object} ctx the hook context
+ * @param {object} [options]
+ * @param {boolean} [options.confirmsCancelAmendOnItsOwnPage=false] the cancel amend link opens a page that confirms it
  */
-function applyNotificationModeToView(ctx) {
-  applyCancelAmendAddress(ctx)
+function applyNotificationModeToView(ctx, options) {
+  applyCancelAmendAddress(ctx, options)
   applyFormActions(ctx)
 }
 

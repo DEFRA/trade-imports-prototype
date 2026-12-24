@@ -6,7 +6,7 @@
 
 {% set cancelAmendControl %}
   {% if isAmendStatus %}
-    <a class="govuk-link app-notification-status__cancel-link" href="{{ statusModel.cancelAmendHref }}" data-dialog-open="cancel-amend-dialog">{{ text.cancelAmend }}</a>
+    <a class="govuk-link app-notification-status__cancel-link" href="{{ statusModel.cancelAmendHref }}"{% if not cancelAmendOpensPage %} data-dialog-open="cancel-amend-dialog"{% endif %}>{{ text.cancelAmend }}</a>
   {% endif %}
 {% endset %}
 
