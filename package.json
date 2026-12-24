@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "@govuk-prototype-kit/common-templates": "3.0.1",
-    "archiver": "7.0.1",
+    "archiver": "8.0.0",
     "elkjs": "0.9.3",
     "govuk-frontend": "6.6.0",
     "govuk-prototype-kit": "14.0.6",
