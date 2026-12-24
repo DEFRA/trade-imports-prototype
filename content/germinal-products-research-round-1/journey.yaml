@@ -12,13 +12,15 @@ homepage:
   entryPath: /create-notification
   description: >-
     The first round of germinal products research: the notification from its
-    type to the documents, with the transporter and adding one, and uploading
-    and deleting a document, with the reference in the research round's
-    format. Its other pages open the second round of live animals research.
+    type to the submitted page, with its overview, the transporter and adding
+    one, uploading and deleting a document, roles and addresses with adding an
+    address, and check answers, with the reference in the research round's
+    format. Its dashboard, templates and address book open the second round
+    of live animals research.
   changesTitle: Design changes
   changes:
-    - The notification from its type to the documents is a content journey, with the transporter and adding one, and uploading and deleting a document
-    - The notification overview, roles and addresses onwards, the dashboard, templates and the address book open the second round of live animals research
+    - The notification from its type to the submitted page is a content journey, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, and check answers
+    - The dashboard, templates and the address book open the second round of live animals research
     - Its answers sit in the prototype's one session, shared with the other journeys
 
 header:
@@ -210,7 +212,7 @@ pages:
       data:
         commoditySearch: Bos taurus
     links:
-      - &overview-link { goto: /live-animals-research-round-2/notification-hub, text: Notification overview }
+      - &overview-link { goto: notification-hub, text: Notification overview }
 
   - id: reason-for-import
     type: custom
@@ -304,7 +306,7 @@ pages:
     type: custom
     template: includes/converted-heroku/notification-pages/transporter
     handler: custom
-    back: /live-animals-research-round-2/notification-hub
+    back: notification-hub
     next: upload-documents
     links:
       - *overview-link
@@ -349,8 +351,8 @@ pages:
     type: custom
     template: includes/converted-heroku/notification-pages/upload-documents
     handler: custom
-    back: /live-animals-research-round-2/notification-hub
-    next: /live-animals-research-round-2/roles-and-addresses
+    back: notification-hub
+    next: roles-and-addresses
     links:
       - *overview-link
       - delete-document
@@ -374,3 +376,153 @@ pages:
             dateOfIssue: 27/3/2026
             fileName: certificate.pdf
             virusStatus: passed
+
+  - id: roles-and-addresses
+    type: custom
+    template: includes/converted-heroku/notification-pages/roles-and-addresses
+    handler: custom
+    back: notification-hub
+    next:
+      - when: { key: notificationComplete, truthy: true }
+        goto: notification-hub
+      - goto: review-notification
+    links:
+      - *overview-link
+      - consignment-address-select
+      - { goto: cph-number, text: Add a CPH number }
+      - { goto: permanent-address-animals, text: Add a permanent address }
+
+  - id: review-notification
+    endsWalkthrough: true
+    type: custom
+    template: includes/converted-heroku/notification-pages/review-notification
+    handler: custom
+    back: notification-hub
+    next: declaration
+    links:
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - upload-documents
+      - roles-and-addresses
+      - *overview-link
+      - { goto: /live-animals-research-round-2/delete-notification, text: Delete }
+
+  - id: declaration
+    type: custom
+    template: includes/converted-heroku/notification-pages/declaration
+    handler: custom
+    back: review-notification
+    next: notification-submitted
+
+  - id: notification-submitted
+    type: custom
+    template: includes/converted-heroku/notification-pages/notification-submitted
+    handler: custom
+    back: []
+    links:
+      - *dashboard-link
+      - { goto: /germinal-products-research-round-1/create-notification, text: Create a new notification }
+
+  - id: notification-hub
+    type: custom
+    template: includes/converted-heroku/notification-pages/notification-hub
+    handler: custom
+    back: []
+    links:
+      - *dashboard-link
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - upload-documents
+      - roles-and-addresses
+      - review-notification
+
+  - id: consignment-address-select
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-address-select
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+    preview:
+      data:
+        section: place-of-origin
+    links:
+      - find-address
+      - consignment-add-address
+      - { goto: /live-animals-research-round-2/address-book-view, text: View }
+      - *overview-link
+
+  - id: consignment-add-address
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-add-address
+    handler: custom
+    back: consignment-address-select
+    next: roles-and-addresses
+    preview:
+      data:
+        section: place-of-origin
+    links:
+      - find-address
+      - consignment-address-select
+      - *overview-link
+
+  - id: cph-number
+    type: custom
+    template: includes/converted-heroku/notification-pages/cph-number
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+    links:
+      - *overview-link
+
+  - id: permanent-address-animals
+    type: custom
+    template: includes/converted-heroku/notification-pages/permanent-address-animals
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+    links:
+      - consignment-details
+      - *overview-link
+
+  - id: find-address
+    type: custom
+    template: includes/converted-heroku/notification-pages/find-address
+    handler: custom
+    back: consignment-address-select
+    next: find-address-select
+    preview:
+      data:
+        section: consignee
+    links:
+      - consignment-add-address
+      - consignment-address-select
+      - *overview-link
+
+  - id: find-address-select
+    type: custom
+    template: includes/converted-heroku/notification-pages/find-address-select
+    handler: custom
+    back: find-address
+    next: consignment-add-address
+    preview:
+      data:
+        section: consignee
+        findAddressPostcode: BB4 4AF
+    links:
+      - find-address
+      - consignment-add-address
+      - *overview-link

@@ -198,6 +198,130 @@ async function continueGerminalProductsToGrossWeight(
 }
 
 /**
+ * Starts a live animals notification in the journey of copy, answers the
+ * origin and waits on what are you importing.
+ */
+async function reachLiveAnimalsWhatAreYouImporting(page, copy) {
+  await page.goto(`${copy.base}/create-notification?category=live-animals`)
+  await answerOrigin(page, copy)
+  await copy.expectHeading(page, 'what-are-you-importing')
+}
+
+/**
+ * Starts a live animals notification of dogs in the journey of copy, answers
+ * it through the consignment details with two dogs and reason, and opens
+ * roles and addresses.
+ */
+async function reachDogNotificationRolesAndAddresses(page, copy, { reason }) {
+  const numberOfDogs = '2'
+  await reachLiveAnimalsWhatAreYouImporting(page, copy)
+  await continuePastConsignmentDetails(page, copy, {
+    search: 'Canis familiaris',
+    speciesId: 'dog-canis-familiaris',
+    numberOfAnimals: numberOfDogs,
+    reason
+  })
+  await page.waitForURL(
+    (url) => url.pathname !== copy.pageOf('consignment-details').path
+  )
+  await page.goto(`${copy.base}/roles-and-addresses`)
+}
+
+/**
+ * The section of roles and addresses headed with the page file's heading
+ * for sectionId.
+ */
+const rolesAndAddressesSection = (page, { text }, sectionId) =>
+  page.getByRole('region', {
+    name: text('roles-and-addresses', 'sections')[sectionId].heading,
+    exact: true
+  })
+
+/**
+ * Opens the address picker of the journey of copy for sectionId and presses
+ * its Add a new address.
+ */
+async function addAddressFromSectionPicker(page, { pageOf, text }, sectionId) {
+  await page.goto(
+    `${pageOf('consignment-address-select').path}?section=${sectionId}`
+  )
+  await page
+    .getByRole('button', {
+      name: text('consignment-address-select', 'addAddress')
+    })
+    .first()
+    .click()
+}
+
+/**
+ * Chooses address on the find address select page and continues.
+ */
+async function chooseListedAddress(page, { text }, address) {
+  await page
+    .getByLabel(text('find-address-select', 'selectLabel'))
+    .selectOption({ label: address })
+  await page
+    .getByRole('button', { name: text('find-address-select', 'continue') })
+    .click()
+}
+
+/**
+ * Fills the name, email and phone of the contact on the add address page
+ * for a found address, and saves it.
+ */
+async function saveFoundAddressContact(page, { text }, { name, email, phone }) {
+  const fields = text('consignment-add-address', 'foundAddressFields')
+  await page.getByLabel(fields.nameOrOrganisation).fill(name)
+  await page.getByLabel(fields.email).fill(email)
+  await page.getByLabel(fields.phone).fill(phone)
+  await page
+    .getByRole('button', {
+      name: text('consignment-add-address', 'save').select
+    })
+    .click()
+}
+
+/**
+ * Opens the CPH number page of the journey of copy, fills the county,
+ * parish and holding, and continues.
+ */
+async function enterCphNumber(
+  page,
+  { base, pageOf },
+  { county, parish, holding }
+) {
+  const words = pageOf('cph-number').content.text
+  await page.goto(`${base}/cph-number`)
+  await page.getByLabel(words.county, { exact: true }).fill(county)
+  await page.getByLabel(words.parish, { exact: true }).fill(parish)
+  await page.getByLabel(words.holding, { exact: true }).fill(holding)
+  await page.getByRole('button', { name: words.continue }).click()
+}
+
+/**
+ * Opens the notification overview of the journey of copy and presses its
+ * review and submit.
+ */
+async function openCheckAnswersFromOverview(page, { pageOf, text }) {
+  await page.goto(pageOf('notification-hub').path)
+  await page
+    .getByRole('button', { name: text('notification-hub', 'reviewAndSubmit') })
+    .click()
+}
+
+/**
+ * Opens the declaration of the journey of copy, confirms it and continues.
+ */
+async function confirmDeclaration(page, copy) {
+  await page.goto(copy.pageOf('declaration').path)
+  await copy.expectHeading(page, 'declaration')
+  await page.getByRole('checkbox').check()
+  await page
+    .getByRole('button', { name: copy.text('declaration', 'continue') })
+    .click()
+}
+
+/**
  * Fills each set of identifiers, by field id, as an animal of the species
  * speciesId on the animal identification page, saving each with the
  * species' save button when there are several sets, and continues.
@@ -417,6 +541,15 @@ module.exports = {
   answerGerminalConsignmentDetails,
   continuePastConsignmentDetails,
   continueGerminalProductsToGrossWeight,
+  reachLiveAnimalsWhatAreYouImporting,
+  reachDogNotificationRolesAndAddresses,
+  rolesAndAddressesSection,
+  addAddressFromSectionPicker,
+  chooseListedAddress,
+  saveFoundAddressContact,
+  enterCphNumber,
+  openCheckAnswersFromOverview,
+  confirmDeclaration,
   identifyAnimals,
   answerAdditionalAnimalDetails,
   previewTransportOf,

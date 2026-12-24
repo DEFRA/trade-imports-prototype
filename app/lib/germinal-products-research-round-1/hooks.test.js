@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
+  itReturnsToItsOwnOverviewAndCountsTheHealthCertificate,
   journeyContext,
   submitPage
 } from '../../../test-support/converted-journey-context'
+import { POSTCODE_WITH_ADDRESSES } from '../../../tests/e2e/helpers/postcode-lookup'
 
 const hooks = require('./hooks')
 
-const { viewContextForPage, pageLinksOf } = journeyContext(
-  'germinal-products-research-round-1'
-)
+const journeyId = 'germinal-products-research-round-1'
+
+const { viewContextForPage, pageAddressOf } = journeyContext(journeyId)
 
 describe('the journey hooks', () => {
   it('writes a CHEDP reference on a question page of a germinal products notification and keeps it on the next page', () => {
@@ -30,16 +32,18 @@ describe('the journey hooks', () => {
     expect(data.notificationReference).toMatch(/^GB\.2026\.\d{7} - CHEDA$/)
   })
 
-  it('saves and returns from what are you importing to the notification overview address the page declares', () => {
-    const overviewAddress = pageLinksOf('what-are-you-importing').find(
-      ({ text }) => text === 'Notification overview'
-    ).goto
+  itReturnsToItsOwnOverviewAndCountsTheHealthCertificate(journeyId, hooks)
 
-    const outcome = submitPage(
-      hooks['what-are-you-importing'],
-      viewContextForPage('what-are-you-importing', { body: { action: 'hub' } })
-    )
+  it("finds the consignee's addresses at a postcode on the journey's own find address select page", () => {
+    const ctx = viewContextForPage('find-address', {
+      query: { section: 'consignee' },
+      body: { findAddressPostcode: POSTCODE_WITH_ADDRESSES }
+    })
 
-    expect(outcome).toEqual({ redirect: overviewAddress })
+    const outcome = submitPage(hooks['find-address'], ctx)
+
+    expect(outcome).toEqual({
+      redirect: `${pageAddressOf('find-address-select')}?section=consignee`
+    })
   })
 })

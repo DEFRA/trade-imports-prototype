@@ -7,10 +7,18 @@ const {
   expectListsEveryLinkItMakes
 } = require('./helpers/converted-layout')
 const {
+  consigneeAddedThroughFindAddressShowsOnRolesAndAddresses,
+  cphNumberShowsOnRolesAndAddresses,
+  dogNotificationOpensPermanentAddress,
+  overviewReturnsToItsDeclaredDashboard,
+  overviewSubmitsToTheSubmittedPage
+} = require('./helpers/converted-journey-tests')
+const {
   addPrivateTransporterThroughPostcodeLookup,
   answerAdditionalAnimalDetails,
   answerOrigin,
   answerWhatAreYouImporting,
+  chooseListedAddress,
   chooseNotificationType,
   chooseTransporterType,
   continueGerminalProductsToGrossWeight,
@@ -23,9 +31,9 @@ const {
   openAddTransporterFromTransporter,
   previewReasonOf,
   previewTransportOf,
+  reachLiveAnimalsWhatAreYouImporting,
   statusReference,
   statusTag,
-  uploadHealthCertificate,
   uploadHealthCertificateAndOtherDocument
 } = require('./helpers/notification-pages')
 const {
@@ -91,12 +99,6 @@ const commoditySearchText = pageSampleAnswer(
 
 const previewReason = previewReasonOf(sampleAnswer)
 
-async function reachLiveAnimalsWhatAreYouImporting(page) {
-  await page.goto(`${base}/create-notification?category=live-animals`)
-  await answerOrigin(page, copy)
-  await expectHeading(page, 'what-are-you-importing')
-}
-
 async function continueLiveAnimalsToAdditionalAnimalDetails(page) {
   await continuePastConsignmentDetails(page, copy, {
     search: commoditySearchText,
@@ -112,25 +114,9 @@ async function continueLiveAnimalsToAdditionalAnimalDetails(page) {
   await expectHeading(page, 'additional-animal-details')
 }
 
-const rolesSection = (page, sectionId) =>
-  page.getByRole('region', {
-    name: text('roles-and-addresses', 'sections')[sectionId].heading,
-    exact: true
-  })
-
-async function reachDogNotificationRolesAndAddresses(page) {
-  const previewAnimalCount = journey.preview.data.numberOfAnimals[liveSpecies]
-  await reachLiveAnimalsWhatAreYouImporting(page)
-  await continuePastConsignmentDetails(page, copy, {
-    search: 'Canis familiaris',
-    speciesId: 'dog-canis-familiaris',
-    numberOfAnimals: previewAnimalCount,
-    reason: previewReason
-  })
-  await page.waitForURL(
-    (url) => url.pathname !== pageOf('consignment-details').path
-  )
-  await page.goto(`${base}/roles-and-addresses`)
+async function startLiveAnimalsThroughToAdditionalAnimalDetails(page) {
+  await reachLiveAnimalsWhatAreYouImporting(page, copy)
+  await continueLiveAnimalsToAdditionalAnimalDetails(page)
 }
 
 everyPageIsOnTheConvertedLayout([journeyId])
@@ -258,7 +244,7 @@ test.describe(`the ${journeyId} journey`, () => {
   test('a live animals notification goes from the origin through what are you importing, with its inset, the reason for import, the consignment details and the animal identification to the additional animal details, with its hint', async ({
     page
   }) => {
-    await reachLiveAnimalsWhatAreYouImporting(page)
+    await reachLiveAnimalsWhatAreYouImporting(page, copy)
 
     await expect(
       page.getByText(text('what-are-you-importing', 'inset'))
@@ -276,8 +262,7 @@ test.describe(`the ${journeyId} journey`, () => {
     page
   }) => {
     const [transitCountry] = journey.preview.data.transitCountries
-    await reachLiveAnimalsWhatAreYouImporting(page)
-    await continueLiveAnimalsToAdditionalAnimalDetails(page)
+    await startLiveAnimalsThroughToAdditionalAnimalDetails(page)
 
     await answerAdditionalAnimalDetails(page, copy, {
       certificationPurpose: sampleAnswer('certificationPurpose'),
@@ -438,147 +423,16 @@ test.describe(`the ${journeyId} journey`, () => {
     await expectHeading(page, 'notification-hub')
   })
 
-  test('a consignee added through find address lists the addresses at the postcode, opens the add address page for a consignee and shows on roles and addresses', async ({
-    page
-  }) => {
-    const fields = text('consignment-add-address', 'foundAddressFields')
-    const { name, email, phone } = FOUND_ADDRESS_CONTACT
-    const [chosenAddress] = LISTED_ADDRESSES_AT_POSTCODE
-    await page.goto(
-      `${pageOf('consignment-address-select').path}?section=consignee`
-    )
-    await page
-      .getByRole('button', {
-        name: text('consignment-address-select', 'addAddress')
-      })
-      .first()
-      .click()
-    await expectOnPage(page, 'find-address', 'section=consignee')
-
-    await findAddressesAtPostcode(page, pageOf('find-address').content.text)
-
-    await expectHeading(page, 'find-address-select')
-    await expect(
-      page
-        .getByLabel(text('find-address-select', 'selectLabel'))
-        .locator('option')
-    ).toHaveText([
-      text('find-address-select', 'addressCount').many.replace(
-        '{count}',
-        String(LISTED_ADDRESSES_AT_POSTCODE.length)
-      ),
-      ...LISTED_ADDRESSES_AT_POSTCODE
-    ])
-    await page
-      .getByLabel(text('find-address-select', 'selectLabel'))
-      .selectOption({ label: chosenAddress })
-    await page
-      .getByRole('button', { name: text('find-address-select', 'continue') })
-      .click()
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-      text('consignment-add-address', 'headings').consignee
-    )
-    await page.getByLabel(fields.nameOrOrganisation).fill(name)
-    await page.getByLabel(fields.email).fill(email)
-    await page.getByLabel(fields.phone).fill(phone)
-    await page
-      .getByRole('button', {
-        name: text('consignment-add-address', 'save').select
-      })
-      .click()
-    await expectOnPage(page, 'roles-and-addresses')
-    await expect(rolesSection(page, 'consignee')).toContainText(name)
+  consigneeAddedThroughFindAddressShowsOnRolesAndAddresses(journeyId)
+  cphNumberShowsOnRolesAndAddresses(journeyId)
+  dogNotificationOpensPermanentAddress(journeyId)
+  overviewSubmitsToTheSubmittedPage(journeyId, {
+    title:
+      'with identified animals and a health certificate, the overview opens check answers, and the declaration submits to the submitted page with no follow-up, whose Create a new notification opens the notification type page',
+    reachAdditionalAnimalDetails:
+      startLiveAnimalsThroughToAdditionalAnimalDetails
   })
-
-  test('a CPH number saved on its page shows in the CPH section of roles and addresses', async ({
-    page
-  }) => {
-    const words = pageOf('cph-number').content.text
-    await page.goto(`${base}/cph-number`)
-
-    await page.getByLabel(words.county, { exact: true }).fill('12')
-    await page.getByLabel(words.parish, { exact: true }).fill('345')
-    await page.getByLabel(words.holding, { exact: true }).fill('6789')
-    await page.getByRole('button', { name: words.continue }).click()
-
-    await expectOnPage(page, 'roles-and-addresses')
-    await expect(rolesSection(page, 'cph')).toContainText('12/345/6789')
-  })
-
-  test('roles and addresses of a dog notification opens the permanent address page with its question', async ({
-    page
-  }) => {
-    await reachDogNotificationRolesAndAddresses(page)
-
-    await page
-      .getByRole('link', {
-        name: text('roles-and-addresses', 'sections')['permanent-address']
-          .addLink
-      })
-      .click()
-
-    await expectOnPage(page, 'permanent-address-animals')
-    await expectHeading(page, 'permanent-address-animals')
-    await expect(
-      page.getByText(text('permanent-address-animals', 'question'))
-    ).toBeVisible()
-  })
-
-  test('with identified animals and a health certificate, the overview opens check answers, and the declaration submits to the submitted page with no follow-up, whose Create a new notification opens the notification type page', async ({
-    page
-  }) => {
-    const submittedWords = pageOf('notification-submitted').content.text
-    await reachLiveAnimalsWhatAreYouImporting(page)
-    await continueLiveAnimalsToAdditionalAnimalDetails(page)
-    await uploadHealthCertificate(page, copy, 'DOC-001')
-    await page.goto(pageOf('notification-hub').path)
-
-    await page
-      .getByRole('button', {
-        name: text('notification-hub', 'reviewAndSubmit')
-      })
-      .click()
-    await expectOnPage(page, 'review-notification')
-    await expectHeading(page, 'review-notification')
-    await page.goto(pageOf('declaration').path)
-    await expectHeading(page, 'declaration')
-    await page.getByRole('checkbox').check()
-    await page
-      .getByRole('button', { name: text('declaration', 'continue') })
-      .click()
-    await expectOnPage(page, 'notification-submitted')
-    await expectHeading(page, 'notification-submitted')
-    await expect(
-      page.locator('.app-notification-submitted-page__section-heading')
-    ).toHaveText([
-      submittedWords.transporting.heading,
-      submittedWords.amend.heading,
-      submittedWords.help.heading
-    ])
-    await page
-      .getByRole('link', { name: submittedWords.amend.newNotification })
-      .click()
-
-    await expectOnPage(page, 'notification-type')
-    await expectHeading(page, 'notification-type')
-  })
-
-  test('Return to dashboard on the overview opens the Dashboard address the overview declares', async ({
-    page
-  }) => {
-    const dashboardPageId = pageOf('notification-hub').links.find(
-      (link) => link.text === 'Dashboard'
-    ).goto
-    await page.goto(pageOf('notification-hub').path)
-
-    await page
-      .getByRole('button', {
-        name: text('notification-hub', 'returnToDashboard')
-      })
-      .click()
-
-    await expectOnPage(page, dashboardPageId)
-  })
+  overviewReturnsToItsDeclaredDashboard(journeyId)
 })
 
 test.describe(`the dashboards and notification actions of ${journeyId}`, () => {
@@ -900,12 +754,7 @@ test.describe(`the templates and address book of ${journeyId}`, () => {
     const addressBookBanner = text('address-book', 'banner')
     await startAddressBookAddress(page, copy, 'branch')
     await findAddressesAtPostcode(page, pageOf('find-address').content.text)
-    await page
-      .getByLabel(text('find-address-select', 'selectLabel'))
-      .selectOption({ label: chosenAddress })
-    await page
-      .getByRole('button', { name: text('find-address-select', 'continue') })
-      .click()
+    await chooseListedAddress(page, copy, chosenAddress)
     await expectHeading(page, 'address-book-lookup')
     await page.getByLabel(details.nameOrOrganisation).fill(name)
     await page.getByLabel(details.email).fill(email)

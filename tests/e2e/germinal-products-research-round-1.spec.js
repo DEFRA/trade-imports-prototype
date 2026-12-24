@@ -5,9 +5,15 @@ const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
 const {
+  consigneeAddedThroughFindAddressShowsOnRolesAndAddresses,
+  cphNumberShowsOnRolesAndAddresses,
+  dogNotificationOpensPermanentAddress,
+  overviewReturnsToItsDeclaredDashboard,
+  overviewSubmitsToTheSubmittedPage
+} = require('./helpers/converted-journey-tests')
+const {
   addPrivateTransporterThroughPostcodeLookup,
   answerAdditionalAnimalDetails,
-  answerOrigin,
   chooseNotificationType,
   chooseTransporterType,
   continueGerminalProductsToGrossWeight,
@@ -19,6 +25,7 @@ const {
   openAddTransporterFromTransporter,
   previewReasonOf,
   previewTransportOf,
+  reachLiveAnimalsWhatAreYouImporting,
   statusReference,
   uploadHealthCertificateAndOtherDocument
 } = require('./helpers/notification-pages')
@@ -118,9 +125,7 @@ test.describe(`the ${journeyId} journey`, () => {
   test('a live animals notification goes from the origin through what are you importing, with its inset, the reason for import, the consignment details and the animal identification to the additional animal details, with its hint', async ({
     page
   }) => {
-    await page.goto(`${base}/create-notification?category=live-animals`)
-    await answerOrigin(page, copy)
-    await expectHeading(page, 'what-are-you-importing')
+    await reachLiveAnimalsWhatAreYouImporting(page, copy)
 
     await expect(
       page.getByText(text('what-are-you-importing', 'inset'))
@@ -177,17 +182,17 @@ test.describe(`the ${journeyId} journey`, () => {
     await expectHeading(page, 'transporter')
   })
 
-  test('Save and return on the arrival details opens the notification overview address the page declares', async ({
+  test("Save and return on the arrival details opens the journey's own notification overview", async ({
     page
   }) => {
-    const [{ goto: overviewAddress }] = pageOf('arrival-details').links
     await page.goto(`${base}/arrival-details`)
 
     await page
       .getByRole('button', { name: text('arrival-details', 'saveAndReturn') })
       .click()
 
-    await expect(page).toHaveURL(overviewAddress)
+    await expectOnPage(page, 'notification-hub')
+    await expectHeading(page, 'notification-hub')
   })
 
   test('Add a transporter on the transporter page opens the add page, which refuses no type with its page file error and opens the private transporter page for private', async ({
@@ -289,16 +294,34 @@ test.describe(`the ${journeyId} journey`, () => {
     ).toHaveText(['DOC-002'])
   })
 
-  test('continuing from upload documents opens the roles and addresses address the journey declares as its next page', async ({
+  test("continuing from upload documents opens the journey's own roles and addresses, whose Save and return opens the journey's own notification overview", async ({
     page
   }) => {
-    const [{ goto: rolesAndAddressesAddress }] = pageOf('upload-documents').next
     await page.goto(`${base}/upload-documents`)
 
     await page
       .getByRole('button', { name: text('upload-documents', 'continue') })
       .click()
+    await expectOnPage(page, 'roles-and-addresses')
+    await expectHeading(page, 'roles-and-addresses')
+    await page
+      .getByRole('button', {
+        name: text('roles-and-addresses', 'saveAndReturn')
+      })
+      .click()
 
-    await expect(page).toHaveURL(rolesAndAddressesAddress)
+    await expectOnPage(page, 'notification-hub')
+    await expectHeading(page, 'notification-hub')
   })
+
+  consigneeAddedThroughFindAddressShowsOnRolesAndAddresses(journeyId)
+  cphNumberShowsOnRolesAndAddresses(journeyId)
+  dogNotificationOpensPermanentAddress(journeyId)
+  overviewSubmitsToTheSubmittedPage(journeyId, {
+    title:
+      "with a health certificate, a germinal products notification's overview opens check answers, and the declaration submits to the submitted page with no follow-up, whose Create a new notification opens the journey's own notification type page",
+    reachAdditionalAnimalDetails:
+      continueGerminalProductsToAdditionalAnimalDetails
+  })
+  overviewReturnsToItsDeclaredDashboard(journeyId)
 })

@@ -402,6 +402,43 @@ export const itLeavesTheAddressDesignsOff = (journeyId, hooks) => {
   )
 }
 
+export const itReturnsToItsOwnOverviewAndCountsTheHealthCertificate = (
+  journeyId,
+  hooks
+) => {
+  const { viewContextForPage, pageAddressOf, pageWordsOf, completeSession } =
+    journeyContext(journeyId)
+  const submittedFollowUpsOf = (data) =>
+    modelOf(
+      hooks['notification-submitted'],
+      viewContextForPage('notification-submitted', { data })
+    ).outstandingFollowUps
+
+  it("saves and returns from what are you importing to the journey's own notification overview", () => {
+    const outcome = submitPage(
+      hooks['what-are-you-importing'],
+      viewContextForPage('what-are-you-importing', { body: { action: 'hub' } })
+    )
+
+    expect(outcome).toEqual({ redirect: pageAddressOf('notification-hub') })
+  })
+
+  it('lists no follow-up on the submitted page of the preview notification once a health certificate is uploaded', () => {
+    const data = {
+      ...completeSession(),
+      uploadedDocuments: [{ id: 'doc-1', documentType: 'health-certificate' }]
+    }
+
+    expect(submittedFollowUpsOf(data)).toEqual([])
+  })
+
+  it("lists the page file's certificate follow-up on the submitted page while no document is uploaded", () => {
+    expect(submittedFollowUpsOf(completeSession())).toEqual([
+      pageWordsOf('notification-submitted').followUps.attachCertificate
+    ])
+  })
+}
+
 export const useFixedClock = (now = new Date(2026, 11, 17)) => {
   beforeEach(() => {
     vi.useFakeTimers({ now, toFake: ['Date'] })

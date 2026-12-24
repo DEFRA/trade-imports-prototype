@@ -3550,7 +3550,7 @@
             "liftedStart": "/testing4/upload-documents",
             "convertedStart": "/germinal-products-research-round-1/upload-documents",
             "liftedEnd": "/testing4/roles-and-addresses",
-            "convertedEnd": "/live-animals-research-round-2/roles-and-addresses",
+            "convertedEnd": "/germinal-products-research-round-1/roles-and-addresses",
             "answers": {
               "documentReference": "DOC-001",
               "documentType": "health-certificate",
@@ -3562,6 +3562,126 @@
             }
           },
           "follow": "Remove"
+        },
+        {
+          "name": "From the upload documents to the review",
+          "liftedStart": "/testing4/upload-documents",
+          "convertedStart": "/germinal-products-research-round-1/upload-documents",
+          "liftedEnd": "/testing4/review-notification",
+          "convertedEnd": "/germinal-products-research-round-1/review-notification",
+          "answers": {
+            "documentReference": "DOC-001",
+            "documentType": "health-certificate",
+            "dateOfIssue": {
+              "day": 1,
+              "month": 3,
+              "year": 2026
+            }
+          }
+        },
+        {
+          "name": "The roles and addresses",
+          "liftedStart": "/testing4/roles-and-addresses",
+          "convertedStart": "/germinal-products-research-round-1/roles-and-addresses",
+          "liftedEnd": "/testing4/roles-and-addresses",
+          "convertedEnd": "/germinal-products-research-round-1/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of origin to the roles and addresses",
+          "liftedStart": "/testing4/place-of-origin",
+          "convertedStart": "/germinal-products-research-round-1/consignment-address-select?section=place-of-origin",
+          "liftedEnd": "/testing4/roles-and-addresses",
+          "convertedEnd": "/germinal-products-research-round-1/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "The add address page of the place of origin",
+          "liftedStart": "/testing4/place-of-origin/add-address",
+          "convertedStart": "/germinal-products-research-round-1/consignment-add-address?section=place-of-origin",
+          "liftedEnd": "/testing4/place-of-origin/add-address",
+          "convertedEnd": "/germinal-products-research-round-1/consignment-add-address",
+          "answers": {}
+        },
+        {
+          "name": "Adding a consignee through find address",
+          "liftedStart": "/testing4/consignee/find-address",
+          "convertedStart": "/germinal-products-research-round-1/find-address?section=consignee",
+          "liftedEnd": "/testing4/roles-and-addresses",
+          "convertedEnd": "/germinal-products-research-round-1/roles-and-addresses",
+          "answers": {
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "From the CPH number to the roles and addresses",
+          "liftedStart": "/testing4/cph-number",
+          "convertedStart": "/germinal-products-research-round-1/cph-number",
+          "liftedEnd": "/testing4/roles-and-addresses",
+          "convertedEnd": "/germinal-products-research-round-1/roles-and-addresses",
+          "answers": {
+            "cphNumber": "12/345/6789"
+          }
+        },
+        {
+          "name": "The permanent address of each dog",
+          "setUp": {
+            "liftedStart": "/testing4/create-notification?category=live-animals",
+            "convertedStart": "/germinal-products-research-round-1/create-notification?category=live-animals",
+            "liftedEnd": "/testing4/transporter",
+            "convertedEnd": "/germinal-products-research-round-1/transporter",
+            "answers": {
+              "countryOfOrigin": "France",
+              "commoditySearch": "Canis familiaris",
+              "numberOfAnimals": {
+                "dog-canis-familiaris": "1"
+              },
+              "certificationPurpose": "Pets",
+              "arrivalDateAtPort": {
+                "daysFromToday": 14
+              },
+              "meansOfTransport": "Road",
+              "transportIdentification": "AB12 CDE",
+              "transportDocumentReference": "CMR-4471",
+              "transitCountrySearch": "Belgium"
+            }
+          },
+          "liftedStart": "/testing4/permanent-address/select",
+          "convertedStart": "/germinal-products-research-round-1/permanent-address-animals",
+          "liftedEnd": "/testing4/permanent-address/select",
+          "convertedEnd": "/germinal-products-research-round-1/permanent-address-animals"
+        },
+        {
+          "name": "The notification overview",
+          "liftedStart": "/testing4/notification-hub",
+          "convertedStart": "/germinal-products-research-round-1/notification-hub",
+          "liftedEnd": "/testing4/notification-hub",
+          "convertedEnd": "/germinal-products-research-round-1/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "The review",
+          "liftedStart": "/testing4/review-notification",
+          "convertedStart": "/germinal-products-research-round-1/review-notification",
+          "liftedEnd": "/testing4/review-notification",
+          "convertedEnd": "/germinal-products-research-round-1/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "From the declaration to the notification submitted",
+          "liftedStart": "/testing4/declaration",
+          "convertedStart": "/germinal-products-research-round-1/declaration",
+          "liftedEnd": "/testing4/notification-submitted",
+          "convertedEnd": "/germinal-products-research-round-1/notification-submitted",
+          "answers": {
+            "declarationConfirmed": "yes"
+          }
         }
       ]
     }

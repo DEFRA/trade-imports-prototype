@@ -514,8 +514,18 @@ describe('the lifted testing4 notification pages, against the germinal-products-
     'transporter-add-private',
     'transporter-add-commercial',
     'upload-documents',
-    'delete-document'
+    'delete-document',
+    'roles-and-addresses',
+    'review-notification',
+    'declaration',
+    'notification-submitted',
+    'notification-hub',
+    'consignment-address-select',
+    'consignment-add-address',
+    'cph-number',
+    'permanent-address-animals'
   ]
+  const FIND_ADDRESS_VIEWS = ['find-address', 'find-address-select']
 
   it('has a lifted view for each notification page the journey converts', () => {
     expect(htmlIdsIn(path.join(VIEWS, 'testing4'))).toEqual(
@@ -523,9 +533,10 @@ describe('the lifted testing4 notification pages, against the germinal-products-
     )
   })
 
-  it('serves each notification page from the notification type to the documents, and no other page', () => {
-    expect(pageIdsOf('germinal-products-research-round-1')).toEqual(
-      NOTIFICATION_VIEWS
-    )
+  it('serves each notification page from the notification type to the submitted page, with the overview and finding an address by postcode, and no other page', () => {
+    expect(pageIdsOf('germinal-products-research-round-1')).toEqual([
+      ...NOTIFICATION_VIEWS,
+      ...FIND_ADDRESS_VIEWS
+    ])
   })
 })
