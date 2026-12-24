@@ -185,6 +185,7 @@ session:
   - commodityName
   - needsAnimalIdentification
   - germinalProductsOnly
+  - speciesChosenForType
   - grossWeight
   - germinalPackages
   - germinalQuantity

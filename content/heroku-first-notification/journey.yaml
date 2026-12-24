@@ -88,6 +88,7 @@ session:
   - commodityName
   - needsAnimalIdentification
   - germinalProductsOnly
+  - speciesChosenForType
   - unweanedAnimals
   - numberOfAnimals
   - numberOfPackages

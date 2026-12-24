@@ -1,7 +1,4 @@
 const {
-  matchDraftReferenceToFormat
-} = require('../converted-heroku/draft-reference')
-const {
   REVIEW_OPTIONS,
   notificationPagesOf,
   followingNotificationModeOnEachPage
@@ -41,8 +38,8 @@ const {
 } = require('../converted-heroku/templates')
 const { linkAddressOf } = require('../converted-heroku/page-links')
 const {
-  applyNotificationModeToView
-} = require('../converted-heroku/notification-mode')
+  notificationContextHookOf
+} = require('../converted-heroku/notification-context-hook')
 const { typeDashboardPageOf } = require('../converted-heroku/type-dashboard')
 const {
   changeTransporterPage,
@@ -127,12 +124,10 @@ const typeDashboardPage = typeDashboardPageOf({ showsBackLink: true })
 module.exports = {
   designSwitchingPageIds,
 
-  context(ctx) {
-    if (isNotificationPage(ctx) || isTransporterTypeFlowPage(ctx)) {
-      matchDraftReferenceToFormat(ctx.data)
-      applyNotificationModeToView(ctx)
-    }
-  },
+  ...notificationContextHookOf({
+    isNotificationPage: (ctx) =>
+      isNotificationPage(ctx) || isTransporterTypeFlowPage(ctx)
+  }),
 
   ...switchingDesignsOnTheirPages({
     ...notificationPages,

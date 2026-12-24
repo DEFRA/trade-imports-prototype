@@ -3413,6 +3413,78 @@
           }
         }
       ]
+    },
+    {
+      "id": "germinal-products-research-round-1",
+      "title": "Round 1 (Germinals)",
+      "walks": [
+        {
+          "name": "From the notification type to the consignment details",
+          "liftedStart": "/testing4/create-notification",
+          "convertedStart": "/germinal-products-research-round-1/create-notification",
+          "liftedEnd": "/testing4/consignment-details",
+          "convertedEnd": "/germinal-products-research-round-1/consignment-details",
+          "answers": {
+            "notificationType": "germinal-products",
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus"
+          }
+        },
+        {
+          "name": "From the reason for import to the consignment details",
+          "liftedStart": "/testing4/reason-for-import",
+          "convertedStart": "/germinal-products-research-round-1/reason-for-import",
+          "liftedEnd": "/testing4/consignment-details",
+          "convertedEnd": "/germinal-products-research-round-1/consignment-details",
+          "answers": {}
+        },
+        {
+          "name": "From the live animals origin to the additional animal details",
+          "liftedStart": "/testing4/create-notification?category=live-animals",
+          "convertedStart": "/germinal-products-research-round-1/create-notification?category=live-animals",
+          "liftedEnd": "/testing4/additional-animal-details",
+          "convertedEnd": "/germinal-products-research-round-1/additional-animal-details",
+          "answers": {
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus",
+            "numberOfAnimals": {
+              "cattle-bos-taurus": "1"
+            },
+            "identifiers": {
+              "cattle-bos-taurus": {
+                "ear-tag": "UK123456789012",
+                "passport": "PASS-0001",
+                "identification-number": "ID-0001"
+              }
+            }
+          }
+        },
+        {
+          "name": "From the germinal products origin to the gross weight",
+          "liftedStart": "/testing4/create-notification?category=germinal-products",
+          "convertedStart": "/germinal-products-research-round-1/create-notification?category=germinal-products",
+          "liftedEnd": "/testing4/consignment-gross-weight",
+          "convertedEnd": "/germinal-products-research-round-1/consignment-gross-weight",
+          "answers": {
+            "countryOfOrigin": "France",
+            "commoditySearch": "Bos taurus",
+            "numberOfPackages": {
+              "cattle-embryos-ova-bos-taurus": "12",
+              "cattle-semen-bos-taurus": "12"
+            },
+            "germinalPackages": {
+              "cattle-embryos-ova-bos-taurus": "3",
+              "cattle-semen-bos-taurus": "3"
+            },
+            "storageTemperature": "Chilled",
+            "grossWeight": "12.5",
+            "germinalQuantity": {
+              "cattle-embryos-ova-bos-taurus": "12",
+              "cattle-semen-bos-taurus": "12"
+            }
+          }
+        }
+      ]
     }
   ],
   "decisions": [

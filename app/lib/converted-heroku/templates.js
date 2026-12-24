@@ -4,7 +4,11 @@ const { addressOfPage, wordsOfPage } = require('./journey-pages')
 const { trimmed } = require('./posted-values')
 const { linkAddressOf } = require('./page-links')
 const { requestedValue } = require('./page-subject')
-const { asksAboutUnweanedAnimals, chooseSpecies } = require('./commodities')
+const {
+  asksAboutUnweanedAnimals,
+  chooseSpecies,
+  recordTypeOfChosenSpecies
+} = require('./commodities')
 const {
   certificationPurposeOptionsOf,
   unweanedOptionsOf
@@ -25,7 +29,8 @@ const { snapshotOf } = require('./submission')
 const { dayMonthNameYear } = require('./real-date')
 const {
   isReferenceInFormat,
-  matchDraftReferenceToFormat
+  matchDraftReferenceToFormat,
+  recordReferenceDrawnBeforeType
 } = require('./draft-reference')
 const {
   cardOfAnswers,
@@ -663,6 +668,7 @@ function startNotificationFromTemplate(ctx, template, reviewOptions) {
     additionalDetailsAnswersOf(ctx, template, answers),
     { notificationType }
   )
+  recordTypeOfChosenSpecies(ctx.data)
 }
 
 /**
@@ -680,6 +686,9 @@ const useTemplatePageOf = (reviewOptions, templateOptions = {}) => ({
     }
     startNotificationFromTemplate(ctx, template, reviewOptions)
     matchDraftReferenceToFormat(ctx.data, {
+      format: templateOptions.referenceFormat
+    })
+    recordReferenceDrawnBeforeType(ctx.data, {
       format: templateOptions.referenceFormat
     })
     saveDraftNotification(ctx)

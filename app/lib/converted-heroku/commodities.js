@@ -312,9 +312,28 @@ const speciesAskingForPermanentAddress = (data) =>
   )
 
 /**
+ * Records the session's notification type as the type its chosen species
+ * were chosen for, and removes the record when no species is chosen.
+ */
+function recordTypeOfChosenSpecies(data) {
+  if (chosenSpeciesIds(data).length > 0) {
+    data.speciesChosenForType = data.notificationType
+  } else {
+    delete data.speciesChosenForType
+  }
+}
+
+/**
+ * The notification type the session's chosen species were chosen for, when
+ * one is recorded.
+ */
+const typeOfChosenSpecies = (data) => data.speciesChosenForType
+
+/**
  * Stores the chosen species in the session, with the commodity selections,
- * the primary commodity they give and whether a chosen commodity needs animal
- * identification details. Species the commodities do not have are left out.
+ * the primary commodity they give, whether a chosen commodity needs animal
+ * identification details and the notification type they were chosen for.
+ * Species the commodities do not have are left out.
  */
 function chooseSpecies(data, speciesIds, identificationOptions) {
   const validSpeciesIds = knownSpeciesIdsOf(speciesIds)
@@ -326,6 +345,7 @@ function chooseSpecies(data, speciesIds, identificationOptions) {
     identificationOptions
   )
   data.germinalProductsOnly = hasGerminalProductsOnly(data)
+  recordTypeOfChosenSpecies(data)
 }
 
 const speciesRowOf = (commodity, speciesId) => {
@@ -580,6 +600,8 @@ module.exports = {
   commoditySearchData,
   searchSelectionsOf,
   chooseSpecies,
+  recordTypeOfChosenSpecies,
+  typeOfChosenSpecies,
   hasChosenCommodity,
   chosenSpeciesIds,
   speciesMatchOf,

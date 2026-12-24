@@ -1,8 +1,10 @@
-const { chooseSpecies } = require('./commodities')
+const { chooseSpecies, typeOfChosenSpecies } = require('./commodities')
 const { isNotificationType } = require('./notification-types')
 const {
   GBN_REFERENCE_FORMAT,
-  matchDraftReferenceToFormat
+  isReferenceDrawnBeforeType,
+  matchDraftReferenceToFormat,
+  recordReferenceDrawnBeforeType
 } = require('./draft-reference')
 const { addressOfPage } = require('./journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
@@ -46,6 +48,9 @@ function createNotification(journey, referenceFormat) {
       startedFromCategoryDashboard: notificationType !== null
     })
     matchDraftReferenceToFormat(req.session.data, { format: referenceFormat })
+    recordReferenceDrawnBeforeType(req.session.data, {
+      format: referenceFormat
+    })
     logStart(journey, req, { requestedNotificationType, notificationType })
     res.redirect(
       addressOfPage(
@@ -56,16 +61,24 @@ function createNotification(journey, referenceFormat) {
   }
 }
 
-function drawReferenceAgainForFirstChosenType(
-  ctx,
-  { previousType, referenceFormat }
-) {
+function clearSpeciesChosenForAnotherType(ctx, notificationType) {
+  const previousType = typeOfChosenSpecies(ctx.data)
+  if (!previousType || previousType === notificationType) {
+    return
+  }
+  chooseSpecies(ctx.data, [])
+  console.info('Notification type changed, chosen commodities cleared', {
+    journeyId: ctx.journey.id,
+    pageId: ctx.page.id,
+    previousType,
+    notificationType,
+    reference: ctx.data.notificationReference
+  })
+}
+
+function drawReferenceAgainForFirstChosenType(ctx, referenceFormat) {
   const previousReference = ctx.data.notificationReference
-  if (
-    previousType ||
-    !referenceFormat.carriesNotificationType ||
-    !previousReference
-  ) {
+  if (!isReferenceDrawnBeforeType(ctx.data)) {
     return
   }
   delete ctx.data.notificationReference
@@ -81,8 +94,9 @@ function drawReferenceAgainForFirstChosenType(
 
 /**
  * The notification type page's hooks, writing each notification's draft
- * reference in referenceFormat. When referenceFormat carries the notification
- * type, choosing the notification's first type draws its reference again.
+ * reference in referenceFormat. Choosing a type for a notification whose
+ * reference was drawn, in a format that carries the notification type,
+ * before it had a type draws its reference again.
  *
  * @param {object} [options]
  * @param {object} [options.referenceFormat] - the draft reference format, from
@@ -129,20 +143,10 @@ const notificationTypePageOf = ({
   },
 
   process(ctx, { notificationType }) {
-    const previousType = ctx.data.notificationType
-    if (previousType && previousType !== notificationType) {
-      chooseSpecies(ctx.data, [])
-      console.info('Notification type changed, chosen commodities cleared', {
-        journeyId: ctx.journey.id,
-        pageId: ctx.page.id,
-        previousType,
-        notificationType,
-        reference: ctx.data.notificationReference
-      })
-    }
+    clearSpeciesChosenForAnotherType(ctx, notificationType)
     ctx.data.notificationType = notificationType
     ctx.data.startedFromCategoryDashboard = false
-    drawReferenceAgainForFirstChosenType(ctx, { previousType, referenceFormat })
+    drawReferenceAgainForFirstChosenType(ctx, referenceFormat)
     matchDraftReferenceToFormat(ctx.data, { format: referenceFormat })
   },
 

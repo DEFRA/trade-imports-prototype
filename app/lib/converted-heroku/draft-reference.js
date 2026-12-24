@@ -85,6 +85,8 @@ const newDraftReference = (data, format) => {
   return reference
 }
 
+const REFERENCE_DRAWN_BEFORE_TYPE_KEY = 'referenceDrawnBeforeType'
+
 /**
  * Makes the session's draft notification reference match format: keeps one
  * already in it, and otherwise writes a new reference in it, one no draft,
@@ -106,9 +108,46 @@ function matchDraftReferenceToFormat(
   data.notificationReference = newDraftReference(data, format)
 }
 
+/**
+ * Records the session's draft notification reference as the one drawn
+ * before the type, when format carries the notification type, the
+ * notification has no type and it has a reference.
+ *
+ * @param {object} data the session data
+ * @param {object} [options]
+ * @param {object} [options.format] a format draft-reference exports; the GBN
+ *   format when not given
+ */
+function recordReferenceDrawnBeforeType(
+  data,
+  { format = GBN_REFERENCE_FORMAT } = {}
+) {
+  if (
+    format.carriesNotificationType &&
+    !data.notificationType &&
+    data.notificationReference
+  ) {
+    data[REFERENCE_DRAWN_BEFORE_TYPE_KEY] = data.notificationReference
+  }
+}
+
+/**
+ * Whether the session's draft notification reference is the one drawn, in
+ * a format that carries the notification type, before the notification had
+ * a type.
+ *
+ * @param {object} data the session data
+ * @returns {boolean}
+ */
+const isReferenceDrawnBeforeType = (data) =>
+  Boolean(data.notificationReference) &&
+  data.notificationReference === data[REFERENCE_DRAWN_BEFORE_TYPE_KEY]
+
 module.exports = {
   GBN_REFERENCE_FORMAT,
   CHED_REFERENCE_FORMAT,
   isReferenceInFormat,
-  matchDraftReferenceToFormat
+  isReferenceDrawnBeforeType,
+  matchDraftReferenceToFormat,
+  recordReferenceDrawnBeforeType
 }

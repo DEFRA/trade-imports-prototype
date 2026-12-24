@@ -768,6 +768,20 @@ describe('making and using templates in a journey that builds every template act
     )
   })
 
+  it('records the template type as the type its species were chosen for', () => {
+    quietInfoLog()
+    const data = {}
+    const ctx = pageContext('use-template', {
+      data,
+      query: { template: liveAnimalsTemplate.id }
+    })
+
+    useTemplatePage.load(ctx)
+
+    expect(data.selectedSpecies.length).toBeGreaterThan(0)
+    expect(data.speciesChosenForType).toBe('live-animals')
+  })
+
   it('starts a draft from a template with its region of origin code, internal reference, arrival date and certification purpose, so its origin and additional details are complete', () => {
     quietInfoLog()
     const data = {}

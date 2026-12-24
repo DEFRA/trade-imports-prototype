@@ -1,7 +1,4 @@
-const {
-  CHED_REFERENCE_FORMAT,
-  matchDraftReferenceToFormat
-} = require('../converted-heroku/draft-reference')
+const { CHED_REFERENCE_FORMAT } = require('../converted-heroku/draft-reference')
 const {
   REVIEW_OPTIONS,
   notificationPagesOf
@@ -21,8 +18,8 @@ const {
 const { deleteAddressPageOf } = require('../converted-heroku/delete-address')
 const { linkAddressOf } = require('../converted-heroku/page-links')
 const {
-  applyNotificationModeToView
-} = require('../converted-heroku/notification-mode')
+  notificationContextHookOf
+} = require('../converted-heroku/notification-context-hook')
 const {
   listedNotificationRecordOf
 } = require('../converted-heroku/dashboard-notifications')
@@ -91,12 +88,11 @@ const typeDashboardPage = typeDashboardPageOf({
 const templateOptions = { referenceFormat }
 
 module.exports = {
-  context(ctx) {
-    if (isNotificationPage(ctx)) {
-      matchDraftReferenceToFormat(ctx.data, { format: referenceFormat })
-      applyNotificationModeToView(ctx, { confirmsCancelAmendOnItsOwnPage })
-    }
-  },
+  ...notificationContextHookOf({
+    isNotificationPage,
+    referenceFormat,
+    modeOptions: { confirmsCancelAmendOnItsOwnPage }
+  }),
 
   ...notificationPages,
   'live-animals': typeDashboardPage,

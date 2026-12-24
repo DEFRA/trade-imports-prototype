@@ -178,12 +178,13 @@ describe('the notification type page', () => {
     })
   })
 
-  it('stores the chosen type and clears the chosen species and logs once when the type changes', () => {
+  it('stores the posted type and clears the species chosen for another type, logging once, when the session already holds the posted type', () => {
     const info = quietInfoLog()
     const data = {
-      notificationType: 'live-animals',
+      notificationType: 'germinal-products',
       notificationReference: 'GBN-AG-26-ABC123',
-      selectedSpecies: ['cattle-bos-taurus']
+      selectedSpecies: ['cattle-bos-taurus'],
+      speciesChosenForType: 'live-animals'
     }
     const ctx = contextForPage('notification-type', { data })
 
@@ -203,23 +204,28 @@ describe('the notification type page', () => {
     )
   })
 
-  it('keeps the chosen species and logs nothing when the type is the same', () => {
-    const info = quietInfoLog()
-    const data = {
-      notificationType: 'live-animals',
-      selectedSpecies: ['cattle-bos-taurus']
-    }
-
-    notificationTypePage.process(
-      contextForPage('notification-type', { data }),
-      {
-        notificationType: 'live-animals'
+  it.each([
+    ['the type is the same', { notificationType: 'live-animals' }],
+    ['the first type chosen is the one they were chosen for', {}]
+  ])(
+    'keeps the chosen species and logs nothing when %s',
+    (_, typeInSession) => {
+      const info = quietInfoLog()
+      const data = {
+        ...typeInSession,
+        selectedSpecies: ['cattle-bos-taurus'],
+        speciesChosenForType: 'live-animals'
       }
-    )
 
-    expect(data.selectedSpecies).toEqual(['cattle-bos-taurus'])
-    expect(info).not.toHaveBeenCalled()
-  })
+      notificationTypePage.process(
+        contextForPage('notification-type', { data }),
+        { notificationType: 'live-animals' }
+      )
+
+      expect(data.selectedSpecies).toEqual(['cattle-bos-taurus'])
+      expect(info).not.toHaveBeenCalled()
+    }
+  )
 })
 
 describe('starting a notification with references in the CHED format', () => {
@@ -271,6 +277,18 @@ describe('starting a notification with references in the CHED format', () => {
       },
       ctx
     )
+  })
+
+  it('draws a CHEDP reference when germinal products is chosen as the first type and is already in the session as posted', () => {
+    quietInfoLog()
+    const { data } = createNotificationThrough(chedPage, journeyId)
+    data.notificationType = 'germinal-products'
+
+    chedPage.process(contextForPage('notification-type', { data }), {
+      notificationType: 'germinal-products'
+    })
+
+    expect(data.notificationReference).toMatch(/^GB\.2026\.\d{7} - CHEDP$/)
   })
 
   it('keeps the reference when the type is changed', () => {

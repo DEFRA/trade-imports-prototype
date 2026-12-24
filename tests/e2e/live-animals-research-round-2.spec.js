@@ -10,7 +10,12 @@ const {
   answerOrigin,
   answerWhatAreYouImporting,
   chooseNotificationType,
+  continueGerminalProductsToGrossWeight,
+  continuePastConsignmentDetails,
+  identifyAnimals,
   nameTemplate,
+  notificationTypeWalkAnswersOf,
+  previewReasonOf,
   statusReference,
   statusTag
 } = require('./helpers/notification-pages')
@@ -35,9 +40,6 @@ const {
   readHerokuOnlyData
 } = require('../../app/lib/converted-heroku/heroku-only-data')
 const {
-  readConversionRecord
-} = require('../../app/lib/heroku/conversion-check')
-const {
   sentenceCasedName
 } = require('../../app/lib/converted-heroku/success-banner')
 
@@ -55,11 +57,10 @@ const {
 } = copy
 const importNotification = copyOf('import-notification')
 
-const germinalWalkAnswers = readConversionRecord()
-  .pairs.find(({ id }) => id === journeyId)
-  .walks.find(({ convertedStart }) =>
-    convertedStart.endsWith('?category=germinal-products')
-  ).answers
+const germinalWalkAnswers = notificationTypeWalkAnswersOf(
+  journeyId,
+  'germinal-products'
+)
 const [germinalSpecies] = Object.keys(germinalWalkAnswers.germinalQuantity)
 const [liveSpecies] = journey.preview.data.selectedSpecies
 
@@ -81,55 +82,7 @@ const commoditySearchText = pageSampleAnswer(
   'commoditySearch'
 )
 
-async function answerReasonForImport(page) {
-  await page
-    .getByRole('radio', {
-      name: listedReason(sampleAnswer('importReason')).text,
-      exact: true
-    })
-    .check()
-  await page
-    .getByRole('radio', { name: previewPurpose().text, exact: true })
-    .check()
-  await page
-    .getByRole('button', { name: text('reason-for-import', 'continue') })
-    .click()
-}
-
-async function answerGerminalConsignmentDetails(page) {
-  await page
-    .locator(`input[name="germinalQuantity[${germinalSpecies}]"]`)
-    .fill(germinalWalkAnswers.germinalQuantity[germinalSpecies])
-  await page
-    .locator(`input[name="germinalPackages[${germinalSpecies}]"]`)
-    .fill(germinalWalkAnswers.germinalPackages[germinalSpecies])
-  await page
-    .locator(
-      `input[name="storageTemperature"][value="${germinalWalkAnswers.storageTemperature}"]`
-    )
-    .check()
-  await page
-    .getByRole('button', { name: text('consignment-details', 'continue') })
-    .click()
-}
-
-async function identifyPreviewAnimals(page) {
-  for (const identifiers of journey.preview.data.animalIdentifiers[
-    liveSpecies
-  ]) {
-    for (const [fieldId, value] of Object.entries(identifiers)) {
-      await page.locator(`#identifier-${liveSpecies}-${fieldId}`).fill(value)
-    }
-    await page
-      .locator(`button[name="action"][value="save:${liveSpecies}"]`)
-      .click()
-  }
-  await page
-    .getByRole('button', {
-      name: text('animal-identification-details', 'continue')
-    })
-    .click()
-}
+const previewReason = previewReasonOf(sampleAnswer)
 
 async function reachLiveAnimalsWhatAreYouImporting(page) {
   await page.goto(`${base}/create-notification?category=live-animals`)
@@ -137,30 +90,18 @@ async function reachLiveAnimalsWhatAreYouImporting(page) {
   await expectHeading(page, 'what-are-you-importing')
 }
 
-async function continuePastConsignmentDetails(
-  page,
-  { search, speciesId, numberOfAnimals }
-) {
-  await answerWhatAreYouImporting(page, copy, { search, speciesId })
-  await expectHeading(page, 'reason-for-import')
-  await answerReasonForImport(page)
-  await expectHeading(page, 'consignment-details')
-  await page
-    .locator(`input[name="numberOfAnimals[${speciesId}]"]`)
-    .fill(numberOfAnimals)
-  await page
-    .getByRole('button', { name: text('consignment-details', 'continue') })
-    .click()
-}
-
 async function continueLiveAnimalsToAdditionalAnimalDetails(page) {
-  await continuePastConsignmentDetails(page, {
+  await continuePastConsignmentDetails(page, copy, {
     search: commoditySearchText,
     speciesId: liveSpecies,
-    numberOfAnimals: journey.preview.data.numberOfAnimals[liveSpecies]
+    numberOfAnimals: journey.preview.data.numberOfAnimals[liveSpecies],
+    reason: previewReason
   })
   await expectHeading(page, 'animal-identification-details')
-  await identifyPreviewAnimals(page)
+  await identifyAnimals(page, copy, {
+    speciesId: liveSpecies,
+    identifierSets: journey.preview.data.animalIdentifiers[liveSpecies]
+  })
   await expectHeading(page, 'additional-animal-details')
 }
 
@@ -240,10 +181,11 @@ const rolesSection = (page, sectionId) =>
 async function reachDogNotificationRolesAndAddresses(page) {
   const previewAnimalCount = journey.preview.data.numberOfAnimals[liveSpecies]
   await reachLiveAnimalsWhatAreYouImporting(page)
-  await continuePastConsignmentDetails(page, {
+  await continuePastConsignmentDetails(page, copy, {
     search: 'Canis familiaris',
     speciesId: 'dog-canis-familiaris',
-    numberOfAnimals: previewAnimalCount
+    numberOfAnimals: previewAnimalCount,
+    reason: previewReason
   })
   await page.waitForURL(
     (url) => url.pathname !== pageOf('consignment-details').path
@@ -321,21 +263,13 @@ test.describe(`the ${journeyId} journey`, () => {
   test('a germinal products notification goes from the origin through what are you importing, the reason for import and the consignment details to the gross weight with a CHEDP reference', async ({
     page
   }) => {
-    await page.goto(`${base}/create-notification?category=germinal-products`)
-
-    await expectHeading(page, 'origin-of-the-import')
-    await answerOrigin(page, copy)
-    await expectHeading(page, 'what-are-you-importing')
-    await answerWhatAreYouImporting(page, copy, {
+    await continueGerminalProductsToGrossWeight(page, copy, {
       search: commoditySearchText,
-      speciesId: germinalSpecies
+      speciesId: germinalSpecies,
+      reason: previewReason,
+      germinalAnswers: germinalWalkAnswers
     })
-    await expectHeading(page, 'reason-for-import')
-    await answerReasonForImport(page)
-    await expectHeading(page, 'consignment-details')
-    await answerGerminalConsignmentDetails(page)
 
-    await expectHeading(page, 'consignment-gross-weight')
     await expect(statusReference(page)).toHaveText(
       new RegExp(
         `^${typeNameOf('germinal-products')} - GB\\.2026\\.\\d{7} - CHEDP$`

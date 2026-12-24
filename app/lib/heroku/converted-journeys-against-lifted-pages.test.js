@@ -42,7 +42,8 @@ describe('the lifted pages of every converted Heroku journey, against the journe
     'heroku-first-notification',
     'cross-journey-dashboard',
     'import-notification',
-    'live-animals-research-round-2'
+    'live-animals-research-round-2',
+    'germinal-products-research-round-1'
   ])('sets the converted layout for every page of %s', (journeyId) => {
     const { pages } = loadJourney(journeyId)
 
@@ -493,5 +494,30 @@ describe('the lifted testing3 notification pages, against the live-animals-resea
           !Object.hasOwn(PAGES_OF_TEMPLATE_VIEWS, view)
       )
     ).toEqual(['dashboard-home'])
+  })
+})
+
+describe('the lifted testing4 notification pages, against the germinal-products-research-round-1 journey', () => {
+  const NOTIFICATION_VIEWS = [
+    'notification-type',
+    'origin-of-the-import',
+    'what-are-you-importing',
+    'reason-for-import',
+    'consignment-details',
+    'consignment-gross-weight',
+    'animal-identification-details',
+    'additional-animal-details'
+  ]
+
+  it('has a lifted view for each notification page the journey converts', () => {
+    expect(htmlIdsIn(path.join(VIEWS, 'testing4'))).toEqual(
+      expect.arrayContaining(NOTIFICATION_VIEWS)
+    )
+  })
+
+  it('serves each notification page from the notification type to the additional animal details, and no other page', () => {
+    expect(pageIdsOf('germinal-products-research-round-1')).toEqual(
+      NOTIFICATION_VIEWS
+    )
   })
 })

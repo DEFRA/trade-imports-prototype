@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 const { readHerokuOnlyData } = require('./heroku-only-data')
 const {
   CHED_REFERENCE_FORMAT,
-  matchDraftReferenceToFormat
+  GBN_REFERENCE_FORMAT,
+  isReferenceDrawnBeforeType,
+  matchDraftReferenceToFormat,
+  recordReferenceDrawnBeforeType
 } = require('./draft-reference')
 
 const GBN_FORMAT = /^GBN-AG-26-[A-Z0-9]{6}$/
@@ -186,5 +189,47 @@ describe('the draft notification reference in the CHED format', () => {
     expect(session.notificationReference).not.toBe(
       `GB.2026.${takenSequence} - CHEDA`
     )
+  })
+})
+
+describe('recording the reference drawn before the type', () => {
+  const drawAndRecord = (data, format) => {
+    matchDraftReferenceToFormat(data, { format })
+    recordReferenceDrawnBeforeType(data, { format })
+  }
+
+  it('counts a reference drawn in the CHED format while the notification has no type as drawn before the type, until another reference replaces it', () => {
+    const data = { notificationType: null }
+
+    drawAndRecord(data, CHED_REFERENCE_FORMAT)
+    const drawnBeforeType = isReferenceDrawnBeforeType(data)
+    data.notificationReference = 'GB.2026.7123456 - CHEDA'
+
+    expect(drawnBeforeType).toBe(true)
+    expect(isReferenceDrawnBeforeType(data)).toBe(false)
+  })
+
+  it('records nothing for a reference drawn for a notification type', () => {
+    const data = { notificationType: 'live-animals' }
+
+    drawAndRecord(data, CHED_REFERENCE_FORMAT)
+
+    expect(data.referenceDrawnBeforeType).toBeUndefined()
+  })
+
+  it('records nothing for a reference drawn in the GBN format while the notification has no type', () => {
+    const data = { notificationType: null }
+
+    drawAndRecord(data, GBN_REFERENCE_FORMAT)
+
+    expect(data.referenceDrawnBeforeType).toBeUndefined()
+  })
+
+  it('records nothing when matching the reference alone', () => {
+    const data = { notificationType: null }
+
+    matchDraftReferenceToFormat(data, { format: CHED_REFERENCE_FORMAT })
+
+    expect(isReferenceDrawnBeforeType(data)).toBe(false)
   })
 })

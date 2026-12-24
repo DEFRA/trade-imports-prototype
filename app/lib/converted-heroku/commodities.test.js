@@ -46,6 +46,23 @@ describe('choosing species', () => {
     })
   })
 
+  it('records the notification type the species were chosen for', () => {
+    const data = { notificationType: 'live-animals' }
+
+    commodities.chooseSpecies(data, [CATTLE])
+
+    expect(commodities.typeOfChosenSpecies(data)).toBe('live-animals')
+  })
+
+  it('removes the recorded type when no species is chosen', () => {
+    const data = { notificationType: 'live-animals' }
+    commodities.chooseSpecies(data, [CATTLE])
+
+    commodities.chooseSpecies(data, [])
+
+    expect(commodities.typeOfChosenSpecies(data)).toBeUndefined()
+  })
+
   it('clears the primary commodity when no species is chosen', () => {
     const data = dataWithCattle()
 
