@@ -78,10 +78,21 @@ async function answerWhatAreYouImporting(
     .click()
 }
 
+/**
+ * Names the template on the create template page and continues.
+ */
+async function nameTemplate(page, { text }, name) {
+  await page.getByRole('textbox').fill(name)
+  await page
+    .getByRole('button', { name: text('create-template', 'saveAndContinue') })
+    .click()
+}
+
 module.exports = {
   statusReference,
   statusTag,
   chooseNotificationType,
+  nameTemplate,
   chooseCountryOfOrigin,
   answerOrigin,
   answerWhatAreYouImporting

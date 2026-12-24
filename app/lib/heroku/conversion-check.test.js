@@ -156,15 +156,33 @@ describe('the pairs in the record', () => {
     ])
   })
 
-  it('refuses a walk whose link to follow is blank', () => {
+  it.each([
+    ['blank', ' '],
+    ['an empty list', []],
+    ['a list holding a blank', ['Review template', ' ']]
+  ])('refuses a walk whose link to follow is %s', (_title, follow) => {
     expect(
       recordProblems({
-        pairs: [{ id: 'notification', walks: [{ ...walk, follow: ' ' }] }],
+        pairs: [{ id: 'notification', walks: [{ ...walk, follow }] }],
         decisions: []
       })
     ).toEqual([
-      'Pair "notification" walk "Standard walk" needs follow to be the text of a link.'
+      'Pair "notification" walk "Standard walk" needs follow to be the text of a link, or a list of them.'
     ])
+  })
+
+  it('accepts a walk that follows a list of links in turn', () => {
+    expect(
+      recordProblems({
+        pairs: [
+          {
+            id: 'notification',
+            walks: [{ ...walk, follow: ['Review template', 'Delete'] }]
+          }
+        ],
+        decisions: []
+      })
+    ).toEqual([])
   })
 
   it('accepts a walk with a set-up walk on both sides and a link to follow', () => {

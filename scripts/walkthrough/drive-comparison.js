@@ -24,8 +24,8 @@ const walkSide = async (walk, { setUp, start, follow, end, answers }) => {
     await walkSetUp(walk, setUp)
   }
   await goTo(walk, start)
-  if (follow) {
-    await followLink(walk, follow)
+  for (const text of [follow ?? []].flat()) {
+    await followLink(walk, text)
   }
   await walkOnward(walk, {
     answersFor: () => answers,

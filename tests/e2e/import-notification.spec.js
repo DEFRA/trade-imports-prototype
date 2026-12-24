@@ -12,6 +12,7 @@ const {
   answerOrigin,
   chooseCountryOfOrigin,
   chooseNotificationType,
+  nameTemplate,
   statusReference,
   statusTag
 } = require('./helpers/notification-pages')
@@ -20,6 +21,7 @@ const {
   LISTED_ADDRESSES_AT_POSTCODE,
   findAddressesAtPostcode
 } = require('./helpers/postcode-lookup')
+const { startAddressBookAddress } = require('./helpers/address-book')
 const northernIrelandTransporters = require('../../app/data/converted-heroku/transporters-northern-ireland.json')
 const greatBritainTransporters = require('../../app/data/converted-heroku/transporters-great-britain.json')
 const transporterContactDetails = require('../../app/data/converted-heroku/transporter-contact-details.json')
@@ -489,10 +491,7 @@ test.describe('import notification dashboards', () => {
     await expectOnPage(page, 'notification-type')
     await chooseNotificationType(page, copy, 'live-animals')
     await expectOnPage(page, 'create-template')
-    await page.getByRole('textbox').fill(name)
-    await page
-      .getByRole('button', { name: text('create-template', 'saveAndContinue') })
-      .click()
+    await nameTemplate(page, copy, name)
     await expectOnPage(page, 'origin-of-the-import')
   }
 
@@ -642,28 +641,10 @@ test.describe('import notification address book with the postcode lookup', () =>
       .locator('option')
       .allTextContents()
 
-  async function startAddingAddressOfCategory(page, categoryValue) {
-    await page.goto(pageOf('address-book').path)
-    await page
-      .getByRole('button', { name: text('address-book', 'addAddress') })
-      .click()
-    await expectOnPage(page, 'address-book-add')
-    await page
-      .getByLabel(
-        text('address-book-add', 'categoryOptions').find(
-          ({ value }) => value === categoryValue
-        ).text
-      )
-      .check()
-    await page
-      .getByRole('button', { name: text('address-book-add', 'continue') })
-      .click()
-  }
-
   test('adding a destination address to the address book lists the addresses at the postcode', async ({
     page
   }) => {
-    await startAddingAddressOfCategory(page, 'destination-consignee-importer')
+    await startAddressBookAddress(page, copy, 'destination-consignee-importer')
     await expectOnPage(page, 'find-address')
 
     await findAddressesAtPostcode(page, pageOf('find-address').content.text)
@@ -680,7 +661,7 @@ test.describe('import notification address book with the postcode lookup', () =>
     const [chosenAddress] = LISTED_ADDRESSES_AT_POSTCODE
     const details = text('address-book-lookup', 'foundAddressFields')
     const { name, email, phone } = FOUND_ADDRESS_CONTACT
-    await startAddingAddressOfCategory(page, 'branch')
+    await startAddressBookAddress(page, copy, 'branch')
     await findAddressesAtPostcode(page, pageOf('find-address').content.text)
     await expectHeading(page, 'find-address-select')
     await page

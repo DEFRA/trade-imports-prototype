@@ -48,6 +48,7 @@ text:
     status: New
   continue: Save and continue
   cancel: Cancel and return to dashboard
+  cancelToAddressBook: Cancel and return to address book
 ---
 
 # Add a commercial transporter

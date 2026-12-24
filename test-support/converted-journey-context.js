@@ -4,6 +4,7 @@ import { saveDraftNotification } from '../app/lib/converted-heroku/dashboard-not
 import { keepAnswersBeforeAmend } from '../app/lib/converted-heroku/notification-mode'
 import realData from '../app/lib/converted-heroku/real-data'
 import { submitNotification } from '../app/lib/converted-heroku/submission'
+import { saveTemplatePage } from '../app/lib/converted-heroku/templates'
 import { listedTransporters } from '../app/lib/converted-heroku/transporters'
 import { loadJourney } from '../app/lib/journey-engine/loader'
 
@@ -104,6 +105,8 @@ export const germinalPackagesSession = (reference, packages) => {
 }
 
 export const CHED_LIVE_ANIMALS_REFERENCE = 'GB.2026.7123456 - CHEDA'
+
+export const CHED_GERMINAL_REFERENCE = 'GB.2026.7123457 - CHEDP'
 
 export const liveAnimalsWithChedReferenceSession = (extra = {}) => ({
   notificationType: 'live-animals',
@@ -246,8 +249,21 @@ export const journeyContext = (journeyId) => {
     return data
   }
 
+  const saveTemplateUnderReference = (
+    data,
+    reference,
+    { name, answers = {} } = {}
+  ) => {
+    Object.assign(data, answers, templateBeingMadeSession({ name }), {
+      notificationReference: reference
+    })
+    saveTemplatePage.load(contextForPage('save-template', { data }))
+    return data.savedTemplates[0]
+  }
+
   return {
     journeySession: () => journey.session,
+    saveTemplateUnderReference,
     contextWith,
     pageWordsOf,
     pageLinksOf,

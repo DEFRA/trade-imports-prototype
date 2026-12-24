@@ -35,4 +35,59 @@ function everyPageIsOnTheConvertedLayout(journeyIds) {
   }
 }
 
-module.exports = { expectConvertedLayout, everyPageIsOnTheConvertedLayout }
+function addressMatches(listedAddress, address) {
+  const listedSegments = listedAddress.split('/')
+  const segments = address.split('/')
+  return (
+    listedSegments.length === segments.length &&
+    listedSegments.every(
+      (segment, index) => segment.startsWith(':') || segment === segments[index]
+    )
+  )
+}
+
+const hrefsIn = (page, selector) =>
+  page
+    .locator(selector)
+    .evaluateAll((anchors) =>
+      anchors.map((anchor) => anchor.getAttribute('href'))
+    )
+
+async function expectListsEveryJourneyPageItLinksTo(page, journey, item) {
+  const linkedPages = (await hrefsIn(page, 'main a[href]'))
+    .filter((href) => href.startsWith(`${journey.basePath}/`))
+    .map((href) => href.slice(journey.basePath.length + 1).split(/[?#/]/)[0])
+    .filter((id) => id !== item.id && journey.byId.has(id))
+  const listed = item.links.map((link) => link.goto)
+
+  expect(
+    [...new Set(linkedPages)].filter((id) => !listed.includes(id))
+  ).toEqual([])
+}
+
+async function expectListsEveryLiftedAddressItLinksTo(page, journey, item) {
+  const liftedAddresses = (await hrefsIn(page, 'main a[href^="/"]'))
+    .filter((href) => !href.startsWith(`${journey.basePath}/`))
+    .map((href) => href.split(/[?#]/)[0])
+  const listed = item.links.map((link) => link.goto)
+
+  expect(
+    [...new Set(liftedAddresses)].filter(
+      (address) => !listed.some((goto) => addressMatches(goto, address))
+    )
+  ).toEqual([])
+}
+
+async function expectListsEveryLinkItMakes(page, journey, pageId) {
+  const item = journey.byId.get(pageId)
+  await expectListsEveryJourneyPageItLinksTo(page, journey, item)
+  await expectListsEveryLiftedAddressItLinksTo(page, journey, item)
+}
+
+module.exports = {
+  expectConvertedLayout,
+  everyPageIsOnTheConvertedLayout,
+  expectListsEveryJourneyPageItLinksTo,
+  expectListsEveryLiftedAddressItLinksTo,
+  expectListsEveryLinkItMakes
+}

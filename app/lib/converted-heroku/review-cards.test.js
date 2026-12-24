@@ -3,6 +3,7 @@ import { journeyContext } from '../../../test-support/converted-journey-context'
 
 const { reviewOf } = require('./review-cards')
 const commodities = require('./commodities')
+const { filled } = require('./filled-text')
 
 const { completeSession, contextForPage, pageWordsOf } = journeyContext(
   'sign-in-to-dashboard'
@@ -186,8 +187,26 @@ describe('the errors of an incomplete review by commodity', () => {
     ).toEqual([])
   })
 
-  it('marks a species below its identification minimum with its identification error', () => {
+  it('lists a species below its identification minimum in the error list by its name, with no identification error on its block', () => {
     const review = reviewWith(incompleteSession(), { layout: 'by-commodity' })
+
+    const [species] = cardsOf(review)
+      .filter(({ kind }) => kind === 'commodity')
+      .flatMap(({ speciesBlocks }) => speciesBlocks)
+    expect(species.identificationError).toBeUndefined()
+    expect(review.errorList).toContainEqual({
+      text: filled(words.species.errors.identifier, {
+        species: species.speciesLabel.toLowerCase()
+      }),
+      href: `#${species.id}`
+    })
+  })
+
+  it('shows the identification error on the block of a species with no saved animal when action is required', () => {
+    const review = reviewWith(incompleteSession(), {
+      layout: 'by-commodity',
+      showsActionRequired: true
+    })
 
     const [species] = cardsOf(review)
       .filter(({ kind }) => kind === 'commodity')
@@ -195,10 +214,6 @@ describe('the errors of an incomplete review by commodity', () => {
     expect(species.identificationError).toBe(
       words.commodityCard.identificationMissing
     )
-    expect(review.errorList).toContainEqual({
-      text: words.commodityCard.identificationMissing,
-      href: `#${species.id}`
-    })
   })
 })
 

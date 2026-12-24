@@ -1,14 +1,29 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  CHED_LIVE_ANIMALS_REFERENCE,
   journeyContext,
   modelOf,
+  quietInfoLog,
   submitPage
 } from '../../../test-support/converted-journey-context'
 
 const hooks = require('./hooks')
+const {
+  ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY
+} = require('../converted-heroku/transporters')
+const { exampleTemplates } = require('../converted-heroku/templates')
 
-const { viewContextForPage, pageAddressOf, pageWordsOf, completeSession } =
-  journeyContext('live-animals-research-round-2')
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+const {
+  viewContextForPage,
+  pageAddressOf,
+  pageWordsOf,
+  completeSession,
+  saveTemplateUnderReference
+} = journeyContext('live-animals-research-round-2')
 
 const submittedFollowUpsOf = (data) =>
   modelOf(
@@ -141,5 +156,92 @@ describe('the dashboards and notification actions of the journey', () => {
       redirect: `${pageAddressOf('review-notification')}?${new URLSearchParams({ reference: 'GB.2026.7963913 - CHEDA' })}`
     })
     expect(data.amendedNotificationReference).toBeUndefined()
+  })
+})
+
+describe('the templates and address book', () => {
+  it("lists no template, shows the page file's empty words and links Create new template with new=1", () => {
+    const model = modelOf(
+      hooks.templates,
+      viewContextForPage('templates', { data: {} })
+    )
+
+    expect(model.templates).toEqual([])
+    expect(model.noTemplatesText).toBe(pageWordsOf('templates').noTemplates)
+    expect(model.createTemplateHref).toMatch(/[?&]new=1$/)
+  })
+
+  it('starts a live animals template from the create template page and stays on it to name the template, asking no type', () => {
+    const data = {}
+    quietInfoLog()
+
+    const outcome = hooks['create-template'].load(
+      viewContextForPage('create-template', { data, query: { new: '1' } })
+    )
+
+    expect(outcome).toEqual({ redirect: pageAddressOf('create-template') })
+    expect(data.notificationType).toBe('live-animals')
+  })
+
+  it.each(['view-template', 'delete-template', 'change-template-section'])(
+    'redirects an example template on %s to the templates',
+    (pageId) => {
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const ctx = viewContextForPage(pageId, {
+        data: {},
+        query: {
+          template: exampleTemplates()[0].id,
+          section: 'origin-of-the-import'
+        }
+      })
+
+      expect(hooks[pageId].load(ctx)).toEqual({
+        redirect: pageAddressOf('templates')
+      })
+    }
+  )
+
+  it('starts a CHEDA notification from a saved template and opens its review', () => {
+    const data = {}
+    quietInfoLog()
+    const template = saveTemplateUnderReference(
+      data,
+      CHED_LIVE_ANIMALS_REFERENCE,
+      { name: 'Cattle' }
+    )
+
+    const outcome = hooks['use-template'].load(
+      viewContextForPage('use-template', {
+        data,
+        query: { template: template.id }
+      })
+    )
+
+    expect(data.notificationReference).toMatch(/^GB\.2026\.\d{7} - CHEDA$/)
+    expect(outcome.redirect).toMatch(
+      new RegExp(`^${pageAddressOf('review-notification')}`)
+    )
+  })
+
+  it("cancels adding a transporter from the address book back to the address book, with the page file's cancel words", async () => {
+    const data = { [ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY]: true }
+    quietInfoLog()
+    const ctx = viewContextForPage('transporter-add-commercial', {
+      data,
+      body: { action: 'cancel' }
+    })
+
+    const page = hooks['transporter-add-commercial']
+
+    const model = modelOf(page, ctx)
+    const { value } = await page.validate(ctx)
+    const outcome = page.process(ctx, value)
+
+    expect(model.cancelText).toBe(
+      pageWordsOf('transporter-add-commercial').cancelToAddressBook
+    )
+    expect(outcome.redirect).toMatch(
+      new RegExp(`^${pageAddressOf('address-book')}`)
+    )
   })
 })

@@ -153,6 +153,31 @@ test.describe('the index of versions', () => {
       expect(new URL(page.url()).pathname).toBe(layout.href)
     }
   })
+
+  test("the live animals research round 2 row opens that journey's live animals dashboard", async ({
+    page
+  }) => {
+    const roundTwo = copyOf('live-animals-research-round-2')
+    const dashboardPath = roundTwo.pageOf('live-animals').path
+    const { sections } = readCannedYaml({
+      journeyId: 'heroku-pages',
+      pageId: 'index',
+      fileName: 'versions.yaml'
+    })
+    const roundTwoVersion = sections
+      .flatMap((section) => section.versions)
+      .find((version) => version.href === dashboardPath)
+    await page.goto('/heroku-pages/index')
+
+    await page
+      .locator('.govuk-task-list__item')
+      .filter({ hasText: roundTwoVersion.title })
+      .getByRole('link')
+      .first()
+      .click()
+
+    await roundTwo.expectOnPage(page, 'live-animals')
+  })
 })
 
 test.describe('the intro guidance pages', () => {

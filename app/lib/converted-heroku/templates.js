@@ -23,7 +23,10 @@ const {
 const { startNotification } = require('./start-notification')
 const { snapshotOf } = require('./submission')
 const { dayMonthNameYear } = require('./real-date')
-const { matchDraftReferenceToFormat } = require('./draft-reference')
+const {
+  isReferenceInFormat,
+  matchDraftReferenceToFormat
+} = require('./draft-reference')
 const {
   cardOfAnswers,
   saveDraftNotification
@@ -66,18 +69,29 @@ function consumeTemplatesBanner(data, { kinds }) {
   return banner
 }
 
-function availableTemplates(data) {
+const isSavedUnderReferenceIn = (template, referenceFormat) =>
+  isReferenceInFormat(String(template.reference ?? ''), referenceFormat)
+
+function availableTemplates(data, { referenceFormat } = {}) {
   const savedTemplates = savedTemplatesOf(data)
   const isListedAsExample = (template) =>
     !deletedIdsOf(data).includes(template.id) &&
     !savedTemplates.some(({ id }) => id === template.id)
-  return [...savedTemplates, ...exampleTemplates().filter(isListedAsExample)]
+  const templates = [
+    ...savedTemplates,
+    ...exampleTemplates().filter(isListedAsExample)
+  ]
+  return referenceFormat
+    ? templates.filter((template) =>
+        isSavedUnderReferenceIn(template, referenceFormat)
+      )
+    : templates
 }
 
 const requestedTemplateId = (ctx) => requestedValue(ctx, TEMPLATE_QUERY_NAME)
 
-const templateRequestedBy = (ctx) =>
-  availableTemplates(ctx.data).find(
+const templateRequestedBy = (ctx, templateOptions) =>
+  availableTemplates(ctx.data, templateOptions).find(
     (template) => template.id === requestedTemplateId(ctx)
   )
 
@@ -98,16 +112,18 @@ function redirectForUnknownTemplate(ctx) {
  * @param {object} [options]
  * @param {function(object): ({ id: string, name: string }|undefined)} [options.chosenImportTypeOf] - the import type, given the hook context, that the list is limited to and captioned with
  * @param {function(object): ({ href: string, text: string }|undefined)} [options.changeImportTypeLinkOf] - the link, given the hook context, that changes the import type
+ * @param {object} [options.referenceFormat] - a format draft-reference exports; the list holds only the templates saved under a reference in it, and no example templates
  */
 const templatesPageOf = ({
   chosenImportTypeOf = () => undefined,
-  changeImportTypeLinkOf = () => undefined
+  changeImportTypeLinkOf = () => undefined,
+  referenceFormat
 } = {}) => ({
   get(ctx, model) {
     const { data, page } = ctx
     const words = page.content.text
     const importType = chosenImportTypeOf(ctx)
-    const templates = availableTemplates(data)
+    const templates = availableTemplates(data, { referenceFormat })
       .filter(
         (template) => !importType || isOfImportType(template, importType.id)
       )
@@ -200,20 +216,26 @@ function withoutNotificationSessionKeys(answers) {
   )
 }
 
-function originAnswersOf(review) {
-  const regionOfOriginCode = trimmed(review.regionOfOriginCode)
+function regionOfOriginAnswersOf(code) {
+  const regionOfOriginCode = trimmed(code)
   const codeAfterCountryPrefix = regionOfOriginCode
     .split('-')
     .slice(1)
     .join('-')
-  const internalReference = trimmed(review.internalReferenceNumber)
   return {
-    countryOfOrigin: review.countryOfOrigin,
     regionOfOriginRequired: regionOfOriginCode ? 'Yes' : 'No',
     regionOfOriginCode: regionOfOriginCode || null,
     regionOfOriginCodeSuffix: regionOfOriginCode
       ? codeAfterCountryPrefix || regionOfOriginCode
-      : null,
+      : null
+  }
+}
+
+function originAnswersOf(review) {
+  const internalReference = trimmed(review.internalReferenceNumber)
+  return {
+    countryOfOrigin: review.countryOfOrigin,
+    ...regionOfOriginAnswersOf(review.regionOfOriginCode),
     internalReference:
       internalReference && internalReference.toUpperCase() !== 'N/A'
         ? internalReference
@@ -223,7 +245,13 @@ function originAnswersOf(review) {
 
 function templateAnswersOf(template, identificationOptions) {
   if (template.answers) {
-    return withoutNotificationSessionKeys(structuredClone(template.answers))
+    const answers = withoutNotificationSessionKeys(
+      structuredClone(template.answers)
+    )
+    return {
+      ...answers,
+      ...regionOfOriginAnswersOf(answers.regionOfOriginCode)
+    }
   }
   const review = template.review ?? {}
   const answers = {}
@@ -253,17 +281,19 @@ function templateAnswersOf(template, identificationOptions) {
 /**
  * The view template page's hooks.
  * @param {object} reviewOptions - the options reviewOf takes, identificationOptions included
+ * @param {object} [templateOptions]
+ * @param {object} [templateOptions.referenceFormat] - a format draft-reference exports; only a template saved under a reference in it is shown, and any other redirects to the templates
  */
-function viewTemplatePageOf(reviewOptions) {
+function viewTemplatePageOf(reviewOptions, templateOptions = {}) {
   return {
     load(ctx) {
-      return templateRequestedBy(ctx)
+      return templateRequestedBy(ctx, templateOptions)
         ? undefined
         : redirectForUnknownTemplate(ctx)
     },
 
     get(ctx, model) {
-      const template = templateRequestedBy(ctx)
+      const template = templateRequestedBy(ctx, templateOptions)
       const words = ctx.page.content.text
       const templateReviewContext = {
         ...ctx,
@@ -300,15 +330,20 @@ function viewTemplatePageOf(reviewOptions) {
   }
 }
 
-const deleteTemplatePage = {
+/**
+ * The delete template page's hooks.
+ * @param {object} [templateOptions]
+ * @param {object} [templateOptions.referenceFormat] - a format draft-reference exports; only a template saved under a reference in it is deleted, and any other redirects to the templates
+ */
+const deleteTemplatePageOf = (templateOptions = {}) => ({
   load(ctx) {
-    return templateRequestedBy(ctx)
+    return templateRequestedBy(ctx, templateOptions)
       ? undefined
       : redirectForUnknownTemplate(ctx)
   },
 
   get(ctx, model) {
-    const template = templateRequestedBy(ctx)
+    const template = templateRequestedBy(ctx, templateOptions)
     Object.assign(model, {
       summaryRows: [
         {
@@ -322,7 +357,7 @@ const deleteTemplatePage = {
   },
 
   validate(ctx) {
-    const template = templateRequestedBy(ctx)
+    const template = templateRequestedBy(ctx, templateOptions)
     return {
       ok: true,
       value: template ? { template } : redirectForUnknownTemplate(ctx)
@@ -354,7 +389,7 @@ const deleteTemplatePage = {
     )
     return { redirect: addressOfPage(ctx.journey, 'templates') }
   }
-}
+})
 
 const templatesAddressOf = (ctx) => addressOfPage(ctx.journey, 'templates')
 
@@ -528,13 +563,20 @@ function templateCardOf(answers, words) {
   }
 }
 
+function answersKeptByTemplate(data) {
+  const answers = withoutNotificationSessionKeys(snapshotOf(data))
+  delete answers.arrivalDateAtPort
+  return answers
+}
+
 function savedTemplateOf(ctx, { now }) {
   const { data } = ctx
   const words = ctx.page.content.text
-  const answers = withoutNotificationSessionKeys(snapshotOf(data))
+  const answers = answersKeptByTemplate(data)
   return {
     ...templateCardOf(answers, words),
     id: data.templateBeingMade.replacedTemplateId ?? newSavedTemplateId(data),
+    reference: data.notificationReference,
     title: data.templateBeingMade.name || words.untitledTemplate,
     dateCreated: dayMonthNameYear(now),
     answers
@@ -604,9 +646,12 @@ function additionalDetailsAnswersOf(ctx, template, answers) {
 }
 
 function startNotificationFromTemplate(ctx, template, reviewOptions) {
+  const notificationType = notificationTypeOfCategoryLabel(
+    template.categoryLabel
+  )
   startNotification(ctx.data, {
     sessionKeys: ctx.journey.session,
-    notificationType: notificationTypeOfCategoryLabel(template.categoryLabel)
+    notificationType
   })
   const answers = templateAnswersOf(
     template,
@@ -615,7 +660,8 @@ function startNotificationFromTemplate(ctx, template, reviewOptions) {
   Object.assign(
     ctx.data,
     answers,
-    additionalDetailsAnswersOf(ctx, template, answers)
+    additionalDetailsAnswersOf(ctx, template, answers),
+    { notificationType }
   )
 }
 
@@ -623,15 +669,19 @@ function startNotificationFromTemplate(ctx, template, reviewOptions) {
  * The hooks of the page that starts a draft from the template its template
  * query names, under a new reference, saves it and opens its review.
  * @param {object} reviewOptions - the options reviewOf takes, identificationOptions included
+ * @param {object} [templateOptions]
+ * @param {object} [templateOptions.referenceFormat] - a format draft-reference exports; only a template saved under a reference in it is used, and the new reference is in it; the GBN format's reference when not given
  */
-const useTemplatePageOf = (reviewOptions) => ({
+const useTemplatePageOf = (reviewOptions, templateOptions = {}) => ({
   load(ctx) {
-    const template = templateRequestedBy(ctx)
+    const template = templateRequestedBy(ctx, templateOptions)
     if (!template) {
       return redirectForUnknownTemplate(ctx)
     }
     startNotificationFromTemplate(ctx, template, reviewOptions)
-    matchDraftReferenceToFormat(ctx.data)
+    matchDraftReferenceToFormat(ctx.data, {
+      format: templateOptions.referenceFormat
+    })
     saveDraftNotification(ctx)
     console.info('Template used', {
       journeyId: ctx.journey.id,
@@ -649,8 +699,10 @@ const useTemplatePageOf = (reviewOptions) => ({
  * saved. A section its section query does not name opens the view template
  * page.
  * @param {object} reviewOptions - the options reviewOf takes, identificationOptions included
+ * @param {object} [templateOptions]
+ * @param {object} [templateOptions.referenceFormat] - a format draft-reference exports; only a template saved under a reference in it is opened, and any other redirects to the templates
  */
-const changeTemplateSectionPageOf = (reviewOptions) => ({
+const changeTemplateSectionPageOf = (reviewOptions, templateOptions = {}) => ({
   load(ctx) {
     const sectionPageIds = [
       'origin-of-the-import',
@@ -665,7 +717,7 @@ const changeTemplateSectionPageOf = (reviewOptions) => ({
       'transporter',
       'roles-and-addresses'
     ]
-    const template = templateRequestedBy(ctx)
+    const template = templateRequestedBy(ctx, templateOptions)
     if (!template) {
       return redirectForUnknownTemplate(ctx)
     }
@@ -699,7 +751,7 @@ module.exports = {
   templatesPageOf,
   viewTemplatePageOf,
   createTemplatePageOf,
-  deleteTemplatePage,
+  deleteTemplatePageOf,
   discardTemplatePage,
   exampleTemplates,
   saveTemplatePage,

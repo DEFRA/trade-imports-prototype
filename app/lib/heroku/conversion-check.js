@@ -62,10 +62,14 @@ const setUpProblems = (named, setUp) =>
         { prefix: 'setUp.', required: true }
       )
 
+const isLinkText = (text) => typeof text === 'string' && text.trim() !== ''
+
 const followProblems = (named, follow) =>
-  follow === undefined || (typeof follow === 'string' && follow.trim() !== '')
+  follow === undefined ||
+  isLinkText(follow) ||
+  (Array.isArray(follow) && follow.length > 0 && follow.every(isLinkText))
     ? []
-    : [`${named} needs follow to be the text of a link.`]
+    : [`${named} needs follow to be the text of a link, or a list of them.`]
 
 const walkProblems = (pair, walk) => {
   const named = `Pair "${pair.id}" walk "${walk.name}"`

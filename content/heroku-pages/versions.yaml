@@ -27,7 +27,7 @@ sections:
       - title: Round 2 (Live animals)
         description: For the second round of research on live animals. A copy of Design release 2.
         updated: 9 December 2026
-        href: /testing3
+        href: /live-animals-research-round-2/live-animals
         status: Testing
         statusColour: yellow
       - title: Round 1 (Germinals)

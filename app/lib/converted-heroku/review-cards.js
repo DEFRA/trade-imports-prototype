@@ -176,39 +176,42 @@ function commodityDetailsSections(data, words) {
   })
 }
 
+function speciesIdentificationErrorOf(identificationCard, words) {
+  const errorText =
+    identificationCard.total >= 1
+      ? words.species.errors.identifier
+      : words.species.errors.numberOfAnimals
+  return filled(errorText, {
+    species: identificationCard.speciesLabel.toLowerCase()
+  })
+}
+
 function speciesCardsOf(data, words, pageWords, options) {
   return identificationCards(
     data,
     pageWords.identification,
     options.identificationOptions
-  ).map((card, index) => {
-    const name = card.speciesLabel.toLowerCase()
-    const errorText =
-      card.total >= 1
-        ? words.species.errors.identifier
-        : words.species.errors.numberOfAnimals
-    return {
-      kind: 'species',
-      modifier: 'app-review-card--species',
-      id: `review-species-${index + 1}`,
-      title: titleCased(card.speciesLabel),
-      changeHref: options.changeAddressOf('animal-identification-details'),
-      errorMessage: filled(errorText, { species: name }),
-      hasError: card.isMinimumMissing,
-      animalTable: card.savedAnimals.length
-        ? {
-            headers: [
-              words.species.animal,
-              ...card.fields.map(({ label }) => label)
-            ],
-            rows: card.savedAnimals.map(({ label, identifierValues }) => ({
-              label,
-              values: identifierValues.map(({ value }) => value)
-            }))
-          }
-        : null
-    }
-  })
+  ).map((card, index) => ({
+    kind: 'species',
+    modifier: 'app-review-card--species',
+    id: `review-species-${index + 1}`,
+    title: titleCased(card.speciesLabel),
+    changeHref: options.changeAddressOf('animal-identification-details'),
+    errorMessage: speciesIdentificationErrorOf(card, words),
+    hasError: card.isMinimumMissing,
+    animalTable: card.savedAnimals.length
+      ? {
+          headers: [
+            words.species.animal,
+            ...card.fields.map(({ label }) => label)
+          ],
+          rows: card.savedAnimals.map(({ label, identifierValues }) => ({
+            label,
+            values: identifierValues.map(({ value }) => value)
+          }))
+        }
+      : null
+  }))
 }
 
 function transporterRows(data, words) {
@@ -545,10 +548,12 @@ function identificationOfSpecies(identificationCard, words, options) {
   const hasError = options.showsErrors && identificationCard.isMinimumMissing
   const hasSavedAnimals = identificationCard.savedAnimals.length > 0
   const showsIdentificationError =
-    hasError || (options.showsActionRequired && !hasSavedAnimals)
+    options.showsActionRequired && !hasSavedAnimals
   return {
     hasError,
-    errorMessage: hasError ? words.commodityCard.identificationMissing : null,
+    errorMessage: hasError
+      ? speciesIdentificationErrorOf(identificationCard, words)
+      : null,
     ...(hasSavedAnimals && {
       identification: identificationTableOf(identificationCard, words, options)
     }),

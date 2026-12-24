@@ -426,7 +426,54 @@ describe('the lifted testing3 notification pages, against the live-animals-resea
     )
   })
 
-  it('maps every dashboard and notification action view of the version to a page, but the dashboard home and the templates dashboard', () => {
+  const PAGES_OF_TEMPLATE_VIEWS = {
+    'dashboard-templates': ['templates'],
+    'create-template': ['create-template'],
+    'view-template': ['view-template'],
+    'delete-template': ['delete-template']
+  }
+
+  it('serves a page for each template view of the version', () => {
+    expect(htmlIdsIn(path.join(VIEWS, 'testing3'))).toEqual(
+      expect.arrayContaining(Object.keys(PAGES_OF_TEMPLATE_VIEWS))
+    )
+    expect(pageIdsOf('live-animals-research-round-2')).toEqual(
+      expect.arrayContaining(Object.values(PAGES_OF_TEMPLATE_VIEWS).flat())
+    )
+  })
+
+  it('has a page for each root view the address book renders, and for the version deleting an address', () => {
+    const addressBookViews = [
+      'address-book',
+      'address-book-add',
+      'address-book-lookup',
+      'address-book-view'
+    ]
+
+    expect(htmlIdsIn(VIEWS)).toEqual(expect.arrayContaining(addressBookViews))
+    expect(htmlIdsIn(path.join(VIEWS, 'testing3'))).toContain('delete-address')
+    expect(pageIdsOf('live-animals-research-round-2')).toEqual(
+      expect.arrayContaining([...addressBookViews, 'delete-address'])
+    )
+  })
+
+  it('leaves only the dashboard home and the permanent address of the version without a page', () => {
+    const pagesOfViews = {
+      ...PAGES_OF_DASHBOARD_AND_ACTION_VIEWS,
+      ...PAGES_OF_TEMPLATE_VIEWS
+    }
+    const pageIds = pageIdsOf('live-animals-research-round-2')
+    const isCovered = (view) =>
+      Object.hasOwn(pagesOfViews, view) || pageIds.includes(view)
+
+    expect(
+      htmlIdsIn(path.join(VIEWS, 'testing3'))
+        .filter((view) => !isCovered(view))
+        .sort()
+    ).toEqual(['dashboard-home', 'permanent-address'])
+  })
+
+  it('maps every dashboard and notification action view of the version to a page, but the dashboard home', () => {
     const dashboardAndActionViews = htmlIdsIn(
       path.join(VIEWS, 'testing3')
     ).filter(
@@ -441,8 +488,10 @@ describe('the lifted testing3 notification pages, against the live-animals-resea
 
     expect(
       dashboardAndActionViews.filter(
-        (view) => !Object.hasOwn(PAGES_OF_DASHBOARD_AND_ACTION_VIEWS, view)
+        (view) =>
+          !Object.hasOwn(PAGES_OF_DASHBOARD_AND_ACTION_VIEWS, view) &&
+          !Object.hasOwn(PAGES_OF_TEMPLATE_VIEWS, view)
       )
-    ).toEqual(['dashboard-home', 'dashboard-templates'])
+    ).toEqual(['dashboard-home'])
   })
 })

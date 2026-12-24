@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { load } from 'cheerio'
 import {
+  CHED_GERMINAL_REFERENCE,
+  CHED_LIVE_ANIMALS_REFERENCE,
   expectOneLogAmongOthers,
   expectOneLog,
+  germinalPackagesSession,
   journeyContext,
   quietInfoLog,
   templateBeingMadeSession,
@@ -18,7 +21,7 @@ const {
   templatesPageOf,
   viewTemplatePageOf,
   createTemplatePageOf,
-  deleteTemplatePage,
+  deleteTemplatePageOf,
   exampleTemplates,
   discardTemplatePage,
   saveTemplatePage,
@@ -28,10 +31,16 @@ const {
 const { applyFormActions } = require('./notification-mode')
 const { REVIEW_OPTIONS, notificationPagesOf } = require('./notification-pages')
 const { completenessOf } = require('./notification-completeness')
+const { CHED_REFERENCE_FORMAT } = require('./draft-reference')
 
-const { contextForPage, viewContextForPage, pageWordsOf } = journeyContext(
-  'sign-in-to-dashboard'
-)
+const deleteTemplatePage = deleteTemplatePageOf()
+
+const {
+  contextForPage,
+  viewContextForPage,
+  pageWordsOf,
+  saveTemplateUnderReference
+} = journeyContext('sign-in-to-dashboard')
 
 const exampleTemplateIds = exampleTemplates().map(({ id }) => id)
 const liveAnimalsTemplate = readHerokuOnlyData('dashboard-templates')[0]
@@ -513,18 +522,13 @@ describe('making and using templates in a journey that builds every template act
   it('gives a template saved after another is deleted a new id, keeping the other saved template under its name', () => {
     quietInfoLog()
     const data = {}
-    const saveTemplateMadeFromNotification = (name) => {
-      Object.assign(
-        data,
-        journey.completeSession(),
-        templateBeingMadeSession({ name }),
-        { notificationReference: 'GBN-TEST-1' }
-      )
-      saveTemplatePage.load(pageContext('save-template', { data }))
-      return data.savedTemplates[0]
-    }
-    const first = saveTemplateMadeFromNotification('First')
-    const second = saveTemplateMadeFromNotification('Second')
+    const saveCompleteTemplate = (name) =>
+      journey.saveTemplateUnderReference(data, 'GBN-TEST-1', {
+        name,
+        answers: journey.completeSession()
+      })
+    const first = saveCompleteTemplate('First')
+    const second = saveCompleteTemplate('Second')
     const deleteFirstContext = pageContext('delete-template', {
       data,
       query: { template: first.id }
@@ -534,7 +538,7 @@ describe('making and using templates in a journey that builds every template act
       deleteTemplatePage.validate(deleteFirstContext).value
     )
 
-    const third = saveTemplateMadeFromNotification('Third')
+    const third = saveCompleteTemplate('Third')
 
     expect([first.id, second.id]).not.toContain(third.id)
     expect(data.savedTemplates.map(({ id, title }) => ({ id, title }))).toEqual(
@@ -547,12 +551,11 @@ describe('making and using templates in a journey that builds every template act
 
   it('deletes a saved template, keeping every example template listed', () => {
     quietInfoLog()
-    const data = {
-      ...journey.completeSession(),
-      ...templateBeingMadeSession({ name: 'Cattle' })
-    }
-    saveTemplatePage.load(pageContext('save-template', { data }))
-    const [saved] = data.savedTemplates
+    const data = {}
+    const saved = journey.saveTemplateUnderReference(data, 'GBN-TEST-1', {
+      name: 'Cattle',
+      answers: journey.completeSession()
+    })
     const ctx = pageContext('delete-template', {
       data,
       query: { template: saved.id }
@@ -598,14 +601,11 @@ describe('making and using templates in a journey that builds every template act
 
   it('starts each use of a template saved from a submitted notification under its own new reference, with no transporter type flow from the template', () => {
     quietInfoLog()
-    const data = {
-      ...journey.completeSession(),
-      ...templateBeingMadeSession({ name: 'Cattle' }),
-      notificationReference: 'GBN-TEST-1',
-      transporterTypeFlow: true
-    }
-    saveTemplatePage.load(pageContext('save-template', { data }))
-    const [saved] = data.savedTemplates
+    const data = {}
+    const saved = journey.saveTemplateUnderReference(data, 'GBN-TEST-1', {
+      name: 'Cattle',
+      answers: { ...journey.completeSession(), transporterTypeFlow: true }
+    })
     delete data.transporterTypeFlow
     const use = () =>
       useTemplatePage.load(
@@ -621,6 +621,55 @@ describe('making and using templates in a journey that builds every template act
     expect(references).not.toContain('GBN-TEST-1')
     expect(data.countryOfOrigin).toBe(journey.completeSession().countryOfOrigin)
     expect(data.transporterTypeFlow).toBeUndefined()
+  })
+
+  it('starts a draft with no arrival date, as a live animals notification, from a template saved with an arrival date and no notification type', () => {
+    quietInfoLog()
+    const data = {}
+    const answers = {
+      ...journey.completeSession(),
+      arrivalDateAtPort: '16/6/2027',
+      notificationType: null
+    }
+    const saved = journey.saveTemplateUnderReference(data, 'GBN-TEST-1', {
+      name: 'Cattle',
+      answers
+    })
+
+    useTemplatePage.load(
+      pageContext('use-template', { data, query: { template: saved.id } })
+    )
+
+    expect(data.countryOfOrigin).toBe(answers.countryOfOrigin)
+    expect(data.arrivalDateAtPort).toBeUndefined()
+    expect(data.notificationType).toBe('live-animals')
+  })
+
+  it('opens a section of a template saved with a region of origin code answered Yes, with the code after its country prefix', () => {
+    quietInfoLog()
+    const data = {}
+    const saved = journey.saveTemplateUnderReference(data, 'GBN-TEST-1', {
+      name: 'Cattle',
+      answers: {
+        ...journey.completeSession(),
+        regionOfOriginRequired: 'No',
+        regionOfOriginCode: 'FR-01010101',
+        regionOfOriginCodeSuffix: null
+      }
+    })
+
+    changeTemplateSectionPage.load(
+      pageContext('change-template-section', {
+        data,
+        query: { template: saved.id, section: 'origin-of-the-import' }
+      })
+    )
+
+    expect(data).toMatchObject({
+      regionOfOriginRequired: 'Yes',
+      regionOfOriginCode: 'FR-01010101',
+      regionOfOriginCodeSuffix: '01010101'
+    })
   })
 
   it('discards the template being made from its review, with the deleted banner on the templates', () => {
@@ -745,10 +794,9 @@ describe('making and using templates in a journey that builds every template act
   it('saves a template being made with no name or answers as untitled, with no commodity, consignee or consignor added', () => {
     quietInfoLog()
     const words = journey.pageWordsOf('save-template')
-    const data = templateBeingMadeSession()
+    const data = {}
 
-    saveTemplatePage.load(pageContext('save-template', { data }))
-    const [saved] = data.savedTemplates
+    const saved = journey.saveTemplateUnderReference(data)
 
     expect(saved).toMatchObject({
       title: words.untitledTemplate,
@@ -1038,5 +1086,122 @@ describe('the create template page of a journey that makes templates from a noti
     expect(page('.app-create-template-page__cancel a').attr('href')).toBe(
       journey.pageAddressOf('templates')
     )
+  })
+})
+
+describe('templates kept to one reference format', () => {
+  const templateOptions = { referenceFormat: CHED_REFERENCE_FORMAT }
+
+  const savedUnderEachFormat = () => {
+    const data = {}
+    quietInfoLog()
+    saveTemplateUnderReference(data, 'GBN-AG-26-A1B2C3', { name: 'Horses' })
+    const ched = saveTemplateUnderReference(data, CHED_LIVE_ANIMALS_REFERENCE, {
+      name: 'Cattle'
+    })
+    return { data, ched }
+  }
+
+  it('records the reference of the notification a template is saved from', () => {
+    const { ched } = savedUnderEachFormat()
+
+    expect(ched.reference).toBe(CHED_LIVE_ANIMALS_REFERENCE)
+  })
+
+  it('lists only the templates saved under a reference in the format, and no examples', () => {
+    const { data, ched } = savedUnderEachFormat()
+    const model = {}
+
+    templatesPageOf(templateOptions).get(templatesContext({ data }), model)
+
+    expect(model.templates.map(({ id }) => id)).toEqual([ched.id])
+  })
+
+  it('lists both saved templates first and then the examples when given no format', () => {
+    const { data } = savedUnderEachFormat()
+    const model = {}
+
+    templatesPageOf().get(templatesContext({ data }), model)
+
+    expect(model.templates.map(({ id }) => id)).toEqual([
+      ...data.savedTemplates.map(({ id }) => id),
+      ...exampleTemplateIds
+    ])
+  })
+
+  it.each([
+    [
+      'view template on load',
+      'view-template',
+      (ctx) => viewTemplatePageOf(REVIEW_OPTIONS, templateOptions).load(ctx)
+    ],
+    [
+      'delete template on load',
+      'delete-template',
+      (ctx) => deleteTemplatePageOf(templateOptions).load(ctx)
+    ],
+    [
+      'delete template on confirming',
+      'delete-template',
+      (ctx) => deleteTemplatePageOf(templateOptions).validate(ctx).value
+    ],
+    [
+      'use template on load',
+      'use-template',
+      (ctx) => useTemplatePageOf(REVIEW_OPTIONS, templateOptions).load(ctx)
+    ],
+    [
+      'change template section on load',
+      'change-template-section',
+      (ctx) =>
+        changeTemplateSectionPageOf(REVIEW_OPTIONS, templateOptions).load(ctx)
+    ]
+  ])(
+    'redirects an example template to the templates when kept to a format: %s',
+    (_title, pageId, outcomeOf) => {
+      quietInfoLog()
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const ctx = viewContextForPage(pageId, {
+        query: {
+          template: exampleTemplateIds[0],
+          section: 'origin-of-the-import'
+        },
+        data: {}
+      })
+
+      expect(outcomeOf(ctx)).toEqual({ redirect: templatesAddress })
+    }
+  )
+
+  it.each([
+    [
+      'a live animals template gives a CHEDA reference',
+      templateOptions,
+      {},
+      / - CHEDA$/
+    ],
+    [
+      'a germinal products template gives a CHEDP reference',
+      templateOptions,
+      germinalPackagesSession(CHED_GERMINAL_REFERENCE, 2),
+      / - CHEDP$/
+    ],
+    ['a template gives a GBN reference with no format', {}, {}, /^GBN/]
+  ])('using %s', (_title, options, answers, expected) => {
+    const data = {}
+    quietInfoLog()
+    const template = saveTemplateUnderReference(
+      data,
+      answers.notificationReference ?? CHED_LIVE_ANIMALS_REFERENCE,
+      { name: 'Template', answers }
+    )
+    const ctx = contextForPage('use-template', {
+      data,
+      query: { template: template.id }
+    })
+
+    useTemplatePageOf(REVIEW_OPTIONS, options).load(ctx)
+
+    expect(ctx.data.notificationReference).toMatch(expected)
   })
 })

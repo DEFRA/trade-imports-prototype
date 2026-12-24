@@ -3194,6 +3194,223 @@
           "liftedEnd": "/testing3/notification-hub",
           "convertedEnd": "/live-animals-research-round-2/notification-hub",
           "answers": {}
+        },
+        {
+          "name": "The templates list",
+          "liftedStart": "/testing3/templates",
+          "convertedStart": "/live-animals-research-round-2/templates",
+          "liftedEnd": "/testing3/templates",
+          "convertedEnd": "/live-animals-research-round-2/templates",
+          "answers": {}
+        },
+        {
+          "name": "Creating a new template",
+          "liftedStart": "/testing3/templates/create?new=1",
+          "convertedStart": "/live-animals-research-round-2/create-template?new=1",
+          "liftedEnd": "/testing3/what-are-you-importing",
+          "convertedEnd": "/live-animals-research-round-2/what-are-you-importing",
+          "answers": {
+            "templateName": "Cattle from France",
+            "countryOfOrigin": "France"
+          }
+        },
+        {
+          "name": "Making a template from a notification",
+          "liftedStart": "/testing3/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/live-animals-research-round-2/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing3/templates/create",
+          "convertedEnd": "/live-animals-research-round-2/create-template",
+          "answers": {}
+        },
+        {
+          "name": "Saving a template made from a notification",
+          "setUp": {
+            "liftedStart": "/testing3/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/live-animals-research-round-2/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing3/review-notification",
+            "convertedEnd": "/live-animals-research-round-2/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing3/templates/save",
+          "convertedStart": "/live-animals-research-round-2/save-template",
+          "liftedEnd": "/testing3/templates",
+          "convertedEnd": "/live-animals-research-round-2/templates",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a saved template",
+          "setUp": {
+            "liftedStart": "/testing3/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/live-animals-research-round-2/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing3/review-notification",
+            "convertedEnd": "/live-animals-research-round-2/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing3/templates/save",
+          "convertedStart": "/live-animals-research-round-2/save-template",
+          "follow": "Review template",
+          "liftedEnd": "/testing3/templates/cattle-from-france",
+          "convertedEnd": "/live-animals-research-round-2/view-template",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a saved template",
+          "setUp": {
+            "liftedStart": "/testing3/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/live-animals-research-round-2/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing3/review-notification",
+            "convertedEnd": "/live-animals-research-round-2/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing3/templates/save",
+          "convertedStart": "/live-animals-research-round-2/save-template",
+          "follow": ["Review template", "Delete"],
+          "liftedEnd": "/testing3/templates/cattle-from-france/delete",
+          "convertedEnd": "/live-animals-research-round-2/delete-template",
+          "answers": {}
+        },
+        {
+          "name": "Changing a section of a saved template",
+          "setUp": {
+            "liftedStart": "/testing3/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/live-animals-research-round-2/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing3/review-notification",
+            "convertedEnd": "/live-animals-research-round-2/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing3/templates/save",
+          "convertedStart": "/live-animals-research-round-2/save-template",
+          "follow": ["Review template", "Change"],
+          "liftedEnd": "/testing3/origin-of-the-import",
+          "convertedEnd": "/live-animals-research-round-2/origin-of-the-import",
+          "answers": {}
+        },
+        {
+          "name": "Using a saved template",
+          "setUp": {
+            "liftedStart": "/testing3/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/live-animals-research-round-2/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing3/review-notification",
+            "convertedEnd": "/live-animals-research-round-2/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing3/templates/save",
+          "convertedStart": "/live-animals-research-round-2/save-template",
+          "follow": "Use template",
+          "liftedEnd": "/testing3/review-notification",
+          "convertedEnd": "/live-animals-research-round-2/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Discarding a template made from a notification",
+          "setUp": {
+            "liftedStart": "/testing3/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/live-animals-research-round-2/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing3/review-notification",
+            "convertedEnd": "/live-animals-research-round-2/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing3/templates/discard",
+          "convertedStart": "/live-animals-research-round-2/discard-template",
+          "liftedEnd": "/testing3/templates",
+          "convertedEnd": "/live-animals-research-round-2/templates",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling a template made from a notification",
+          "setUp": {
+            "liftedStart": "/testing3/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/live-animals-research-round-2/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing3/templates/create",
+            "convertedEnd": "/live-animals-research-round-2/create-template",
+            "answers": {}
+          },
+          "liftedStart": "/testing3/notifications/make-template/cancel",
+          "convertedStart": "/live-animals-research-round-2/cancel-make-template",
+          "liftedEnd": "/testing3/review-notification",
+          "convertedEnd": "/live-animals-research-round-2/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "The address book",
+          "liftedStart": "/testing3/address-book",
+          "convertedStart": "/live-animals-research-round-2/address-book",
+          "liftedEnd": "/testing3/address-book",
+          "convertedEnd": "/live-animals-research-round-2/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The add address type page",
+          "liftedStart": "/testing3/address-book/add",
+          "convertedStart": "/live-animals-research-round-2/address-book-add",
+          "liftedEnd": "/testing3/address-book/add",
+          "convertedEnd": "/live-animals-research-round-2/address-book-add",
+          "answers": {}
+        },
+        {
+          "name": "Viewing one address",
+          "liftedStart": "/testing3/address-book/astra-rosales-0",
+          "convertedStart": "/live-animals-research-round-2/address-book-view?addressId=astra-rosales",
+          "liftedEnd": "/testing3/address-book/astra-rosales-0",
+          "convertedEnd": "/live-animals-research-round-2/address-book-view",
+          "answers": {}
+        },
+        {
+          "name": "Changing one address",
+          "liftedStart": "/testing3/address-book/astra-rosales-0/edit",
+          "convertedStart": "/live-animals-research-round-2/address-book-lookup?addressId=astra-rosales",
+          "liftedEnd": "/testing3/address-book/astra-rosales-0/edit",
+          "convertedEnd": "/live-animals-research-round-2/address-book-lookup",
+          "answers": {}
+        },
+        {
+          "name": "Deleting one address",
+          "liftedStart": "/testing3/address-book/astra-rosales-0/delete",
+          "convertedStart": "/live-animals-research-round-2/delete-address?addressId=astra-rosales",
+          "liftedEnd": "/testing3/address-book",
+          "convertedEnd": "/live-animals-research-round-2/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Adding a branch address through find address",
+          "liftedStart": "/testing3/address-book/add",
+          "convertedStart": "/live-animals-research-round-2/address-book-add",
+          "liftedEnd": "/testing3/address-book",
+          "convertedEnd": "/live-animals-research-round-2/address-book",
+          "answers": {
+            "addressType": "branch",
+            "addressCategory": "branch",
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "branch-address"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Adding a transporter from the address book",
+          "liftedStart": "/testing3/address-book/add",
+          "convertedStart": "/live-animals-research-round-2/address-book-add",
+          "liftedEnd": "/testing3/transporter/add",
+          "convertedEnd": "/live-animals-research-round-2/transporter-add",
+          "answers": {
+            "addressType": "transporter",
+            "addressCategory": "transporter"
+          }
         }
       ]
     }
