@@ -1,0 +1,56 @@
+{
+  "$schema": "https://github.com/IBM/audit-ci/raw/main/docs/schema.json",
+  "high": true,
+  "report-type": "summary",
+  "allowlist": [
+    {
+      "GHSA-2gc4-cqfq-p2gv": {
+        "active": true,
+        "notes": "engine.io Protocol Revision Mismatch DoS; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 pins engine.io 6.6.9 in its bundled dependencies. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    },
+    {
+      "GHSA-v775-f652-7rv6": {
+        "active": true,
+        "notes": "engine.io DoS via unhandled upgrade error; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 pins engine.io 6.6.9 in its bundled dependencies. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    },
+    {
+      "GHSA-c8pq-854x-25q2": {
+        "active": true,
+        "notes": "engine.io DoS via memory exhaustion; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 pins engine.io 6.6.9 in its bundled dependencies. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    },
+    {
+      "GHSA-37g9-w4hg-h9qr": {
+        "active": true,
+        "notes": "ws memory exhaustion DoS via unbounded automatic pong responses; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 pins ws 8.21.0 in its bundled dependencies. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    },
+    {
+      "GHSA-68fv-2mgg-jv7q": {
+        "active": true,
+        "notes": "source-map-js event-loop DoS through indexed source-map section offsets; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 pins source-map-js 1.0.2 in its bundled dependencies. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    },
+    {
+      "GHSA-6j4f-fj2g-mc7p": {
+        "active": true,
+        "notes": "brace-expansion DoS via uncontrolled recursion in parseCommaParts; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 pins brace-expansion 1.1.18 and 5.0.9 in its bundled dependencies. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    },
+    {
+      "GHSA-qhr7-859c-m2p7": {
+        "active": true,
+        "notes": "brace-expansion DoS via uncontrolled recursion on nested brace groups; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 pins brace-expansion 1.1.18 and 5.0.9 in its bundled dependencies. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    }
+  ]
+}

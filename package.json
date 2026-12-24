@@ -26,7 +26,8 @@
     "test:image": "playwright test --config playwright.image.config.js",
     "format": "prettier --write \"**/*.{cjs,js,mjs,json,md,scss}\"",
     "format:check": "prettier --check \"**/*.{cjs,js,mjs,json,md,scss}\"",
-    "format:check:content": "prettier --check \"content/**/*.md\""
+    "format:check:content": "prettier --check \"content/**/*.md\"",
+    "security-audit": "audit-ci --config audit-ci.jsonc"
   },
   "dependencies": {
     "@govuk-prototype-kit/common-templates": "3.0.1",
@@ -34,7 +35,7 @@
     "elkjs": "0.9.3",
     "govuk-frontend": "6.6.0",
     "govuk-prototype-kit": "14.0.6",
-    "http-proxy-middleware": "3.0.5",
+    "http-proxy-middleware": "3.0.11",
     "js-yaml": "4.3.2",
     "markdown-it": "14.3.3",
     "markdown-it-container": "4.0.0",
@@ -43,6 +44,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
+    "audit-ci": "7.1.1",
     "prettier": "3.10.2",
     "vitest": "5.1.2"
   }
