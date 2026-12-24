@@ -352,8 +352,8 @@ describe("the newest version's pages around the notification, against the import
   })
 })
 
-describe('the lifted testing3 question pages, against the live-animals-research-round-2 journey', () => {
-  const QUESTION_VIEWS = [
+describe('the lifted testing3 notification pages, against the live-animals-research-round-2 journey', () => {
+  const NOTIFICATION_VIEWS = [
     'notification-type',
     'origin-of-the-import',
     'what-are-you-importing',
@@ -369,18 +369,36 @@ describe('the lifted testing3 question pages, against the live-animals-research-
     'transporter-add-private',
     'transporter-add-commercial',
     'upload-documents',
-    'delete-document'
+    'delete-document',
+    'roles-and-addresses',
+    'consignment-address-select',
+    'consignment-add-address',
+    'cph-number',
+    'permanent-address-animals',
+    'notification-hub',
+    'review-notification',
+    'declaration',
+    'notification-submitted'
   ]
 
-  it('has a lifted view for each question page the journey converts', () => {
+  it('has a lifted view for each notification page the journey converts', () => {
     expect(htmlIdsIn(path.join(VIEWS, 'testing3'))).toEqual(
-      expect.arrayContaining(QUESTION_VIEWS)
+      expect.arrayContaining(NOTIFICATION_VIEWS)
     )
   })
 
-  it('serves each question page from the notification type to the documents', () => {
+  it('serves each notification page from the notification type to the submitted page, with the overview', () => {
     expect(pageIdsOf('live-animals-research-round-2')).toEqual(
-      expect.arrayContaining(QUESTION_VIEWS)
+      expect.arrayContaining(NOTIFICATION_VIEWS)
+    )
+  })
+
+  it('has a page for each root view the version renders to find an address by postcode', () => {
+    const findAddressViews = ['find-address', 'find-address-select']
+
+    expect(htmlIdsIn(VIEWS)).toEqual(expect.arrayContaining(findAddressViews))
+    expect(pageIdsOf('live-animals-research-round-2')).toEqual(
+      expect.arrayContaining(findAddressViews)
     )
   })
 })

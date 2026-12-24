@@ -7,26 +7,23 @@ const {
 const { dateOfText, dayMonthNameYear } = require('./real-date')
 const { KEYS_KEPT_ACROSS_NOTIFICATIONS } = require('./start-notification')
 
-/**
- * Today as the declaration shows it: day, month name and year.
- */
 const declarationDate = (now = new Date()) => dayMonthNameYear(now)
 
 /**
- * What the importer still has to do after submitting: attach the ITAHC when
- * none is attached, and complete the animal identification when it is needed
- * and the minimum is met.
+ * @param {object} data the notification's answers
+ * @param {object} [identificationOptions] the options the journey names species and chooses identification fields with
+ * @returns {string[]} 'attachCertificate' while no uploaded document has the type itahc or health-certificate, then 'completeIdentification' while the identification meets its minimum and is not complete
  */
 function outstandingFollowUps(data, identificationOptions) {
-  const itahcDocumentType = 'itahc'
-  const hasItahc = (data.uploadedDocuments ?? []).some(
-    ({ documentType }) => documentType === itahcDocumentType
+  const certificateDocumentTypes = ['itahc', 'health-certificate']
+  const hasCertificate = (data.uploadedDocuments ?? []).some(
+    ({ documentType }) => certificateDocumentTypes.includes(documentType)
   )
   const identificationOutstanding =
     meetsIdentifierMinimum(data, identificationOptions) &&
     !isIdentificationComplete(data, identificationOptions)
   return [
-    ...(hasItahc ? [] : ['attachItahc']),
+    ...(hasCertificate ? [] : ['attachCertificate']),
     ...(identificationOutstanding ? ['completeIdentification'] : [])
   ]
 }

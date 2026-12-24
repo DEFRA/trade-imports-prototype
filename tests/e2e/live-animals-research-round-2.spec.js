@@ -14,7 +14,9 @@ const {
 const { uploadDocument } = require('./helpers/file-upload')
 const {
   FOUND_ADDRESS_CONTACT,
-  chooseFoundAddress
+  LISTED_ADDRESSES_AT_POSTCODE,
+  chooseFoundAddress,
+  findAddressesAtPostcode
 } = require('./helpers/postcode-lookup')
 const { chooseSearchResult } = require('./helpers/search-results')
 const {
@@ -123,20 +125,28 @@ async function reachLiveAnimalsWhatAreYouImporting(page) {
   await expectHeading(page, 'what-are-you-importing')
 }
 
-async function continueLiveAnimalsToAdditionalAnimalDetails(page) {
-  await answerWhatAreYouImporting(page, copy, {
-    search: commoditySearchText,
-    speciesId: liveSpecies
-  })
+async function continuePastConsignmentDetails(
+  page,
+  { search, speciesId, numberOfAnimals }
+) {
+  await answerWhatAreYouImporting(page, copy, { search, speciesId })
   await expectHeading(page, 'reason-for-import')
   await answerReasonForImport(page)
   await expectHeading(page, 'consignment-details')
   await page
-    .locator(`input[name="numberOfAnimals[${liveSpecies}]"]`)
-    .fill(journey.preview.data.numberOfAnimals[liveSpecies])
+    .locator(`input[name="numberOfAnimals[${speciesId}]"]`)
+    .fill(numberOfAnimals)
   await page
     .getByRole('button', { name: text('consignment-details', 'continue') })
     .click()
+}
+
+async function continueLiveAnimalsToAdditionalAnimalDetails(page) {
+  await continuePastConsignmentDetails(page, {
+    search: commoditySearchText,
+    speciesId: liveSpecies,
+    numberOfAnimals: journey.preview.data.numberOfAnimals[liveSpecies]
+  })
   await expectHeading(page, 'animal-identification-details')
   await identifyPreviewAnimals(page)
   await expectHeading(page, 'additional-animal-details')
@@ -192,6 +202,41 @@ async function chooseTransporterType(page, transporterType) {
     .getByRole('radio', { name: optionText(words.options, transporterType) })
     .check()
   await page.getByRole('button', { name: words.continue }).click()
+}
+
+const healthCertificateTypeText = () =>
+  optionText(
+    text('upload-documents', 'documentTypes').options,
+    'health-certificate'
+  )
+
+async function uploadHealthCertificate(page, reference) {
+  await page.goto(`${base}/upload-documents`)
+  await uploadDocument(page, pageOf('upload-documents').content.text, {
+    reference,
+    typeText: healthCertificateTypeText(),
+    fileName: `${reference}.pdf`
+  })
+}
+
+const rolesSection = (page, sectionId) =>
+  page.getByRole('region', {
+    name: text('roles-and-addresses', 'sections')[sectionId].heading,
+    exact: true
+  })
+
+async function reachDogNotificationRolesAndAddresses(page) {
+  const previewAnimalCount = journey.preview.data.numberOfAnimals[liveSpecies]
+  await reachLiveAnimalsWhatAreYouImporting(page)
+  await continuePastConsignmentDetails(page, {
+    search: 'Canis familiaris',
+    speciesId: 'dog-canis-familiaris',
+    numberOfAnimals: previewAnimalCount
+  })
+  await page.waitForURL(
+    (url) => url.pathname !== pageOf('consignment-details').path
+  )
+  await page.goto(`${base}/roles-and-addresses`)
 }
 
 everyPageIsOnTheConvertedLayout([journeyId])
@@ -372,19 +417,17 @@ test.describe(`the ${journeyId} journey`, () => {
     await expectHeading(page, 'transporter')
   })
 
-  test('Save and return on the arrival details opens the notification overview the page declares', async ({
+  test("Save and return on the arrival details opens the journey's own notification overview", async ({
     page
   }) => {
-    const overviewAddress = pageOf('arrival-details').links.find(
-      (link) => link.text === 'Notification overview'
-    ).goto
     await page.goto(`${base}/arrival-details`)
 
     await page
       .getByRole('button', { name: text('arrival-details', 'saveAndReturn') })
       .click()
 
-    await expect(page).toHaveURL(overviewAddress)
+    await expectOnPage(page, 'notification-hub')
+    await expectHeading(page, 'notification-hub')
   })
 
   test('Add a transporter on the transporter page opens the add page, which refuses no type with its page file error and opens the private transporter page for private', async ({
@@ -466,27 +509,18 @@ test.describe(`the ${journeyId} journey`, () => {
     ])
     await expect(
       page.getByLabel(documentTypes.label).locator('option').nth(1)
-    ).toHaveText(optionText(documentTypes.options, 'health-certificate'))
+    ).toHaveText(healthCertificateTypeText())
   })
 
   test('a health certificate uploaded on upload documents is listed with its type, and confirming its removal leaves only the other document listed', async ({
     page
   }) => {
     const words = pageOf('upload-documents').content.text
-    const healthCertificate = optionText(
-      words.documentTypes.options,
-      'health-certificate'
-    )
     const otherDocumentType = optionText(
       words.documentTypes.options,
       'commercial-invoice'
     )
-    await page.goto(`${base}/upload-documents`)
-    await uploadDocument(page, words, {
-      reference: 'DOC-001',
-      typeText: healthCertificate,
-      fileName: 'DOC-001.pdf'
-    })
+    await uploadHealthCertificate(page, 'DOC-001')
     await uploadDocument(page, words, {
       reference: 'DOC-002',
       typeText: otherDocumentType,
@@ -497,7 +531,7 @@ test.describe(`the ${journeyId} journey`, () => {
     })
     await expect(
       documentsTable.locator('tbody tr > td:nth-child(2)')
-    ).toHaveText([healthCertificate, otherDocumentType])
+    ).toHaveText([healthCertificateTypeText(), otherDocumentType])
 
     await page
       .getByRole('link', { name: `${words.table.remove} DOC-001` })
@@ -511,5 +545,167 @@ test.describe(`the ${journeyId} journey`, () => {
     await expect(
       documentsTable.locator('tbody tr > td:first-child')
     ).toHaveText(['DOC-002'])
+  })
+
+  test("continuing from upload documents opens the journey's roles and addresses, whose Save and return opens the journey's overview", async ({
+    page
+  }) => {
+    await page.goto(`${base}/upload-documents`)
+
+    await page
+      .getByRole('button', { name: text('upload-documents', 'continue') })
+      .click()
+    await expectOnPage(page, 'roles-and-addresses')
+    await expectHeading(page, 'roles-and-addresses')
+    await page
+      .getByRole('button', {
+        name: text('roles-and-addresses', 'saveAndReturn')
+      })
+      .click()
+
+    await expectOnPage(page, 'notification-hub')
+    await expectHeading(page, 'notification-hub')
+  })
+
+  test('a consignee added through find address lists the addresses at the postcode, opens the add address page for a consignee and shows on roles and addresses', async ({
+    page
+  }) => {
+    const fields = text('consignment-add-address', 'foundAddressFields')
+    const { name, email, phone } = FOUND_ADDRESS_CONTACT
+    const [chosenAddress] = LISTED_ADDRESSES_AT_POSTCODE
+    await page.goto(
+      `${pageOf('consignment-address-select').path}?section=consignee`
+    )
+    await page
+      .getByRole('button', {
+        name: text('consignment-address-select', 'addAddress')
+      })
+      .first()
+      .click()
+    await expectOnPage(page, 'find-address', 'section=consignee')
+
+    await findAddressesAtPostcode(page, pageOf('find-address').content.text)
+
+    await expectHeading(page, 'find-address-select')
+    await expect(
+      page
+        .getByLabel(text('find-address-select', 'selectLabel'))
+        .locator('option')
+    ).toHaveText([
+      text('find-address-select', 'addressCount').many.replace(
+        '{count}',
+        String(LISTED_ADDRESSES_AT_POSTCODE.length)
+      ),
+      ...LISTED_ADDRESSES_AT_POSTCODE
+    ])
+    await page
+      .getByLabel(text('find-address-select', 'selectLabel'))
+      .selectOption({ label: chosenAddress })
+    await page
+      .getByRole('button', { name: text('find-address-select', 'continue') })
+      .click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      text('consignment-add-address', 'headings').consignee
+    )
+    await page.getByLabel(fields.nameOrOrganisation).fill(name)
+    await page.getByLabel(fields.email).fill(email)
+    await page.getByLabel(fields.phone).fill(phone)
+    await page
+      .getByRole('button', {
+        name: text('consignment-add-address', 'save').select
+      })
+      .click()
+    await expectOnPage(page, 'roles-and-addresses')
+    await expect(rolesSection(page, 'consignee')).toContainText(name)
+  })
+
+  test('a CPH number saved on its page shows in the CPH section of roles and addresses', async ({
+    page
+  }) => {
+    const words = pageOf('cph-number').content.text
+    await page.goto(`${base}/cph-number`)
+
+    await page.getByLabel(words.county, { exact: true }).fill('12')
+    await page.getByLabel(words.parish, { exact: true }).fill('345')
+    await page.getByLabel(words.holding, { exact: true }).fill('6789')
+    await page.getByRole('button', { name: words.continue }).click()
+
+    await expectOnPage(page, 'roles-and-addresses')
+    await expect(rolesSection(page, 'cph')).toContainText('12/345/6789')
+  })
+
+  test('roles and addresses of a dog notification opens the permanent address page with its question', async ({
+    page
+  }) => {
+    await reachDogNotificationRolesAndAddresses(page)
+
+    await page
+      .getByRole('link', {
+        name: text('roles-and-addresses', 'sections')['permanent-address']
+          .addLink
+      })
+      .click()
+
+    await expectOnPage(page, 'permanent-address-animals')
+    await expectHeading(page, 'permanent-address-animals')
+    await expect(
+      page.getByText(text('permanent-address-animals', 'question'))
+    ).toBeVisible()
+  })
+
+  test('with identified animals and a health certificate, the overview opens check answers, and the declaration submits to the submitted page with no follow-up, whose Create a new notification opens the notification type page', async ({
+    page
+  }) => {
+    const submittedWords = pageOf('notification-submitted').content.text
+    await reachLiveAnimalsWhatAreYouImporting(page)
+    await continueLiveAnimalsToAdditionalAnimalDetails(page)
+    await uploadHealthCertificate(page, 'DOC-001')
+    await page.goto(pageOf('notification-hub').path)
+
+    await page
+      .getByRole('button', {
+        name: text('notification-hub', 'reviewAndSubmit')
+      })
+      .click()
+    await expectOnPage(page, 'review-notification')
+    await expectHeading(page, 'review-notification')
+    await page.goto(pageOf('declaration').path)
+    await expectHeading(page, 'declaration')
+    await page.getByRole('checkbox').check()
+    await page
+      .getByRole('button', { name: text('declaration', 'continue') })
+      .click()
+    await expectOnPage(page, 'notification-submitted')
+    await expectHeading(page, 'notification-submitted')
+    await expect(
+      page.locator('.app-notification-submitted-page__section-heading')
+    ).toHaveText([
+      submittedWords.transporting.heading,
+      submittedWords.amend.heading,
+      submittedWords.help.heading
+    ])
+    await page
+      .getByRole('link', { name: submittedWords.amend.newNotification })
+      .click()
+
+    await expectOnPage(page, 'notification-type')
+    await expectHeading(page, 'notification-type')
+  })
+
+  test('Return to dashboard on the overview opens the Dashboard address the overview declares', async ({
+    page
+  }) => {
+    const dashboardAddress = pageOf('notification-hub').links.find(
+      (link) => link.text === 'Dashboard'
+    ).goto
+    await page.goto(pageOf('notification-hub').path)
+
+    await page
+      .getByRole('button', {
+        name: text('notification-hub', 'returnToDashboard')
+      })
+      .click()
+
+    await expect(page).toHaveURL(dashboardAddress)
   })
 })

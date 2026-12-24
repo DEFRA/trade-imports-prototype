@@ -2917,7 +2917,7 @@
             "liftedStart": "/testing3/upload-documents",
             "convertedStart": "/live-animals-research-round-2/upload-documents",
             "liftedEnd": "/testing3/roles-and-addresses",
-            "convertedEnd": "/import-notification/roles-and-addresses",
+            "convertedEnd": "/live-animals-research-round-2/roles-and-addresses",
             "answers": {
               "documentReference": "DOC-001",
               "documentType": "health-certificate",
@@ -2929,6 +2929,126 @@
             }
           },
           "follow": "Remove"
+        },
+        {
+          "name": "From the upload documents to the review",
+          "liftedStart": "/testing3/upload-documents",
+          "convertedStart": "/live-animals-research-round-2/upload-documents",
+          "liftedEnd": "/testing3/review-notification",
+          "convertedEnd": "/live-animals-research-round-2/review-notification",
+          "answers": {
+            "documentReference": "DOC-001",
+            "documentType": "health-certificate",
+            "dateOfIssue": {
+              "day": 1,
+              "month": 3,
+              "year": 2026
+            }
+          }
+        },
+        {
+          "name": "The roles and addresses",
+          "liftedStart": "/testing3/roles-and-addresses",
+          "convertedStart": "/live-animals-research-round-2/roles-and-addresses",
+          "liftedEnd": "/testing3/roles-and-addresses",
+          "convertedEnd": "/live-animals-research-round-2/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of origin to the roles and addresses",
+          "liftedStart": "/testing3/place-of-origin",
+          "convertedStart": "/live-animals-research-round-2/consignment-address-select?section=place-of-origin",
+          "liftedEnd": "/testing3/roles-and-addresses",
+          "convertedEnd": "/live-animals-research-round-2/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "The add address page of the place of origin",
+          "liftedStart": "/testing3/place-of-origin/add-address",
+          "convertedStart": "/live-animals-research-round-2/consignment-add-address?section=place-of-origin",
+          "liftedEnd": "/testing3/place-of-origin/add-address",
+          "convertedEnd": "/live-animals-research-round-2/consignment-add-address",
+          "answers": {}
+        },
+        {
+          "name": "Adding a consignee through find address",
+          "liftedStart": "/testing3/consignee/find-address",
+          "convertedStart": "/live-animals-research-round-2/find-address?section=consignee",
+          "liftedEnd": "/testing3/roles-and-addresses",
+          "convertedEnd": "/live-animals-research-round-2/roles-and-addresses",
+          "answers": {
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "From the CPH number to the roles and addresses",
+          "liftedStart": "/testing3/cph-number",
+          "convertedStart": "/live-animals-research-round-2/cph-number",
+          "liftedEnd": "/testing3/roles-and-addresses",
+          "convertedEnd": "/live-animals-research-round-2/roles-and-addresses",
+          "answers": {
+            "cphNumber": "12/345/6789"
+          }
+        },
+        {
+          "name": "The permanent address of each dog",
+          "setUp": {
+            "liftedStart": "/testing3/create-notification?category=live-animals",
+            "convertedStart": "/live-animals-research-round-2/create-notification?category=live-animals",
+            "liftedEnd": "/testing3/transporter",
+            "convertedEnd": "/live-animals-research-round-2/transporter",
+            "answers": {
+              "countryOfOrigin": "France",
+              "commoditySearch": "Canis familiaris",
+              "numberOfAnimals": {
+                "dog-canis-familiaris": "1"
+              },
+              "certificationPurpose": "Pets",
+              "arrivalDateAtPort": {
+                "daysFromToday": 14
+              },
+              "meansOfTransport": "Road",
+              "transportIdentification": "AB12 CDE",
+              "transportDocumentReference": "CMR-4471",
+              "transitCountrySearch": "Belgium"
+            }
+          },
+          "liftedStart": "/testing3/permanent-address/select",
+          "convertedStart": "/live-animals-research-round-2/permanent-address-animals",
+          "liftedEnd": "/testing3/permanent-address/select",
+          "convertedEnd": "/live-animals-research-round-2/permanent-address-animals"
+        },
+        {
+          "name": "The notification overview",
+          "liftedStart": "/testing3/notification-hub",
+          "convertedStart": "/live-animals-research-round-2/notification-hub",
+          "liftedEnd": "/testing3/notification-hub",
+          "convertedEnd": "/live-animals-research-round-2/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "The review",
+          "liftedStart": "/testing3/review-notification",
+          "convertedStart": "/live-animals-research-round-2/review-notification",
+          "liftedEnd": "/testing3/review-notification",
+          "convertedEnd": "/live-animals-research-round-2/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "From the declaration to the notification submitted",
+          "liftedStart": "/testing3/declaration",
+          "convertedStart": "/live-animals-research-round-2/declaration",
+          "liftedEnd": "/testing3/notification-submitted",
+          "convertedEnd": "/live-animals-research-round-2/notification-submitted",
+          "answers": {
+            "declarationConfirmed": "yes"
+          }
         }
       ]
     }

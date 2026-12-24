@@ -348,7 +348,9 @@ test.describe('the declaration and the submitted page', () => {
     await expect(page.locator('.govuk-panel__body strong')).toHaveText(
       draftReference
     )
-    await expect(page.getByText(submitted.followUps.attachItahc)).toBeVisible()
+    await expect(
+      page.getByText(submitted.followUps.attachCertificate)
+    ).toBeVisible()
   })
 })
 

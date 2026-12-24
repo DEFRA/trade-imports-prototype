@@ -42,13 +42,20 @@ function sectionAddingOf(ctx) {
   return redirect ? { redirect } : { adding: addingOf(section) }
 }
 
+const manualFieldWordsOf = (words, { followsAddressTypes }) =>
+  followsAddressTypes
+    ? words.addressTypesDesignManualFields
+    : words.manualFields
+
 const startingManualAddress = (
   ctx,
   { section, findsByPostcode },
-  { followsAddressTypes }
+  manualFieldWords
 ) => ({
   ...emptyManualAddress(),
-  ...(followsAddressTypes && !findsByPostcode ? { country: '' } : {}),
+  ...(manualFieldWords.selectCountry && !findsByPostcode
+    ? { country: '' }
+    : {}),
   ...foundAddressFor(ctx.data, section.id)
 })
 
@@ -70,11 +77,24 @@ function backHrefOf(journey, adding) {
     : pickerAddressOfSection(journey, adding.section.id)
 }
 
-function addressFieldsOf(
-  words,
-  adding,
-  { manualAddress, followsAddressTypes }
-) {
+function manualAddressFieldsOf(fieldWords, manualAddress) {
+  return {
+    addressFieldWords: fieldWords,
+    omitsCounty: !fieldWords.county,
+    countryItems: fieldWords.selectCountry
+      ? [
+          {
+            value: '',
+            text: fieldWords.selectCountry,
+            selected: !manualAddress.country
+          },
+          ...countryItemsOf(manualAddress.country)
+        ]
+      : countryItemsOf(manualAddress.country)
+  }
+}
+
+function addressFieldsOf(words, adding, { manualAddress, manualFieldWords }) {
   if (adding.findsByPostcode) {
     return {
       addressFieldWords: words.foundAddressFields,
@@ -82,26 +102,7 @@ function addressFieldsOf(
       countryItems: homeCountryItems()
     }
   }
-  if (followsAddressTypes) {
-    const fieldWords = words.addressTypesDesignManualFields
-    return {
-      addressFieldWords: fieldWords,
-      omitsCounty: true,
-      countryItems: [
-        {
-          value: '',
-          text: fieldWords.selectCountry,
-          selected: !manualAddress.country
-        },
-        ...countryItemsOf(manualAddress.country)
-      ]
-    }
-  }
-  return {
-    addressFieldWords: words.manualFields,
-    omitsCounty: false,
-    countryItems: countryItemsOf(manualAddress.country)
-  }
+  return manualAddressFieldsOf(manualFieldWords, manualAddress)
 }
 
 function postedAddressOf(ctx, adding) {
@@ -130,9 +131,12 @@ const consignmentAddAddressPageOf = ({ offersAddressDesigns = false } = {}) => {
       const followsAddressTypes = followsAddressTypesDesign(ctx.data, {
         offersAddressDesigns
       })
+      const manualFieldWords = manualFieldWordsOf(words, {
+        followsAddressTypes
+      })
       const manualAddress =
         model.values?.manualAddress ??
-        startingManualAddress(ctx, adding, { followsAddressTypes })
+        startingManualAddress(ctx, adding, manualFieldWords)
       Object.assign(model, {
         errors,
         errorList: errorListOf(errors),
@@ -141,7 +145,7 @@ const consignmentAddAddressPageOf = ({ offersAddressDesigns = false } = {}) => {
         manualAddress,
         ...addressFieldsOf(words, adding, {
           manualAddress,
-          followsAddressTypes
+          manualFieldWords
         }),
         useItems: followsAddressTypes
           ? []

@@ -1681,10 +1681,12 @@ describe('notification submitted', () => {
     expect(model.outstandingFollowUps).toEqual([])
   })
 
-  it('lists the ITAHC follow-up, in the page file words, when none is attached', () => {
+  it('lists the certificate follow-up, in the page file words, when no document is attached', () => {
     const { model, words } = followUpsListedFor([])
 
-    expect(model.outstandingFollowUps).toEqual([words.followUps.attachItahc])
+    expect(model.outstandingFollowUps).toEqual([
+      words.followUps.attachCertificate
+    ])
   })
 })
 

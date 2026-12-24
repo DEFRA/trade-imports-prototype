@@ -16,9 +16,9 @@ const {
   statusTag
 } = require('./helpers/notification-pages')
 const {
-  ADDRESSES_AT_POSTCODE,
   FOUND_ADDRESS_CONTACT,
-  POSTCODE_WITH_ADDRESSES
+  LISTED_ADDRESSES_AT_POSTCODE,
+  findAddressesAtPostcode
 } = require('./helpers/postcode-lookup')
 const northernIrelandTransporters = require('../../app/data/converted-heroku/transporters-northern-ireland.json')
 const greatBritainTransporters = require('../../app/data/converted-heroku/transporters-great-britain.json')
@@ -73,21 +73,8 @@ async function openCommercialTransporters(page) {
     .click()
 }
 
-const expectedAddresses = () =>
-  ADDRESSES_AT_POSTCODE.map(
-    (address) => `${address}, ${POSTCODE_WITH_ADDRESSES}`
-  )
-
-async function findAddressesAtPostcode(page) {
-  await page
-    .getByLabel(text('find-address', 'postcodeLabel'))
-    .fill(POSTCODE_WITH_ADDRESSES)
-  await page.getByRole('button', { name: text('find-address', 'find') }).click()
-  await expectHeading(page, 'find-address-select')
-}
-
 async function openConsigneeAddAddressAfterLookup(page) {
-  const [chosenAddress] = expectedAddresses()
+  const [chosenAddress] = LISTED_ADDRESSES_AT_POSTCODE
   await page.goto(
     `${pageOf('consignment-address-select').path}?section=consignee`
   )
@@ -97,7 +84,8 @@ async function openConsigneeAddAddressAfterLookup(page) {
     })
     .first()
     .click()
-  await findAddressesAtPostcode(page)
+  await findAddressesAtPostcode(page, pageOf('find-address').content.text)
+  await expectHeading(page, 'find-address-select')
   await page
     .getByLabel(text('find-address-select', 'selectLabel'))
     .selectOption({ label: chosenAddress })
@@ -678,19 +666,23 @@ test.describe('import notification address book with the postcode lookup', () =>
     await startAddingAddressOfCategory(page, 'destination-consignee-importer')
     await expectOnPage(page, 'find-address')
 
-    await findAddressesAtPostcode(page)
+    await findAddressesAtPostcode(page, pageOf('find-address').content.text)
 
-    expect((await addressesListed(page)).slice(1)).toEqual(expectedAddresses())
+    await expectHeading(page, 'find-address-select')
+    expect((await addressesListed(page)).slice(1)).toEqual(
+      LISTED_ADDRESSES_AT_POSTCODE
+    )
   })
 
   test('adding a branch address through the postcode lookup lists it by name in the address book under the added banner', async ({
     page
   }) => {
-    const [chosenAddress] = expectedAddresses()
+    const [chosenAddress] = LISTED_ADDRESSES_AT_POSTCODE
     const details = text('address-book-lookup', 'foundAddressFields')
     const { name, email, phone } = FOUND_ADDRESS_CONTACT
     await startAddingAddressOfCategory(page, 'branch')
-    await findAddressesAtPostcode(page)
+    await findAddressesAtPostcode(page, pageOf('find-address').content.text)
+    await expectHeading(page, 'find-address-select')
     await page
       .getByLabel(text('find-address-select', 'selectLabel'))
       .selectOption({ label: chosenAddress })
@@ -729,9 +721,12 @@ test.describe('import notification address book with the postcode lookup', () =>
       .click()
     await expectOnPage(page, 'find-address', 'section=consignee')
 
-    await findAddressesAtPostcode(page)
+    await findAddressesAtPostcode(page, pageOf('find-address').content.text)
 
-    expect((await addressesListed(page)).slice(1)).toEqual(expectedAddresses())
+    await expectHeading(page, 'find-address-select')
+    expect((await addressesListed(page)).slice(1)).toEqual(
+      LISTED_ADDRESSES_AT_POSTCODE
+    )
   })
 })
 

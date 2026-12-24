@@ -7,7 +7,7 @@ text:
     heading: Before the consignment is imported
     intro: 'You still need to:'
   followUps:
-    attachItahc: upload the ITAHC and any other required documents
+    attachCertificate: upload the ITAHC and any other required documents
     completeIdentification: complete the animal identifier information in the notification
   transporting:
     heading: Transporting the consignment

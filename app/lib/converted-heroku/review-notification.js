@@ -27,7 +27,7 @@ function loadRecordIntoSession(ctx, record) {
 
 function actionRequiredWarningOf(answers, warnings, identificationOptions) {
   const followUps = outstandingFollowUps(answers, identificationOptions)
-  const needsCertificate = followUps.includes('attachItahc')
+  const needsCertificate = followUps.includes('attachCertificate')
   const needsIdentification = followUps.includes('completeIdentification')
   if (needsCertificate && needsIdentification) {
     return warnings.identificationAndCertificate

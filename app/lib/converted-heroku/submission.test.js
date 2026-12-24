@@ -7,7 +7,9 @@ import {
 
 const { submitNotification } = require('./submission')
 
-const { contextWith, pageWordsOf } = journeyContext('sign-in-to-dashboard')
+const { contextWith, pageWordsOf, completeSession } = journeyContext(
+  'sign-in-to-dashboard'
+)
 
 afterEach(() => {
   vi.restoreAllMocks()
@@ -27,6 +29,25 @@ describe('submitting a notification', () => {
       categoryLabel: words.record.categoryGerminal,
       quantityLabel: words.record.quantityLabelGerminal,
       quantityValue: '24'
+    })
+  })
+
+  it('records a notification with an uploaded health certificate and complete identification as submitted', () => {
+    quietInfoLog()
+    const data = {
+      ...completeSession(),
+      notificationReference: 'GBN-TEST-2',
+      uploadedDocuments: [{ id: 'doc-1', documentType: 'health-certificate' }]
+    }
+    const words = pageWordsOf('declaration')
+
+    submitNotification(contextWith({ data }), words, {
+      now: new Date(2026, 11, 17, 10)
+    })
+
+    expect(data.submittedNotifications[0]).toMatchObject({
+      statusText: words.record.statusSubmitted,
+      reviewVariant: 'submitted'
     })
   })
 })

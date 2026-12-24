@@ -5,6 +5,10 @@ const {
 const {
   notificationPagesOf
 } = require('../converted-heroku/notification-pages')
+const {
+  findAddressPage,
+  findAddressSelectPage
+} = require('../converted-heroku/find-address')
 const { linkAddressOf } = require('../converted-heroku/page-links')
 const {
   applyNotificationModeToView
@@ -25,5 +29,7 @@ module.exports = {
     }
   },
 
-  ...notificationPages
+  ...notificationPages,
+  'find-address': findAddressPage,
+  'find-address-select': findAddressSelectPage
 }
