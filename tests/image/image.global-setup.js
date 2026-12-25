@@ -39,7 +39,7 @@ module.exports = async function globalSetup() {
   const password = crypto.randomBytes(12).toString('hex')
   const removeContainer = () => docker(['rm', '--force', container])
 
-  docker(['build', '--tag', IMAGE, '.'])
+  docker(['build', '--build-arg', 'WALKTHROUGHS=none', '--tag', IMAGE, '.'])
   docker([
     'run',
     '--detach',
@@ -58,7 +58,6 @@ module.exports = async function globalSetup() {
     throw error
   }
   process.env.PROTOTYPE_TEST_PASSWORD = password
-  process.env.IMAGE_CONTAINER = container
 
   return removeContainer
 }

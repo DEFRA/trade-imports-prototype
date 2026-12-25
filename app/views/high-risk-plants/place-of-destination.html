@@ -1,0 +1,349 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+  <p class="govuk-body">{{ content.text.descriptionsPotatoes }}</p>
+
+
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="0">
+    <input type="hidden" name="page" value="1">
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="q">
+    {{ data.snapshotView.value4 }}
+  </label>
+  <div id="q-hint" class="govuk-hint">
+    {{ data.snapshotView.value5 }}
+  </div>
+  <div class="govuk-input__wrapper moj-search__input-wrapper govuk-!-width-one-half">
+    <input class="govuk-input" id="q" name="q" type="text" value="" aria-describedby="q-hint">
+    <button type="submit" value="search" name="action" class="govuk-button moj-search__button moj-search__button--icon app-submitted-search__button" data-module="govuk-button">
+      <span class="govuk-visually-hidden">{{ data.snapshotView.value4 }}</span>
+    </button>
+  </div>
+</div>
+
+
+
+
+    
+  <h2 class="govuk-heading-m">{{ data.snapshotView.value6 }}</h2>
+
+    <p class="govuk-body">{{ data.snapshotView.value7 }}</p>
+
+
+    <div class="govuk-form-group">
+      <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-visually-hidden">
+    {{ data.snapshotView.value6 }}
+  </legend>
+        <table class="govuk-table">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ data.snapshotView.value8 }}</span></th>
+      <th scope="col" class="govuk-table__header">{{ data.snapshotView.value9 }}</th>
+      <th scope="col" class="govuk-table__header">{{ data.snapshotView.value10 }}</th>
+      <th scope="col" class="govuk-table__header">{{ data.snapshotView.value11 }}</th>
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ data.snapshotView.value12 }}</span></th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="placeOfDestination" name="placeOfDestination" type="radio" value="tech-imports-ltd">
+      <label class="govuk-label govuk-radios__label" for="placeOfDestination">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value13 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value14 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value15 }}<br>{{ data.snapshotView.value16 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value17 }}</td>
+      <td class="govuk-table__cell">  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">{{ data.snapshotView.value18 }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value19 }}</span></span>
+    </summary>
+    <div class="govuk-details__text">
+      <ul class="govuk-list">
+          <li>{{ data.snapshotView.value20 }}</li>
+          <li>{{ data.snapshotView.value21 }}</li>
+      </ul>
+    </div>
+  </details>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="placeOfDestination-2" name="placeOfDestination" type="radio" value="brookfield-trading-ltd">
+      <label class="govuk-label govuk-radios__label" for="placeOfDestination-2">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value22 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value23 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value24 }}<br>{{ data.snapshotView.value25 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value17 }}</td>
+      <td class="govuk-table__cell">  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">{{ data.snapshotView.value18 }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value26 }}</span></span>
+    </summary>
+    <div class="govuk-details__text">
+      <ul class="govuk-list">
+          <li>{{ data.snapshotView.value20 }}</li>
+          <li>{{ data.snapshotView.value27 }}</li>
+      </ul>
+    </div>
+  </details>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="placeOfDestination-3" name="placeOfDestination" type="radio" value="import-co-uk">
+      <label class="govuk-label govuk-radios__label" for="placeOfDestination-3">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value28 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value29 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value30 }}<br>{{ data.snapshotView.value31 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value17 }}</td>
+      <td class="govuk-table__cell">  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">{{ data.snapshotView.value18 }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value32 }}</span></span>
+    </summary>
+    <div class="govuk-details__text">
+      <ul class="govuk-list">
+          <li>{{ data.snapshotView.value20 }}</li>
+          <li>{{ data.snapshotView.value33 }}</li>
+      </ul>
+    </div>
+  </details>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="placeOfDestination-4" name="placeOfDestination" type="radio" value="copenhagen-exports-aps">
+      <label class="govuk-label govuk-radios__label" for="placeOfDestination-4">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value34 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value35 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value36 }}<br>{{ data.snapshotView.value37 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value38 }}</td>
+      <td class="govuk-table__cell">  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">{{ data.snapshotView.value18 }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value39 }}</span></span>
+    </summary>
+    <div class="govuk-details__text">
+      <ul class="govuk-list">
+          <li>{{ data.snapshotView.value20 }}</li>
+          <li>{{ data.snapshotView.value40 }}</li>
+      </ul>
+    </div>
+  </details>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="placeOfDestination-5" name="placeOfDestination" type="radio" value="nordvik-trading-as">
+      <label class="govuk-label govuk-radios__label" for="placeOfDestination-5">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value41 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value42 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value43 }}<br>{{ data.snapshotView.value44 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value45 }}</td>
+      <td class="govuk-table__cell">  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">{{ data.snapshotView.value18 }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value46 }}</span></span>
+    </summary>
+    <div class="govuk-details__text">
+      <ul class="govuk-list">
+          <li>{{ data.snapshotView.value20 }}</li>
+          <li>{{ data.snapshotView.value47 }}</li>
+      </ul>
+    </div>
+  </details>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="placeOfDestination-6" name="placeOfDestination" type="radio" value="bristol-distribution-ltd">
+      <label class="govuk-label govuk-radios__label" for="placeOfDestination-6">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value48 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value49 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value50 }}<br>{{ data.snapshotView.value51 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value17 }}</td>
+      <td class="govuk-table__cell">  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">{{ data.snapshotView.value18 }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value52 }}</span></span>
+    </summary>
+    <div class="govuk-details__text">
+      <ul class="govuk-list">
+          <li>{{ data.snapshotView.value20 }}</li>
+          <li>{{ data.snapshotView.value53 }}</li>
+      </ul>
+    </div>
+  </details>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="placeOfDestination-7" name="placeOfDestination" type="radio" value="odense-supplies-aps">
+      <label class="govuk-label govuk-radios__label" for="placeOfDestination-7">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value54 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value55 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value56 }}<br>{{ data.snapshotView.value57 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value38 }}</td>
+      <td class="govuk-table__cell">  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">{{ data.snapshotView.value18 }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value58 }}</span></span>
+    </summary>
+    <div class="govuk-details__text">
+      <ul class="govuk-list">
+          <li>{{ data.snapshotView.value20 }}</li>
+          <li>{{ data.snapshotView.value59 }}</li>
+      </ul>
+    </div>
+  </details>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="placeOfDestination-8" name="placeOfDestination" type="radio" value="bergen-trading-as">
+      <label class="govuk-label govuk-radios__label" for="placeOfDestination-8">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value60 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value61 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value62 }}<br>{{ data.snapshotView.value63 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value45 }}</td>
+      <td class="govuk-table__cell">  <details class="govuk-details">
+    <summary class="govuk-details__summary">
+      <span class="govuk-details__summary-text">{{ data.snapshotView.value18 }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value64 }}</span></span>
+    </summary>
+    <div class="govuk-details__text">
+      <ul class="govuk-list">
+          <li>{{ data.snapshotView.value20 }}</li>
+          <li>{{ data.snapshotView.value65 }}</li>
+      </ul>
+    </div>
+  </details>
+</td>
+    </tr>
+  </tbody>
+</table>
+
+
+</fieldset>
+
+    </div>
+
+      <nav class="govuk-pagination" aria-label="Pagination">
+  <ul class="govuk-pagination__list">
+      <li class="govuk-pagination__item govuk-pagination__item--current">
+      <a class="govuk-link govuk-pagination__link" href="{{ journey.basePath }}/place-of-destination" aria-label="Page 1" aria-current="page">
+        {{ data.snapshotView.value66 }}
+      </a>
+    </li>
+      <li class="govuk-pagination__item">
+      <a class="govuk-link govuk-pagination__link" href="{{ journey.basePath }}/place-of-destination" aria-label="Page 2">
+        {{ data.snapshotView.value67 }}
+      </a>
+    </li>
+  </ul>
+  <div class="govuk-pagination__next">
+    <a class="govuk-link govuk-pagination__link" href="{{ journey.basePath }}/place-of-destination" rel="next">
+      <span class="govuk-pagination__link-title">
+        {{ data.snapshotView.value68 }}
+      </span>
+      <svg class="govuk-pagination__icon govuk-pagination__icon--next" xmlns="http://www.w3.org/2000/svg" height="13" width="15" aria-hidden="true" focusable="false" viewBox="0 0 15 13">
+        <path d="m8.107-0.0078125-1.4136 1.414 4.2926 4.293h-12.986v2h12.896l-4.1855 3.9766 1.377 1.4492 6.7441-6.4062-6.7246-6.7266z"></path>
+      </svg>
+    </a>
+  </div>
+</nav>
+
+
+
+      <div class="govuk-button-group">
+    <button type="submit" value="save" name="action" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value69 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value70 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value71 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

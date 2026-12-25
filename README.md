@@ -11,6 +11,7 @@ the [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend).
 - [Running and testing](#running-and-testing)
 - [Content designers and interaction designers](#content-designers-and-interaction-designers)
 - [Taking changes from the content engine](#taking-changes-from-the-content-engine)
+- [Lifting the Heroku prototype](#lifting-the-heroku-prototype)
 - [Credits](#credits)
 - [Setting a password](#setting-a-password)
 - [Setting multiple passwords](#setting-multiple-passwords)
@@ -36,8 +37,6 @@ the [GOV.UK Frontend](https://github.com/alphagov/govuk-frontend).
 
 Install [Node.js](http://nodejs.org/) `>= v26` and [npm](https://nodejs.org/) `>= v11`. You will find it easier to use
 the Node Version Manager [nvm](https://github.com/creationix/nvm)
-
-Each real frontend in `overlays/` runs on the Node version its own `.nvmrc` names, unless its `overlay.json` names one in `node` (such as `"node": "26.15.1"`), when it runs on that one instead. The image carries one Node for every real frontend, the Dockerfile's `FRONTEND_NODE_VERSION`, and refuses a frontend that asks for another. The first run downloads that version into `.real-frontends/node/` and checks it against nodejs.org's published checksums, so no second Node install is needed. It needs `git` and network access once, and no Docker.
 
 To use the correct version of Node.js for this application, via nvm:
 
@@ -76,18 +75,20 @@ template provides both tools in a wrapper that runs on the Core Delivery Platfor
 
 ```bash
 npm install
-npm run dev     # prepares and starts each pinned real frontend, then the prototype on http://localhost:3000
+npm run dev     # the prototype on http://localhost:3000
 npm test        # Vitest: the engine's unit tests
 npm run test:fit:ci   # Playwright: every spec in tests/e2e, on PORT (default 3054)
 npm run test:production   # the published image's password challenge, on port 3056
-npm run test:base         # the pinned real frontends behind the prototype, on port 3057
-npm run test:image        # builds the image and opens a real journey in it, on port 3058
-npm run overlay:new -- <set>   # pins a real journey at its latest commit
-npm run dev:kit-only      # the prototype alone, with no real frontends
+npm run test:image        # builds the image and opens the prototype in it, on port 3058
+npm run walkthrough       # walks every journey page by page and builds a demo page of pictures, videos and traces, served at /walkthroughs; see docs/walkthroughs.md
+npm run walkthroughs:prepare   # fetches the published demo page into .walkthroughs/site, which /walkthroughs serves
+npm run data:read-snapshot     # run by tim's take of a snapshot: reads one frontend tree's stub data and compiles its own styles
 ```
 
-The first `npm run dev` prepares each pin (fetch, `npm ci`, build), which takes several minutes. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
+Run `npm run heroku-data:prepare` once to fetch Heroku's postcode files (122 MB, at the commit `heroku.json` records). The command needs network access to github.com. [docs/heroku-lift.md](./docs/heroku-lift.md#shared-pieces-for-converted-journeys) says who owns which postcode files. The first time, install the browser with `npx playwright install chromium`. [tests/README.md](./tests/README.md)
 says what each spec covers.
+
+The demo page is at `/walkthroughs`, locally and on the hosted prototype. Videos are made only when a push to `main` carries `[video]` in its message, or when the walkthroughs workflow is run by hand. Such a push publishes twice: its own Publish run, then the one the workflow starts. The published demo page and its videos and pictures are a public release asset.
 
 The Playwright specs run on one worker, because they share the session store and write under `content/`.
 
@@ -111,11 +112,25 @@ npm run sync:upstream                # three-way merge from the recorded commit
 The sync merges each file from the recorded commit, this repo's copy and upstream's latest, writes conflict markers
 where the two disagree, and lists the paths it left alone. It then records the new commit.
 
+## Lifting the Heroku prototype
+
+The Heroku prototype runs here as one hand-coded journey, opened from its card on the homepage at `/heroku`. `npm run lift:heroku` copies it in from a clone at the commit `heroku.json` records (`-- --heroku <path>`). [docs/heroku-lift.md](./docs/heroku-lift.md) says what differs from Heroku.
+
+```bash
+npm run lift:heroku -- --heroku <path to a clone at the recorded commit> --dry-run   # what would change
+npm run lift:heroku -- --heroku <path to a clone at the recorded commit>             # lift again
+```
+
+Heroku is frozen at the commit `heroku.json` records. It is re-run only from a clone at the recorded commit, to bring back a lifted original a conversion is checked against. `npm run walkthrough -- --compare` walks each lifted version and its converted journey with the same answers and compares the text and picture of each page, and the wall at `/tools/conversion-check` is where a person accepts or sends back a page that fails.
+
 ## Credits
 
 The content engine, its tools page and its tests come from DEFRA/content-driven-prototype; the handoff history,
 `includes`, `:::each` and the other additions come from DEFRA's NRF prototypes. The example journeys are from the
-content-driven prototype.
+content-driven prototype. The date, reveal, task list and add-another page types, and the `page-type-examples`
+journey, are this repository's own. The Heroku journey is lifted from
+[defra-design/GB-notification-service](https://github.com/defra-design/GB-notification-service) and keeps its licence
+(`LICENCE.txt` there).
 
 ## Setting a password
 
@@ -163,6 +178,8 @@ To view them in your command line run:
 ```bash
 npm run
 ```
+
+`lift:heroku` copies the Heroku prototype in from a clone at the recorded commit and is not run to follow Heroku, `walkthrough -- --compare` checks a converted journey against its lifted version, and `heroku-data:prepare` fetches Heroku's postcode files. `data:read-snapshot` reads one frontend tree's stub data and compiles its own styles for a snapshot; only tim's take runs it.
 
 ## Updating dependencies
 
@@ -232,7 +249,7 @@ the CDP Portal.
 
 For the most part you will not need to be concerned with `docker` when running this prototype. Everything is set up and
 your `docker` will automatically be built, published and pushed when you deploy a new version of your prototype via the
-UI in the CDP Portal. The build fetches each pinned real frontend from GitHub, so it needs network access to github.com.
+UI in the CDP Portal. The build fetches Heroku's postcode files at the commit `heroku.json` records, so it needs network access to github.com.
 
 ### Development image
 
@@ -248,11 +265,11 @@ Run:
 docker run -e PORT=3000 -p 3000:3000 trade-imports-prototype:development
 ```
 
-The image holds the Kit and every pinned real frontend: it installs git, copies the frontends' Node version from the parent image, and prepares each pin at build time. The frontends listen on the container's loopback only, behind the password.
+The image holds the Kit, the lifted Heroku journey with its lift record (`heroku.json`). It is reachable only through the prototype's password.
 
 ### Production image
 
-The image holds every pinned real frontend and the overlays. The real frontends are reachable only through the prototype's password.
+The image holds the lifted Heroku journey with its lift record. It is reachable only through the prototype's password.
 
 Build:
 

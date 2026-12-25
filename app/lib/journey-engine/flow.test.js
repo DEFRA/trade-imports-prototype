@@ -3,7 +3,16 @@ import {
   removeTempDir,
   writeContentFolder
 } from '../../../test-support/content-folder'
-import { getEdges, layoutLevels, mainChain } from './flow'
+import {
+  copyAddressesOf,
+  getEdges,
+  isExitPage,
+  journeyScenarios,
+  layoutLevels,
+  mainChain,
+  previewAddressOf,
+  sampleAddressOf
+} from './flow'
 import { loadJourney } from './loader'
 
 function contentPage(heading) {
@@ -81,6 +90,16 @@ describe('journey flow', () => {
     })
   })
 
+  describe('the exit page test', () => {
+    it.each([
+      ['has no next', {}, true],
+      ['has an empty next', { next: [] }, true],
+      ['has a next rule', { next: [{ goto: 'done' }] }, false]
+    ])('a page that %s is an exit page: %s', (_title, page, expected) => {
+      expect(isExitPage(page)).toBe(expected)
+    })
+  })
+
   describe('rows for the screen wall', () => {
     it('puts each page of a branch that rejoins the chain n steps short of it n rows above', () => {
       const journey = load([
@@ -102,6 +121,102 @@ describe('journey flow', () => {
 
       expect(rowOfPage('p')).toBe(rowOfPage('b'))
       expect(rowOfPage('q')).toBe(rowOfPage('c'))
+    })
+  })
+
+  describe('the scenarios of a journey', () => {
+    const scenariosOf = (copyId = 'other') => {
+      const dir = writeContentFolder({
+        flow: {
+          yaml: `id: flow
+name: flow
+start: start
+pages:
+  - id: start
+    next: question
+  - id: question
+    preview:
+      variants:
+        - id: lived
+          label: A live sample
+          live: true
+          data: { answer: one }
+        - id: shown
+          label: A previewed sample
+          data: { answer: two }
+`,
+          pages: {
+            start: contentPage('Start'),
+            question: contentPage('Question'),
+            [`question~${copyId}`]: contentPage('Other question')
+          }
+        }
+      })
+      folders.push(dir)
+      return journeyScenarios(loadJourney('flow', { contentDir: dir }))
+    }
+
+    it('opens a live sample at its scenario address and a previewed sample at its preview with that variant', () => {
+      const [{ samples }] = scenariosOf()
+
+      expect(samples.map(({ id, address }) => [id, address])).toEqual([
+        ['lived', '/flow/question?_scenario=lived'],
+        ['shown', '/flow/question?preview=1&variant=shown']
+      ])
+    })
+
+    it('opens the standard state as a preview', () => {
+      const [{ standard }] = scenariosOf()
+
+      expect(standard.address).toBe('/flow/question?preview=1')
+    })
+
+    it('opens a copy variant as a preview with that copy and shares it as the journey start with that copy', () => {
+      const [{ copies }] = scenariosOf()
+
+      expect(
+        copies.map(({ address, shareAddress }) => [address, shareAddress])
+      ).toEqual([
+        ['/flow/question?preview=1&_copy=other', '/flow/start?copy=other']
+      ])
+    })
+
+    it('opens a copy variant named b from its question~b file', () => {
+      const [{ copies }] = scenariosOf('b')
+
+      expect(
+        copies.map(({ address, shareAddress }) => [address, shareAddress])
+      ).toEqual([['/flow/question?preview=1&_copy=b', '/flow/start?copy=b']])
+    })
+  })
+
+  describe('the scenario address helpers', () => {
+    const page = { path: '/flow/question' }
+
+    it('opens a page as a preview', () => {
+      expect(previewAddressOf(page)).toBe('/flow/question?preview=1')
+    })
+
+    it('opens a page as an embedded preview when asked', () => {
+      expect(previewAddressOf(page, { embed: true })).toBe(
+        '/flow/question?preview=1&embed=1'
+      )
+    })
+
+    it('opens a live sample at its scenario and any other sample as a preview with its variant', () => {
+      expect(sampleAddressOf(page, { id: 'lived', live: true })).toBe(
+        '/flow/question?_scenario=lived'
+      )
+      expect(sampleAddressOf(page, { id: 'shown' })).toBe(
+        '/flow/question?preview=1&variant=shown'
+      )
+    })
+
+    it('opens a copy as a preview and shares it as the journey start with that copy', () => {
+      expect(copyAddressesOf(page, { id: 'other' }, '/flow/start')).toEqual({
+        address: '/flow/question?preview=1&_copy=other',
+        shareAddress: '/flow/start?copy=other'
+      })
     })
   })
 })

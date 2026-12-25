@@ -1,0 +1,30 @@
+{% extends "includes/converted-heroku/transporter-add-form.html" %}
+
+{% set transporterType = "commercial" %}
+
+{% block aboveErrors %}
+{% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+{% endblock %}
+
+{% block belowHeader %}
+{% if authorisationBanner %}
+{% include "includes/converted-heroku/transporter-authorisation-banner.html" %}
+{% endif %}
+{% if typeListGuidance %}
+<p class="govuk-body">{{ typeListGuidance.beforeListLink }} <a class="govuk-link" href="{{ typeListGuidance.listAddress }}">{{ typeListGuidance.listLinkText }}</a>{{ typeListGuidance.afterListLink }}</p>
+<p class="govuk-body">{{ typeListGuidance.authorisation }}</p>
+<ul class="govuk-list govuk-list--bullet">
+  {% for condition in typeListGuidance.conditions %}
+    <li>{{ condition }}</li>
+  {% endfor %}
+</ul>
+<p class="govuk-body">
+  <a class="govuk-link" href="{{ typeListGuidance.linkAddress }}" rel="noreferrer noopener" target="_blank">{{ typeListGuidance.linkText }}</a>
+</p>
+{% endif %}
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% endblock %}

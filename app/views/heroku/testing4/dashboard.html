@@ -1,0 +1,287 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+{% from "heroku/partials/testing4/dashboard-notification-card.html" import dr2DashboardNotificationCard %}
+
+{% set pageName = "Dashboard" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-dashboard-page app-dashboard-page--dr2">
+
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: "Success",
+        text: successMessage,
+        classes: "app-dr2-dashboard__success-banner",
+        attributes: {
+          "data-auto-dismiss-ms": "5000"
+        }
+      }) }}
+    {% endif %}
+
+    <section class="app-dr2-dashboard-intro" aria-labelledby="dashboard-page-heading">
+      <div class="app-dr2-dashboard-intro__header">
+        <p class="app-dr2-dashboard-intro__caption">Dashboard</p>
+        <h1 class="app-dr2-dashboard-intro__heading" id="dashboard-page-heading">{{ dashboardPageHeading }}</h1>
+      </div>
+
+      <div class="app-dr2-dashboard-intro__actions">
+        {{ govukButton({
+          text: "Create new",
+          href: createNotificationHref
+        }) }}
+        {{ govukButton({
+          text: "Use template",
+          href: "/testing4/templates",
+          classes: "govuk-button--secondary"
+        }) }}
+      </div>
+    </section>
+
+    <section class="app-dr2-dashboard-notifications" aria-labelledby="dashboard-notifications-heading">
+      <h2 class="app-dr2-dashboard-notifications__heading" id="dashboard-notifications-heading">Germinal products</h2>
+
+      <form method="get" action="{{ dashboardListPath }}" class="app-dr2-dashboard-search">
+        {% if activeTab and activeTab != "in-progress" %}
+          <input type="hidden" name="tab" value="{{ activeTab }}">
+        {% endif %}
+
+        <div class="app-dr2-dashboard-search__row">
+          <div class="app-dr2-dashboard-search__field">
+            {{ govukInput({
+              id: "dashboard-search",
+              name: "search",
+              label: {
+                text: "Search by",
+                classes: "app-dr2-dashboard-search__label"
+              },
+              hint: {
+                text: "Keyword, notification number, commodity, consignee or consignor"
+              },
+              value: search,
+              classes: "app-dr2-dashboard-search__input app-dr2-dashboard-search__input--with-delete"
+            }) }}
+            <button class="app-dr2-dashboard-search__delete" type="button" aria-label="Delete search"{% if search %} data-clear-href="{{ clearSearchHref }}"{% else %} hidden{% endif %}>
+              <svg class="app-dr2-dashboard-search__icon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+                <path fill="none" stroke="currentColor" stroke-width="2.5" d="M1 1l12 12M13 1 1 13"/>
+              </svg>
+            </button>
+            <button class="app-dr2-dashboard-search__button" type="submit" aria-label="Search">
+              <svg class="app-dr2-dashboard-search__icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path fill="#ffffff" d="M19.6 18.4 14.1 12.9C15.2 11.5 15.9 9.7 15.9 7.7 15.9 3.5 12.4 0 8.2 0S.5 3.5.5 7.7s3.5 7.7 7.7 7.7c2 0 3.8-.7 5.2-1.9l5.5 5.5 1.7-1.6ZM8.2 13.5c-3.2 0-5.8-2.6-5.8-5.8S5 1.9 8.2 1.9s5.8 2.6 5.8 5.8-2.6 5.8-5.8 5.8Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="app-dr2-dashboard-search__sort">
+            {{ govukSelect({
+              id: "dashboard-sort",
+              name: "sort",
+              label: {
+                text: "Sort by:",
+                classes: "app-dr2-dashboard-search__sort-label"
+              },
+              classes: "app-dr2-dashboard-search__sort-select",
+              items: sortItems
+            }) }}
+          </div>
+        </div>
+
+        <details class="app-dr2-dashboard-filters"{% if additionalFiltersOpen %} open{% endif %}>
+          <summary class="app-dr2-dashboard-filters__summary">
+            <span class="app-dr2-dashboard-filters__summary-text">Additional filters</span>
+            <img class="app-dr2-dashboard-filters__chevron" src="/public/images/dashboard/icon-chevron-down.svg" width="17" height="9" alt="">
+          </summary>
+
+          <div class="app-dr2-dashboard-filters__panel">
+            <div class="app-dr2-dashboard-filters__column app-dr2-dashboard-filters__column--date">
+              <p class="app-dr2-dashboard-filters__column-heading" id="dashboard-by-date-heading">By arrival date</p>
+              {{ govukRadios({
+                idPrefix: "dashboard-date-range",
+                name: "dateRange",
+                classes: "govuk-radios--small app-dr2-dashboard-filters__date-radios",
+                fieldset: {
+                  describedBy: "dashboard-by-date-heading",
+                  legend: {
+                    text: "By arrival date",
+                    classes: "govuk-visually-hidden"
+                  }
+                },
+                items: dateRangeItems
+              }) }}
+            </div>
+
+            <div class="app-dr2-dashboard-filters__column app-dr2-dashboard-filters__column--range">
+              <div class="app-dr2-dashboard-filters__date-range-intro">
+                <p class="app-dr2-dashboard-filters__column-heading">By date range</p>
+                <p class="app-dr2-dashboard-filters__hint">For example, 27/3/2026</p>
+              </div>
+
+              <div class="app-dr2-dashboard-filters__date-picker">
+                {{ mojDatePicker({
+                  id: "dashboard-start-date",
+                  name: "startDate",
+                  value: startDate,
+                  label: {
+                    text: "Start date",
+                    classes: "app-dr2-dashboard-filters__date-label"
+                  }
+                }) }}
+              </div>
+
+              <div class="app-dr2-dashboard-filters__date-picker">
+                {{ mojDatePicker({
+                  id: "dashboard-end-date",
+                  name: "endDate",
+                  value: endDate,
+                  label: {
+                    text: "End date",
+                    classes: "app-dr2-dashboard-filters__date-label"
+                  }
+                }) }}
+              </div>
+            </div>
+
+            <div class="app-dr2-dashboard-filters__column app-dr2-dashboard-filters__column--selects">
+              {% if typeFilterItems %}
+                {{ govukSelect({
+                  id: "dashboard-filter-type",
+                  name: "type",
+                  label: {
+                    text: "By type",
+                    classes: "app-dr2-dashboard-filters__select-label"
+                  },
+                  classes: "app-dr2-dashboard-filters__select",
+                  items: typeFilterItems
+                }) }}
+              {% endif %}
+
+              {{ govukSelect({
+                id: "dashboard-filter-status",
+                name: "status",
+                label: {
+                  text: "Status",
+                  classes: "app-dr2-dashboard-filters__select-label"
+                },
+                classes: "app-dr2-dashboard-filters__select",
+                items: statusFilterItems
+              }) }}
+
+              {{ govukCheckboxes({
+                idPrefix: "dashboard-filter-needs-action",
+                name: "needsAction",
+                classes: "govuk-checkboxes--small",
+                fieldset: {
+                  legend: {
+                    text: "Needs action",
+                    classes: "govuk-visually-hidden"
+                  }
+                },
+                items: [
+                  {
+                    value: "1",
+                    text: "Only show notifications that need action",
+                    checked: needsActionFilter
+                  }
+                ]
+              }) }}
+
+              {{ govukButton({
+                text: "Apply filters",
+                classes: "govuk-!-margin-bottom-0"
+              }) }}
+            </div>
+          </div>
+        </details>
+
+      </form>
+
+      {% if not search and not filtersActive %}
+        <div class="govuk-tabs app-dr2-dashboard-tabs">
+          <ul class="govuk-tabs__list" role="tablist">
+            {% for tabItem in tabItems %}
+              <li class="govuk-tabs__list-item{% if tabItem.id == activeTab %} govuk-tabs__list-item--selected{% endif %}" role="presentation">
+                <a class="govuk-tabs__tab" href="{{ tabItem.href }}" role="tab" {% if tabItem.id == activeTab %}aria-selected="true"{% else %}aria-selected="false"{% endif %}>
+                  {{ tabItem.text }}{% if tabItem.id == "in-progress" or tabItem.id == "drafts" %} <strong>({{ tabItem.count }})</strong>{% endif %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      <h3 class="app-dr2-dashboard-notifications__subheading{% if notificationSectionDescription %} app-dr2-dashboard-notifications__subheading--with-description{% endif %}">{{ notificationSectionHeading }}</h3>
+      {% if notificationSectionDescription %}
+        <p class="app-dr2-dashboard-notifications__description">{{ notificationSectionDescription }}</p>
+      {% endif %}
+
+      {% if filtersActive and not search %}
+        <p class="govuk-body govuk-!-margin-bottom-4" role="status">
+          {% if filterResultCount == 0 %}
+            No notifications match your filters.
+          {% elif filterResultCount == 1 %}
+            1 notification matches your filters.
+          {% else %}
+            {{ filterResultCount }} notifications match your filters.
+          {% endif %}
+          <a class="govuk-link" href="{{ clearFiltersHref }}">Clear filters</a>
+        </p>
+      {% endif %}
+
+      {% if search %}
+        <p class="govuk-body govuk-!-margin-bottom-4" role="status">
+          {% if searchResultCount == 0 %}
+            No notifications match &ldquo;{{ search }}&rdquo;.
+          {% elif searchResultCount == 1 %}
+            1 result for &ldquo;{{ search }}&rdquo;.
+          {% else %}
+            {{ searchResultCount }} results for &ldquo;{{ search }}&rdquo;.
+          {% endif %}
+          <a class="govuk-link" href="{{ clearSearchHref }}">Clear search</a>
+        </p>
+      {% endif %}
+
+      <div class="app-dr2-dashboard-notification-list">
+        {% for notification in notifications %}
+          {{ dr2DashboardNotificationCard(notification) }}
+        {% endfor %}
+      </div>
+
+      {% if pagination.items %}
+        {{ govukPagination({
+          previous: pagination.previous,
+          next: pagination.next,
+          items: pagination.items,
+          classes: "app-dr2-dashboard-results__pagination"
+        }) }}
+      {% elif pagination.next %}
+        {{ govukPagination({
+          next: pagination.next,
+          classes: "app-dr2-dashboard-results__pagination"
+        }) }}
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% set pageName = "Select a transporter type" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds app-transporter-page">
+
+    {% include "heroku/partials/notification-status.html" %}
+
+    {% if data.errorList %}
+      {{ govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: data.errorList
+      }) }}
+    {% endif %}
+
+    <div class="app-transporter-page__title">
+      <p class="app-transporter-page__caption">Transport and arrival</p>
+      <h1 class="app-transporter-page__heading">Select a transporter type</h1>
+      <p class="app-transporter-page__intro">
+        This is the person or company transporting the consignment.
+      </p>
+    </div>
+
+    <h2 class="govuk-heading-m">When you need a commercial transporter</h2>
+    <p class="govuk-body">
+      You need a commercial transporter if the consignment is moved as part of a business. For example, the animals are being bought or sold, or someone is paid to transport them.
+    </p>
+    <p class="govuk-body">
+      Commercial transporters must be registered and approved by either:
+    </p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Animal and Plant Health Agency (APHA) in Great Britain</li>
+      <li>Department of Agriculture, Environment and Rural Affairs (DAERA) in Northern Ireland</li>
+    </ul>
+    <p class="govuk-body">
+      <a class="govuk-link" href="https://www.gov.uk/guidance/animal-welfare-in-transport#transporting-animals-in-connection-with-an-economic-activity" rel="noreferrer noopener" target="_blank">Find out how to transport animals in connection with an economic activity (opens in a new tab)</a>
+    </p>
+
+    <form method="post" action="/design-release-2.1/transporter" novalidate class="app-transporter-form">
+      <input type="hidden" name="transporterStep" value="type">
+
+      {{ govukRadios({
+        name: "transporterType",
+        idPrefix: "transporter-type",
+        value: selectedTransporterType,
+        fieldset: {
+          legend: {
+            text: "Which type of transporter are you using?",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        errorMessage: data.errors.transporterType if data.errors and data.errors.transporterType,
+        items: [
+          {
+            value: "commercial",
+            text: "Commercial",
+            hint: {
+              text: "A business or person transporting the consignment for trade or payment, such as a haulage company."
+            }
+          },
+          {
+            value: "private",
+            text: "Private",
+            hint: {
+              text: "A person transporting their own animals, not for trade or payment."
+            }
+          }
+        ]
+      }) }}
+
+      {% set journeyFormActionOptions = {
+        wrapperClass: "app-transporter-page__actions",
+        buttonsClass: "app-transporter-page__action-buttons",
+        cancelClass: "app-transporter-page__cancel",
+        continueClasses: "app-transporter-page__continue-button",
+        hubClasses: "govuk-button--secondary app-transporter-page__hub-button"
+      } %}
+      {% include "heroku/partials/design-release-2.1/journey-form-actions.html" %}
+    </form>
+
+  </div>
+</div>
+{% endblock %}

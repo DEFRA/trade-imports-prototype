@@ -1,0 +1,49 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/task-list/macro.njk" import govukTaskList %}
+
+{% macro versionHint(version) %}
+{{ version.description }}<span class="app-prototype-versions__updated">{{ content.text.lastUpdated }} {{ version.updated }}</span>
+{% if version.layouts %}
+<span class="app-prototype-versions__sub-heading">{{ version.subHeading }}</span>
+<ul class="govuk-list app-prototype-versions__sub-list">
+  {% for layout in version.layouts %}
+  <li><a class="govuk-link" href="{{ layout.href }}">{{ layout.text }}</a> {{ layout.note }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% block pageBody %}
+<span class="govuk-caption-l">{{ content.text.caption }}</span>
+<h1 class="govuk-heading-l">{{ content.heading }}</h1>
+<p class="govuk-body">{{ content.text.intro }}</p>
+
+{% for section in sections %}
+<h2 class="govuk-heading-m govuk-!-margin-bottom-1">{{ section.heading }}</h2>
+{% if section.summary %}
+<p class="govuk-body govuk-!-margin-bottom-1">{{ section.summary }}</p>
+{% endif %}
+{% set items = [] %}
+{% for version in section.versions %}
+  {% set items = (items.push({
+    title: { text: version.title },
+    hint: { html: versionHint(version) },
+    href: version.href,
+    status: { tag: { text: version.status, classes: "govuk-tag--" + version.statusColour } }
+  }), items) %}
+{% endfor %}
+{{ govukTaskList({ idPrefix: "versions-" + loop.index, classes: "app-prototype-versions", items: items }) }}
+{% endfor %}
+
+{% set contentsHtml %}
+{% for version in contents %}
+<h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ version.title }}</h3>
+<ul class="govuk-list govuk-list--bullet">
+  {% for item in version.items %}<li>{{ item }}</li>{% endfor %}
+</ul>
+{% endfor %}
+{% endset %}
+{{ govukDetails({ summaryText: content.text.contentsSummary, html: contentsHtml }) }}
+{% endblock %}

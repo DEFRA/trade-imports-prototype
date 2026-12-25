@@ -1,0 +1,62 @@
+.app-record-header {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  align-items: flex-start;
+  margin-bottom: 30px;
+
+  .govuk-warning-text {
+    margin-bottom: 0;
+  }
+}
+.app-record-header__reference {
+  margin: 0;
+  font-family: $govuk-font-family;
+  font-size: 48px;
+  font-weight: $govuk-font-weight-bold;
+  line-height: 50px;
+  color: govuk-colour('black');
+
+  @include govuk-media-query($until: tablet) {
+    font-size: 36px;
+    line-height: 40px;
+  }
+}
+.app-record-header__date {
+  margin: 0;
+  font-family: $govuk-font-family;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-record-header__date-label {
+  font-weight: $govuk-font-weight-bold;
+}
+.app-record-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+
+  .govuk-button {
+    margin-bottom: 0;
+  }
+
+  .moj-button-menu {
+    display: block;
+  }
+
+  .moj-button-menu__wrapper {
+    position: static;
+    width: 200px;
+  }
+
+  @include govuk-media-query($until: tablet) {
+    flex-direction: column;
+
+    .govuk-button:not(.moj-button-menu__item) {
+      margin-right: 0;
+    }
+  }
+}

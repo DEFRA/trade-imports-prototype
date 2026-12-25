@@ -1,0 +1,203 @@
+id: heroku-intro
+name: Heroku intro and checker pages
+serviceName: Import notification service
+basePath: /heroku-intro
+start: index
+layout: converted-heroku
+
+header:
+  homePage: index
+
+homepage:
+  family: other
+  status: experimental
+  title: Heroku intro and checker pages
+  description: >-
+    Heroku's product introduction, the step by step guidance on importing goods,
+    the guidance for each kind of goods, the checker and the Import
+    Notification Service start page, on the prototype's own layout.
+  changesTitle: Design changes
+  changes:
+    - The introduction, the guidance, the checker and the start page as content pages
+    - Nothing else changed from Heroku
+
+session:
+  - notificationType
+  - email
+
+preview:
+  data:
+    notificationType: gbn-ag
+
+pages:
+  - id: index
+    next: import-goods-into-uk
+
+  - id: import-goods-into-uk
+    type: custom
+    template: heroku-intro/step-by-step
+    back: index
+    links:
+      - animals-and-animal-products
+      - plants-and-plant-products
+      - high-risk-food
+      - veterinary-medicines
+      - human-medicine
+      - controlled-drugs
+      - tissues-and-cells-for-human-application
+      - waste-shipments
+      - products-containing-f-gas
+      - precursor-chemicals
+      - hazardous-chemicals
+      - nuclear-material
+      - guns-knives-swords-and-other-weapons
+      - weapons-and-goods-for-torture-or-capital-punishment
+
+  - id: animals-and-animal-products
+    type: custom
+    template: heroku-intro/banner-first-guidance
+    back: import-goods-into-uk
+    links:
+      - checker-questions
+      - import-notification-start
+  - id: animals-and-animal-product-old
+    type: custom
+    template: heroku-intro/banner-first-guidance
+    back: import-goods-into-uk
+    links:
+      - checker-questions
+      - ipaffs
+  - id: plants-and-plant-products
+    type: custom
+    template: heroku-intro/banner-first-guidance
+    back: import-goods-into-uk
+    links:
+      - checker-questions
+      - import-notification-start
+  - id: plants-and-plant-products-old
+    type: custom
+    template: heroku-intro/banner-first-guidance
+    back: import-goods-into-uk
+    links:
+      - checker-questions
+      - ipaffs
+  - id: high-risk-food
+    type: custom
+    template: heroku-intro/banner-first-guidance
+    back: import-goods-into-uk
+    links:
+      - checker-questions
+  - id: high-risk-food-old
+    type: custom
+    template: heroku-intro/banner-first-guidance
+    back: import-goods-into-uk
+    links:
+      - checker-questions
+  - id: veterinary-medicines
+    back: import-goods-into-uk
+  - id: human-medicine
+    back: import-goods-into-uk
+  - id: controlled-drugs
+    back: import-goods-into-uk
+  - id: tissues-and-cells-for-human-application
+    back: import-goods-into-uk
+  - id: waste-shipments
+    back: import-goods-into-uk
+  - id: products-containing-f-gas
+    back: import-goods-into-uk
+  - id: precursor-chemicals
+    back: import-goods-into-uk
+  - id: hazardous-chemicals
+    back: import-goods-into-uk
+  - id: nuclear-material
+    back: import-goods-into-uk
+  - id: guns-knives-swords-and-other-weapons
+    back: import-goods-into-uk
+  - id: weapons-and-goods-for-torture-or-capital-punishment
+    back: import-goods-into-uk
+
+  - id: checker-questions
+    back: import-goods-into-uk
+    next: checker-answers
+  - id: checker-answers
+    back: checker-questions
+    next: import-notification-start
+  - id: checker-questions2
+    back: import-goods-into-uk
+    next: checker-answers2
+  - id: checker-answers2
+    back: checker-questions2
+  - id: checker-stop
+    back: import-goods-into-uk
+
+  - id: import-notification-start
+    back: import-goods-into-uk
+    next: sign-in
+  - id: import-notification-start-old
+    back: import-goods-into-uk
+    next: sign-in
+  - id: ipaffs
+    back: import-goods-into-uk
+    next: import-notification-start
+  - id: ipaffs-closed
+    back: import-goods-into-uk
+    next: import-notification-start
+  - id: ipaffs-old
+    type: custom
+    template: heroku-intro/banner-first-guidance
+    back: import-goods-into-uk
+    links:
+      - import-notification-start
+
+  - id: sign-in
+    type: custom
+    template: heroku-intro/sign-in
+    back: import-notification-start
+    next: /import-notification/home
+
+  - id: check-notification-type
+    field: notification-type
+    sessionKey: notificationType
+    back: dashboard-two
+    next: checker-questions
+  - id: check-notification-type-marketing-standards
+    field: notification-type
+    sessionKey: notificationType
+    next: import-notification-start
+
+  - id: dashboard
+    type: custom
+    template: heroku-intro/filter-panel-dashboard
+    links:
+      - { goto: check-notification-type, text: Create an import notification }
+      - { goto: notification-details, text: View }
+  - id: dashboard-two
+    type: custom
+    template: heroku-intro/glance-dashboard
+    links: &glanceDashboardLinks
+      - { goto: check-notification-type, text: Create a new notification }
+      - { goto: notification-details, text: View }
+  - id: dashboard-two-7-8-26
+    type: custom
+    template: heroku-intro/glance-dashboard
+    links: *glanceDashboardLinks
+  - id: dashboard-two-22-7-26
+    type: custom
+    template: heroku-intro/glance-dashboard
+    links: *glanceDashboardLinks
+  - id: dashboard-two-27-7-26
+    type: custom
+    template: heroku-intro/glance-dashboard
+    links: *glanceDashboardLinks
+  - id: dashboard-two-no-cheda-or-gbnnns
+    type: custom
+    template: heroku-intro/glance-dashboard
+    links: *glanceDashboardLinks
+  - id: dashboard-figma-1
+    type: custom
+    template: heroku-intro/glance-dashboard
+    links: *glanceDashboardLinks
+  - id: notification-details
+    type: custom
+    template: heroku-intro/notification-details
+    back: dashboard

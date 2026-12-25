@@ -1,0 +1,138 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "heroku-intro/_dashboard-macros.njk" import itemsFromStrings, notificationCard %}
+
+
+{% macro filterField(field) %}
+{% if field.kind == "radios" %}
+  {% call(items) itemsFromStrings(field.items) %}
+  {{ govukRadios({
+    classes: field.classes,
+    idPrefix: field.name,
+    name: field.name,
+    fieldset: { legend: { text: field.label, classes: "govuk-fieldset__legend--s" } },
+    items: items
+  }) }}
+  {% endcall %}
+{% elif field.kind == "select" %}
+  {% call(items) itemsFromStrings(field.items) %}
+  {{ govukSelect({
+    id: field.name,
+    name: field.name,
+    label: { text: field.label, classes: "govuk-label--s" },
+    classes: "govuk-!-width-full",
+    items: items
+  }) }}
+  {% endcall %}
+{% else %}
+  {{ govukInput({
+    id: field.name,
+    name: field.name,
+    type: field.kind,
+    label: { text: field.label, classes: "govuk-label--s" },
+    hint: { text: field.hint } if field.hint
+  }) }}
+{% endif %}
+{% endmacro %}
+
+{% macro filterGroups(groups) %}
+<div class="govuk-grid-row">
+  {% for group in groups %}
+  <div class="govuk-grid-column-one-third">
+    {% if group.heading %}
+    <h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ group.heading }}</h3>
+    {% endif %}
+    {% if group.hint %}
+    <p class="govuk-hint govuk-!-margin-top-0">{{ group.hint }}</p>
+    {% endif %}
+    {% for field in group.fields %}
+    {{ filterField(field) }}
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% block pageBody %}
+{% set text = content.text %}
+{% include "heroku-intro/page-header.html" %}
+
+<p class="govuk-body">{{ text.intro }}</p>
+<div class="govuk-button-group">
+  {% for button in text.buttons %}
+    {{ govukButton({ text: button.text, classes: "govuk-button--secondary" if button.secondary, href: journey.basePath + "/check-notification-type" if loop.first else "#" }) }}
+  {% endfor %}
+</div>
+
+<hr class="govuk-section-break govuk-section-break--visible">
+
+<h2 class="govuk-heading-l">{{ text.glance.heading }}</h2>
+<div class="govuk-grid-row">
+  {% for card in text.glance.cards %}
+  <div class="govuk-grid-column-one-third">
+    <h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ card.title }}</h3>
+    <p class="govuk-body-s govuk-!-margin-bottom-2">{{ card.hint }}</p>
+    <p class="govuk-heading-xl govuk-!-margin-bottom-2">{{ card.figure }}</p>
+    <p class="govuk-body"><a class="govuk-link" href="{{ page.path }}">{{ card.linkText }}</a></p>
+  </div>
+  {% endfor %}
+</div>
+
+<hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-2 govuk-!-margin-bottom-6">
+
+<h2 class="govuk-heading-l">{{ text.notificationsHeading }}</h2>
+
+<form method="get" novalidate>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      {{ govukInput({
+        id: "filterKeyword",
+        name: "filterKeyword",
+        label: { text: text.search.label, classes: "govuk-label--s" },
+        hint: { text: text.search.hint }
+      }) }}
+    </div>
+    <div class="govuk-grid-column-one-third">
+      {% call(sortItems) itemsFromStrings(text.sort.options) %}
+      {{ govukSelect({
+        id: "sort",
+        name: "sort",
+        label: { text: text.sort.label },
+        classes: "govuk-!-width-auto",
+        items: sortItems
+      }) }}
+      {% endcall %}
+    </div>
+  </div>
+
+  {% if text.filters.accordionHeading %}
+  <details class="govuk-details">
+    <summary class="govuk-details__summary"><span class="govuk-details__summary-text">{{ text.filters.accordionHeading }}</span></summary>
+    <div class="govuk-details__text">
+      {{ filterGroups(text.filters.groups) }}
+      {{ govukButton({ text: text.filters.applyText, classes: "govuk-!-margin-bottom-0" }) }}
+    </div>
+  </details>
+  {% else %}
+  {{ filterGroups(text.filters.groups) }}
+  {% endif %}
+
+  <div class="govuk-grid-row">
+    {% for group in text.quickFilters %}
+    <div class="govuk-grid-column-one-half">
+      {{ filterField(group) }}
+    </div>
+    {% endfor %}
+  </div>
+</form>
+
+<p class="govuk-body govuk-!-font-weight-bold">{{ text.resultsSummary }}</p>
+
+{% for card in text.cards %}
+{{ notificationCard(card, journey.basePath + "/notification-details", "one-quarter") }}
+{% endfor %}
+{% endblock %}

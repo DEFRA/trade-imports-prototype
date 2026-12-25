@@ -1,0 +1,64 @@
+{#
+  Model: sections, each { id, heading, error, cards }; reviewWords { cardText, species, commodityCard }
+#}
+{% from "includes/converted-heroku/review-summary-card.html" import reviewCard %}
+{% from "includes/converted-heroku/review-summary-row.html" import reviewRow, reviewAnimalTable %}
+
+{% set cardText = reviewWords.cardText %}
+
+{% for section in sections %}
+  <section class="app-review-notification-page__section" aria-labelledby="review-section-{{ section.id }}">
+    <h2 class="app-review-notification-page__section-heading" id="review-section-{{ section.id }}">{{ section.heading }}</h2>
+
+    {% if section.error %}
+      <p class="govuk-error-message app-review-notification-page__section-error">{{ section.error }}</p>
+    {% endif %}
+
+    {% for card in section.cards %}
+      {% if card.kind == 'commodityDetails' %}
+        {% call reviewCard(card, cardText) %}
+          <div class="app-review-card__groups">
+            {% for commodity in card.sections %}
+              <div class="app-review-card__group">
+                <h4 class="app-review-card__group-heading">{{ commodity.title }}</h4>
+                <dl class="app-review-card__rows app-review-card__rows--grouped">
+                  {% for row in commodity.rows %}
+                    {{ reviewRow(row, cardText) }}
+                  {% endfor %}
+                </dl>
+              </div>
+            {% endfor %}
+          </div>
+        {% endcall %}
+      {% elif card.kind == 'species' %}
+        {% call reviewCard(card, cardText) %}
+          {% if card.animalTable %}
+            {{ reviewAnimalTable(card.animalTable, reviewWords.species.animalDetails, 4, cardText) }}
+          {% endif %}
+        {% endcall %}
+      {% elif card.kind == 'commodity' %}
+        {% call reviewCard(card, cardText) %}
+          {% for species in card.speciesBlocks %}
+            <div class="app-review-card__group" id="{{ species.id }}">
+              <h4 class="app-review-card__group-heading">{{ species.speciesLabel }}</h4>
+              <dl class="app-review-card__rows">
+                {% for row in species.rows %}
+                  {{ reviewRow(row, cardText) }}
+                {% endfor %}
+              </dl>
+              {% if species.identification or species.identificationError %}
+                {% call reviewAnimalTable(species.identification, reviewWords.commodityCard.identificationDetails, 5, cardText) %}
+                  {% if species.identificationError %}
+                    <p class="govuk-error-message">{{ species.identificationError }}</p>
+                  {% endif %}
+                {% endcall %}
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% endcall %}
+      {% else %}
+        {{ reviewCard(card, cardText) }}
+      {% endif %}
+    {% endfor %}
+  </section>
+{% endfor %}

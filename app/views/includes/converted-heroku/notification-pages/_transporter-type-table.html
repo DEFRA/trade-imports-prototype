@@ -1,0 +1,47 @@
+{% set tableWords = words.typeListTable %}
+{% set listsApprovers = typeList.transporterType == "commercial" %}
+<table class="govuk-table app-transporter-table app-transporter-type-table app-transporter-type-table--{{ typeList.transporterType }}">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      {% include "includes/converted-heroku/notification-pages/_transporter-select-header.html" %}
+      <th scope="col" class="govuk-table__header app-transporter-table__header app-transporter-type-table__name">{{ typeWords.nameColumn }}</th>
+      <th scope="col" class="govuk-table__header app-transporter-table__header app-transporter-type-table__address-and-contact">{{ tableWords.addressAndContact }}</th>
+      {% if listsApprovers %}
+      <th scope="col" class="govuk-table__header app-transporter-table__header">{{ tableWords.approvedBy }}</th>
+      {% endif %}
+      {% include "includes/converted-heroku/notification-pages/_transporter-action-header.html" %}
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body" data-row-filter-results>
+    {% for transporter in transporters %}
+      <tr class="govuk-table__row app-transporter-table__row" data-row-filter-row data-search-text="{{ transporter.searchText }}">
+        {% include "includes/converted-heroku/notification-pages/_transporter-select-cell.html" %}
+        <td class="govuk-table__cell app-transporter-table__cell">
+          {{ transporter.name }}
+          {% if listsApprovers and transporter.approvalNumber %}
+            <br><span class="govuk-visually-hidden">{{ tableWords.approvalNumber }} </span>{{ transporter.approvalNumber }}
+          {% endif %}
+        </td>
+        <td class="govuk-table__cell app-transporter-table__cell app-transporter-type-table__address-and-contact">
+          {{ transporter.address }}
+          {% if transporter.contactLines.phone %}
+            <br><span class="govuk-visually-hidden">{{ tableWords.phone }} </span>{{ transporter.contactLines.phone }}
+          {% endif %}
+          {% if transporter.contactLines.email %}
+            <br><span class="govuk-visually-hidden">{{ tableWords.email }} </span>{{ transporter.contactLines.email }}
+          {% endif %}
+        </td>
+        {% if listsApprovers %}
+        <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--status">{{ typeList.words.approvers[transporter.approverKey] }}</td>
+        {% endif %}
+        <td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--action app-transporter-type-table__actions">
+          {% if transporter.manageable %}
+            <a class="govuk-link app-transporter-type-table__change" href="{{ transporter.changeHref }}">{{ tableWords.change }}<span class="govuk-visually-hidden"> {{ transporter.name }}</span></a>
+            <br>
+            <a class="govuk-link" href="{{ transporter.deleteHref }}">{{ tableWords.delete }}<span class="govuk-visually-hidden"> {{ transporter.name }}</span></a>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

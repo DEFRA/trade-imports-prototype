@@ -1,0 +1,97 @@
+[
+  {
+    "id": "garcia-livestock-transport",
+    "type": "Commercial",
+    "status": "Approved",
+    "name": "García Livestock Transport SL",
+    "approvalNumber": "ES-T2-45001294",
+    "address": {
+      "addressLine1": "43 East Hague Extension",
+      "addressLine2": "Delectus sitodio p. Laborum Odio tempor",
+      "addressLine3": "Quasoccaecat ut ear, 30055",
+      "country": "Switzerland",
+      "countryCode": "CH"
+    }
+  },
+  {
+    "id": "j-and-g-campbell",
+    "type": "Commercial",
+    "status": "Approved",
+    "name": "J & G Campbell LTD",
+    "approvalNumber": "UK/BURY/T2/00104115",
+    "address": {
+      "addressLine1": "Rue de la Loi 200",
+      "addressLine2": "1040 Brussels",
+      "country": "Belgium",
+      "countryCode": "BE"
+    }
+  },
+  {
+    "id": "aberdeen-livestock",
+    "type": "Private",
+    "status": "Approved",
+    "name": "Aberdeen Livestock Ltd",
+    "address": {
+      "addressLine1": "12 Harbour Road",
+      "addressLine2": "",
+      "townOrCity": "Aberdeen",
+      "county": "Aberdeenshire",
+      "postcode": "AB11 5DQ",
+      "country": "United Kingdom",
+      "countryCode": "GB",
+      "phone": "+44 1224 000 111",
+      "email": "movements@aberdeen-livestock.example.com"
+    }
+  },
+  {
+    "id": "romanian-agri-exports",
+    "type": "Private",
+    "status": "New",
+    "name": "Romanian Agri Exports SRL",
+    "address": {
+      "addressLine1": "Strada Agricultorilor 8",
+      "addressLine2": "",
+      "townOrCity": "Cluj-Napoca",
+      "county": "",
+      "postcode": "400000",
+      "country": "Romania",
+      "countryCode": "RO",
+      "phone": "+40 264 000 222",
+      "email": "transport@romanian-agri.example.com"
+    }
+  },
+  {
+    "id": "slovak-farm-export",
+    "type": "Private",
+    "status": "Approved",
+    "name": "Slovak Farm Export",
+    "address": {
+      "addressLine1": "Hlavná 45",
+      "addressLine2": "",
+      "townOrCity": "Košice",
+      "county": "",
+      "postcode": "040 01",
+      "country": "Slovakia",
+      "countryCode": "SK",
+      "phone": "+421 55 000 333",
+      "email": "export@slovak-farm.example.com"
+    }
+  },
+  {
+    "id": "finnish-livestock-oy",
+    "type": "Private",
+    "status": "New",
+    "name": "Finnish Livestock Oy",
+    "address": {
+      "addressLine1": "Satamakatu 3",
+      "addressLine2": "",
+      "townOrCity": "Turku",
+      "county": "",
+      "postcode": "20100",
+      "country": "Finland",
+      "countryCode": "FI",
+      "phone": "+358 2 000 444",
+      "email": "kuljetus@finnish-livestock.example.com"
+    }
+  }
+]

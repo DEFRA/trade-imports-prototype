@@ -12,3 +12,4 @@ The markdown files under `content/` are the content designer's words: headings, 
 - If a code or test change seems to need a copy change, stop and propose the exact before and after wording, then wait for a yes. Prefer changing the code or the test to match the copy.
 - `journey.yaml` (flow, branching, remembered answers) and the `README.md` files are not copy.
 - Work goes into the latest version of a journey. Ask the user first before editing an older version: its `homepage:` block's `family` and `version` say which is the latest.
+- A lifted Heroku version's latest is the one `heroku.json` names.

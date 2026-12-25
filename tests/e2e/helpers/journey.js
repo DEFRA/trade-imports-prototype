@@ -6,6 +6,10 @@ const {
   evaluate,
   answerLabels
 } = require('../../../app/lib/journey-engine')
+const {
+  pagePreviewOverride
+} = require('../../../app/lib/journey-engine/router')
+const { PAGE_QUERY_NAMES } = require('../../../app/lib/page-query-names')
 
 /**
  * Copy-aware helpers for a content-driven journey.
@@ -91,6 +95,50 @@ function copyOf(journeyId) {
       )
     }
     return message
+  }
+
+  function revealedField(id, optionValue, name) {
+    const found = optionOf(id, optionValue).revealedFields.find(
+      (f) => f.name === name
+    )
+    if (!found) {
+      throw new Error(
+        `${pageOf(id).contentFile} option '${optionValue}' reveals no field '${name}'`
+      )
+    }
+    return found
+  }
+
+  function revealedFieldError(id, optionValue, name, key = 'required') {
+    const message = revealedField(id, optionValue, name).errors[key]
+    if (!message) {
+      throw new Error(
+        `${pageOf(id).contentFile} revealed field '${name}' has no '${key}' error message`
+      )
+    }
+    return message
+  }
+
+  function revealedFieldBox(page, id, optionValue, name) {
+    return page.getByLabel(revealedField(id, optionValue, name).label, {
+      exact: true
+    })
+  }
+
+  function taskTitle(id, taskId) {
+    const found = pageOf(id).content.taskCopy[taskId]
+    if (!found) {
+      throw new Error(`${pageOf(id).contentFile} has no task '${taskId}'`)
+    }
+    return found.title
+  }
+
+  function statusWord(id, status) {
+    return pageOf(id).content.statuses[status]
+  }
+
+  function itemSummary(id, item) {
+    return interpolate(pageOf(id).content.summary, { item }, { escape: false })
   }
 
   // The label as govukInput renders it: optional fields say so
@@ -281,6 +329,13 @@ function copyOf(journeyId) {
     return String(journey.preview.data[key])
   }
 
+  function pageSampleAnswer(id, key) {
+    const pageData = pageOf(id).preview.data ?? {}
+    return Object.hasOwn(pageData, key)
+      ? String(pageData[key])
+      : sampleAnswer(key)
+  }
+
   // Open the research link's page in this tab (the footer would open a new
   // one), having checked the link is there
   async function followResearchLink(page, id, target) {
@@ -344,6 +399,21 @@ function copyOf(journeyId) {
 
   async function fillField(page, id, name, value) {
     await page.getByLabel(fieldLabel(id, name), { exact: true }).fill(value)
+  }
+
+  // A date page's answer, typed the way its component takes it: three boxes,
+  // or one box holding d/m/yyyy
+  async function fillDate(page, id, { day, month, year }) {
+    const def = pageOf(id)
+    if (def.component === 'mojDatePicker') {
+      await page
+        .locator(`[name="${def.field}"]`)
+        .fill(`${day}/${month}/${year}`)
+      return
+    }
+    for (const [part, value] of Object.entries({ day, month, year })) {
+      await page.locator(`[name="${def.field}-${part}"]`).fill(value)
+    }
   }
 
   async function submit(page, id) {
@@ -437,6 +507,12 @@ function copyOf(journeyId) {
     field,
     fieldError,
     fieldLabel,
+    revealedField,
+    revealedFieldError,
+    revealedFieldBox,
+    taskTitle,
+    statusWord,
+    itemSummary,
     option,
     answerLabel,
     button,
@@ -450,6 +526,7 @@ function copyOf(journeyId) {
     journeyFeedbackUrl,
     journeyResearchLinks,
     sampleAnswer,
+    pageSampleAnswer,
     followResearchLink,
     notificationTitle,
     text,
@@ -460,6 +537,7 @@ function copyOf(journeyId) {
     answerBox,
     fieldBox,
     fillField,
+    fillDate,
     submit,
     actionLocator,
     act,
@@ -499,4 +577,27 @@ function hasJourney(journeyId) {
   return getJourneyIds().includes(journeyId)
 }
 
-module.exports = { copyOf, gotoTools, hasJourney }
+/**
+ * The address a check opens a journey page at: its path, with the query the
+ * page's own sample gives for the names the journey's pages read.
+ */
+function addressToOpen(item) {
+  const sample = pagePreviewOverride(item.preview ?? {})
+  const query = new URLSearchParams(
+    Object.entries(sample)
+      .filter(
+        ([name, value]) =>
+          PAGE_QUERY_NAMES.includes(name) &&
+          ['string', 'number', 'boolean'].includes(typeof value)
+      )
+      .map(([name, value]) => [name, String(value)])
+  ).toString()
+  return query ? `${item.path}?${query}` : item.path
+}
+
+/** The text of the option in a list of `{ value, text }` options with the given value. */
+function optionText(options, value) {
+  return options.find((option) => option.value === value).text
+}
+
+module.exports = { copyOf, gotoTools, hasJourney, addressToOpen, optionText }

@@ -1,0 +1,58 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+
+{% block beforeContent %}
+{% include "journey-engine/_frozen-banner.html" %}
+<div role="region" aria-label="Phase banner">
+{{ govukPhaseBanner({
+  tag: { text: content.text.phaseTag },
+  text: content.text.phaseText
+}) }}
+</div>
+{% endblock %}
+
+{% block pageBody %}
+{% if error %}
+  {{ govukErrorSummary({
+    titleText: content.text.errorSummaryTitle,
+    errorList: [{ text: error, href: "#postcode" }]
+  }) }}
+{% endif %}
+
+<h1 class="govuk-heading-l">{{ content.heading }}</h1>
+
+<form method="get" action="{{ page.path }}" novalidate>
+  {{ govukInput({
+    label: { text: content.text.postcodeLabel },
+    hint: { text: content.text.postcodeHint },
+    classes: "govuk-input--width-10",
+    id: "postcode",
+    name: "postcode",
+    value: postcodeInput,
+    autocomplete: "postal-code",
+    spellcheck: false,
+    errorMessage: { text: error } if error
+  }) }}
+
+  {{ govukButton({ text: content.text.button }) }}
+</form>
+
+{% if lookup and lookup.status == "found" %}
+  <h2 class="govuk-heading-m" id="results-heading">{{ content.text.resultsHeading }}</h2>
+  <p class="govuk-body">
+    {{ (content.text.addressesFoundOne if lookup.addresses.length == 1 else content.text.addressesFoundMany) | replace("{count}", lookup.addresses.length) | replace("{postcode}", lookup.postcode) }}
+  </p>
+  <ul class="govuk-list govuk-list--bullet" aria-labelledby="results-heading" data-testid="postcode-addresses">
+    {% for address in lookup.addresses %}
+      <li>{{ address }}, {{ lookup.postcode }}</li>
+    {% endfor %}
+  </ul>
+{% elif lookup and lookup.status == "none" %}
+  <h2 class="govuk-heading-m">{{ content.text.noResultsHeading }} {{ lookup.postcode }}</h2>
+  <p class="govuk-body">{{ content.text.noResultsAdvice }}</p>
+{% endif %}
+{% endblock %}

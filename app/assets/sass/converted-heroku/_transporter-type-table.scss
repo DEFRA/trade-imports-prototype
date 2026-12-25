@@ -1,0 +1,28 @@
+.app-transporter-table.app-transporter-type-table--commercial {
+  .app-transporter-type-table__name {
+    width: 29%;
+  }
+
+  .app-transporter-type-table__address-and-contact {
+    width: 44%;
+  }
+}
+
+.app-transporter-table.app-transporter-type-table--private {
+  .app-transporter-type-table__name {
+    width: 32%;
+  }
+
+  .app-transporter-type-table__address-and-contact {
+    width: 50%;
+  }
+}
+
+.app-transporter-type-table__actions {
+  white-space: nowrap;
+}
+
+.app-transporter-type-table__change {
+  display: inline-block;
+  margin-bottom: 12px;
+}

@@ -1,0 +1,63 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+  <h1 class="govuk-heading-l">{{ data.snapshotView.value1 }}</h1>
+
+  <div class="govuk-inset-text">
+  {{ data.snapshotView.value2 }}
+</div>
+
+
+  <dl class="govuk-summary-list">
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ data.snapshotView.value3 }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value4 }}
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ data.snapshotView.value5 }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value6 }}
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ data.snapshotView.value7 }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value8 }}
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ data.snapshotView.value9 }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value10 }}
+    </dd>
+  </div>
+</dl>
+
+  <p class="govuk-body">{{ data.snapshotView.value11 }}</p>
+
+  <form method="post" action="{{ page.path }}" novalidate="">
+    
+    <input type="hidden" name="concurrencyToken" value="9">
+    <div class="govuk-button-group">
+      <button type="submit" value="remove:b6e1945f-c5b8-48f5-a782-82916c8caab9" name="action" class="govuk-button govuk-button--warning" data-module="govuk-button">
+  {{ data.snapshotView.value12 }}
+</button>
+      <a class="govuk-link" href="{{ journey.basePath }}/accompanying-documents">{{ data.snapshotView.value13 }}</a>
+    </div>
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-gross-weight-page">
+  {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+  {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+  <span class="govuk-caption-l">{{ words.caption }}</span>
+
+  <form method="post" action="{{ page.path }}" novalidate>
+    {{ govukInput({
+      label: {
+        text: content.heading,
+        classes: "govuk-label--l",
+        isPageHeading: true
+      },
+      hint: { text: words.hint },
+      id: "gross-weight",
+      name: "grossWeight",
+      value: grossWeight,
+      classes: "govuk-input--width-5",
+      formGroup: { classes: "app-gross-weight-field" },
+      suffix: { text: words.suffix },
+      errorMessage: errors.grossWeight
+    }) }}
+
+    {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
+  </form>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% endblock %}

@@ -1,0 +1,138 @@
+const { matchDraftReferenceToFormat } = require('./draft-reference')
+const { addressOfPage } = require('./journey-pages')
+const { startNotification } = require('./start-notification')
+const { originPage } = require('./origin')
+const { whatAreYouImportingPageOf } = require('./what-are-you-importing')
+const { reasonForImportPage } = require('./reason-for-import')
+const { consignmentDetailsPageOf } = require('./consignment-details')
+const {
+  animalIdentificationDetailsPageOf
+} = require('./animal-identification-details')
+const { additionalAnimalDetailsPage } = require('./additional-animal-details')
+const { arrivalDetailsPage } = require('./arrival-details')
+const { transitCountriesPage } = require('./transit-countries')
+const { transporterPageOf } = require('./transporter')
+const {
+  transporterAddPage,
+  transporterAddPrivatePageOf,
+  transporterAddCommercialPageOf
+} = require('./transporter-add')
+const { uploadDocumentsPageOf } = require('./upload-documents')
+const { rolesAndAddressesPageOf } = require('./roles-and-addresses')
+const {
+  consignmentAddressSelectPageOf
+} = require('./consignment-address-select')
+const { cphNumberPageOf } = require('./cph-number')
+const { permanentAddressAnimalsPageOf } = require('./permanent-address-animals')
+const { reviewNotificationPageOf } = require('./review-notification')
+const { declarationPageOf } = require('./declaration')
+const { notificationSubmittedPageOf } = require('./notification-submitted')
+const { notificationHubPageOf } = require('./notification-hub')
+const {
+  SUBMITTED_QUERY_NAME,
+  submittedRecordOf
+} = require('./dashboard-notifications')
+const {
+  firstNotificationDashboardPage
+} = require('./first-notification-dashboard')
+
+/**
+ * The address that starts a new notification in a journey.
+ * @param {{ basePath: string }} journey
+ * @returns {string} the journey's base path followed by `/start`
+ */
+const startAddressOf = (journey) => `${journey.basePath}/start`
+
+const dashboardAddressOf = (ctx) => addressOfPage(ctx.journey, 'dashboard')
+
+/**
+ * The hooks of the first notification design, keyed by page id: a `context`
+ * hook that matches the draft reference to the GBN format on every page; a
+ * `routes` hook whose start address starts a new notification and opens the
+ * journey's start page; and the pages from the origin of the import to the
+ * submitted page, with the transporter add pages, the address picker, the
+ * CPH number and permanent address pages, the overview and the dashboard,
+ * whose View opens the review of a submitted notification by its submitted
+ * id and goes back to the dashboard.
+ * @param {object} options
+ * @param {boolean} options.asksForContactAddress - whether a notification needs a contact address to be complete, and the overview and review list it
+ * @param {boolean} options.addButtonBesideHeading - puts the address picker's Add a new address beside its heading
+ * @param {'address-book'|'page-link'} options.addAddressThrough - what the address picker's Add a new address opens: the address book's add details, or the address of the page's own Add a new address link
+ * @param {'by-part'|'as-built'} options.reviewLayout - the layout of the review's cards: one card for each part of the goods, or one card for each commodity code
+ * @param {'none'|'as-built'} options.recordHeaderForm - the form of the record header heading the review: none, or the reference with its status, Copy as new and Delete, the date created and the customs document code
+ * @param {boolean} options.linksBelowAddress - puts the roles and addresses page's links below each chosen address
+ * @returns {object} the hooks keyed by page id, with `context` and `routes`
+ */
+const firstNotificationPageHooksOf = ({
+  asksForContactAddress,
+  addButtonBesideHeading,
+  addAddressThrough,
+  reviewLayout,
+  recordHeaderForm,
+  linksBelowAddress
+}) => ({
+  context(ctx) {
+    matchDraftReferenceToFormat(ctx.data)
+  },
+
+  routes(router, journey) {
+    const startAddress = startAddressOf(journey)
+    router.get(startAddress, (req, res) => {
+      startNotification(req.session.data, { sessionKeys: journey.session })
+      res.redirect(addressOfPage(journey, journey.start))
+    })
+    return { START_NOTIFICATION: startAddress }
+  },
+
+  'origin-of-the-import': originPage,
+  'what-are-you-importing': whatAreYouImportingPageOf(),
+  'reason-for-import': reasonForImportPage,
+  'consignment-details': consignmentDetailsPageOf(),
+  'animal-identification-details': animalIdentificationDetailsPageOf(),
+  'additional-animal-details': additionalAnimalDetailsPage,
+  'arrival-details': arrivalDetailsPage,
+  'transit-countries': transitCountriesPage,
+  transporter: transporterPageOf(),
+  'transporter-add': transporterAddPage,
+  'transporter-add-private': transporterAddPrivatePageOf({
+    dashboardAddressOf
+  }),
+  'transporter-add-commercial': transporterAddCommercialPageOf({
+    dashboardAddressOf
+  }),
+  'upload-documents': uploadDocumentsPageOf({ confirmsRemoval: false }),
+  'roles-and-addresses': rolesAndAddressesPageOf({
+    asksForContactAddress,
+    linksBelowAddress
+  }),
+  'consignment-address-select': consignmentAddressSelectPageOf({
+    addAddressThrough,
+    addButtonBesideHeading
+  }),
+  'cph-number': cphNumberPageOf(),
+  'permanent-address-animals': permanentAddressAnimalsPageOf(),
+  'review-notification': reviewNotificationPageOf({
+    asksForContactAddress,
+    reviewLayout,
+    recordOf: (ctx, submittedId) => submittedRecordOf(ctx.data, submittedId),
+    dashboardAddressOf,
+    requestedRecordQuery: {
+      queryName: SUBMITTED_QUERY_NAME,
+      logField: 'submittedId'
+    },
+    recordHeaderForm,
+    requestedRecordGoesBackToDashboard: true
+  }),
+  declaration: declarationPageOf(),
+  'notification-submitted': notificationSubmittedPageOf({
+    dashboardAddressOf,
+    startNotificationAddressOf: (ctx) => startAddressOf(ctx.journey)
+  }),
+  'notification-hub': notificationHubPageOf({
+    dashboardAddressOf,
+    asksForContactAddress
+  }),
+  dashboard: firstNotificationDashboardPage
+})
+
+module.exports = { firstNotificationPageHooksOf, startAddressOf }

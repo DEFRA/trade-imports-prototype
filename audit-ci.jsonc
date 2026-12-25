@@ -51,6 +51,27 @@
         "notes": "brace-expansion DoS via uncontrolled recursion on nested brace groups; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 pins brace-expansion 1.1.18 and 5.0.9 in its bundled dependencies. Owner: Sam Farrington",
         "expiry": "2026-12-31"
       }
+    },
+    {
+      "GHSA-42h4-gpjh-8xhf": {
+        "active": true,
+        "notes": "domutils advisory via cheerio; no fix the repo can take. Fix blocked upstream: cheerio 1.2.0 pins domutils ^3. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    },
+    {
+      "GHSA-67qx-9g9r-35qr": {
+        "active": true,
+        "notes": "domutils advisory via cheerio; no fix the repo can take. Fix blocked upstream: cheerio 1.2.0 pins domutils ^3. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
+    },
+    {
+      "GHSA-wp8c-jm64-5g84": {
+        "active": true,
+        "notes": "parse5 advisory via cheerio; no fix the repo can take. Fix blocked upstream: cheerio 1.2.0 pins parse5 ^7. Owner: Sam Farrington",
+        "expiry": "2026-12-31"
+      }
     }
   ]
 }

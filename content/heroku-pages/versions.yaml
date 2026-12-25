@@ -1,0 +1,142 @@
+sections:
+  - heading: Latest design
+    versions:
+      - title: Design release 2
+        description: The current design for live animals and germinal products, with a dashboard, templates and an address book.
+        updated: 9 December 2026
+        href: /import-notification/home?transporter-design=original&address-book-design=original&address-types=original
+        status: In design
+        statusColour: purple
+  - heading: Build
+    summary: The design the developers are building.
+    versions:
+      - title: Design release 1 (as designed)
+        description: The first notification journey for live animals, as it was designed. The later versions are built on this one.
+        updated: 25 November 2026
+        href: /heroku-first-notification/start
+        status: In production
+        statusColour: turquoise
+      - title: Design release 1 (as built)
+        description: The journey as the developers have built it in the test environment. A note on each page lists how it differs from the design.
+        updated: 8 December 2026
+        href: /design-release-1-built/create-notification
+        status: In production
+        statusColour: turquoise
+  - heading: Testing
+    versions:
+      - title: Round 2 (Live animals)
+        description: For the second round of research on live animals. A copy of Design release 2.
+        updated: 9 December 2026
+        href: /live-animals-research-round-2/live-animals
+        status: Testing
+        statusColour: yellow
+      - title: Round 1 (Germinals)
+        description: 'For research on germinal products: semen, embryos and ova.'
+        updated: 9 December 2026
+        href: /germinal-products-research-round-1/germinal-products
+        status: Testing
+        statusColour: yellow
+      - title: Round 1 (Live animals)
+        description: Tested in the first round of research on live animals. Uses CHEDA reference numbers and a dashboard that looks like IPAFFS.
+        updated: 17 November 2026
+        href: /testing
+        status: Tested
+        statusColour: green
+  - heading: Experimental versions
+    summary: Ideas being explored. They may change or be dropped.
+    versions:
+      - title: Sign-in to dashboard
+        description: From the start page and sign-in to a dashboard for each import type.
+        updated: 14 December 2026
+        href: /sign-in-to-dashboard/start
+        status: Experimental
+        statusColour: blue
+        subHeading: 'Its "choose import type" page has 6 layouts to compare:'
+        layouts:
+          - { text: '1. Cards, stacked, code on the right', href: /sign-in-to-dashboard/choose, note: (used in the journey) }
+          - { text: '2. List, short names', href: /sign-in-to-dashboard/choose-2 }
+          - { text: '3. List, origin in the link', href: /sign-in-to-dashboard/choose-3 }
+          - { text: '4. List, origin in the description', href: /sign-in-to-dashboard/choose-4 }
+          - { text: '5. Cards, two by two', href: /sign-in-to-dashboard/choose-5 }
+          - { text: '6. Cards, stacked', href: /sign-in-to-dashboard/choose-6 }
+      - title: Service updates on the dashboard
+        description: The live animals dashboard from Sign-in to dashboard, with a banner for the most important service update, a link to the rest and a way to hide each one.
+        updated: 9 December 2026
+        href: /sign-in-to-dashboard/service-updates-demo
+        status: Experimental
+        statusColour: blue
+      - title: Address book without tabs
+        description: Design release 2's address book as one list instead of four tabs, with a column for the type of each address and a column for the approval number.
+        updated: 9 December 2026
+        href: /import-notification/address-book?address-book-design=combined&address-types=original
+        status: Experimental
+        statusColour: blue
+      - title: Address book with a transporters tab
+        description: 'The address book without tabs, but with transporters in a tab of their own. Two tabs: Addresses and Transporters.'
+        updated: 9 December 2026
+        href: /import-notification/address-book?address-book-design=transporters-tab&address-types=original
+        status: Experimental
+        statusColour: blue
+      - title: Address types added as you use them
+        description: Design release 2 where a new address added in a notification takes its type from the page it was added on, with no checkboxes. Choosing an address on another type's page, for example a consignor as the place of origin, adds that type to it in the address book.
+        updated: 15 December 2026
+        href: /import-notification/home?transporter-design=original&address-book-design=original&address-types=inferred
+        status: Experimental
+        statusColour: blue
+      - title: Cross-journey dashboard
+        description: 'Design release 2 with one dashboard across all import types: summary cards for each type, a Messages link and a Summary section on each type''s dashboard.'
+        updated: 9 December 2026
+        href: /cross-journey-dashboard/home
+        status: Experimental
+        statusColour: blue
+      - title: Commercial transporter redesign
+        description: 'Opens an example notification on its overview page, with no transporter chosen. Select "Transport details" to see the redesign: it asks for the transporter type first, then shows separate commercial and private lists.'
+        updated: 7 December 2026
+        href: /import-notification/transporter-shortcut
+        status: Experimental
+        statusColour: blue
+
+contents:
+  - title: Sign-in to dashboard
+    items:
+      - A start page and a sign-in step
+      - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
+      - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
+      - Placeholder dashboards for wild marine fish and high-risk plants
+      - Nothing shared with the other versions
+  - title: Cross-journey dashboard
+    items:
+      - The home page Design release 2 had until 23 November 2026
+      - One dashboard across live animals, germinal products and plants, with "Action needed", "Status updates" and "Inspection required" cards
+      - A Messages link, and a Summary section on each type's dashboard
+      - Everything else as in Design release 2, with its own saved data
+  - title: Design release 2
+    items:
+      - Journeys for live animals and for germinal products
+      - Dashboard with Submitted, Draft and Amend, and Past tabs
+      - Identification details that change with the commodity
+      - Templates you can create, edit and reuse
+      - Address book showing what each address can be used for
+      - Amending a notification after it has been submitted
+  - title: Round 2 (Live animals)
+    items:
+      - Dashboard of live animal notifications
+      - Example templates for live animals
+      - The same journey and features as Design release 2
+      - Some content written only for the live animals journey
+  - title: Round 1 (Germinals)
+    items:
+      - Dashboard of germinal product notifications
+      - Example templates for germinal products
+      - The same journey and features as Round 2 (Live animals)
+  - title: Round 1 (Live animals)
+    items:
+      - Live animals journey from starting a notification to submitting it
+      - CHEDA reference numbers
+      - Dashboard in the style of IPAFFS
+  - title: Design release 1 (as designed)
+    items:
+      - Origin, commodity and reason for import
+      - Consignment, animal and arrival details
+      - Documents and consignment addresses
+      - Review, declaration and submission

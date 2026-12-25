@@ -1,0 +1,27 @@
+{#
+  Model: exitBorderControlPostItems, destinationCountryItems,
+  portOfExitError, destinationCountryError, text { portOfExit, destinationCountry }
+#}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+<div class="app-transit-options-reveal">
+  {{ govukSelect({
+    id: "transit-exit-border-control-post",
+    name: "transitExitBorderControlPost",
+    label: {
+      text: text.portOfExit
+    },
+    items: exitBorderControlPostItems,
+    errorMessage: portOfExitError
+  }) }}
+
+  {{ govukSelect({
+    id: "transit-destination-country",
+    name: "transitDestinationCountry",
+    label: {
+      text: text.destinationCountry
+    },
+    items: destinationCountryItems,
+    errorMessage: destinationCountryError
+  }) }}
+</div>

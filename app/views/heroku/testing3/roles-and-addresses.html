@@ -1,0 +1,157 @@
+{% extends "heroku/layouts/journey.html" %}
+
+{% set journeyPageClass = "app-roles-and-addresses-page" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% set pageName = "Consignment addresses" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{# Clears an address or the CPH number. A template keeps it blank. #}
+{% macro removeAddressButton(section) %}
+  {% if section.removeAction %}
+    <button
+      type="submit"
+      name="action"
+      value="{{ section.removeAction }}"
+      class="govuk-link app-roles-and-addresses-page__section-link-button govuk-!-margin-left-3"
+    >Remove<span class="govuk-visually-hidden"> {{ section.removeText | replace("Remove ", "") }}</span></button>
+  {% endif %}
+{% endmacro %}
+
+{% block journeyContent %}
+
+    {% include "heroku/partials/notification-status.html" %}
+
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: "Success",
+        text: successMessage,
+        classes: "app-roles-and-addresses-page__success-banner"
+      }) }}
+    {% endif %}
+
+    <div class="app-roles-and-addresses-page__header">
+      <p class="app-roles-and-addresses-page__caption">Addresses</p>
+      <h1 class="app-roles-and-addresses-page__heading">Consignment addresses</h1>
+      <p class="app-roles-and-addresses-page__intro">Add all the addresses that are involved in the consignment.</p>
+    </div>
+
+    {% if data.errorList %}
+      {{ govukErrorSummary({
+        titleText: "There is a problem",
+        errorList: data.errorList
+      }) }}
+    {% endif %}
+
+    <form method="post" action="/testing3/roles-and-addresses" novalidate class="app-roles-and-addresses-page__form">
+      {% for section in addressSections %}
+        <section class="app-roles-and-addresses-page__section" aria-labelledby="address-section-{{ loop.index }}">
+          <h2 class="app-roles-and-addresses-page__section-heading" id="address-section-{{ loop.index }}">{{ section.heading }}</h2>
+          <p class="app-roles-and-addresses-page__section-hint">{{ section.hint }}</p>
+          {% if section.hintList %}
+            <ul class="govuk-list govuk-list--bullet app-roles-and-addresses-page__section-hint-list">
+              {% for item in section.hintList %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+
+          {% if section.animalAddresses %}
+            <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
+              {% for animal in section.animalAddresses %}
+                <div class="govuk-!-margin-bottom-4">
+                  <h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ animal.label }}</h3>
+                  {% if animal.address %}
+                    <p class="app-roles-and-addresses-page__selected-address-line">{{ animal.address.name }}</p>
+                    {% for line in animal.address.lines %}
+                      <p class="app-roles-and-addresses-page__selected-address-line">{{ line }}</p>
+                    {% endfor %}
+                  {% else %}
+                    <p class="app-roles-and-addresses-page__selected-address-line">Not added</p>
+                  {% endif %}
+                </div>
+              {% endfor %}
+              <p class="app-roles-and-addresses-page__section-action app-roles-and-addresses-page__selected-address-action">
+                <a class="govuk-link" href="{{ section.changeHref }}">Change</a>
+                {{ removeAddressButton(section) }}
+              </p>
+            </div>
+          {% elif section.selectedAddress %}
+            <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
+              <p class="app-roles-and-addresses-page__selected-address-name">{{ section.selectedAddress.name }}</p>
+              {% for line in section.selectedAddress.lines %}
+                <p class="app-roles-and-addresses-page__selected-address-line">{{ line }}</p>
+              {% endfor %}
+              <p class="app-roles-and-addresses-page__section-action app-roles-and-addresses-page__selected-address-action">
+                <a class="govuk-link" href="{{ section.changeHref }}">Change</a>
+                {{ removeAddressButton(section) }}
+              </p>
+            </div>
+          {% elif section.selectedAddressSummary %}
+            <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
+              <p class="app-roles-and-addresses-page__selected-address-line">{{ section.selectedAddressSummary }}</p>
+              <p class="app-roles-and-addresses-page__section-action app-roles-and-addresses-page__selected-address-action">
+                <a class="govuk-link" href="{{ section.changeHref }}">Change</a>
+                {{ removeAddressButton(section) }}
+              </p>
+            </div>
+          {% elif section.selectedCphNumber %}
+            <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
+              <p class="app-roles-and-addresses-page__selected-address-line">{{ section.selectedCphNumber }}</p>
+              <p class="app-roles-and-addresses-page__section-action app-roles-and-addresses-page__selected-address-action">
+                <a class="govuk-link" href="{{ section.changeHref }}">Change</a>
+                {{ removeAddressButton(section) }}
+              </p>
+            </div>
+          {% elif section.showSameAsPlaceOfOrigin or section.showSameAsConsignee %}
+            <p class="app-roles-and-addresses-page__section-actions">
+              {% if section.showSameAsPlaceOfOrigin %}
+                <button
+                  type="submit"
+                  name="action"
+                  value="{{ section.sameAsPlaceOfOriginAction }}"
+                  class="govuk-link app-roles-and-addresses-page__section-link-button"
+                >Same as place of origin</button>
+              {% endif %}
+              {% if section.showSameAsConsignee %}
+                <button
+                  type="submit"
+                  name="action"
+                  value="{{ section.sameAsConsigneeAction }}"
+                  class="govuk-link app-roles-and-addresses-page__section-link-button"
+                >Same as consignee</button>
+              {% endif %}
+              <a class="govuk-link" href="{{ section.href }}">{{ section.linkText }}</a>
+            </p>
+          {% else %}
+            <p class="app-roles-and-addresses-page__section-action">
+              <a class="govuk-link" href="{{ section.href }}">{{ section.linkText }}</a>
+            </p>
+          {% endif %}
+        </section>
+      {% endfor %}
+
+      {% set journeyFormActionOptions = {
+        continueClasses: "app-roles-and-addresses-page__continue-button"
+      } %}
+      {% include "heroku/partials/testing3/journey-form-actions.html" %}
+    </form>
+
+{% endblock %}

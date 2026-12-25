@@ -1,0 +1,47 @@
+.app-status-tag.govuk-tag {
+  display: inline-block;
+  width: fit-content;
+  max-width: none;
+  margin: 0;
+  padding: 3px 8px 2px;
+  border-radius: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  vertical-align: baseline;
+}
+.app-status-tag--draft {
+  color: #0c2d4a;
+  background: #bbd4ea;
+}
+.app-status-tag--template {
+  color: #383f43;
+  background: #eeefef;
+}
+.app-status-tag--new {
+  color: #491644;
+  background: #efdfed;
+}
+.app-status-tag--submitted {
+  color: #0c2d4a;
+  background: #bbd4ea;
+}
+.app-status-tag--amend {
+  color: #594d00;
+  background: #fff7bf;
+}
+.app-status-tag--submission-complete {
+  color: #005a30;
+  background: #cce2d8;
+}
+.app-status-tag--action-required {
+  color: #6e3619;
+  background: #fcd6c3;
+}

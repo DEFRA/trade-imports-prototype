@@ -7,3 +7,15 @@ migrate.log
 playwright-report
 test-results
 .real-frontends/
+app/routes/heroku.js
+app/lib/heroku/lifted/
+app/views/heroku/
+app/assets/javascripts/heroku/
+app/assets/sass/heroku.scss
+app/assets/images/
+app/assets/data/
+app/data/*/
+snapshots/
+.walkthroughs/
+app/views/**/*.html
+app/assets/converted-heroku/

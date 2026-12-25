@@ -1,0 +1,127 @@
+{# Design release 1 (as built): a prototype note listing how the built page
+   differs from the designed one. Not part of the service itself.
+   Set buildDifferencesPage before including. Each entry has what changed, how
+   it was built and how it was designed. An empty list means no differences. #}
+{% set contactAddressRemoved = {
+  what: "Contact address for consignment",
+  built: "This step was de-scoped and is not in the build.",
+  designed: "A “Contact address for consignment” step after Consignment addresses."
+} %}
+{% set buildDifferences = {
+  "origin-of-the-import": [
+    { what: "Region of origin code hint", built: "“Check the health certificate for a region of origin code. You can add the code later if you do not have the certificate now.”", designed: "“If a region of origin code is required it will be shown on your health certificate. You can add the code later if you do not have the certificate now.”" }
+  ],
+  "what-are-you-importing": [
+    { what: "Inset text", built: "“You must submit a separate notification for every single ITAHC. You must also submit a notification for goods that do not need an ITAHC.”", designed: "“A separate notification is required for each health certificate. Consignments that do not require a health certificate must still be notified.”" }
+  ],
+  "reason-for-import": [
+    { what: "Page heading", built: "“Main import reason”", designed: "“Main reason for import”" }
+  ],
+  "consignment-details": [
+    { what: "Caption above the heading", built: "“Description of the goods”", designed: "“About the consignment”" },
+    { what: "Selected commodities table", built: "Second column is “Species”.", designed: "Second column is “Common name”." }
+  ],
+  "animal-identification-details": [
+    { what: "Selected commodities table", built: "Second column is “Species”.", designed: "Second column is “Common name”." }
+  ],
+  "additional-animal-details": [
+    { what: "Hint under “What are the animals certified for?”", built: "“You can find this information on the ITAHC.”", designed: "“This information can be found on the ITAHC.”" }
+  ],
+  "arrival-details": [
+    { what: "Port of entry hint", built: "Starts “Select where the transporter will enter…”", designed: "Starts “Choose where the transporter will enter…”" },
+    { what: "Transport identification hint", built: "“Enter one of the following:”", designed: "“To identify the means of transport, enter (one of the following):”" }
+  ],
+  "transit-countries": [
+    { what: "Adding a country", built: "An “Add country” button adds the country you searched for. Not shown in this prototype.", designed: "The country is added as soon as you pick it from the search." }
+  ],
+  "transporter": [],
+  "upload-documents": [],
+  "roles-and-addresses": [
+    { what: "Introduction", built: "Starts with “Add all the addresses that are involved in the consignment.”", designed: "No introduction line." },
+    { what: "Links for a chosen address", built: "“Change” and “Edit details” sit below the address.", designed: "“Change” only, inside the address box." },
+    contactAddressRemoved
+  ],
+  "review-notification": [
+    { what: "Page heading", built: "The notification reference with its status tag.", designed: "“Review your notification”, with the status and reference above it." },
+    { what: "Actions and reference numbers", built: "“Copy as new” and “Delete” buttons, “Date created”, and an “Import reference numbers” section with the customs document code.", designed: "None of these." },
+    { what: "What are you importing?", built: "Separate “Commodity code”, “Common name” and “Species” rows.", designed: "“Commodity code” (with the common name) and “Species” rows." },
+    { what: "Description of the goods", built: "One card for each commodity code, with each species’ quantities and identification details inside it.", designed: "One “Commodity details” card, then a card for each species." },
+    { what: "Arrival details", built: "“Arrival date at port of entry”", designed: "“Arrival date at destination”" },
+    { what: "Section 5 heading", built: "“5. Addresses”", designed: "“5. Consignment addresses”" },
+    contactAddressRemoved
+  ],
+  "declaration": [],
+  "notification-submitted": [],
+  "cph-number": [],
+  "consignment-address-select": [
+    { what: "“Add a new address” button", built: "At the top right, beside the heading.", designed: "Below the list of addresses, above “Save and continue”." },
+    { what: "Link on each address", built: "“View”", designed: "“View details”" }
+  ],
+  "transporter-add": [
+    { what: "Warning text", built: "“Check the transporter list before adding new transporters to avoid duplicates.”", designed: "“Before you add this transporter, please ensure you have already searched for it first.”" }
+  ],
+  "transporter-add-private": [
+    { what: "Page heading", built: "“Add a private transporter”", designed: "“Add private transporter”" },
+    { what: "Entering the address", built: "All the address fields are shown straight away. Not shown in this prototype.", designed: "A postcode lookup first, with the option to enter the address manually." }
+  ],
+  "transporter-add-commercial": [
+    { what: "Page heading", built: "“Add a commercial transporter”", designed: "“Add commercial transporter”" },
+    { what: "Entering the address", built: "All the address fields are shown straight away. Not shown in this prototype.", designed: "A postcode lookup first, with the option to enter the address manually." }
+  ],
+  "address-book-add": [
+    { what: "Caption and heading", built: "“Add new address” above “Add address and contact details”.", designed: "“Add address details”, with no caption." },
+    { what: "Name field", built: "“Name or organisation”", designed: "“Name or organisation name”" },
+    { what: "Finding the address", built: "All the address fields are shown straight away.", designed: "A search for the address first, with the option to enter it manually." },
+    { what: "Other uses for the address", built: "Asks “What else should this address be used for?”. Only the place of origin options are confirmed from the build; the others are assumed.", designed: "Not asked." },
+    { what: "Buttons", built: "“Save and select”, “Save and return to address page” and a “Cancel and return to hub” link.", designed: "“Save and continue” and “Cancel and return to dashboard”." }
+  ],
+  "address-book-add-type": [
+    { what: "Page heading", built: "“Choose an address type”", designed: "“What is the new address for?”" },
+    { what: "Choices", built: "Three groups: “Origin or Consignor”, “Destination, Consignee or Importer” and “Transporter”.", designed: "A separate choice for each kind of address." }
+  ],
+  "address-book-add-from-book": [
+    { what: "Caption and heading", built: "“Add new address” above “Add address and contact details”.", designed: "“Add address details”, with no caption." },
+    { what: "Name field", built: "“Name or organisation”", designed: "“Name or organisation name”" },
+    { what: "Finding the address", built: "All the address fields are shown straight away.", designed: "A search for the address first, with the option to enter it manually." },
+    { what: "What the address is for", built: "Checkboxes at the end of the page. The heading is “What can this address be used for?” for origin and consignor addresses, and “Address type” for destination, consignee and importer addresses.", designed: "Chosen on the page before, one kind of address at a time." },
+    { what: "Buttons", built: "“Save and continue” and a “Cancel and return to address book” link.", designed: "“Save and continue” and a “Cancel and return to address book” button." }
+  ],
+  "notification-hub": [
+    { what: "Task list heading", built: "“Notification task list”", designed: "“Notification tasklist”" },
+    contactAddressRemoved
+  ]
+} %}
+{% set pageDifferences = buildDifferences[buildDifferencesPage] %}
+
+{% macro buildDifferencesList(items) %}
+  {% if items.length %}
+    <ul class="govuk-list app-build-differences__list">
+      {% for item in items %}
+        <li class="app-build-differences__item">
+          <strong class="app-build-differences__what">{{ item.what }}</strong>
+          <span class="app-build-differences__line"><span class="app-build-differences__label">Built:</span> {{ item.built }}</span>
+          <span class="app-build-differences__line"><span class="app-build-differences__label">Designed:</span> {{ item.designed }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="govuk-body-s govuk-!-margin-bottom-0">This page was built as designed.</p>
+  {% endif %}
+{% endmacro %}
+
+{# Wide screens: a panel to the right of the page #}
+<aside class="app-build-differences app-build-differences--panel" aria-labelledby="build-differences-heading">
+  <strong class="govuk-tag govuk-tag--grey app-build-differences__tag">Prototype note</strong>
+  <h2 class="govuk-heading-s app-build-differences__heading" id="build-differences-heading">Differences from the design</h2>
+  {{ buildDifferencesList(pageDifferences) }}
+</aside>
+
+{# Narrower screens: the same note, closed by default so it does not push the page down #}
+<details class="govuk-details app-build-differences app-build-differences--inline">
+  <summary class="govuk-details__summary">
+    <span class="govuk-details__summary-text">Prototype note: differences from the design ({{ pageDifferences.length }})</span>
+  </summary>
+  <div class="govuk-details__text">
+    {{ buildDifferencesList(pageDifferences) }}
+  </div>
+</details>

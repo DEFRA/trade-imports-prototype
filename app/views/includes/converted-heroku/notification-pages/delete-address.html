@@ -1,0 +1,41 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block pageBody %}
+{% set words = content.text %}
+{% set summarisesAddress = summaryRows | length %}
+<div class="app-delete-address-page">
+  <h1 class="{{ 'govuk-heading-l' if summarisesAddress else 'govuk-heading-xl' }}">{{ heading }}</h1>
+
+  {% if summarisesAddress %}
+    {% set rows = [] %}
+    {% for row in summaryRows %}
+      {% set linesHtml %}{% for line in row.lines %}{{ line }}{% if not loop.last %}<br>{% endif %}{% endfor %}{% endset %}
+      {% set rows = rows.concat([{ key: row.key, value: { html: linesHtml } }]) %}
+    {% endfor %}
+
+    {{ govukInsetText({ text: words.inset }) }}
+
+    {{ govukSummaryList({ rows: rows }) }}
+  {% endif %}
+
+  <p class="govuk-body">{{ words.cannotUndo }}</p>
+  {% if words.delay %}
+    <p class="govuk-body">{{ words.delay }}</p>
+  {% endif %}
+
+  <form method="post" action="{{ deleteAction }}" novalidate>
+    <div class="govuk-button-group">
+      {{ govukButton({
+        text: words.confirm,
+        classes: "govuk-button--warning"
+      }) }}
+
+      <a class="govuk-link" href="{{ backLink }}">{{ words.cancel }}</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

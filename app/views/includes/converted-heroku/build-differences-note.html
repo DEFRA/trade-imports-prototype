@@ -1,0 +1,35 @@
+{% set differences = content.text.buildDifferences %}
+{% if differences is defined %}
+{% set noteWords = content.text.buildDifferencesNote %}
+
+{% macro differencesList(items, words) %}
+  {% if items | length %}
+    <ul class="govuk-list app-build-differences__list">
+      {% for item in items %}
+        <li class="app-build-differences__item">
+          <strong class="app-build-differences__what">{{ item.what }}</strong>
+          <span class="app-build-differences__line"><span class="app-build-differences__label">{{ words.built }}</span> {{ item.built }}</span>
+          <span class="app-build-differences__line"><span class="app-build-differences__label">{{ words.designed }}</span> {{ item.designed }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="govuk-body-s govuk-!-margin-bottom-0">{{ words.builtAsDesigned }}</p>
+  {% endif %}
+{% endmacro %}
+
+<aside class="app-build-differences app-build-differences--panel" aria-labelledby="build-differences-heading">
+  <strong class="govuk-tag govuk-tag--grey app-build-differences__tag">{{ noteWords.tag }}</strong>
+  <h2 class="govuk-heading-s app-build-differences__heading" id="build-differences-heading">{{ noteWords.heading }}</h2>
+  {{ differencesList(differences, noteWords) }}
+</aside>
+
+<details class="govuk-details app-build-differences app-build-differences--inline">
+  <summary class="govuk-details__summary">
+    <span class="govuk-details__summary-text">{{ noteWords.summary | replace("{count}", differences | length) }}</span>
+  </summary>
+  <div class="govuk-details__text">
+    {{ differencesList(differences, noteWords) }}
+  </div>
+</details>
+{% endif %}

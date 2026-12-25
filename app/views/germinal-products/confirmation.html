@@ -1,0 +1,53 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+  <div class="govuk-panel govuk-panel--confirmation">
+  <h1 class="govuk-panel__title">
+    {{ content.text.title }}
+  </h1>
+  <div class="govuk-panel__body">
+    {{ content.text.panelReferencePrefix }}<br><strong>{{ data.snapshotView.value1 }}</strong>
+  </div>
+</div>
+
+
+    <h2 class="govuk-heading-m">{{ content.text.outstandingHeading }}</h2>
+    <p class="govuk-body">{{ content.text.outstandingIntro }}</p>
+    <ul class="govuk-list govuk-list--bullet">
+        <li>{{ content.text.outstandingDocuments }}</li>
+    </ul>
+
+  <h2 class="govuk-heading-m">{{ content.text.transportingHeading }}</h2>
+    <p class="govuk-body">{{ content.text.transportingParagraphs0 }}</p>
+    <p class="govuk-body">{{ content.text.transportingParagraphs1 }}</p>
+
+  <h2 class="govuk-heading-m">{{ content.text.viewOrAmendHeading }}</h2>
+  <p class="govuk-body">{{ content.text.viewOrAmendBody }}</p>
+  <p class="govuk-body">
+    <a class="govuk-link" href="{{ journey.basePath }}/dashboard">{{ content.text.viewOrAmendDashboardLink }}</a>
+  </p>
+  <form method="post" action="{{ page.path }}" novalidate="">
+    
+    <p class="govuk-body">
+      <button type="submit" class="govuk-link app-link-button">{{ content.text.viewOrAmendCreateButton }}</button>
+    </p>
+  </form>
+
+  <h2 class="govuk-heading-m">{{ content.text.helpHeading }}</h2>
+  <p class="govuk-body">{{ content.text.helpImportsEmailPrefix }} <a class="govuk-link" href="#">{{ content.text.helpImportsEmail }}</a>{{ data.snapshotView.value2 }}</p>
+  <p class="govuk-body">{{ content.text.helpTechnicalHelp }}</p>
+  <ul class="govuk-list govuk-list--bullet">
+    <li>{{ content.text.helpTelephone }}</li>
+    <li>{{ content.text.helpEmailPrefix }} <a class="govuk-link" href="#">{{ data.snapshotView.value3 }}</a></li>
+  </ul>
+  <p class="govuk-body">{{ content.text.helpOpeningHours }}</p>
+  <p class="govuk-body">{{ content.text.helpCustomsPrefix }} <a class="govuk-link" href="#" target="_blank" rel="noreferrer noopener">{{ content.text.helpCustomsLink }}<span class="govuk-visually-hidden"> {{ content.text.helpOpensInNewTab }}</span></a>{{ data.snapshotView.value2 }}</p>
+  <p class="govuk-body">
+    <a class="govuk-link" href="#" target="_blank" rel="noreferrer noopener">{{ content.text.helpCallCharges }}<span class="govuk-visually-hidden"> {{ content.text.helpOpensInNewTab }}</span></a>
+  </p>
+    </div>
+  </div>
+        
+{% endblock %}

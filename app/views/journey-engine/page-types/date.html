@@ -1,0 +1,55 @@
+{% extends "journey-engine/_page.html" %}
+
+{% block pageBody %}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+<form action="{{ page.path }}" method="post" novalidate>
+  {% include "journey-engine/_change-inputs.html" %}
+  {% include "journey-engine/_error-summary.html" %}
+
+  {% set date = content.date %}
+  {% set headingHtml = ('<span class="govuk-caption-l">' + (content.caption | escape) + '</span> ' if content.caption else '') + (content.heading | escape) %}
+  {% set errorClass = " govuk-input--error" if error else "" %}
+
+  {% if date.component == 'mojDatePicker' %}
+    {{ mojDatePicker({
+      id: page.field,
+      name: page.field,
+      label: {
+        html: headingHtml,
+        isPageHeading: true,
+        classes: "govuk-label--l"
+      },
+      hint: { text: content.hint } if content.hint,
+      minDate: date.earliest,
+      maxDate: date.latest,
+      value: date.text,
+      errorMessage: { text: error } if error
+    }) }}
+  {% else %}
+    {{ govukDateInput({
+      id: page.field,
+      namePrefix: page.field,
+      fieldset: {
+        legend: {
+          html: headingHtml,
+          isPageHeading: true,
+          classes: "govuk-fieldset__legend--l"
+        }
+      },
+      hint: { text: content.hint } if content.hint,
+      items: [
+        { name: "day", classes: "govuk-input--width-2" + errorClass, value: date.parts.day },
+        { name: "month", classes: "govuk-input--width-2" + errorClass, value: date.parts.month },
+        { name: "year", classes: "govuk-input--width-4" + errorClass, value: date.parts.year }
+      ],
+      errorMessage: { text: error } if error
+    }) }}
+  {% endif %}
+
+  {{ content.html | safe }}
+
+  {% include "journey-engine/_question-actions.html" %}
+
+  {{ content.htmlAfter | safe }}
+</form>
+{% endblock %}

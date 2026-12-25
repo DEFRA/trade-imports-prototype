@@ -1,0 +1,14 @@
+{% for item in content.items %}
+  {% if item.revealedFields | length %}
+    {% set revealedHtml %}{% include "journey-engine/page-types/_revealed-fields.html" %}{% endset %}
+    {% set pushed = choiceItems.push({
+      text: item.text,
+      value: item.value,
+      checked: item.checked,
+      hint: item.hint,
+      conditional: { html: revealedHtml }
+    }) %}
+  {% else %}
+    {% set pushed = choiceItems.push(item) %}
+  {% endif %}
+{% endfor %}

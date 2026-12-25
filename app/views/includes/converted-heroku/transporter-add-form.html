@@ -1,0 +1,45 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-transporter-add-page">
+  {% block aboveErrors %}{% endblock %}
+  {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+  <div class="app-transporter-add-page__header">
+    <p class="app-transporter-add-page__caption">{{ caption or words.caption }}</p>
+    <h1 class="app-transporter-add-page__heading">{{ heading or content.heading }}</h1>
+  </div>
+
+  {% if duplicateWarning %}
+    {{ govukWarningText({
+      text: duplicateWarning,
+      classes: "app-transporter-add-page__warning"
+    }) }}
+  {% endif %}
+
+  {% block belowHeader %}{% endblock %}
+
+  <form method="post" action="{{ page.path }}" novalidate class="app-transporter-add-{{ transporterType }}-form">
+    {% include "includes/converted-heroku/transporter-add-" + transporterType + "-fields.html" %}
+
+    <div class="app-transporter-add-{{ transporterType }}-form__actions">
+      {% if lookupStep == "details" %}
+      {{ govukButton({
+        text: words.continue,
+        classes: "app-transporter-add-" + transporterType + "-form__continue-button"
+      }) }}
+      {% endif %}
+      {{ govukButton({
+        text: cancelText,
+        name: "action",
+        value: "cancel",
+        classes: "govuk-button--secondary app-transporter-add-" + transporterType + "-form__cancel-button"
+      }) }}
+    </div>
+  </form>
+</div>
+{% endblock %}

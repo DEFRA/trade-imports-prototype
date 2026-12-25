@@ -1,0 +1,567 @@
+id: heroku-first-notification
+name: Heroku first notification journey
+serviceName: Import notification service
+basePath: /heroku-first-notification
+start: origin-of-the-import
+layout: converted-heroku
+
+text:
+  errorSummaryTitle: There is a problem
+  notificationStatus:
+    template: Template
+    draft: Draft
+    amend: Amend
+    cancelAmend: Cancel amend
+  addressTypeLabels:
+    place-of-origin: Place of origin
+    consignor: Consignor
+    consignor-or-exporter: Consignor
+    exporter: Consignor
+    consignee: Consignee
+    importer: Importer
+    place-of-destination: Place of destination
+    transporter: Transporter
+    branch-address: Branch
+    contact: Contact address
+    packer: Packer
+  addressTypeOptions:
+    - value: place-of-origin
+      text: Place of Origin
+      hint: The address where the animals begin their journey to Great Britain
+    - value: consignor
+      text: Consignor
+      hint: This is the sender of the consignment.
+    - value: consignee
+      text: Consignee
+      hint: This is the receiver or buyer of the consignment being shipped or transported.
+    - value: importer
+      text: Importer
+      hint: This is usually the same as the consignee. You can select a different person if needed.
+    - value: place-of-destination
+      text: Place of Destination
+      hint: This is where the animals will be unloaded and accommodated for at least 48 hours. If a health certificate is required, it will show this address.
+    - value: transporter
+      text: Transporter
+      hint: This is the person or company responsible for transporting the consignment.
+    - divider: or
+    - value: branch-address
+      text: Branch Address
+      hint: This is the contact address of the person responsible for the consignment from when it enters Great Britain until authorities complete their checks.
+
+header:
+  homePage: dashboard
+  menu:
+    links:
+      - { text: Dashboard, href: dashboard }
+      - { text: Address book, href: address-book }
+      - { text: Manage account, href: '#' }
+      - { text: Log out, href: '#' }
+
+homepage:
+  family: other
+  status: experimental
+  title: Heroku first notification journey
+  description: >-
+    The dashboard and the overview of the first notification for live animals,
+    through the notification, from the origin of the import to the submitted
+    page, with the address book (list, add, view, change and delete), the
+    address pickers, the CPH number and permanent address pages and the
+    transporter add pages.
+  changesTitle: Design changes
+  changes:
+    - The address book, address pickers, transporter add pages, CPH number and permanent address pages are now pages of this journey
+
+session:
+  - notificationReference
+  - notificationStatus
+  - notificationType
+  - countryOfOrigin
+  - regionOfOriginRequired
+  - regionOfOriginCodeSuffix
+  - regionOfOriginCode
+  - internalReference
+  - startedFromCategoryDashboard
+  - selectedSpecies
+  - commoditySelections
+  - commodityId
+  - commodityCode
+  - commodityName
+  - needsAnimalIdentification
+  - germinalProductsOnly
+  - speciesChosenForType
+  - unweanedAnimals
+  - numberOfAnimals
+  - numberOfPackages
+  - germinalQuantity
+  - germinalPackages
+  - storageTemperature
+  - animalIdentifiers
+  - certificationPurpose
+  - importReason
+  - internalMarketPurpose
+  - transhipmentDestinationCountry
+  - transitExitBorderControlPost
+  - transitDestinationCountry
+  - temporaryAdmissionExitDate
+  - temporaryAdmissionPortOfExit
+  - arrivalDateAtPort
+  - portOfEntry
+  - meansOfTransport
+  - transportIdentification
+  - transportDocumentReference
+  - needsTransitCountries
+  - transitCountries
+  - transporterId
+  - transporter
+  - addedTransporters
+  - transporterAddType
+  - transporterSuccessMessage
+  - uploadedDocuments
+  - placeOfOriginAddress
+  - placeOfOriginAddressId
+  - consignorAddress
+  - consignorAddressId
+  - consigneeAddress
+  - consigneeAddressId
+  - importerAddress
+  - importerAddressId
+  - placeOfDestinationAddress
+  - placeOfDestinationAddressId
+  - cphNumber
+  - permanentAddress
+  - permanentAddressId
+  - permanentAddressSameAsDestination
+  - permanentAddressSummary
+  - permanentAnimalAddresses
+  - notificationComplete
+  - contactAddress
+  - contactAddressId
+  - contactAddedAddresses
+  - addressBookAddedAddresses
+  - addressBookAddressCategory
+  - addressBookAddressType
+  - foundAddress
+  - addressBookDeletedAddressIds
+  - addressBookUpdatedEntries
+  - addressBookSuccessMessage
+  - consignmentAddedAddresses
+  - consignmentAddressSuccessMessage
+  - contactAddressSuccessMessage
+  - declarationConfirmedAt
+  - submittedNotifications
+  - draftNotifications
+
+preview:
+  data:
+    countryOfOrigin: France
+    regionOfOriginRequired: 'No'
+    selectedSpecies:
+      - cattle-bos-taurus
+    needsAnimalIdentification: true
+    numberOfAnimals:
+      cattle-bos-taurus: '2'
+    animalIdentifiers:
+      cattle-bos-taurus:
+        - ear-tag: UK123456789012
+          passport: PP-0001
+        - ear-tag: UK123456789013
+          passport: PP-0002
+    certificationPurpose: Further keeping
+    importReason: Internal market
+    internalMarketPurpose: Breeding
+    unweanedAnimals: 'No'
+    arrivalDateAtPort: 16/6/2027
+    portOfEntry: Aberdeen Airport - GB DYC
+    meansOfTransport: Road
+    transportIdentification: AB12 CDE
+    transportDocumentReference: CMR-4471
+    needsTransitCountries: true
+    transitCountries:
+      - Belgium
+    transporterId: garcia-livestock-transport
+    transporter:
+      name: García Livestock Transport SL
+      address: 43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor, Quasoccaecat ut ear, 30055, Switzerland
+      approvalNumber: ES-T2-45001294
+      type: Commercial
+      status: Approved
+    uploadedDocuments:
+      - id: doc-sample-1
+        documentReference: ITAHC-4471
+        documentType: itahc
+        documentTypeLabel: Intra Trade Animal Health Certificate (ITAHC)
+        dateOfIssue: 3/12/2026
+        fileName: itahc.pdf
+        virusStatus: passed
+        addedAt: 0
+    placeOfOriginAddressId: origin-farm
+    placeOfOriginAddress:
+      name: Origin Farm
+      addressLines:
+        - 1 Farm Lane
+        - Ennis
+        - V95 X7P2
+      country: Ireland
+    consignorAddressId: astra-rosales
+    consignorAddress:
+      name: Astra Rosales
+      addressLines:
+        - 43 East Hague Extension
+        - Bern
+        - '30055'
+      country: Switzerland
+    consigneeAddressId: british-livestock-ltd
+    consigneeAddress:
+      name: British Livestock Ltd
+      addressLines:
+        - 10 Market Street
+        - Leeds
+        - LS1 6HB
+      country: United Kingdom
+    importerAddressId: import-co-uk
+    importerAddress:
+      name: Import Co UK
+      addressLines:
+        - 20 Trade Road
+        - London
+        - EC1A 1BB
+      country: United Kingdom
+    placeOfDestinationAddressId: tech-imports-ltd
+    placeOfDestinationAddress:
+      name: Tech Imports Ltd
+      addressLines:
+        - 18 Dockside Road
+        - London
+        - E14 9GE
+      country: United Kingdom
+    cphNumber: 12/345/6789
+    contactAddressId: aberdeen-livestock-union-street
+    contactAddress: |-
+      Aberdeen Livestock Ltd
+      15 Union Street
+      Aberdeen, AB11 5BN
+      United Kingdom
+
+pages:
+  - id: origin-of-the-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
+    handler: custom
+    back: dashboard
+    next: what-are-you-importing
+
+  - id: what-are-you-importing
+    type: custom
+    template: includes/converted-heroku/notification-pages/what-are-you-importing
+    handler: custom
+    back: origin-of-the-import
+    next: reason-for-import
+    preview:
+      data:
+        commoditySearch: Bos taurus
+    links:
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: reason-for-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/reason-for-import
+    handler: custom
+    back: what-are-you-importing
+    next: consignment-details
+    links:
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: consignment-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-details
+    handler: custom
+    back: what-are-you-importing
+    next:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - what-are-you-importing
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: animal-identification-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/animal-identification-details
+    handler: custom
+    back: consignment-details
+    next: additional-animal-details
+    links:
+      - what-are-you-importing
+      - consignment-details
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: additional-animal-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/additional-animal-details
+    handler: custom
+    back:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: consignment-details
+    next: arrival-details
+    links:
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: arrival-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/arrival-details
+    handler: custom
+    back: notification-hub
+    next:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: transporter
+    links:
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: transit-countries
+    type: custom
+    template: includes/converted-heroku/notification-pages/transit-countries
+    handler: custom
+    back: arrival-details
+    next: transporter
+    preview:
+      data:
+        transitCountrySearch: Belgium
+    links:
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: transporter
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter
+    handler: custom
+    back: notification-hub
+    next: upload-documents
+    links:
+      - { goto: notification-hub, text: Notification overview }
+      - { goto: transporter-add, text: Add a transporter }
+      - { goto: address-book-view, text: View details }
+
+  - id: upload-documents
+    type: custom
+    template: includes/converted-heroku/notification-pages/upload-documents
+    handler: custom
+    back: notification-hub
+    next: roles-and-addresses
+    links:
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: roles-and-addresses
+    type: custom
+    template: includes/converted-heroku/notification-pages/roles-and-addresses
+    handler: custom
+    back: notification-hub
+    next:
+      - when: { key: notificationComplete, truthy: true }
+        goto: notification-hub
+      - goto: contact-address-for-consignment
+    links:
+      - { goto: notification-hub, text: Notification overview }
+      - consignment-address-select
+      - { goto: cph-number, text: Add a CPH number }
+      - { goto: permanent-address-animals, text: Add a permanent address }
+
+  - id: contact-address-for-consignment
+    type: custom
+    template: heroku-first-notification/contact-address-for-consignment
+    handler: custom
+    back: roles-and-addresses
+    next: review-notification
+    links:
+      - { goto: address-book-lookup, text: add a new branch address }
+
+  - id: review-notification
+    endsWalkthrough: true
+    type: custom
+    template: includes/converted-heroku/notification-pages/review-notification
+    handler: custom
+    back: notification-hub
+    next: declaration
+    links:
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - upload-documents
+      - roles-and-addresses
+      - contact-address-for-consignment
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: declaration
+    type: custom
+    template: includes/converted-heroku/notification-pages/declaration
+    handler: custom
+    back: review-notification
+    next: notification-submitted
+
+  - id: notification-submitted
+    type: custom
+    template: includes/converted-heroku/notification-pages/notification-submitted
+    handler: custom
+    back: []
+    links:
+      - { goto: dashboard, text: Return to your dashboard }
+
+  - id: notification-hub
+    type: custom
+    template: includes/converted-heroku/notification-pages/notification-hub
+    handler: custom
+    back: []
+    links:
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - upload-documents
+      - roles-and-addresses
+      - contact-address-for-consignment
+      - review-notification
+      - dashboard
+
+  - id: dashboard
+    type: custom
+    template: includes/converted-heroku/dashboard-pages/first-notification-dashboard
+    handler: custom
+    back: []
+    links:
+      - { goto: review-notification, text: View }
+
+  - id: consignment-address-select
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-address-select
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+    preview:
+      data:
+        section: place-of-origin
+    links:
+      - address-book-lookup
+      - { goto: address-book-view, text: View }
+
+  - id: cph-number
+    type: custom
+    template: includes/converted-heroku/notification-pages/cph-number
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+
+  - id: transporter-add
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add
+    handler: custom
+    back: transporter
+    next:
+      - when: { key: transporterAddType, equals: private }
+        goto: transporter-add-private
+      - goto: transporter-add-commercial
+
+  - id: transporter-add-private
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-private
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: private, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - dashboard
+
+  - id: transporter-add-commercial
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-commercial
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: commercial, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - dashboard
+
+  - id: permanent-address-animals
+    type: custom
+    template: includes/converted-heroku/notification-pages/permanent-address-animals
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+    links:
+      - consignment-details
+      - { goto: notification-hub, text: Notification overview }
+
+  - id: address-book
+    type: custom
+    template: heroku-first-notification/address-book
+    handler: custom
+    back: []
+    links:
+      - address-book-add
+      - address-book-view
+
+  - id: address-book-add
+    type: custom
+    template: includes/converted-heroku/notification-pages/address-book-add
+    handler: custom
+    back: address-book
+    next:
+      - when: { key: addressBookAddressType, truthy: true }
+        goto: address-book-lookup
+      - goto: address-book
+
+  - id: address-book-lookup
+    type: custom
+    template: includes/converted-heroku/notification-pages/address-book-lookup
+    handler: custom
+    back: address-book-add
+    next: address-book
+    preview:
+      data:
+        addressId: tech-imports-ltd
+    links:
+      - address-book
+      - address-book-add
+      - address-book-view
+      - consignment-address-select
+      - contact-address-for-consignment
+
+  - id: address-book-view
+    type: custom
+    template: includes/converted-heroku/notification-pages/address-book-view
+    handler: custom
+    back: address-book
+    preview:
+      data:
+        addressId: tech-imports-ltd
+    links:
+      - address-book
+      - address-book-lookup
+      - delete-address
+      - transporter
+      - consignment-address-select
+
+  - id: delete-address
+    type: custom
+    template: includes/converted-heroku/notification-pages/delete-address
+    handler: custom
+    back: address-book-view
+    next: address-book
+    preview:
+      data:
+        addressId: tech-imports-ltd
+    links:
+      - address-book-view
+      - address-book

@@ -1,13 +1,4 @@
 // From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/)
-/**
- * Journey engine
- *
- * Builds GOV.UK Prototype Kit journeys from plain content files:
- *   content/<journey>/journey.yaml   flow, branching, session keys (logic)
- *   content/<journey>/pages/*.md     copy, options, hints, errors (content)
- *
- * See content/README.md for the authoring guide.
- */
 
 const {
   loadJourney,
@@ -27,6 +18,7 @@ const {
   exportSections,
   layoutLevels,
   mainChain,
+  isExitPage,
   exportScreens,
   previewVariants,
   copyVariants,
@@ -61,10 +53,11 @@ const {
 const {
   loadFrozenJourney,
   resolveHandoffCommit,
-  extractSnapshot,
-  snapshotDir,
+  extractFrozenCopy,
+  frozenCopyDir,
   MOUNT: HANDOFFS_MOUNT
-} = require('./snapshots')
+} = require('./frozen-copies')
+const { pageSnapshotMarks } = require('./snapshot-record')
 const { evaluate, firstMatch, describeCondition } = require('./expressions')
 
 module.exports = {
@@ -85,6 +78,7 @@ module.exports = {
   exportSections,
   layoutLevels,
   mainChain,
+  isExitPage,
   exportScreens,
   previewVariants,
   copyVariants,
@@ -112,9 +106,10 @@ module.exports = {
   LATEST,
   loadFrozenJourney,
   resolveHandoffCommit,
-  extractSnapshot,
-  snapshotDir,
+  extractFrozenCopy,
+  frozenCopyDir,
   HANDOFFS_MOUNT,
+  pageSnapshotMarks,
   evaluate,
   firstMatch,
   describeCondition

@@ -1,0 +1,985 @@
+id: germinal-products-research-round-1
+name: Round 1 (Germinals)
+serviceName: Import of products, animals, food and feed service
+basePath: /germinal-products-research-round-1
+start: notification-type
+layout: converted-heroku
+
+homepage:
+  family: other
+  status: experimental
+  title: Round 1 (Germinals)
+  entryPath: /create-notification
+  description: >-
+    The first round of germinal products research: its dashboards, with
+    search, the lists of tasks, changes and inspections, deleting, amending
+    and copying a notification, and the notification from its type to the
+    submitted page, with its overview, the transporter and adding one,
+    uploading and deleting a document, roles and addresses with adding an
+    address, and check answers, with the reference in the research round's
+    format. It also holds its templates, listing the CHED templates saved in
+    either research round, and its address book.
+  changesTitle: Design changes
+  changes:
+    - The germinal products and live animals dashboards, with germinal products as home, headed Your import notifications for germinal products, with search and the category on each card
+    - The dashboards list only the CHED notifications, with the examples under the research round's references
+    - Deleting, amending and copying a notification as new, with cancelling an amend confirmed on its own page
+    - The notification from its type to the submitted page is a content journey, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, and check answers
+    - Templates list only the CHED templates, with no examples; creating one asks no notification type and starts a germinal products template, and using one gives the research round's reference
+    - Making a template from a notification, and saving, changing, using and deleting a template
+    - The address book, with adding, finding by postcode, viewing, changing and deleting an address, and adding a transporter from it returns there
+    - Its answers sit in the prototype's one session, shared with the other journeys
+
+header:
+  menu:
+    links:
+      - { text: Dashboard, href: germinal-products }
+      - { text: Templates, href: templates }
+      - { text: Address book, href: address-book }
+      - { text: Manage account, href: '#' }
+
+text:
+  errorSummaryTitle: There is a problem
+  notificationTypeNames:
+    live-animals: Live animals
+    germinal-products: Germinal products
+  notificationStatus:
+    template: Template
+    draft: Draft
+    amend: Amend
+    cancelAmend: Cancel amend
+  formActions:
+    templateSection:
+      saveAndReturn: Save and return
+      cancel: Cancel
+    template:
+      saveAndReturn: Save and return to template
+      cancel: Cancel and return to template
+    amend:
+      saveAndReturn: Save and return
+      returnToOverview: Save and return to overview
+  deleteConfirmation:
+    cannotBeUndone: This action cannot be undone.
+    confirm: Yes, delete
+    cancel: No, cancel
+  dashboard:
+    back: Back
+    caption: Dashboard
+    createNew: Create new
+    useTemplate: Use template
+    successTitle: Success
+    deleted: '{reference} has been deleted.'
+    missingCertificate: Health certificate is missing
+    germinalQuantity: Quantity (unit/pieces)
+    liveAnimalsQuantity: Number of animals
+    notApplicable: Not applicable
+    delayed: Error message
+    typeHeadings:
+      germinal-products: Your import notifications
+    notifications: Germinal products
+    search:
+      label: Search by
+      hint: Keyword, notification number, commodity, consignee or consignor
+      button: Search
+      delete: Delete search
+      noResults: 'No notifications match “{search}”.'
+      oneResult: '1 result for “{search}”.'
+      manyResults: '{count} results for “{search}”.'
+      clear: Clear search
+    sortBy: 'Sort by:'
+    results:
+      some: 'Show {start}-{end} of {total} results'
+      none: Show 0 of 0 results
+    previous: Previous
+    next: Next
+    additionalFilters: Additional filters
+    byArrivalDate: By arrival date
+    byDateRange: By date range
+    dateRangeExample: For example, 27/3/2026
+    startDate: Start date
+    endDate: End date
+    statusLabel: Status
+    needsAction: Needs action
+    needsActionOnly: Only show notifications that need action
+    applyFilters: Apply filters
+    noMatches: No notifications match your filters.
+    oneMatch: 1 notification matches your filters.
+    manyMatches: '{count} notifications match your filters.'
+    clearFilters: Clear filters
+    dateRangeItems:
+      - { value: today, text: Today }
+      - { value: tomorrow, text: Tomorrow }
+      - { value: next-seven-days, text: Next 7 days }
+    statusFilterItems:
+      - { value: '', text: All statuses }
+      - { value: draft, text: Draft }
+      - { value: amend, text: Amend }
+      - { value: submitted, text: Submitted }
+      - { value: past, text: Past }
+    tabs:
+      in-progress: Submitted
+      drafts: Draft and Amend
+      past: Past
+    sections:
+      in-progress:
+        heading: Submitted notifications
+        description: Notifications you have submitted. You can still change them and add documents.
+      drafts:
+        heading: Draft notifications
+        description: Notifications you have started but not submitted, and notifications that are being amended.
+      past:
+        heading: Past notifications
+        description: Notifications that have been processed. They move here 2 weeks after the commodity arrival date.
+      filtered:
+        heading: Filtered results
+      searched:
+        heading: Search results
+    status:
+      submitted: Submitted
+      typeDashboardPast: Past
+      crossTypeCompleted: Completed
+      actionRequired: Action required
+      amend: Amend
+      draft: Draft
+    card:
+      view: View
+      resumeAmend: Resume amend
+      notification: Notification
+      commodity: Commodity
+      arrivalDate: Arrival date
+      consignee: Consignee
+      status: Notification status
+      origin: Origin
+      consignor: Consignor
+  addressTypeLabels:
+    place-of-origin: Place of origin
+    consignor: Consignor
+    consignor-or-exporter: Consignor
+    exporter: Consignor
+    consignee: Consignee
+    importer: Importer
+    place-of-destination: Place of destination
+    transporter: Transporter
+    branch-address: Branch
+    contact: Contact address
+    packer: Packer
+  addressTypeOptions:
+    - value: place-of-origin
+      text: Place of Origin
+    - value: consignor
+      text: Consignor
+    - value: consignee
+      text: Consignee
+    - value: importer
+      text: Importer
+    - value: place-of-destination
+      text: Place of Destination
+    - value: transporter
+      text: Transporter
+    - divider: or
+    - value: branch-address
+      text: Branch Address
+
+session:
+  - notificationReference
+  - notificationStatus
+  - notificationType
+  - templateBeingMade
+  - amendedNotificationReference
+  - answersBeforeAmend
+  - startedFromCategoryDashboard
+  - countryOfOrigin
+  - regionOfOriginRequired
+  - regionOfOriginCodeSuffix
+  - regionOfOriginCode
+  - internalReference
+  - selectedSpecies
+  - commoditySelections
+  - commodityId
+  - commodityCode
+  - commodityName
+  - needsAnimalIdentification
+  - germinalProductsOnly
+  - speciesChosenForType
+  - grossWeight
+  - germinalPackages
+  - germinalQuantity
+  - numberOfPackages
+  - storageTemperature
+  - unweanedAnimals
+  - numberOfAnimals
+  - animalIdentifiers
+  - certificationPurpose
+  - importReason
+  - internalMarketPurpose
+  - transhipmentDestinationCountry
+  - transitExitBorderControlPost
+  - transitDestinationCountry
+  - temporaryAdmissionExitDate
+  - temporaryAdmissionPortOfExit
+  - arrivalDateAtPort
+  - portOfEntry
+  - meansOfTransport
+  - transportIdentification
+  - transportDocumentReference
+  - needsTransitCountries
+  - transitCountries
+  - transporterId
+  - transporter
+  - addedTransporters
+  - transporterAddType
+  - addingTransporterFromAddressBook
+  - transporterSuccessMessage
+  - deletedTemplateIds
+  - templatesBanner
+  - savedTemplates
+  - deletedNotificationReferences
+  - deletedNotificationReference
+  - addressBookAddedAddresses
+  - addressBookAddressCategory
+  - addressBookAddressType
+  - foundAddress
+  - findAddressPostcode
+  - addressBookDeletedAddressIds
+  - addressBookSuccessMessage
+  - addressBookUpdatedEntries
+  - addressBookPreselectedUse
+  - addressTypesAddedByChoice
+  - addressTypeAddedBanner
+  - consigneeAddress
+  - consigneeAddressId
+  - consignmentAddedAddresses
+  - consignmentAddressSuccessMessage
+  - consignorAddress
+  - consignorAddressId
+  - cphNumber
+  - declarationConfirmedAt
+  - draftNotifications
+  - importerAddress
+  - importerAddressId
+  - notificationComplete
+  - permanentAddress
+  - permanentAddressId
+  - permanentAddressSameAsDestination
+  - permanentAddressSummary
+  - permanentAnimalAddresses
+  - placeOfDestinationAddress
+  - placeOfDestinationAddressId
+  - placeOfOriginAddress
+  - placeOfOriginAddressId
+  - submittedNotifications
+  - uploadedDocuments
+
+preview:
+  data:
+    notificationType: germinal-products
+    countryOfOrigin: France
+    regionOfOriginRequired: 'No'
+    selectedSpecies:
+      - cattle-embryos-ova-bos-taurus
+    germinalProductsOnly: true
+    germinalQuantity:
+      cattle-embryos-ova-bos-taurus: '12'
+    germinalPackages:
+      cattle-embryos-ova-bos-taurus: '3'
+    numberOfPackages:
+      cattle-embryos-ova-bos-taurus: '12'
+    storageTemperature: Chilled
+    grossWeight: '12.5'
+    importReason: Internal market
+    internalMarketPurpose: Breeding
+    certificationPurpose: Germinal products
+    arrivalDateAtPort: 16/6/2027
+    portOfEntry: Aberdeen Airport - GB DYC
+    meansOfTransport: Road
+    transportIdentification: AB12 CDE
+    transportDocumentReference: CMR-4471
+    needsTransitCountries: true
+    transitCountries:
+      - Belgium
+    transporterId: garcia-livestock-transport
+    transporter:
+      name: García Livestock Transport SL
+      address: 43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor, Quasoccaecat ut ear, 30055, Switzerland
+      approvalNumber: ES-T2-45001294
+      type: Commercial
+      status: Approved
+
+pages:
+  - id: notification-type
+    type: custom
+    template: includes/converted-heroku/notification-pages/notification-type
+    handler: custom
+    back: germinal-products
+    next: origin-of-the-import
+    links:
+      - &dashboard-link { goto: germinal-products, text: Dashboard }
+
+  - id: origin-of-the-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
+    handler: custom
+    back:
+      - when:
+          all:
+            - { key: startedFromCategoryDashboard, truthy: true }
+            - { key: notificationType, equals: germinal-products }
+        goto: germinal-products
+      - when: { key: startedFromCategoryDashboard, truthy: true }
+        goto: live-animals
+      - goto: notification-type
+    next: what-are-you-importing
+    links:
+      - &template-section-cancel-link { goto: view-template, text: Cancel }
+      - &template-section-save-link { goto: save-template, text: Save and return }
+      - &template-cancel-link { goto: review-notification, text: Cancel and return to template }
+
+  - id: what-are-you-importing
+    type: custom
+    template: includes/converted-heroku/notification-pages/what-are-you-importing
+    handler: custom
+    back: origin-of-the-import
+    next: reason-for-import
+    preview:
+      data:
+        commoditySearch: Bos taurus
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - &overview-link { goto: notification-hub, text: Notification overview }
+
+  - id: reason-for-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/reason-for-import
+    handler: custom
+    back: what-are-you-importing
+    next: consignment-details
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - *overview-link
+
+  - id: consignment-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-details
+    handler: custom
+    back: what-are-you-importing
+    next:
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - what-are-you-importing
+      - *overview-link
+
+  - id: consignment-gross-weight
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-gross-weight
+    handler: custom
+    back: consignment-details
+    next:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - *overview-link
+
+  - id: animal-identification-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/animal-identification-details
+    handler: custom
+    back:
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - goto: consignment-details
+    next: additional-animal-details
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - what-are-you-importing
+      - consignment-details
+      - *overview-link
+
+  - id: additional-animal-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/additional-animal-details
+    handler: custom
+    back:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - when: { key: germinalProductsOnly, truthy: true }
+        goto: consignment-gross-weight
+      - goto: consignment-details
+    next: arrival-details
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - *overview-link
+
+  - id: arrival-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/arrival-details
+    handler: custom
+    back: additional-animal-details
+    next:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: transporter
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - *overview-link
+
+  - id: transit-countries
+    type: custom
+    template: includes/converted-heroku/notification-pages/transit-countries
+    handler: custom
+    back: arrival-details
+    next: transporter
+    preview:
+      data:
+        transitCountrySearch: Belgium
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - *overview-link
+
+  - id: transporter
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter
+    handler: custom
+    back: notification-hub
+    next: upload-documents
+    links:
+      - *overview-link
+      - { goto: transporter-add, text: Add a transporter }
+      - { goto: address-book-view, text: View details }
+
+  - id: transporter-add
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add
+    handler: custom
+    back: transporter
+    next:
+      - when: { key: transporterAddType, equals: private }
+        goto: transporter-add-private
+      - goto: transporter-add-commercial
+
+  - id: transporter-add-private
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-private
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: private, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - *dashboard-link
+      - { goto: transporter, text: Private transporters }
+      - { goto: address-book, text: Address book }
+
+  - id: transporter-add-commercial
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-commercial
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: commercial, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - *dashboard-link
+      - { goto: transporter, text: Commercial transporters }
+      - { goto: address-book, text: Address book }
+
+  - id: upload-documents
+    type: custom
+    template: includes/converted-heroku/notification-pages/upload-documents
+    handler: custom
+    back: notification-hub
+    next: roles-and-addresses
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - *overview-link
+      - delete-document
+
+  - id: delete-document
+    type: custom
+    template: includes/converted-heroku/notification-pages/delete-document
+    handler: custom
+    back: upload-documents
+    next: upload-documents
+    links:
+      - *overview-link
+    preview:
+      data:
+        documentId: doc-preview
+        uploadedDocuments:
+          - id: doc-preview
+            documentReference: DOC-2026-001
+            documentType: health-certificate
+            documentTypeLabel: Health certificate
+            dateOfIssue: 27/3/2026
+            fileName: certificate.pdf
+            virusStatus: passed
+
+  - id: roles-and-addresses
+    type: custom
+    template: includes/converted-heroku/notification-pages/roles-and-addresses
+    handler: custom
+    back: notification-hub
+    next:
+      - when: { key: notificationComplete, truthy: true }
+        goto: notification-hub
+      - goto: review-notification
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - *overview-link
+      - consignment-address-select
+      - { goto: cph-number, text: Add a CPH number }
+      - { goto: permanent-address-animals, text: Add a permanent address }
+
+  - id: review-notification
+    endsWalkthrough: true
+    type: custom
+    template: includes/converted-heroku/notification-pages/review-notification
+    handler: custom
+    back: notification-hub
+    next: declaration
+    links:
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - upload-documents
+      - roles-and-addresses
+      - *overview-link
+      - *dashboard-link
+      - { goto: amend-notification, text: Amend }
+      - { goto: make-template, text: Make template }
+      - { goto: copy-as-new, text: Copy as new }
+      - { goto: delete-notification, text: Delete }
+      - { goto: save-template, text: Save template }
+      - { goto: discard-template, text: Delete template }
+      - { goto: cancel-amend, text: Cancel amend }
+
+  - id: declaration
+    type: custom
+    template: includes/converted-heroku/notification-pages/declaration
+    handler: custom
+    back: review-notification
+    next: notification-submitted
+
+  - id: notification-submitted
+    type: custom
+    template: includes/converted-heroku/notification-pages/notification-submitted
+    handler: custom
+    back: []
+    links:
+      - *dashboard-link
+      - { goto: /germinal-products-research-round-1/create-notification, text: Create a new notification }
+
+  - id: notification-hub
+    type: custom
+    template: includes/converted-heroku/notification-pages/notification-hub
+    handler: custom
+    back: []
+    links:
+      - *dashboard-link
+      - { goto: templates, text: Return to manage templates }
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - upload-documents
+      - roles-and-addresses
+      - review-notification
+
+  - id: consignment-address-select
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-address-select
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+    preview:
+      data:
+        section: place-of-origin
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - find-address
+      - consignment-add-address
+      - { goto: address-book-view, text: View }
+      - *overview-link
+
+  - id: consignment-add-address
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-add-address
+    handler: custom
+    back: consignment-address-select
+    next: roles-and-addresses
+    preview:
+      data:
+        section: place-of-origin
+    links:
+      - find-address
+      - consignment-address-select
+      - *overview-link
+
+  - id: cph-number
+    type: custom
+    template: includes/converted-heroku/notification-pages/cph-number
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - *overview-link
+
+  - id: permanent-address-animals
+    type: custom
+    template: includes/converted-heroku/notification-pages/permanent-address-animals
+    handler: custom
+    back: roles-and-addresses
+    next: roles-and-addresses
+    links:
+      - *template-section-cancel-link
+      - *template-section-save-link
+      - *template-cancel-link
+      - consignment-details
+      - *overview-link
+
+  - id: find-address
+    type: custom
+    template: includes/converted-heroku/notification-pages/find-address
+    handler: custom
+    back: consignment-address-select
+    next: find-address-select
+    preview:
+      data:
+        section: consignee
+    links:
+      - address-book-lookup
+      - address-book
+      - consignment-add-address
+      - consignment-address-select
+      - *overview-link
+
+  - id: find-address-select
+    type: custom
+    template: includes/converted-heroku/notification-pages/find-address-select
+    handler: custom
+    back: find-address
+    next: consignment-add-address
+    preview:
+      data:
+        section: consignee
+        findAddressPostcode: BB4 4AF
+    links:
+      - find-address
+      - address-book-lookup
+      - address-book
+      - consignment-add-address
+      - *overview-link
+
+  - id: germinal-products
+    template: includes/converted-heroku/dashboard-pages/dashboard
+    handler: custom
+    links: &dashboard-links
+      - { goto: templates, text: Use template }
+      - { goto: /germinal-products-research-round-1/create-notification, text: Create new }
+      - { goto: review-notification, text: View }
+      - { goto: amend-notification, text: Resume amend }
+
+  - id: live-animals
+    template: includes/converted-heroku/dashboard-pages/dashboard
+    handler: custom
+    links: *dashboard-links
+
+  - id: actions
+    template: includes/converted-heroku/dashboard-pages/dashboard-actions
+    handler: custom
+    links: &notification-list-links
+      - { goto: germinal-products, text: Back }
+      - { goto: live-animals, text: Back }
+      - { goto: review-notification, text: View }
+      - { goto: amend-notification, text: Resume amend }
+
+  - id: changes
+    template: includes/converted-heroku/dashboard-pages/dashboard-changes
+    handler: custom
+    links: *notification-list-links
+
+  - id: inspection
+    template: includes/converted-heroku/dashboard-pages/dashboard-inspection
+    handler: custom
+    links: *notification-list-links
+
+  - id: delete-notification
+    template: includes/converted-heroku/dashboard-pages/delete-template
+    handler: custom
+    preview:
+      data:
+        reference: GB.2026.7963913 - CHEDA
+    links:
+      - { goto: review-notification, text: 'No, cancel' }
+      - *dashboard-link
+
+  - id: amend-notification
+    template: includes/converted-heroku/notification-pages/amend-notification
+    handler: custom
+    preview:
+      data:
+        reference: GB.2026.7963913 - CHEDA
+    links:
+      - { goto: review-notification, text: 'No, cancel' }
+      - { goto: amend-notification, text: 'Yes, amend' }
+      - *dashboard-link
+
+  - id: cancel-amend
+    template: includes/converted-heroku/notification-pages/cancel-amend
+    handler: custom
+    links:
+      - review-notification
+      - *dashboard-link
+      - { goto: templates, text: Use template }
+
+  - id: copy-as-new
+    template: includes/converted-heroku/notification-pages/notification-hub
+    handler: custom
+    links:
+      - { goto: notification-hub, text: Notification overview }
+      - *dashboard-link
+      - { goto: review-notification, text: View }
+      - { goto: templates, text: Use template }
+
+  - id: make-template
+    template: includes/converted-heroku/dashboard-pages/create-template
+    handler: custom
+    links:
+      - { goto: create-template, text: Create template }
+      - *dashboard-link
+      - { goto: germinal-products, text: View dashboard }
+      - { goto: live-animals, text: View dashboard }
+      - { goto: review-notification, text: View }
+      - { goto: templates, text: Use template }
+
+  - id: cancel-make-template
+    template: includes/converted-heroku/notification-pages/review-notification
+    handler: custom
+    links:
+      - { goto: review-notification, text: Review }
+      - *dashboard-link
+      - { goto: germinal-products, text: View dashboard }
+      - { goto: live-animals, text: View dashboard }
+      - { goto: templates, text: Use template }
+
+  - id: templates
+    template: includes/converted-heroku/dashboard-pages/dashboard-templates
+    handler: custom
+    links:
+      - { goto: view-template, text: Review template }
+      - &create-template-link { goto: create-template, text: Create new template }
+      - { goto: use-template, text: Use template }
+
+  - id: create-template
+    template: includes/converted-heroku/dashboard-pages/create-template
+    handler: custom
+    links:
+      - { goto: templates, text: Cancel and return to manage templates }
+      - { goto: create-template, text: Save and continue }
+      - { goto: cancel-make-template, text: Cancel and return to the notification }
+      - { goto: origin-of-the-import, text: Origin of the import }
+      - { goto: review-notification, text: Review }
+
+  - id: save-template
+    template: includes/converted-heroku/dashboard-pages/dashboard-templates
+    handler: custom
+    links:
+      - { goto: templates, text: Templates }
+      - { goto: view-template, text: Review template }
+      - *create-template-link
+      - { goto: use-template, text: Use template }
+
+  - id: use-template
+    template: includes/converted-heroku/notification-pages/review-notification
+    handler: custom
+    links:
+      - { goto: review-notification, text: Review }
+      - { goto: templates, text: Templates }
+      - { goto: view-template, text: Review template }
+      - *create-template-link
+
+  - id: view-template
+    template: includes/converted-heroku/dashboard-pages/view-template
+    handler: custom
+    preview:
+      data:
+        template: saved-1-GB.2026.7123457 - CHEDP
+        savedTemplates: &preview-saved-templates
+          - id: saved-1-GB.2026.7123457 - CHEDP
+            reference: GB.2026.7123457 - CHEDP
+            title: Cattle embryos from France
+            dateCreated: 17 December 2026
+            notificationType: germinal-products
+            categoryLabel: Germinal products
+            commodityLabel: Cattle, Embryos/Ova
+            origin: France
+            consignee: Not added
+            consignor: Not added
+            answers:
+              notificationType: germinal-products
+              germinalProductsOnly: true
+              countryOfOrigin: France
+              regionOfOriginRequired: 'No'
+              importReason: Internal market
+              internalMarketPurpose: Breeding
+              portOfEntry: Aberdeen Airport - GB DYC
+              meansOfTransport: Road
+              transportIdentification: AB12 CDE
+              transportDocumentReference: CMR-4471
+    links:
+      - { goto: templates, text: Back }
+      - { goto: delete-template, text: Delete }
+      - { goto: use-template, text: Use template }
+      - { goto: change-template-section, text: Change }
+      - *create-template-link
+
+  - id: change-template-section
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
+    handler: custom
+    preview:
+      data:
+        template: saved-1-GB.2026.7123457 - CHEDP
+        section: origin-of-the-import
+        savedTemplates: *preview-saved-templates
+    links:
+      - { goto: templates, text: Templates }
+      - { goto: view-template, text: Review template }
+      - *create-template-link
+      - { goto: use-template, text: Use template }
+      - origin-of-the-import
+      - what-are-you-importing
+      - reason-for-import
+      - consignment-details
+      - consignment-gross-weight
+      - animal-identification-details
+      - additional-animal-details
+      - arrival-details
+      - transit-countries
+      - transporter
+      - roles-and-addresses
+
+  - id: delete-template
+    template: includes/converted-heroku/dashboard-pages/delete-template
+    handler: custom
+    preview:
+      data:
+        template: saved-1-GB.2026.7123457 - CHEDP
+        savedTemplates: *preview-saved-templates
+    links:
+      - { goto: view-template, text: Back }
+      - *create-template-link
+
+  - id: discard-template
+    template: includes/converted-heroku/dashboard-pages/delete-template
+    handler: custom
+    links:
+      - { goto: templates, text: Templates }
+      - { goto: review-notification, text: Back }
+      - { goto: view-template, text: Review template }
+      - *create-template-link
+      - { goto: use-template, text: Use template }
+
+  - id: address-book
+    template: includes/converted-heroku/dashboard-pages/address-book
+    handler: custom
+    links:
+      - { goto: address-book-add, text: Add a new address }
+      - { goto: address-book-view, text: View }
+
+  - id: address-book-add
+    type: custom
+    template: includes/converted-heroku/notification-pages/address-book-add
+    handler: custom
+    back: address-book
+    next: address-book-lookup
+    links:
+      - find-address
+      - transporter-add
+      - transporter-add-commercial
+      - transporter-add-private
+
+  - id: address-book-lookup
+    type: custom
+    template: includes/converted-heroku/notification-pages/address-book-lookup
+    handler: custom
+    back: address-book-add
+    next: address-book
+    preview:
+      data:
+        addressId: tech-imports-ltd
+    links:
+      - address-book
+      - address-book-add
+      - find-address
+      - address-book-view
+      - consignment-address-select
+
+  - id: address-book-view
+    type: custom
+    template: includes/converted-heroku/notification-pages/address-book-view
+    handler: custom
+    back: address-book
+    preview:
+      data:
+        addressId: tech-imports-ltd
+    links:
+      - address-book
+      - address-book-lookup
+      - delete-address
+      - transporter
+      - consignment-address-select
+
+  - id: delete-address
+    type: custom
+    template: includes/converted-heroku/notification-pages/delete-address
+    handler: custom
+    back: address-book-view
+    next: address-book
+    preview:
+      data:
+        addressId: tech-imports-ltd
+    links:
+      - address-book-view
+      - address-book

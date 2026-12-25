@@ -1,0 +1,69 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-address-book-lookup-page">
+  {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+
+  {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+  <div class="app-address-book-lookup-page__header">
+    <h1 class="app-address-book-lookup-page__heading">{{ heading }}</h1>
+  </div>
+
+  <form method="post" action="{{ formAction }}" novalidate class="app-address-book-lookup-form">
+    <div class="app-address-book-lookup-page__manual" id="address-book-manual-address">
+      {% set text = addressFieldWords %}
+      {% include "includes/converted-heroku/address-book-manual-address-fields.html" %}
+    </div>
+
+    {% if savedAsText %}
+      <div class="app-consignment-add-address-page__usage">
+        <h2 class="govuk-heading-m app-consignment-add-address-page__usage-heading">{{ words.uses.legend }}</h2>
+        <p class="govuk-body">{{ savedAsText }}</p>
+      </div>
+    {% elif useItems | length %}
+      {{ govukCheckboxes({
+        idPrefix: "address-use",
+        name: "addressUses",
+        fieldset: {
+          legend: {
+            text: words.uses.legend,
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        hint: { text: usesHint },
+        classes: "app-address-book-lookup-page__uses",
+        items: useItems
+      }) }}
+    {% endif %}
+
+    <div class="app-address-book-lookup-page__actions">
+      {{ govukButton({
+        text: words.save.select,
+        name: "action",
+        value: "select"
+      }) }}
+
+      {{ govukButton({
+        text: words.save.return,
+        name: "action",
+        value: "return",
+        classes: "govuk-button--secondary"
+      }) }}
+    </div>
+
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ cancelHref }}">{{ words.cancel }}</a>
+    </p>
+  </form>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% endblock %}

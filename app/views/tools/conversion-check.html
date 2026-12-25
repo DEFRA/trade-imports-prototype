@@ -1,0 +1,79 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+Side-by-side check of conversions - GOV.UK
+{% endblock %}
+
+{% block content %}
+  <h1 class="govuk-heading-l">Side-by-side check of conversions</h1>
+
+  {% if not wall %}
+  <p class="govuk-body" id="no-check">No check has been run. Run it with <code>npm run walkthrough -- --compare</code>.</p>
+  {% else %}
+  <p class="govuk-body" id="ran-at">Last run {{ ranAt }}.</p>
+
+  {% if sideFailures | length %}
+  <section id="side-failures">
+    <h2 class="govuk-heading-m">Sides that did not reach a page ({{ sideFailures | length }})</h2>
+    <ul class="govuk-list govuk-list--bullet">
+      {% for failure in sideFailures %}
+      <li class="side-failure">{{ failure.pair }}: {{ failure.walk }}{% if failure.postcode %}, postcode {{ failure.postcode }}{% endif %}, {{ failure.side }} side: {{ failure.detail }}</li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  {% set groups = [
+    { id: "undecided", heading: "Waiting for a decision", pages: wall.undecided, decidable: true },
+    { id: "accepted", heading: "Accepted", pages: wall.accepted, decidable: false },
+    { id: "sent-back", heading: "Sent back", pages: wall.sentBack, decidable: false }
+  ] %}
+
+  {% for group in groups %}
+  <section id="{{ group.id }}">
+    <h2 class="govuk-heading-m">{{ group.heading }} ({{ group.pages | length }})</h2>
+    {% for page in group.pages %}
+    <section id="page-{{ page.pageId }}">
+      <h3 class="govuk-heading-s">{{ page.pairId }}: {{ page.walk }}{% if page.postcode %}, postcode {{ page.postcode }}{% endif %}, step {{ page.step }}</h3>
+      <p class="govuk-body">The {{ "text" if page.reason == "text" else "picture" }} differs. The picture differs by {{ (page.difference * 100) | round(2) }}% of its pixels.</p>
+      <p class="govuk-body">Lifted: <code>{{ page.liftedPath }}</code>. Converted: <code>{{ page.convertedPath }}</code>.</p>
+      <div class="check-grid">
+        <div class="check-column">
+          <p class="check-column__label">Lifted</p>
+          <img class="check-picture-lifted" src="{{ page.pictureUrls.lifted }}" alt="{{ page.liftedPath }}, lifted">
+        </div>
+        <div class="check-column">
+          <p class="check-column__label">Converted</p>
+          <img class="check-picture-converted" src="{{ page.pictureUrls.converted }}" alt="{{ page.convertedPath }}, converted">
+        </div>
+        <div class="check-column">
+          <p class="check-column__label">Difference</p>
+          <img class="check-picture-difference" src="{{ page.pictureUrls.difference }}" alt="Where the two pictures differ">
+        </div>
+      </div>
+      {% if page.liftedText != page.convertedText %}
+      <div class="check-grid">
+        <div class="check-column">
+          <p class="check-column__label">Lifted text</p>
+          <p class="govuk-body check-text-lifted">{{ page.liftedText }}</p>
+        </div>
+        <div class="check-column">
+          <p class="check-column__label">Converted text</p>
+          <p class="govuk-body check-text-converted">{{ page.convertedText }}</p>
+        </div>
+      </div>
+      {% endif %}
+      {% if group.decidable %}
+      <form method="post" action="/tools/conversion-check/decisions" class="check-decision">
+        <input type="hidden" name="pairId" value="{{ page.pairId }}">
+        <input type="hidden" name="pageId" value="{{ page.pageId }}">
+        {{ govukButton({ text: "Accept", name: "outcome", value: "accepted" }) }}
+        {{ govukButton({ text: "Send back", name: "outcome", value: "sentBack", classes: "govuk-button--warning" }) }}
+      </form>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </section>
+  {% endfor %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "includes/converted-heroku/notification-pages/_search-macros.njk" import searchBox %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-address-book-lookup-page">
+  {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+  <div class="app-address-book-lookup-page__header">
+    <h1 class="app-address-book-lookup-page__heading">{{ heading }}</h1>
+  </div>
+
+  {% if changeNotice %}
+    {{ govukInsetText({ text: changeNotice }) }}
+  {% endif %}
+
+  <form method="post" action="{{ formAction }}" novalidate class="app-address-book-lookup-form">
+    {% if not isChange and not asksForUses %}
+    <div
+      class="app-address-book-lookup-page__search"
+      data-module="app-address-lookup-search"
+      data-no-results="{{ words.search.noResults }}"
+      data-selected="{{ words.search.selected }}"
+      data-results-one="{{ words.search.resultsOne }}"
+      data-results-many="{{ words.search.resultsMany }}"
+    >
+      <label class="govuk-label app-address-book-lookup-page__search-label" for="address-lookup-search">{{ words.search.label }}</label>
+      <script type="application/json" class="app-address-lookup-search__data">{{ searchOptionsJson | safe }}</script>
+      {{ searchBox({
+        id: "address-lookup-search",
+        resultsId: "address-lookup-search-results",
+        placeholder: words.search.placeholder,
+        buttonText: words.search.searchButton,
+        resultsLabel: words.search.resultsLabel
+      }) }}
+      <div class="app-address-lookup-search__status govuk-visually-hidden" aria-live="polite"></div>
+    </div>
+
+    <p class="app-address-book-lookup-page__manual-link{% if isManualShown %} app-address-book-lookup-page__manual-link--hidden{% endif %}">
+      <button
+        type="button"
+        class="govuk-link app-govuk-body-link app-address-book-lookup-page__manual-toggle"
+        aria-controls="address-book-manual-address"
+        aria-expanded="{{ 'true' if isManualShown else 'false' }}"
+      >{{ words.search.manualToggle }}</button>
+    </p>
+    {% endif %}
+
+    <div class="app-address-book-lookup-page__manual{% if not isManualShown %} app-address-book-lookup-page__manual--hidden{% endif %}" id="address-book-manual-address">
+      {% set text = addressFieldWords %}
+      {% include "includes/converted-heroku/address-book-manual-address-fields.html" %}
+    </div>
+
+    {% if asksForUses %}
+      {{ govukCheckboxes({
+        idPrefix: "address-use",
+        name: "addressUses",
+        fieldset: {
+          legend: {
+            text: usesFieldset.legend,
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        hint: { text: usesFieldset.hint },
+        errorMessage: { text: errors.addressUses.text } if errors.addressUses,
+        classes: "app-address-book-lookup-page__uses",
+        items: useItems
+      }) }}
+    {% endif %}
+
+    <div class="app-address-book-lookup-page__actions">
+      {{ govukButton({
+        text: words.save.change if isChange else words.save.add,
+        name: "action",
+        value: "continue",
+        classes: "app-address-book-lookup-page__continue-button"
+      }) }}
+
+      {{ govukButton({
+        text: cancelText,
+        name: "action",
+        value: "cancel",
+        classes: "govuk-button--secondary app-address-book-lookup-page__cancel-button"
+      }) }}
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+<script src="/public/javascripts/search-results.js"></script>
+<script src="/public/javascripts/address-lookup-search.js"></script>
+{% endblock %}

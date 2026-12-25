@@ -1,0 +1,224 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% set pageName = "Address book" %}
+
+{# "Address book without tabs" (experimental): every address in one list.
+   Searching and filtering are done by the server when the form is submitted,
+   so this page does not use the address book script. #}
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-address-book-page app-address-book-page--dr2">
+
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: "Success",
+        text: successMessage,
+        classes: "app-address-book-page__success-banner"
+      }) }}
+    {% endif %}
+
+    <div class="app-address-book-page__header">
+      <h1 class="app-address-book-page__heading">Address book</h1>
+      <p class="app-address-book-page__intro govuk-body-l">Manage your addresses for use across all your import notifications</p>
+    </div>
+
+    {{ govukButton({
+      text: "Add a new address",
+      href: addHref,
+      classes: "app-address-book-page__add-button"
+    }) }}
+
+    {# One form for the search and the type filter. With a transporters tab,
+       the search sits above the tabs because it covers both, and the type
+       filter sits inside the tab because it only applies to that tab. #}
+    <form method="get" action="{{ formAction }}" novalidate data-module="app-address-book-live-search">
+      {% if hasTransportersTab and currentTab == 'transporters' %}
+        <input type="hidden" name="tab" value="transporters">
+      {% endif %}
+
+      {% macro typeFilter() %}
+        {{ govukSelect({
+          id: "address-book-type",
+          name: "type",
+          label: {
+            text: "Filter by type",
+            classes: "govuk-label--s"
+          },
+          formGroup: {
+            classes: "app-address-book-combined__field"
+          },
+          items: typeItems
+        }) }}
+      {% endmacro %}
+
+      {% macro resultsTable() %}
+        <p class="govuk-body">
+          {% if total %}
+            Showing {{ from }} to {{ to }} of {{ total }} {{ itemNoun }}{{ ("es" if itemNoun == "address" else "s") if total != 1 }}
+          {% else %}
+            No {{ itemNoun }}{{ "es" if itemNoun == "address" else "s" }} match your search
+          {% endif %}
+          {% if hasFilters %}
+            <a class="govuk-link govuk-!-margin-left-2" href="{{ clearHref }}">Clear search and filter</a>
+          {% endif %}
+        </p>
+
+        {% if total %}
+        <table class="govuk-table app-address-book-table app-address-book-combined__table{% if not showApprovalNumber %} app-address-book-combined__table--no-approval{% endif %}">
+          <caption class="govuk-table__caption govuk-visually-hidden">{{ "Your transporters" if currentTab == "transporters" else "Your addresses" }}</caption>
+          <thead class="govuk-table__head">
+            <tr class="govuk-table__row">
+              <th scope="col" class="govuk-table__header">Name</th>
+              <th scope="col" class="govuk-table__header">Type</th>
+              <th scope="col" class="govuk-table__header">Address</th>
+              <th scope="col" class="govuk-table__header">Country</th>
+              {% if showApprovalNumber %}
+                <th scope="col" class="govuk-table__header">Approval number</th>
+              {% endif %}
+              <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">Action</span></th>
+            </tr>
+          </thead>
+          <tbody class="govuk-table__body">
+            {% for address in addresses %}
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">{{ address.name }}</td>
+                <td class="govuk-table__cell">{{ address.typeNames | join(", ") }}</td>
+                <td class="govuk-table__cell">
+                  {% if address.addressLines and address.addressLines.length %}
+                    {% for line in address.addressLines %}{{ line }}{% if not loop.last %},<br>{% endif %}{% endfor %}
+                  {% else %}
+                    {{ address.address }}
+                  {% endif %}
+                </td>
+                <td class="govuk-table__cell">{{ address.country }}</td>
+                {% if showApprovalNumber %}
+                  <td class="govuk-table__cell app-address-book-combined__approval">{{ address.approvalNumberText }}</td>
+                {% endif %}
+                <td class="govuk-table__cell govuk-table__cell--numeric">
+                  <a class="govuk-link" href="{{ address.viewHref }}">View<span class="govuk-visually-hidden"> {{ address.name }}</span></a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% endif %}
+
+        {% if pagination %}
+          {{ govukPagination({
+            previous: pagination.previous,
+            next: pagination.next,
+            items: pagination.items,
+            classes: "govuk-!-margin-bottom-0" if hasTransportersTab
+          }) }}
+        {% endif %}
+      {% endmacro %}
+
+      {# Same search box and magnifying glass button as the tabbed address book #}
+      <div class="app-address-book-combined__filters">
+        <div class="app-address-book-page__search">
+          <label class="govuk-label app-address-book-page__search-label" for="address-book-search">
+            Search address book
+          </label>
+          <div id="address-book-search-hint" class="govuk-hint app-address-book-page__search-hint">
+            Name, address or country
+          </div>
+          <div class="app-address-book-page__search-field">
+            <input
+              class="govuk-input app-address-book-page__search-input"
+              id="address-book-search"
+              name="search"
+              type="search"
+              autocomplete="off"
+              aria-describedby="address-book-search-hint"
+              value="{{ searchQuery }}"
+            >
+            <button class="app-address-book-page__search-button" type="submit" aria-label="Search">
+              <span class="app-address-book-page__search-button-icon" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+
+        {% if not hasTransportersTab %}
+          {{ typeFilter() }}
+          {{ govukButton({
+            text: "Apply filter",
+            classes: "govuk-button--secondary app-address-book-combined__submit",
+            preventDoubleClick: true
+          }) }}
+        {% endif %}
+      </div>
+
+      {# With JavaScript, typing in the search box fetches this section again
+         and swaps it in place. Without it, the form submits as normal. #}
+      <div class="govuk-visually-hidden" role="status" aria-live="polite" data-address-book-live-status></div>
+      <div data-address-book-live-results>
+      {% if hasTransportersTab %}
+        {% if searchQuery %}
+          <p class="govuk-body"><strong>{{ searchTotal }} result{{ "s" if searchTotal != 1 }}</strong> for "{{ searchQuery }}" across addresses and transporters</p>
+        {% endif %}
+
+        {# The tabs are links to the server, in the same way as the tabbed
+           address book, so they work without the tabs script #}
+        <div class="govuk-tabs app-address-book-page__tabs">
+          <ul class="govuk-tabs__list" role="tablist">
+            {% for tab in tabs %}
+              <li class="govuk-tabs__list-item{% if tab.selected %} govuk-tabs__list-item--selected{% endif %}" role="presentation">
+                <a class="govuk-tabs__tab" href="{{ tab.href }}" role="tab" aria-selected="{{ 'true' if tab.selected else 'false' }}">{{ tab.label }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+
+          <div class="govuk-tabs__panel app-address-book-page__tabs-panel">
+            <h2 class="govuk-heading-m">{{ tabHeading }}</h2>
+
+            {# Styled like the type filter in the tabbed address book: a grey
+               row with the label beside the dropdown #}
+            <div class="app-address-book-page__panel-filter app-address-book-combined__panel-filter">
+              {{ govukSelect({
+                id: "address-book-type",
+                name: "type",
+                label: {
+                  text: "Filter by type",
+                  classes: "app-address-book-page__type-label"
+                },
+                classes: "app-address-book-page__type-select",
+                formGroup: {
+                  classes: "app-address-book-page__type-form-group"
+                },
+                items: typeItems
+              }) }}
+              {{ govukButton({
+                text: "Apply filter",
+                classes: "govuk-button--secondary govuk-!-margin-bottom-0",
+                preventDoubleClick: true
+              }) }}
+            </div>
+
+            {{ resultsTable() }}
+          </div>
+        </div>
+      {% else %}
+        {{ resultsTable() }}
+      {% endif %}
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

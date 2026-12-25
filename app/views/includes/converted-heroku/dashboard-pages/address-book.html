@@ -1,0 +1,42 @@
+{% extends "journey-engine/_page.html" %}
+{% from "includes/converted-heroku/dashboard-pages/_secondary-button-link.html" import secondaryButtonLink %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-address-book-page app-address-book-page--tabs">
+    {% if successMessage %}
+      {{ govukNotificationBanner({
+        type: "success",
+        titleText: content.text.dashboard.successTitle,
+        text: successMessage,
+        classes: "app-address-book-page__success-banner"
+      }) }}
+    {% endif %}
+
+    <div class="app-address-book-page__header">
+      {% if typeCaption %}<span class="govuk-caption-l">{{ typeCaption }}</span>{% endif %}
+      <div class="app-heading-row">
+        <h1 class="app-address-book-page__heading">{{ content.heading }}</h1>
+        {% if changeImportType %}{{ secondaryButtonLink(changeImportType) }}{% endif %}
+      </div>
+      <p class="app-address-book-page__intro govuk-body-l">{{ words.intro }}</p>
+    </div>
+
+    {{ govukButton({
+      text: words.addAddress,
+      href: addAddressHref,
+      classes: "app-address-book-page__add-button"
+    }) }}
+
+    {% if listDesign %}
+      {% include "includes/converted-heroku/dashboard-pages/_address-book-list.html" %}
+    {% else %}
+      {% include "includes/converted-heroku/dashboard-pages/_address-book-tabs.html" %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

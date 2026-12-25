@@ -1,0 +1,33 @@
+{#
+  Model: animalKey, values, errors, text { name, addressLine1, addressLine2,
+  townOrCity, county, postcode, email, phone, phoneHint }
+#}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% set fieldPrefix = "permanentAddressDetails[" + animalKey + "]" %}
+{% set errorPrefix = "permanentAddressDetails-" + animalKey | replace(":", "-") %}
+{% set addressFields = [
+  { key: "name", suffix: "name", width: "three-quarters" },
+  { key: "addressLine1", suffix: "address-line-1", width: "three-quarters" },
+  { key: "addressLine2", suffix: "address-line-2", width: "three-quarters" },
+  { key: "townOrCity", suffix: "town-or-city", width: "one-half" },
+  { key: "county", suffix: "county", width: "one-half" },
+  { key: "postcode", suffix: "postcode", width: "one-half" },
+  { key: "email", suffix: "email", width: "three-quarters" },
+  { key: "phone", suffix: "phone", width: "two-thirds", hint: text.phoneHint }
+] %}
+
+<div class="app-permanent-address-new-address-fields">
+  {% for field in addressFields %}
+  {{ govukInput({
+    label: { text: text[field.key] },
+    hint: { text: field.hint } if field.hint,
+    id: errorPrefix + "-" + field.suffix,
+    name: fieldPrefix + "[" + field.key + "]",
+    value: values[field.key],
+    classes: "app-permanent-address-new-address-fields__input app-permanent-address-new-address-fields__input--" + field.width,
+    errorMessage: errors[errorPrefix + "-" + field.suffix] if errors and errors[errorPrefix + "-" + field.suffix]
+  }) }}
+
+  {% endfor %}
+</div>

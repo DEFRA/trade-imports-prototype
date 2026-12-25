@@ -1,0 +1,30 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% set mode = formActions.mode if formActions else "notification" %}
+<div class="app-origin-form-actions">
+  <div class="app-origin-actions">
+    {% if mode == "templateSection" %}
+      {{ govukButton({ text: formActions.saveAndReturn, name: "action", value: "continue" }) }}
+    {% elif mode == "amend" %}
+      {{ govukButton({ text: formActions.saveAndReturn, name: "action", value: "review" }) }}
+      {{ govukButton({ text: content.text.continue, name: "action", value: "continue", classes: "govuk-button--secondary" }) }}
+    {% else %}
+      {{ govukButton({ text: content.text.continue, name: "action", value: "continue" }) }}
+      {% if not continueOnly %}
+        {{ govukButton({ text: formActions.saveAndReturn if mode == "template" else content.text.saveAndReturn, name: "action", value: "hub", classes: "govuk-button--secondary" }) }}
+      {% endif %}
+    {% endif %}
+  </div>
+  {% if mode == "templateSection" %}
+    <p class="app-origin-form-actions__cancel">
+      <a class="govuk-link" href="{{ formActions.cancelHref }}">{{ formActions.cancel }}</a>
+    </p>
+  {% elif mode == "amend" %}
+    <p class="app-origin-form-actions__cancel">
+      <button type="submit" name="action" value="hub" class="govuk-link app-govuk-body-link">{{ formActions.returnToOverview }}</button>
+    </p>
+  {% elif not continueOnly %}
+    <p class="app-origin-form-actions__cancel">
+      <a class="govuk-link" href="{{ formActions.cancelHref if mode == "template" else overviewAddress }}">{{ formActions.cancel if mode == "template" else content.text.cancelAndReturn }}</a>
+    </p>
+  {% endif %}
+</div>

@@ -1,0 +1,37 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<form method="post" action="{{ createAction }}" novalidate>
+  <div class="app-create-template-page__header">
+    <span class="govuk-caption-l">{{ words.caption }}</span>
+    <h1 class="govuk-heading-l" id="template-name-heading">{{ content.heading }}</h1>
+  </div>
+
+  {{ govukInput({
+    id: "template-name",
+    name: "templateName",
+    label: {
+      text: content.heading,
+      classes: "govuk-visually-hidden"
+    },
+    attributes: {
+      "aria-labelledby": "template-name-heading"
+    }
+  }) }}
+
+  <div class="app-create-template-page__actions">
+    {{ govukButton({
+      text: words.continueFromNotification if makingTemplateFromNotification else words.saveAndContinue,
+      classes: "app-create-template-page__continue"
+    }) }}
+
+    <p class="app-create-template-page__cancel">
+      <a class="govuk-link" href="{{ cancelHref }}">{{ words.cancelToNotification if makingTemplateFromNotification else words.cancelToTemplates }}</a>
+    </p>
+  </div>
+</form>
+{% endblock %}

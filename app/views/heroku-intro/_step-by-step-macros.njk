@@ -1,0 +1,13 @@
+{% macro chevron(size) %}<svg class="step-nav__chevron" width="{{ size or 14 }}" height="{{ size or 14 }}" viewBox="0 0 14 14" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="7" cy="7" r="6.25" fill="none" stroke="currentColor" stroke-width="1"></circle><path d="M4 5.75L7 9L10 5.75" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>{% endmacro %}
+
+{% macro stepList(items, classes, basePath) %}
+<ul class="{{ classes }}">
+  {% for item in items %}
+  {% if item.text %}
+  <li><a class="govuk-link" href="{{ (basePath + '/' + item.page) if item.page else item.href }}">{{ item.text }}</a></li>
+  {% else %}
+  <li>{{ item }}</li>
+  {% endif %}
+  {% endfor %}
+</ul>
+{% endmacro %}

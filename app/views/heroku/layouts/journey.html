@@ -1,0 +1,17 @@
+{#
+  Journey pages — standard GOV.UK two-thirds column layout
+#}
+
+{% extends "heroku/layouts/main.html" %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds{% if journeyPageClass %} {{ journeyPageClass }}{% endif %}">
+    {% block journeyContent %}{% endblock %}
+  </div>
+</div>
+
+{% if isDesignRelease2Version and not isTesting3Version and not isTesting4Version and data.notificationStatus == 'Amend' %}
+  {% include "heroku/partials/design-release-2.1/cancel-amend-modal.html" %}
+{% endif %}
+{% endblock %}

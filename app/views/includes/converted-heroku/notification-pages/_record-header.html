@@ -1,0 +1,88 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+{% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
+{% from "moj/components/button-menu/macro.njk" import mojButtonMenu %}
+{% set headerWords = content.text.recordHeader %}
+
+<div class="app-record-header">
+  {% if recordHeader.form == 'as-built' %}
+    <h1 class="app-record-header__reference">
+      {{ recordHeader.reference }}
+      {{ govukTag({ text: recordHeader.status.text, classes: "govuk-tag--blue govuk-!-margin-left-1" }) }}
+    </h1>
+
+    {% if recordHeader.actionButtons.length %}
+      <div class="govuk-button-group">
+        {% for action in recordHeader.actionButtons %}
+          {{ govukButton({
+            text: action.text,
+            href: action.href,
+            classes: "govuk-button--warning" if action.isWarning else ""
+          }) }}
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <h1 class="app-record-header__reference">{{ recordHeader.reference }}</h1>
+
+    {% set text = content.text.notificationStatus or {} %}
+    {% set statusModel = recordHeader.status %}
+    {% set statusStyle = "compact" %}
+    {% set statusTagModifier = recordHeader.statusModifier %}
+    {% include "includes/converted-heroku/notification-status.html" %}
+
+    <div class="app-record-header__actions">
+      {{ mojButtonMenu({
+        button: { text: headerWords.actionsMenu },
+        items: recordHeader.actions
+      }) }}
+    </div>
+  {% endif %}
+
+  {% if recordHeader.warning %}
+    {{ govukWarningText({
+      text: recordHeader.warning,
+      iconFallbackText: headerWords.warningFallback
+    }) }}
+  {% endif %}
+
+  <p class="app-record-header__date">
+    <span class="app-record-header__date-label">{{ recordHeader.dateLabel }}</span>
+    {{ recordHeader.dateValue }}
+  </p>
+</div>
+
+<section class="app-import-reference" aria-labelledby="import-reference-heading"{% if recordHeader.offersCopy %} data-module="app-copy-text"{% endif %}>
+  <h2 class="app-import-reference__title" id="import-reference-heading">{{ headerWords.importReference.title }}</h2>
+
+  {{ govukWarningText({
+    text: headerWords.importReference.warning,
+    iconFallbackText: headerWords.warningFallback,
+    classes: "app-import-reference__warning"
+  }) }}
+
+  <div class="app-import-reference__row">
+    <p class="app-import-reference__key">{{ headerWords.importReference.notificationReference }}</p>
+    <p class="app-import-reference__value">{{ recordHeader.reference }}</p>
+    {% if recordHeader.offersCopy %}
+      <button
+        class="govuk-button govuk-button--secondary app-import-reference__copy-button"
+        type="button"
+        data-copy-text="{{ recordHeader.reference }}"
+        data-copied-label="{{ headerWords.importReference.copied }}"
+        data-copied-status="{{ headerWords.importReference.copiedStatus }}"
+        data-copy-failed="{{ headerWords.importReference.copyFailed }}"
+        hidden
+      ><span data-copy-button-text>{{ headerWords.importReference.copy }}</span><span class="govuk-visually-hidden"> {{ headerWords.importReference.copyHidden }}</span></button>
+    {% endif %}
+  </div>
+  {% for referenceRow in recordHeader.importReferenceRows %}
+    <div class="app-import-reference__row">
+      <p class="app-import-reference__key">{{ referenceRow.key }}</p>
+      <p class="app-import-reference__value">{{ referenceRow.value }}</p>
+    </div>
+  {% endfor %}
+  {% if recordHeader.offersCopy %}
+    <div class="govuk-visually-hidden" role="status" aria-live="polite" data-copy-status></div>
+  {% endif %}
+</section>

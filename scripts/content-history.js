@@ -1,14 +1,5 @@
 #!/usr/bin/env node
 // From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/)
-/**
- * Writes app/data/content-history.json: for every page marked
- * `handoff: <date>` in a journey.yaml, whether its copy has changed since,
- * answered from git. The deployed prototype has no .git folder, so the
- * Publish workflow runs this before the image is built and the app reads
- * the file instead (app/lib/journey-engine/history.js).
- *
- *   npm run handoff:manifest
- */
 
 const fs = require('fs')
 const path = require('path')
@@ -18,7 +9,8 @@ const {
 } = require('../app/lib/journey-engine/loader')
 const {
   collectHistory,
-  MANIFEST_FILE
+  MANIFEST_FILE,
+  LABELS
 } = require('../app/lib/journey-engine/history')
 
 const journeys = []
@@ -41,6 +33,6 @@ console.log(
 for (const [key, page] of entries) {
   const state = page.changed
     ? `changed since${page.uncommitted ? ' (uncommitted)' : ''}`
-    : 'ready for dev'
+    : LABELS.ready.toLowerCase()
   console.log(`  ${key}  ${page.on}  ${state}`)
 }

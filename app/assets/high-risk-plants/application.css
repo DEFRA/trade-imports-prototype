@@ -1,0 +1,629 @@
+.app-date-picker .moj-datepicker__toggle, .app-submitted-search__button, .app-autocomplete__button {
+  border: 0;
+  box-shadow: inset 0 -2px 0 #0f385c;
+  color: var(--govuk-inverse-text-colour, #ffffff);
+  background-color: #1d70b8;
+}
+.app-date-picker .moj-datepicker__toggle:hover, .app-submitted-search__button:hover, .app-autocomplete__button:hover {
+  background-color: #16548a;
+}
+.app-date-picker .moj-datepicker__toggle:focus, .app-submitted-search__button:focus, .app-autocomplete__button:focus {
+  box-shadow: inset 0 -2px 0 var(--govuk-focus-text-colour, #0b0c0c);
+  color: var(--govuk-focus-text-colour, #0b0c0c);
+  background-color: var(--govuk-focus-colour, #ffdd00);
+}
+
+.app-submitted-search__button, .app-autocomplete__button {
+  box-sizing: border-box;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.app-submitted-search__button::before, .app-autocomplete__button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: var(--govuk-inverse-text-colour, #ffffff);
+  mask: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20.3765 20%27%3E%3Cpath d=%27M8.90084 14.4683C12.3848 14.4683 15.2091 11.644 15.2091 8.16008C15.2091 4.67613 12.3848 1.85184 8.90084 1.85184C5.41689 1.85184 2.59259 4.67613 2.59259 8.16008C2.59259 11.644 5.41689 14.4683 8.90084 14.4683Z%27 stroke=%27%23000000%27 stroke-width=%272.22222%27 fill=%27none%27/%3E%3Cpath d=%27M13.2347 12.8583L19.5908 19.2143%27 stroke=%27%23000000%27 stroke-width=%272.22222%27 fill=%27none%27/%3E%3C/svg%3E") no-repeat center/contain;
+}
+@media (forced-colors: active) {
+  .app-submitted-search__button::before, .app-autocomplete__button::before {
+    background-color: ButtonText;
+  }
+}
+
+.app-header {
+  border-bottom-color: #f8f8f8;
+}
+
+.app-main-wrapper {
+  display: block;
+  padding-top: 20px;
+  padding-bottom: 15px;
+}
+
+.autocomplete__wrapper {
+  position: relative;
+}
+
+.autocomplete__hint,
+.autocomplete__input {
+  -webkit-appearance: none;
+  border: 2px solid #0b0c0c;
+  border-radius: 0; /* Safari 10 on iOS adds implicit border rounding. */
+  box-sizing: border-box;
+  -moz-box-sizing: border-box;
+  -webkit-box-sizing: border-box;
+  margin-bottom: 0; /* BUG: Safari 10 on macOS seems to add an implicit margin. */
+  width: 100%;
+}
+
+.autocomplete__input {
+  background-color: transparent;
+  position: relative;
+}
+
+.autocomplete__hint {
+  color: #b1b4b6;
+  position: absolute;
+}
+
+.autocomplete__input--default {
+  padding: 5px;
+}
+
+.autocomplete__input--focused {
+  outline: 3px solid #fd0;
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px;
+}
+
+.autocomplete__input--show-all-values {
+  padding: 5px 34px 5px 5px; /* Space for arrow. Other padding should match .autocomplete__input--default. */
+  cursor: pointer;
+}
+
+.autocomplete__dropdown-arrow-down {
+  z-index: -1;
+  display: inline-block;
+  position: absolute;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  top: 10px;
+}
+
+.autocomplete__menu {
+  background-color: #fff;
+  border: 2px solid #0B0C0C;
+  border-top: 0;
+  color: #0B0C0C;
+  margin: 0;
+  max-height: 342px;
+  overflow-x: hidden;
+  padding: 0;
+  width: 100%;
+  width: calc(100% - 4px);
+}
+
+.autocomplete__menu--visible {
+  display: block;
+}
+
+.autocomplete__menu--hidden {
+  display: none;
+}
+
+.autocomplete__menu--overlay {
+  box-shadow: rgba(0, 0, 0, 0.256863) 0px 2px 6px;
+  left: 0;
+  position: absolute;
+  top: 100%;
+  z-index: 100;
+}
+
+.autocomplete__menu--inline {
+  position: relative;
+}
+
+.autocomplete__option {
+  border-bottom: solid #b1b4b6;
+  border-width: 1px 0;
+  cursor: pointer;
+  display: block;
+  position: relative;
+}
+
+.autocomplete__option > * {
+  pointer-events: none;
+}
+
+.autocomplete__option:first-of-type {
+  border-top-width: 0;
+}
+
+.autocomplete__option:last-of-type {
+  border-bottom-width: 0;
+}
+
+.autocomplete__option--odd {
+  background-color: #FAFAFA;
+}
+
+.autocomplete__option--focused,
+.autocomplete__option:hover {
+  background-color: #1d70b8;
+  border-color: #1d70b8;
+  color: white;
+  outline: none;
+}
+
+@media (-ms-high-contrast: active), (forced-colors: active) {
+  .autocomplete__menu {
+    border-color: FieldText;
+  }
+  .autocomplete__option {
+    background-color: Field;
+    color: FieldText;
+  }
+  .autocomplete__option--focused,
+  .autocomplete__option:hover {
+    forced-color-adjust: none; /* prevent backplate from obscuring text */
+    background-color: Highlight;
+    border-color: Highlight;
+    color: HighlightText;
+    /* Prefer SelectedItem / SelectedItemText in browsers that support it */
+    background-color: SelectedItem;
+    border-color: SelectedItem;
+    color: SelectedItemText;
+    outline-color: SelectedItemText;
+  }
+}
+.autocomplete__option--no-results {
+  background-color: #FAFAFA;
+  color: #646b6f;
+  cursor: not-allowed;
+}
+
+.autocomplete__hint,
+.autocomplete__input,
+.autocomplete__option {
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.autocomplete__hint,
+.autocomplete__option {
+  padding: 5px;
+}
+
+@media (min-width: 641px) {
+  .autocomplete__hint,
+  .autocomplete__input,
+  .autocomplete__option {
+    font-size: 19px;
+    line-height: 1.31579;
+  }
+}
+.autocomplete__wrapper,
+.autocomplete__input,
+.autocomplete__hint,
+.autocomplete__option {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .autocomplete__wrapper,
+  .autocomplete__input,
+  .autocomplete__hint,
+  .autocomplete__option {
+    font-family: sans-serif;
+  }
+}
+.autocomplete__wrapper,
+.autocomplete__input,
+.autocomplete__hint,
+.autocomplete__option {
+  font-weight: 400;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .autocomplete__wrapper,
+  .autocomplete__input,
+  .autocomplete__hint,
+  .autocomplete__option {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
+}
+
+.autocomplete__dropdown-arrow-down {
+  display: none;
+}
+
+.autocomplete__input {
+  padding-right: 2.5rem;
+}
+
+.autocomplete__input--focused {
+  outline: 3px solid;
+  outline-color: var(--govuk-focus-colour, #ffdd00);
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px var(--govuk-input-border-colour, #0b0c0c);
+}
+
+.app-autocomplete {
+  position: relative;
+}
+
+.app-autocomplete__button {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.govuk-form-group--error .autocomplete__input {
+  border-color: var(--govuk-error-colour, #ca3535);
+  border-width: 2px;
+}
+
+.app-submitted-search__button {
+  margin-left: 0;
+}
+
+.app-commodity-total {
+  box-sizing: border-box;
+  padding: 20px;
+  background-color: #f3f3f3;
+}
+.app-commodity-total__value {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-commodity-total__value {
+    font-family: sans-serif;
+  }
+}
+.app-commodity-total__value {
+  font-weight: 700;
+  font-size: 2rem;
+  line-height: 1.09375;
+}
+@media (min-width: 40.0625em) {
+  .app-commodity-total__value {
+    font-size: 3rem;
+    line-height: 1.0416666667;
+  }
+}
+@media print {
+  .app-commodity-total__value {
+    font-size: 32pt;
+    line-height: 1.15;
+  }
+}
+.app-commodity-total__value {
+  margin-bottom: 5px;
+  color: #1d70b8;
+}
+.app-commodity-total__label {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-commodity-total__label {
+    font-family: sans-serif;
+  }
+}
+.app-commodity-total__label {
+  font-weight: 700;
+  font-size: 1.3125rem;
+  line-height: 1.1904761905;
+}
+@media (min-width: 40.0625em) {
+  .app-commodity-total__label {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+}
+@media print {
+  .app-commodity-total__label {
+    font-size: 18pt;
+    line-height: 1.15;
+  }
+}
+.app-commodity-total__label {
+  margin-top: 0;
+  margin-bottom: 10px;
+  color: #1d70b8;
+}
+.app-commodity-total__caption {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .app-commodity-total__caption {
+    font-family: sans-serif;
+  }
+}
+.app-commodity-total__caption {
+  font-weight: 400;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .app-commodity-total__caption {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
+}
+.app-commodity-total__caption {
+  margin-bottom: 0;
+  color: var(--govuk-text-colour, #0b0c0c);
+}
+
+.app-date-picker .moj-datepicker__dialog {
+  box-sizing: border-box;
+  position: static;
+  width: 100%;
+  max-width: 360px;
+  margin-top: 10px;
+}
+
+.app-date-picker .moj-datepicker__button--selected:focus:not(:focus-visible) {
+  outline-color: transparent;
+  color: var(--govuk-inverse-text-colour, #ffffff);
+  background-color: #1d70b8;
+}
+.app-date-picker .moj-datepicker__button--selected:focus:not(:focus-visible)::after {
+  background-color: #1d70b8;
+}
+
+.app-date-picker .moj-datepicker__calendar tbody:focus-within:not(:has(:focus-visible)) {
+  outline: none;
+}
+
+.notification-list__layout {
+  margin-top: 30px;
+}
+.notification-list__filters {
+  background-color: #f8f8f8;
+  padding: 20px;
+}
+.notification-list__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+.notification-list__results {
+  margin: 0;
+}
+
+.notification-list__sort-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 15px;
+  min-width: 0;
+}
+.notification-list__sort-form .govuk-form-group {
+  width: auto;
+  margin-bottom: 0;
+}
+.notification-list__sort-form .govuk-button {
+  margin-bottom: 0;
+}
+
+.notification-list__search-form .govuk-form-group {
+  margin-bottom: 20px;
+}
+.notification-list__search-form .govuk-button {
+  margin-bottom: 0;
+}
+
+.notification-list__card-row {
+  margin-top: 0;
+  margin-bottom: 15px;
+}
+.notification-list__card-row:last-child {
+  margin-bottom: 0;
+}
+.notification-list__card-row dt {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .notification-list__card-row dt {
+    font-family: sans-serif;
+  }
+}
+.notification-list__card-row dt {
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .notification-list__card-row dt {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.notification-list__card-row dt {
+  margin-bottom: 5px;
+}
+.notification-list__card-row dd {
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .notification-list__card-row dd {
+    font-family: sans-serif;
+  }
+}
+.notification-list__card-row dd {
+  font-weight: 400;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .notification-list__card-row dd {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
+}
+.notification-list__card-row dd {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  margin: 0;
+}
+
+@media (max-width: 40.0525em) {
+  .notification-list__toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.notifications-pagination {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 20px;
+  margin-top: 30px;
+  margin-bottom: 10px;
+}
+.notifications-pagination__item {
+  display: flex;
+  flex-direction: column;
+}
+
+.notifications-pagination__link {
+  display: inline-block;
+  text-decoration: none;
+}
+.notifications-pagination__link:hover .notifications-pagination__page, .notifications-pagination__link:focus .notifications-pagination__page {
+  text-decoration-thickness: max(3px, 0.1875rem, 0.12em);
+}
+
+.notifications-pagination__label {
+  display: block;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .notifications-pagination__label {
+    font-family: sans-serif;
+  }
+}
+.notifications-pagination__label {
+  font-weight: 700;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+}
+@media print {
+  .notifications-pagination__label {
+    font-size: 14pt;
+    line-height: 1.15;
+  }
+}
+
+.notifications-pagination__arrow {
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.notifications-pagination__page {
+  display: block;
+  margin-top: 5px;
+  font-family: "GDS Transport", arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media print {
+  .notifications-pagination__page {
+    font-family: sans-serif;
+  }
+}
+.notifications-pagination__page {
+  font-weight: 400;
+  font-size: 1rem;
+  line-height: 1.25;
+}
+@media print {
+  .notifications-pagination__page {
+    font-size: 14pt;
+    line-height: 1.2;
+  }
+}
+.notifications-pagination__page {
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.1em;
+}
+
+.notifications-pagination__item--next {
+  text-align: right;
+  margin-left: auto;
+}
+
+@media (max-width: 40.0525em) {
+  .notifications-pagination {
+    flex-direction: column;
+    gap: 15px;
+  }
+  .notifications-pagination__item--next {
+    text-align: left;
+    margin-left: 0;
+  }
+}
+.app-summary-card--error {
+  border-left: 5px solid var(--govuk-error-colour, #ca3535);
+}
+
+.app-task-list .govuk-task-list__status {
+  white-space: nowrap;
+}
+
+.govuk-width-container .govuk-phase-banner.app-page-maturity--exploring {
+  margin-right: -10px;
+  margin-left: -10px;
+  padding-right: 10px;
+  padding-left: 10px;
+  background-color: #fabb9c;
+}
+
+.govuk-width-container .govuk-phase-banner.app-page-maturity--detailing {
+  margin-right: -10px;
+  margin-left: -10px;
+  padding-right: 10px;
+  padding-left: 10px;
+  background-color: #aa98cf;
+}
+
+.govuk-width-container .govuk-phase-banner.app-page-maturity--agreed {
+  margin-right: -10px;
+  margin-left: -10px;
+  padding-right: 10px;
+  padding-left: 10px;
+  background-color: #8ac0c3;
+}
+
+.govuk-width-container .govuk-phase-banner.app-page-maturity--ready-for-live {
+  margin-right: -10px;
+  margin-left: -10px;
+  padding-right: 10px;
+  padding-left: 10px;
+  background-color: #87bca8;
+}

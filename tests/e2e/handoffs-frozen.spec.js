@@ -7,7 +7,7 @@ const {
   journeyHandoffs,
   loadFrozenJourney,
   resolveHandoffCommit,
-  snapshotDir
+  frozenCopyDir
 } = require('../../app/lib/journey-engine')
 const { gotoTools, hasJourney } = require('./helpers/journey')
 
@@ -40,7 +40,7 @@ test.describe('frozen copy of a handoff', () => {
 
   test('serves the page as handed over, with a banner', async ({ page }) => {
     expect(frozen.frozenUrl).toBe(`/handoffs/${journeyId}/latest/${frozen.id}`)
-    const result = loadFrozenJourney(journeyId, 'latest', frozen.id)
+    const result = loadFrozenJourney(journeyId, 'latest', { pageId: frozen.id })
     expect(result.error).toBeUndefined()
     const copy = result.journey
     expect(copy.basePath).toBe(`/handoffs/${journeyId}/latest`)
@@ -82,7 +82,9 @@ test.describe('frozen copy of a handoff', () => {
     expect(frozen.datedUrl).toBe(
       `/handoffs/${journeyId}/${frozen.on}/${frozen.id}`
     )
-    const copy = loadFrozenJourney(journeyId, frozen.on, frozen.id).journey
+    const copy = loadFrozenJourney(journeyId, frozen.on, {
+      pageId: frozen.id
+    }).journey
     expect(copy.basePath).toBe(`/handoffs/${journeyId}/${frozen.on}`)
     expect(copy.frozen.commit).toBe(frozen.stampCommit)
 
@@ -104,7 +106,9 @@ test.describe('frozen copy of a handoff', () => {
       .sort((a, b) => (b.stampedAt || '').localeCompare(a.stampedAt || ''))[0]
 
     for (const slug of ['latest', frozen.on]) {
-      const copy = loadFrozenJourney(journeyId, slug, other.id).journey
+      const copy = loadFrozenJourney(journeyId, slug, {
+        pageId: other.id
+      }).journey
       expect(copy.frozen.pages[other.id]).toBeUndefined()
       // Under `latest` an unstamped page is the live content
       expect(copy.frozen.commit).toBe(
@@ -130,16 +134,19 @@ test.describe('frozen copy of a handoff', () => {
     await expect(page.locator('.app-frozen-banner')).toBeVisible()
   })
 
-  test('the snapshot is the file at the handoff commit', () => {
-    const dir = snapshotDir(frozen.stampCommit)
+  test('the frozen copy is the file at the handoff commit', () => {
+    const dir = frozenCopyDir(frozen.stampCommit)
     expect(dir).toBeTruthy()
-    const snapshot = fs.readFileSync(path.join(dir, frozen.contentFile), 'utf8')
+    const frozenCopy = fs.readFileSync(
+      path.join(dir, frozen.contentFile),
+      'utf8'
+    )
     const committed = execFileSync(
       'git',
       ['show', `${frozen.stampCommit}:${frozen.contentFile}`],
       { cwd: repoRoot, encoding: 'utf8' }
     )
-    expect(snapshot).toBe(committed)
+    expect(frozenCopy).toBe(committed)
   })
 
   test('the mount root goes to the frozen start page', async ({ page }) => {

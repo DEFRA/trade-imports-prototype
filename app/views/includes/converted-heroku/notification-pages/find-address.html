@@ -1,0 +1,33 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+    <h1 class="govuk-heading-l">{{ heading }}</h1>
+
+    <form method="post" action="{{ formAction }}" novalidate>
+      {{ govukInput({
+        label: { text: words.postcodeLabel },
+        hint: { text: words.postcodeHint },
+        classes: "govuk-input--width-10",
+        id: "postcode",
+        name: "findAddressPostcode",
+        value: postcodeInput,
+        autocomplete: "postal-code",
+        spellcheck: false,
+        errorMessage: { text: errors.findAddressPostcode.text } if errors.findAddressPostcode
+      }) }}
+
+      {{ govukButton({ text: words.find }) }}
+    </form>
+
+    {% include "includes/converted-heroku/notification-pages/_find-address-exits.html" %}
+  </div>
+</div>
+{% endblock %}

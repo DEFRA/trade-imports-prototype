@@ -1,0 +1,28 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}{{ "Journey copied" if copied else "Journey not changed" }} - GOV.UK{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {{ govukBackLink({ text: "Back to " + journeyId, href: "/tools/journeys/" + journeyId }) }}
+
+    {% if copied %}
+    <h1 class="govuk-heading-l">Journey copied</h1>
+    {{ govukNotificationBanner({
+      type: "success",
+      titleText: "Journey copied",
+      html: '<p class="govuk-notification-banner__heading">' + copied.journey + ' copied to ' + copied.name + '</p><p class="govuk-body">The copy is at ' + copied.address + '. Restart npm run dev to mount it.</p>'
+    }) }}
+    {% endif %}
+
+    {% if refusal %}
+    <h1 class="govuk-heading-l">Journey not changed</h1>
+    {{ govukErrorSummary({
+      titleText: "There is a problem",
+      errorList: [{ text: refusal }]
+    }) }}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

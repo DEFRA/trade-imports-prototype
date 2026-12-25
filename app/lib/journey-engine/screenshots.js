@@ -238,8 +238,8 @@ async function captureScreens(journey, options = {}) {
 }
 
 /**
- * The screens as handed over: only the pages with a frozen copy (see
- * snapshots.js), each captured from that copy in the same state, with
+ * The screens as handed over: only the pages with a frozen copy,
+ * each captured from that copy in the same state, with
  * `--handoff` on the file name. Copy variants are left out: a handoff is
  * the confirmed design, and a frozen copy never varies.
  *
@@ -284,7 +284,7 @@ function asHandedOver(journey, screens) {
  *   one, or a key of its `errors:` block such as `max`); variant names one of the page's
  *   preview variants; copy one of its copy variants (`b` for
  *   pages/<id>~b.md); handoff captures the page's frozen copy, as handed
- *   over (see snapshots.js), in the same state; stamp marks it with
+ *   over, in the same state; stamp marks it with
  *   today's date
  * @returns {Promise<{ file: string, buffer: Buffer }>}  or null when the
  *   page (or the requested state of it) is not one the export knows about

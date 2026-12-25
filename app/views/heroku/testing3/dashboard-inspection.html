@@ -1,0 +1,120 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "heroku/partials/testing3/dashboard-notification-card.html" import dr2DashboardNotificationCard %}
+
+{% set pageName = "Consignments due at the border control post (BCP)" %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-dashboard-page app-dashboard-page--dr2">
+
+    <section class="app-dr2-dashboard-intro app-dr2-dashboard-intro--inspection" aria-labelledby="dashboard-inspection-heading">
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-two-thirds">
+          <div class="app-dr2-dashboard-intro__header">
+            <p class="app-dr2-dashboard-intro__caption">Inspection required</p>
+            <h1 class="app-dr2-dashboard-intro__heading" id="dashboard-inspection-heading">Consignments due at the border control post (BCP)</h1>
+            <p class="app-dr2-dashboard-intro__description">Consignments that must go to your chosen BCP for inspection.</p>
+          </div>
+
+          {{ govukDetails({
+            summaryText: "What to do at a border inspection",
+            classes: "app-dr2-dashboard-intro__details",
+            html: '
+              <p class="govuk-body">If your consignments need to have sanitary or phytosanitary checks, you or the transporter must take it to your chosen border control post (BCP).</p>
+              <p class="govuk-body">Read the guidance on <a class="govuk-link" href="https://www.gov.uk/guidance/sanitary-and-phytosanitary-sps-checks-at-border-control-posts-bcps" rel="noreferrer noopener" target="_blank">what you need to do at a border inspection</a></p>'
+          }) }}
+        </div>
+      </div>
+    </section>
+
+    <section class="app-dr2-dashboard-notifications" aria-labelledby="dashboard-inspection-notifications-heading">
+      <h2 class="govuk-visually-hidden" id="dashboard-inspection-notifications-heading">Notifications chosen for inspection</h2>
+
+      <form method="get" action="/testing3/inspection" class="app-dr2-dashboard-search">
+        {% if currentPage > 1 %}
+          <input type="hidden" name="page" value="{{ currentPage }}">
+        {% endif %}
+
+        <div class="app-dr2-dashboard-search__row">
+          <div class="app-dr2-dashboard-search__field">
+            {{ govukInput({
+              id: "dashboard-inspection-search",
+              name: "search",
+              label: {
+                text: "Search by",
+                classes: "app-dr2-dashboard-search__label"
+              },
+              hint: {
+                text: "Keyword, notification number, commodity, consignee or consignor"
+              },
+              classes: "app-dr2-dashboard-search__input"
+            }) }}
+            <button class="app-dr2-dashboard-search__button" type="submit" aria-label="Search">
+              <svg class="app-dr2-dashboard-search__icon" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                <path fill="#ffffff" d="M19.6 18.4 14.1 12.9C15.2 11.5 15.9 9.7 15.9 7.7 15.9 3.5 12.4 0 8.2 0S.5 3.5.5 7.7s3.5 7.7 7.7 7.7c2 0 3.8-.7 5.2-1.9l5.5 5.5 1.7-1.6ZM8.2 13.5c-3.2 0-5.8-2.6-5.8-5.8S5 1.9 8.2 1.9s5.8 2.6 5.8 5.8-2.6 5.8-5.8 5.8Z"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="app-dr2-dashboard-search__sort">
+            {{ govukSelect({
+              id: "dashboard-inspection-sort",
+              name: "sort",
+              label: {
+                text: "Sort by:",
+                classes: "app-dr2-dashboard-search__sort-label"
+              },
+              classes: "app-dr2-dashboard-search__sort-select",
+              items: sortItems
+            }) }}
+          </div>
+        </div>
+      </form>
+
+      <p class="app-dr2-dashboard-results__count">{{ resultsText }}</p>
+
+      <div class="app-dr2-dashboard-notification-list">
+        {% for notification in notifications %}
+          {{ dr2DashboardNotificationCard(notification) }}
+        {% endfor %}
+      </div>
+
+      {% if pagination.items %}
+        {{ govukPagination({
+          previous: pagination.previous,
+          next: pagination.next,
+          items: pagination.items,
+          classes: "app-dr2-dashboard-results__pagination"
+        }) }}
+      {% elif pagination.next %}
+        {{ govukPagination({
+          next: pagination.next,
+          classes: "app-dr2-dashboard-results__pagination"
+        }) }}
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+{% endblock %}

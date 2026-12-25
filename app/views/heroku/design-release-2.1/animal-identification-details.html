@@ -1,0 +1,203 @@
+{% extends "heroku/layouts/main.html" %}
+
+{% set pageName = "Identification details" %}
+
+{% from "govuk/components/back-link/macro.njk" import govukBackLink %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% from "govuk/components/phase-banner/macro.njk" import govukPhaseBanner %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+
+{% block beforeContent %}
+  {{ govukPhaseBanner({
+    tag: {
+      text: "Alpha"
+    },
+    html: 'This is a new service. Help us improve it and <a class="govuk-link" href="#">give your feedback by email</a>.'
+  }) }}
+
+  {{ govukBackLink({
+    text: "Back",
+    href: backLink
+  }) }}
+{% endblock %}
+
+{% block content %}
+
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <div class="app-animal-identification-shell">
+      <div class="app-animal-identification-page app-animal-identification-page--dr21">
+
+        {% include "heroku/partials/notification-status.html" %}
+
+        <form method="post" action="/design-release-2.1/animal-identification-details" novalidate class="app-animal-identification-form">
+
+          {% if data.errorList %}
+            {{ govukErrorSummary({
+              titleText: "There is a problem",
+              errorList: data.errorList
+            }) }}
+          {% endif %}
+
+          <div class="app-animal-identification-page__intro">
+            <div class="app-animal-identification-page__header">
+              <p class="app-animal-identification-page__caption">{{ pageCaption or "About the consignment" }}</p>
+              <h1 class="app-animal-identification-page__heading">Identification details</h1>
+            </div>
+
+            {{ govukInsetText({
+              text: identificationInsetText or "You must add all identification details before the consignment arrives at the port of entry.",
+              classes: "app-animal-identification-page__inset"
+            }) }}
+
+            {% if selectedCommodityRows and selectedCommodityRows.length %}
+              <h2 class="app-animal-identification-page__selected-commodities-heading" id="selected-commodities-heading">
+                Selected commodities
+              </h2>
+
+              <div class="app-animal-identification-page__summary" aria-labelledby="selected-commodities-heading">
+                <div class="app-animal-identification-page__summary-row app-animal-identification-page__summary-row--header">
+                  <div class="app-animal-identification-page__summary-key">Commodity code</div>
+                  <div class="app-animal-identification-page__summary-value">Commodity</div>
+                  <div class="app-animal-identification-page__summary-species">Species</div>
+                  <div class="app-animal-identification-page__summary-animals">{{ quantityColumnLabel or "Number of animals" }}</div>
+                  <div class="app-animal-identification-page__summary-action"></div>
+                </div>
+
+                {% for row in selectedCommodityRows %}
+                  <div class="app-animal-identification-page__summary-row">
+                    <div class="app-animal-identification-page__summary-key">{{ row.code }}</div>
+                    <div class="app-animal-identification-page__summary-value">{{ row.name }}</div>
+                    <div class="app-animal-identification-page__summary-species">
+                      {% for speciesName in row.species %}
+                        {{ speciesName }}{% if not loop.last %},<br>{% endif %}
+                      {% endfor %}
+                    </div>
+                    <div class="app-animal-identification-page__summary-animals">{{ row.numberOfAnimals }}</div>
+                    <div class="app-animal-identification-page__summary-action">
+                      <a class="govuk-link" href="/design-release-2.1/what-are-you-importing?resetSearch=1">Change</a>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+
+              <p class="app-animal-identification-page__add-commodity">
+                <a class="govuk-link" href="/design-release-2.1/what-are-you-importing">Add another commodity</a>
+              </p>
+            {% endif %}
+          </div>
+
+          <div class="app-animal-identification-page__groups" id="animal-identification-panels">
+            {% for group in commodityGroups %}
+              <section class="app-animal-identification-commodity" aria-labelledby="commodity-group-{{ group.commodityId }}">
+                <h2 class="app-animal-identification-commodity__heading" id="commodity-group-{{ group.commodityId }}">
+                  {{ group.heading }}
+                </h2>
+
+                {% for panel in group.speciesPanels %}
+                  <div class="app-animal-identification-panel{% if not loop.last %} app-animal-identification-panel--spaced{% endif %}">
+                    <div class="app-animal-identification-panel__header">
+                      <p class="app-animal-identification-panel__species-name">{{ panel.panelHeaderText }}</p>
+                      <a class="govuk-link app-animal-identification-panel__change-count" href="/design-release-2.1/consignment-details">{{ panel.changeCountLabel or "Change number of animals" }}</a>
+                    </div>
+
+                    <div class="app-animal-identification-panel__body">
+                      {% if panel.isComplete %}
+                        {% if panel.savedAnimals and panel.savedAnimals.length %}
+                          {% include "heroku/partials/design-release-2.1/animal-identification-saved-animals.html" %}
+                        {% endif %}
+                      {% else %}
+                        <h3 class="app-animal-identification-panel__entry-heading">{{ panel.activeAnimal.headingText }}</h3>
+
+                        {% if panel.identifierHint %}
+                          <p class="govuk-hint">{{ panel.identifierHint }}</p>
+                        {% endif %}
+
+                        {% for field in panel.identifierFields %}
+                          {% set fieldError = data.errors["identifier-" + panel.speciesId + "-" + field.id] if data.errors and data.errors["identifier-" + panel.speciesId + "-" + field.id] %}
+                          {% set fieldName = "identifiers[" + panel.speciesId + "][" + field.id + "]" %}
+                          {% set fieldId = "identifier-" + panel.speciesId + "-" + field.id %}
+                          {% set fieldValue = panel.activeAnimal.identifierValues[field.id] or "" %}
+
+                          {% if field.type == "date" %}
+                            <div class="app-animal-identification-page__date-field">
+                              {{ mojDatePicker({
+                                id: fieldId,
+                                name: fieldName,
+                                value: fieldValue,
+                                label: {
+                                  text: field.label
+                                },
+                                hint: {
+                                  text: field.hint or "For example, 27/03/2026"
+                                },
+                                errorMessage: fieldError,
+                                formGroup: {
+                                  classes: "govuk-form-group" + (" govuk-form-group--error" if fieldError else "")
+                                }
+                              }) }}
+                            </div>
+                          {% elif field.type == "select" %}
+                            {% set selectItems = [{ value: "", text: "Select a " + (field.label | lower) }] %}
+                            {% for option in field.options %}
+                              {% set selectItemCount = selectItems.push({ value: option, text: option, selected: option == fieldValue }) %}
+                            {% endfor %}
+
+                            {{ govukSelect({
+                              label: {
+                                text: field.label
+                              },
+                              id: fieldId,
+                              name: fieldName,
+                              items: selectItems,
+                              errorMessage: fieldError
+                            }) }}
+                          {% else %}
+                            {{ govukInput({
+                              label: {
+                                text: field.label
+                              },
+                              id: fieldId,
+                              name: fieldName,
+                              value: fieldValue,
+                              classes: "govuk-input--width-20 app-animal-identification-page__input",
+                              errorMessage: fieldError
+                            }) }}
+                          {% endif %}
+                        {% endfor %}
+
+                        {% if panel.showSaveButton %}
+                          {{ govukButton({
+                            text: panel.saveButtonText,
+                            name: "action",
+                            value: "save:" + panel.speciesId
+                          }) }}
+                        {% endif %}
+
+                        {% if panel.savedAnimals and panel.savedAnimals.length %}
+                          {% include "heroku/partials/design-release-2.1/animal-identification-saved-animals.html" %}
+                        {% endif %}
+                      {% endif %}
+                    </div>
+                  </div>
+                {% endfor %}
+              </section>
+            {% endfor %}
+          </div>
+
+          {% set journeyFormActionOptions = {
+            wrapperClass: "app-origin-form-actions app-animal-identification-page__form-actions"
+          } %}
+          {% include "heroku/partials/design-release-2.1/journey-form-actions.html" %}
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+    <h1 class="govuk-heading-l">{{ heading }}</h1>
+
+    <p class="govuk-body">
+      {{ words.postcode }}<br>
+      <strong>{{ postcode }}</strong>
+      <a class="govuk-link" href="{{ changeHref }}">{{ words.changePostcode }}</a>
+    </p>
+
+    {% if hasAddresses %}
+      <form method="post" action="{{ formAction }}" novalidate>
+        {{ govukSelect({
+          id: "address-id",
+          name: "foundAddressId",
+          label: { text: words.selectLabel },
+          classes: "govuk-!-width-full",
+          items: addressItems,
+          errorMessage: { text: errors.foundAddressId.text } if errors.foundAddressId
+        }) }}
+
+        {{ govukButton({ text: words.continue }) }}
+      </form>
+    {% endif %}
+
+    {% include "includes/converted-heroku/notification-pages/_find-address-exits.html" %}
+  </div>
+</div>
+{% endblock %}

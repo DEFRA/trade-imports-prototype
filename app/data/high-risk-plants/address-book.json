@@ -1,0 +1,306 @@
+[
+  {
+    "id": "northgate-trading-ag",
+    "name": "Northgate Trading AG",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "43 East Hague Extension",
+      "townOrCity": "Bern",
+      "postcode": "30055",
+      "countryCode": "CH",
+      "country": "Switzerland",
+      "phone": "01632 960000",
+      "email": "northgate-trading-ag@example.com"
+    }
+  },
+  {
+    "id": "tech-imports-ltd",
+    "name": "Tech Imports Ltd",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "18 Dockside Road",
+      "townOrCity": "London",
+      "postcode": "E14 9GE",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "tech-imports-ltd@example.com"
+    }
+  },
+  {
+    "id": "westbrook-supplies-ltd",
+    "name": "Westbrook Supplies Ltd",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "1 Harbour Lane",
+      "townOrCity": "Ennis",
+      "postcode": "V95 X7P2",
+      "countryCode": "IE",
+      "country": "Ireland",
+      "phone": "01632 960000",
+      "email": "westbrook-supplies-ltd@example.com"
+    }
+  },
+  {
+    "id": "brookfield-trading-ltd",
+    "name": "Brookfield Trading Ltd",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "10 Market Street",
+      "townOrCity": "Leeds",
+      "postcode": "LS1 6HB",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "brookfield-trading-ltd@example.com"
+    }
+  },
+  {
+    "id": "import-co-uk",
+    "name": "Import Co UK",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "20 Trade Road",
+      "townOrCity": "London",
+      "postcode": "EC1A 1BB",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "import-co-uk@example.com"
+    }
+  },
+  {
+    "id": "national-inspection-authority",
+    "name": "National Inspection Authority",
+    "deleted": false,
+    "roles": [
+      "BRANCH_ADDRESS"
+    ],
+    "address": {
+      "addressLine1": "Woodham Lane",
+      "townOrCity": "Addlestone",
+      "postcode": "KT15 3NB",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "national-inspection-authority@example.com"
+    }
+  },
+  {
+    "id": "copenhagen-exports-aps",
+    "name": "Copenhagen Exports ApS",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "Havnegade 21",
+      "townOrCity": "Copenhagen",
+      "postcode": "1058",
+      "countryCode": "DK",
+      "country": "Denmark",
+      "phone": "01632 960000",
+      "email": "copenhagen-exports-aps@example.com"
+    }
+  },
+  {
+    "id": "aarhus-trading-aps",
+    "name": "Aarhus Trading ApS",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Sondergade 4",
+      "townOrCity": "Aarhus",
+      "postcode": "8000",
+      "countryCode": "DK",
+      "country": "Denmark",
+      "phone": "01632 960000",
+      "email": "aarhus-trading-aps@example.com"
+    }
+  },
+  {
+    "id": "lille-commerce-sarl",
+    "name": "Lille Commerce SARL",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "12 Rue de la Gare",
+      "townOrCity": "Lille",
+      "postcode": "59000",
+      "countryCode": "FR",
+      "country": "France",
+      "phone": "01632 960000",
+      "email": "lille-commerce-sarl@example.com"
+    }
+  },
+  {
+    "id": "nordvik-trading-as",
+    "name": "Nordvik Trading AS",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "Havnegata 8",
+      "townOrCity": "Alesund",
+      "postcode": "6002",
+      "countryCode": "NO",
+      "country": "Norway",
+      "phone": "01632 960000",
+      "email": "nordvik-trading-as@example.com"
+    }
+  },
+  {
+    "id": "alpine-supplies-gmbh",
+    "name": "Alpine Supplies GmbH",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Bahnhofstrasse 17",
+      "townOrCity": "Innsbruck",
+      "postcode": "6020",
+      "countryCode": "AT",
+      "country": "Austria",
+      "phone": "01632 960000",
+      "email": "alpine-supplies-gmbh@example.com"
+    }
+  },
+  {
+    "id": "kilkenny-traders-ltd",
+    "name": "Kilkenny Traders Ltd",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Castle Road 9",
+      "townOrCity": "Kilkenny",
+      "postcode": "R95 F2X8",
+      "countryCode": "IE",
+      "country": "Ireland",
+      "phone": "01632 960000",
+      "email": "kilkenny-traders-ltd@example.com"
+    }
+  },
+  {
+    "id": "iberian-commerce-sa",
+    "name": "Iberian Commerce SA",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "Calle Mayor 44",
+      "townOrCity": "Huesca",
+      "postcode": "22001",
+      "countryCode": "ES",
+      "country": "Spain",
+      "phone": "01632 960000",
+      "email": "iberian-commerce-sa@example.com"
+    }
+  },
+  {
+    "id": "galway-exports-ltd",
+    "name": "Galway Exports Ltd",
+    "deleted": false,
+    "roles": [
+      "CONSIGNOR"
+    ],
+    "address": {
+      "addressLine1": "5 Dock Road",
+      "townOrCity": "Galway",
+      "postcode": "H91 V2TX",
+      "countryCode": "IE",
+      "country": "Ireland",
+      "phone": "01632 960000",
+      "email": "galway-exports-ltd@example.com"
+    }
+  },
+  {
+    "id": "bristol-distribution-ltd",
+    "name": "Bristol Distribution Ltd",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "7 Avon Way",
+      "townOrCity": "Bristol",
+      "postcode": "BS1 4TR",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "bristol-distribution-ltd@example.com"
+    }
+  },
+  {
+    "id": "odense-supplies-aps",
+    "name": "Odense Supplies ApS",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "Vestergade 14",
+      "townOrCity": "Odense",
+      "postcode": "5000",
+      "countryCode": "DK",
+      "country": "Denmark",
+      "phone": "01632 960000",
+      "email": "odense-supplies-aps@example.com"
+    }
+  },
+  {
+    "id": "bergen-trading-as",
+    "name": "Bergen Trading AS",
+    "deleted": false,
+    "roles": [
+      "PLACE_OF_DESTINATION"
+    ],
+    "address": {
+      "addressLine1": "Bryggen 5",
+      "townOrCity": "Bergen",
+      "postcode": "5003",
+      "countryCode": "NO",
+      "country": "Norway",
+      "phone": "01632 960000",
+      "email": "bergen-trading-as@example.com"
+    }
+  },
+  {
+    "id": "unlisted-traders-ltd",
+    "name": "Unlisted Traders Ltd",
+    "deleted": false,
+    "roles": [],
+    "address": {
+      "addressLine1": "9 Quayside",
+      "townOrCity": "Hull",
+      "postcode": "HU1 1TQ",
+      "countryCode": "GB",
+      "country": "United Kingdom",
+      "phone": "01632 960000",
+      "email": "unlisted-traders-ltd@example.com"
+    }
+  }
+]

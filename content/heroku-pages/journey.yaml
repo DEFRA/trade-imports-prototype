@@ -1,0 +1,52 @@
+id: heroku-pages
+name: Heroku pages outside a version
+serviceName: Import notification service
+basePath: /heroku-pages
+start: index
+layout: converted-heroku
+
+header:
+  homePage: index
+
+homepage:
+  family: other
+  status: experimental
+  title: Heroku pages outside a version
+  description: >-
+    Heroku's pages that belong to no version, on the prototype's own layout:
+    its index of versions and the page that finds the registered office
+    addresses at a postcode.
+  changesTitle: Design changes
+  changes:
+    - Heroku's index of versions
+    - Find an address by postcode, on the prototype's own postcode files
+    - Nothing else changed from Heroku
+
+pages:
+  - id: index
+    type: custom
+    template: heroku-pages/index
+    handler: custom
+    links:
+      - { goto: /import-notification, text: Design release 2 }
+      - { goto: /import-notification/home, text: Address types added as you use them }
+      - { goto: /heroku-first-notification/start, text: Design release 1 (as designed) }
+      - { goto: /design-release-1-built/create-notification, text: Design release 1 (as built) }
+      - { goto: /live-animals-research-round-2/live-animals, text: Round 2 (Live animals) }
+      - { goto: /germinal-products-research-round-1/germinal-products, text: Round 1 (Germinals) }
+      - { goto: /testing, text: Round 1 (Live animals) }
+      - { goto: /sign-in-to-dashboard/start, text: Sign-in to dashboard }
+      - { goto: /sign-in-to-dashboard/choose, text: 'Choose import type: cards, stacked, code on the right' }
+      - { goto: /sign-in-to-dashboard/choose-2, text: 'Choose import type: list, short names' }
+      - { goto: /sign-in-to-dashboard/choose-3, text: 'Choose import type: list, origin in the link' }
+      - { goto: /sign-in-to-dashboard/choose-4, text: 'Choose import type: list, origin in the description' }
+      - { goto: /sign-in-to-dashboard/choose-5, text: 'Choose import type: cards, two by two' }
+      - { goto: /sign-in-to-dashboard/choose-6, text: 'Choose import type: cards, stacked' }
+      - { goto: /sign-in-to-dashboard/service-updates-demo, text: Service updates on the dashboard }
+      - { goto: /import-notification/address-book, text: Address book }
+      - { goto: /cross-journey-dashboard/home, text: Cross-journey dashboard }
+      - { goto: /import-notification/transporter-shortcut, text: Commercial transporter redesign }
+
+  - id: postcode-lookup
+    type: custom
+    template: heroku-pages/postcode-lookup

@@ -1,0 +1,17 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "includes/converted-heroku/notification-pages/_confirmation.html" import notificationConfirmation %}
+
+{% block pageBody %}
+{% set words = content.text %}
+{{ notificationConfirmation({
+  heading: content.heading,
+  summaryRows: summaryRows,
+  confirmText: words.confirmText,
+  action: cancelAmendAction,
+  confirm: words.confirm,
+  confirmClasses: "govuk-button--warning",
+  cancel: words.cancel,
+  cancelHref: backLink
+}) }}
+{% endblock %}

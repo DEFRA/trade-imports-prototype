@@ -1,0 +1,181 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  expectOneLog,
+  journeyContext,
+  quietInfoLog
+} from '../../../test-support/converted-journey-context'
+import { dashboardNotificationExample } from '../converted-heroku/heroku-only-data'
+import { listedNotifications } from '../converted-heroku/dashboard-notifications'
+
+const hooks = require('./hooks')
+
+const reviewPage = hooks['review-notification']
+const { contextWithChosenImportType, pageWordsOf } = journeyContext(
+  'sign-in-to-dashboard'
+)
+
+const reviewWords = () => pageWordsOf('review-notification')
+const exampleOf = (variant) =>
+  listedNotifications({}, pageWordsOf('live-animals')).find(
+    ({ reviewVariant }) => reviewVariant === variant
+  )
+
+const reviewContextFor = (reference, { data = {} } = {}) =>
+  contextWithChosenImportType('review-notification', {
+    query: { reference },
+    data
+  })
+
+const reviewedModelOf = (ctx) => {
+  const model = {}
+  reviewPage.get(ctx, model)
+  return model
+}
+
+const cardsOf = (model) => model.sections.flatMap(({ cards }) => cards)
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
+describe('reviewing a dashboard notification by its reference', () => {
+  it('shows a submitted notification read only, with its status, date and its amend, make template, copy as new and delete actions on this journey’s pages', () => {
+    const example = exampleOf('submitted')
+    const ctx = reviewContextFor(example.reference)
+
+    expect(reviewPage.load(ctx)).toBeUndefined()
+    const model = reviewedModelOf(ctx)
+
+    expect(model.readOnly).toBe(true)
+    expect(cardsOf(model).every(({ change }) => !change)).toBe(true)
+    expect(model.recordHeader.reference).toBe(example.reference)
+    expect(model.recordHeader.status.text).toBe(
+      reviewWords().recordHeader.statuses.submitted
+    )
+    expect(model.recordHeader.warning).toBeUndefined()
+    expect(model.continueHref).toBeUndefined()
+    expect(model.recordHeader.dateValue).toBe(example.dateSubmitted)
+    expect(model.recordHeader.actions).toEqual([
+      {
+        text: 'Amend',
+        href: `/sign-in-to-dashboard/amend-notification?reference=${example.reference}`
+      },
+      {
+        text: 'Make template',
+        href: `/sign-in-to-dashboard/make-template?reference=${example.reference}`
+      },
+      {
+        text: 'Copy as new',
+        href: `/sign-in-to-dashboard/copy-as-new?reference=${example.reference}`
+      },
+      {
+        text: 'Delete',
+        href: `/sign-in-to-dashboard/delete-notification?reference=${example.reference}`
+      }
+    ])
+  })
+
+  it('warns that an action required notification needs its health certificate and continues to the overview', () => {
+    quietInfoLog()
+    const example = exampleOf('action-required')
+    const ctx = reviewContextFor(example.reference)
+
+    reviewPage.load(ctx)
+    const model = reviewedModelOf(ctx)
+
+    expect(model.recordHeader.warning).toBe(
+      reviewWords().recordHeader.warnings.certificate
+    )
+    expect(model.continueHref).toBe('/sign-in-to-dashboard/notification-hub')
+  })
+
+  it('loads no record for a notification being amended, redirecting to the dashboard and leaving the session as it was', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const amendExample = listedNotifications(
+      {},
+      pageWordsOf('live-animals')
+    ).find(({ isAmend }) => isAmend)
+    const data = { notificationReference: 'GBN-OWN-1' }
+    const ctx = reviewContextFor(amendExample.reference, { data })
+
+    expect(reviewPage.load(ctx)).toEqual({
+      redirect: '/sign-in-to-dashboard/live-animals'
+    })
+    expect(data).toEqual({ notificationReference: 'GBN-OWN-1' })
+  })
+
+  it('shows the answers of the notification, leaving the visitor session as it was', () => {
+    const example = exampleOf('submission-complete')
+    const data = { notificationReference: 'GBN-OWN-1' }
+    const ctx = reviewContextFor(example.reference, { data })
+
+    reviewPage.load(ctx)
+    const model = reviewedModelOf(ctx)
+
+    const originCard = cardsOf(model).find(
+      ({ title }) => title === reviewWords().origin.title
+    )
+    expect(originCard.rows[0].value).toBe(
+      dashboardNotificationExample(example).countryOfOrigin
+    )
+    expect(data).toEqual({ notificationReference: 'GBN-OWN-1' })
+  })
+
+  it('loads a draft into the session, logs once and offers its continue button', () => {
+    const info = quietInfoLog()
+    const example = exampleOf('draft')
+    const data = { notificationReference: 'GBN-OWN-1' }
+    const ctx = reviewContextFor(example.reference, { data })
+
+    reviewPage.load(ctx)
+    const model = reviewedModelOf(ctx)
+
+    expect(data.notificationReference).toBe(example.reference)
+    expect(model.readOnly).toBe(false)
+    expect(model.recordHeader.dateValue).toBe(example.dateCreated)
+    expect(model.recordHeader.actions.map(({ text }) => text)).toEqual([
+      'Make template',
+      'Copy as new',
+      'Delete'
+    ])
+    expectOneLog(
+      info,
+      'Notification loaded into the session for review',
+      { reference: example.reference },
+      ctx
+    )
+  })
+
+  it('redirects to the dashboard and warns once with the reference when it is unknown', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const ctx = reviewContextFor('GBN-NONE')
+
+    expect(reviewPage.load(ctx)).toEqual({
+      redirect: '/sign-in-to-dashboard/live-animals'
+    })
+    expectOneLog(
+      warn,
+      'Notification not found, redirected to the dashboard',
+      { reference: 'GBN-NONE' },
+      ctx
+    )
+  })
+
+  it('reviews the visitor notification by commodity, offering to delete it, when the query names no reference', () => {
+    const ctx = reviewContextFor('', {
+      data: { notificationReference: 'GBN-OWN-1' }
+    })
+
+    expect(reviewPage.load(ctx)).toBeUndefined()
+    const model = reviewedModelOf(ctx)
+
+    expect(model.recordHeader).toBeUndefined()
+    expect(model.readOnly).toBeUndefined()
+    expect(model.deleteHref).toBe(
+      '/sign-in-to-dashboard/delete-notification?reference=GBN-OWN-1'
+    )
+    expect(model.sections.find(({ id }) => id === 'addresses').heading).toBe(
+      reviewWords().sections.addresses
+    )
+  })
+})

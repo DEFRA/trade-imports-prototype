@@ -1,0 +1,51 @@
+{% extends "journey-engine/_page.html" %}
+
+{% block pageBody %}
+{% set list = content.addAnother %}
+{% include "journey-engine/_error-summary.html" %}
+
+<h1 class="govuk-heading-l">{% include "journey-engine/_caption.html" %}{{ content.heading }}</h1>
+{{ content.html | safe }}
+
+{% if list.rows | length %}
+<dl class="govuk-summary-list">
+  {% for row in list.rows %}
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">{{ row.summary }}</dt>
+    <dd class="govuk-summary-list__actions">
+      <a class="govuk-link" href="{{ row.changeHref }}">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ row.summary }}</span></a>
+      <form action="{{ page.path }}" method="post" novalidate>
+        {% include "journey-engine/_change-inputs.html" %}
+        <input type="hidden" name="{{ list.removeKey }}" value="{{ row.position }}">
+        <button type="submit" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0">{{ content.text.remove }}<span class="govuk-visually-hidden"> {{ row.summary }}</span></button>
+      </form>
+    </dd>
+  </div>
+  {% endfor %}
+</dl>
+{% endif %}
+
+<form action="{{ page.path }}" method="post" novalidate>
+  {% include "journey-engine/_change-inputs.html" %}
+
+  {% if list.asksQuestion %}
+    {{ govukRadios({
+      name: page.field,
+      idPrefix: page.field,
+      fieldset: {
+        legend: {
+          text: list.question,
+          classes: "govuk-fieldset__legend--m"
+        }
+      },
+      hint: { text: content.hint } if content.hint,
+      items: content.items,
+      errorMessage: { text: error } if error
+    }) }}
+  {% endif %}
+
+  {% include "journey-engine/_question-actions.html" %}
+
+  {{ content.htmlAfter | safe }}
+</form>
+{% endblock %}

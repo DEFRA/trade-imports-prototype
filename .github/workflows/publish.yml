@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   id-token: write
@@ -47,8 +48,8 @@ jobs:
       - name: Build handoff history for the deployed prototype
         run: npm run handoff:manifest
 
-      - name: Snapshot the content of every handoff
-        run: npm run handoff:snapshots
+      - name: Extract the content of every handoff into frozen copies
+        run: npm run handoff:frozen-copies
 
       - name: Build and Publish
         uses: DEFRA/cdp-build-action/build@main

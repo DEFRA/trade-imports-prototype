@@ -1,24 +1,7 @@
 // From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
-/**
- * Journey engine: server-side validation for question pages
- *
- * Every error message comes from the page's `errors:` frontmatter so the
- * content designer owns the wording. Keys:
- *   required   nothing entered / selected / uploaded
- *   invalid    not a number
- *   whole      not a whole number
- *   min, max   number out of range
- *   format     email in the wrong shape, or not a full UK postcode in a
- *              form field with `autocomplete: postal-code`
- *   tooLong    more characters than a textarea's maxLength
- *   tooLarge   file over the size limit
- *   wrongType  file extension not allowed
- *   empty      zero-byte file
- *   uploadFailed  any other upload problem
- * Missing keys fall back to `required`.
- */
 
-// The fallback wording only shows when a page has no `errors:` of its own
+const pageTypes = require('./page-types')
+
 function validateEmail(email) {
   if (!email || email.trim() === '') {
     return { valid: false, error: 'Enter your email address' }
@@ -70,7 +53,6 @@ function validateInput(page, body) {
   return { ok: true, value }
 }
 
-// A `type: textarea` page with `optional: true` may be left empty
 function validateTextarea(page, body) {
   const value = String(body[page.field] || '').trim()
   if (!value && !page.content.optional) {
@@ -121,28 +103,17 @@ function fieldMessage(field, key) {
   )
 }
 
-// A full UK postcode: outward code (A9, A99, A9A, AA9, AA99, AA9A) then
-// inward code (9AA), in any case, with or without spaces
 const UK_POSTCODE = /^[a-z]{1,2}\d[a-z\d]?\d[a-z]{2}$/i
 
-// Only checked when the field's `errors:` gives the `format` message
 function isCheckedPostcode(field) {
   return field.autocomplete === 'postal-code' && field.errors.format
 }
 
-// Upper case with one space before the inward code: "sw1a1aa" → "SW1A 1AA"
 function formatPostcode(raw) {
   const compact = raw.replace(/\s+/g, '').toUpperCase()
   return `${compact.slice(0, -3)} ${compact.slice(-3)}`
 }
 
-/**
- * A `type: form` page: every non-optional field must be filled in, a
- * postcode field with a `format` error must hold a full UK postcode and an
- * email field with a `format` error a valid email address. Returns
- * every problem so the error summary can list one link per field, and the
- * submitted values so the form can be redrawn with them.
- */
 function validateForm(page, body) {
   const errors = []
   const value = {}
@@ -228,18 +199,37 @@ function validateFileUpload(page, body, file, multerError) {
   return { ok: true, value: file }
 }
 
+function withRevealedFields(page, body, chosen) {
+  if (!chosen.ok) {
+    return chosen
+  }
+  const revealed = pageTypes.validateRevealed(page, body, chosen.value, {
+    validateForm
+  })
+  return revealed.ok ? { ...chosen, revealed: revealed.revealed } : revealed
+}
+
 /**
- * Validate the submitted body/file for a page.
- * Returns { ok: true, value } or { ok: false, error }.
+ * Validate the submitted body/file for a page. `answers` are the session's
+ * answers so far.
+ *
+ * On success returns `{ ok: true, value }`. On refusal returns the page's
+ * `error` message, or for a `form` page and for revealed fields `errors`
+ * (one per field, each naming its field) and the submitted `values`.
  */
-function validatePage(page, body = {}, file, multerError) {
+function validatePage(page, body = {}, file, multerError, answers = {}) {
   switch (page.type) {
     case 'radios':
+      return withRevealedFields(page, body, validateRadios(page, body))
     case 'select':
       return validateRadios(page, body)
     case 'checkboxes':
+      return withRevealedFields(page, body, validateCheckboxes(page, body))
     case 'check-answers':
       return validateCheckboxes(page, body)
+    case 'date':
+    case 'add-another':
+      return pageTypes.validate(page, body, { message, answers })
     case 'input':
     case 'password':
       return validateInput(page, body)

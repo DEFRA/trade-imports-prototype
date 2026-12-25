@@ -1,0 +1,26 @@
+{% set navigationItems = [] %}
+{% set shownItems = headerItems if (headerItems and signedIn) else journey.header.menu.links %}
+{% for link in shownItems %}
+  {% set navigationItems = (navigationItems.push({
+    text: link.text,
+    href: link.href,
+    active: link.href == page.path
+  }), navigationItems) %}
+{% endfor %}
+{% set accountItemsHtml %}
+  {% if signedIn %}
+    {% for link in journey.header.account %}
+      <li class="govuk-service-navigation__item{% if loop.first %} app-service-navigation__item--end{% endif %}{% if loop.last %} app-service-navigation__item--last{% endif %}"><a class="govuk-service-navigation__link" href="{{ link.href }}">{{ link.text }}</a></li>
+    {% endfor %}
+  {% endif %}
+{% endset %}
+{{ govukHeader({
+  homepageUrl: "https://www.gov.uk/",
+  containerClasses: "govuk-width-container"
+}) }}
+{{ govukServiceNavigation({
+  serviceName: journey.serviceName,
+  serviceUrl: journey.header.homePage or journey.basePath,
+  navigation: navigationItems,
+  slots: { navigationEnd: accountItemsHtml }
+}) }}

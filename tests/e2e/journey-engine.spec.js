@@ -648,10 +648,10 @@ test.describe('journey engine: journey settings', () => {
       problemsWith((yaml) =>
         yaml.replace(
           '  - id: ineligible\n',
-          '  - id: ineligible\n    layout: defra-id\n'
+          '  - id: ineligible\n    layout: no-such-layout\n'
         )
       )
-    ).toContain("pages.ineligible: unknown layout 'defra-id'")
+    ).toContain("pages.ineligible: unknown layout 'no-such-layout'")
   })
 
   test('participant: is staff or nothing', () => {
