@@ -37,7 +37,7 @@
     "govuk-prototype-kit": "14.0.6",
     "http-proxy-middleware": "3.0.11",
     "js-yaml": "4.3.2",
-    "markdown-it": "14.3.3",
+    "markdown-it": "15.1.0",
     "markdown-it-container": "4.0.0",
     "multer": "2.5.0"
   },
