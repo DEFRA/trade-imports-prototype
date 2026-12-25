@@ -35,7 +35,7 @@
     "elkjs": "0.9.3",
     "govuk-frontend": "6.6.0",
     "govuk-prototype-kit": "14.0.6",
-    "http-proxy-middleware": "3.0.11",
+    "http-proxy-middleware": "4.2.2",
     "js-yaml": "4.3.2",
     "markdown-it": "14.3.3",
     "markdown-it-container": "4.0.0",
