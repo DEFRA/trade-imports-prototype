@@ -2,10 +2,14 @@
 
 {% from "govuk/components/warning-text/macro.njk" import govukWarningText %}
 
-{% macro sectionActions(section, words) %}
-  <p class="app-roles-and-addresses-page__section-action app-roles-and-addresses-page__selected-address-action">
+{% macro sectionActions(section, words, options) %}
+  <p class="app-roles-and-addresses-page__section-action{% if not options.belowAddress %} app-roles-and-addresses-page__selected-address-action{% endif %}">
     <a class="govuk-link" href="{{ section.changeHref }}">{{ words.change }}</a>
-    {% if section.removeAction %}
+    {% if options.belowAddress %}
+      {% if not section.selectedCphNumber %}
+        <a class="govuk-link govuk-!-margin-left-3" href="#">{{ words.editDetails }}</a>
+      {% endif %}
+    {% elif section.removeAction %}
       <button
         type="submit"
         name="action"
@@ -53,19 +57,23 @@
           </ul>
         {% endif %}
 
-        {% if section.selectedAddress %}
+        {% if section.selectedAddress or section.selectedAddressSummary or section.selectedCphNumber %}
           <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
-            <p class="app-roles-and-addresses-page__selected-address-name">{{ section.selectedAddress.name }}</p>
-            {% for line in section.selectedAddress.lines %}
-              <p class="app-roles-and-addresses-page__selected-address-line">{{ line }}</p>
-            {% endfor %}
-            {{ sectionActions(section, words) }}
+            {% if section.selectedAddress %}
+              <p class="app-roles-and-addresses-page__selected-address-name">{{ section.selectedAddress.name }}</p>
+              {% for line in section.selectedAddress.lines %}
+                <p class="app-roles-and-addresses-page__selected-address-line">{{ line }}</p>
+              {% endfor %}
+            {% else %}
+              <p class="app-roles-and-addresses-page__selected-address-line">{{ section.selectedAddressSummary or section.selectedCphNumber }}</p>
+            {% endif %}
+            {% if not linksBelowAddress %}
+              {{ sectionActions(section, words, { belowAddress: false }) }}
+            {% endif %}
           </div>
-        {% elif section.selectedAddressSummary or section.selectedCphNumber %}
-          <div class="govuk-inset-text app-roles-and-addresses-page__selected-address">
-            <p class="app-roles-and-addresses-page__selected-address-line">{{ section.selectedAddressSummary or section.selectedCphNumber }}</p>
-            {{ sectionActions(section, words) }}
-          </div>
+          {% if linksBelowAddress %}
+            {{ sectionActions(section, words, { belowAddress: true }) }}
+          {% endif %}
         {% elif section.copyAction %}
           <p class="app-roles-and-addresses-page__section-actions">
             <button

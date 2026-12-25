@@ -38,10 +38,9 @@ function actionRequiredWarningOf(answers, warnings, identificationOptions) {
   return needsCertificate ? warnings.certificate : warnings.missingInformation
 }
 
-function recordHeaderOf(
+function recordFormHeaderOf(
   ctx,
-  record,
-  { reviewedAnswers, identificationOptions }
+  { record, reviewedAnswers, identificationOptions }
 ) {
   const words = ctx.page.content.text.recordHeader
   const statusTagModifiers = {
@@ -57,7 +56,9 @@ function recordHeaderOf(
   const amends = ['submitted', 'action-required'].includes(record.variant)
   const isDraft = record.variant === 'draft'
   return {
+    form: 'record',
     reference: record.reference,
+    offersCopy: true,
     warning:
       record.variant === 'action-required'
         ? actionRequiredWarningOf(
@@ -79,7 +80,53 @@ function recordHeaderOf(
   }
 }
 
-function recordModelOf(ctx, record, { reviewOptions, showsRecordHeader }) {
+function asBuiltFormHeaderOf(ctx, { record, readOnly }) {
+  const words = ctx.page.content.text.recordHeader
+  const placeholderAddress = '#'
+  return {
+    form: 'as-built',
+    reference: record.reference,
+    offersCopy: false,
+    status: recordStatusOf(ctx.data.notificationStatus || words.statuses.draft),
+    actionButtons: readOnly
+      ? []
+      : [
+          { text: words.actions.copyAsNew, href: placeholderAddress },
+          {
+            text: words.actions.delete,
+            href: placeholderAddress,
+            isWarning: true
+          }
+        ],
+    dateLabel: words.dateCreated,
+    dateValue: words.dateCreatedValue,
+    importReferenceRows: [
+      {
+        key: words.importReference.customsDocumentCode,
+        value: words.importReference.customsDocumentCodeValue
+      }
+    ]
+  }
+}
+
+function recordHeaderOf(ctx, form, details) {
+  const headerOfForm = {
+    none: () => undefined,
+    record: recordFormHeaderOf,
+    'as-built': asBuiltFormHeaderOf
+  }
+  return headerOfForm[form](ctx, details)
+}
+
+const sessionRecordHeaderOf = (ctx, form) =>
+  form === 'as-built'
+    ? recordHeaderOf(ctx, form, {
+        record: { reference: ctx.data.notificationReference },
+        readOnly: false
+      })
+    : undefined
+
+function recordModelOf(ctx, record, { reviewOptions, recordHeaderForm }) {
   const reviewed = VARIANTS_LOADED_INTO_SESSION.includes(record.variant)
     ? ctx
     : { ...ctx, data: record.answers }
@@ -94,11 +141,11 @@ function recordModelOf(ctx, record, { reviewOptions, showsRecordHeader }) {
     sections,
     errorList: [],
     readOnly,
-    ...(showsRecordHeader && {
-      recordHeader: recordHeaderOf(ctx, record, {
-        reviewedAnswers: reviewed.data,
-        identificationOptions: reviewOptions.identificationOptions
-      })
+    recordHeader: recordHeaderOf(ctx, recordHeaderForm, {
+      record,
+      readOnly,
+      reviewedAnswers: reviewed.data,
+      identificationOptions: reviewOptions.identificationOptions
     }),
     continueHref:
       record.variant === 'action-required'
@@ -124,7 +171,10 @@ function templateReviewModelOf(ctx, reviewOptions) {
   }
 }
 
-function notificationReviewModelOf(ctx, { reviewOptions, offersDelete }) {
+function notificationReviewModelOf(
+  ctx,
+  { reviewOptions, offersDelete, recordHeaderForm }
+) {
   const amending = isAmending(ctx.data)
   const review = reviewOf(ctx, {
     ...reviewOptions,
@@ -133,6 +183,7 @@ function notificationReviewModelOf(ctx, { reviewOptions, offersDelete }) {
   const words = ctx.page.content.text
   return {
     ...review,
+    recordHeader: sessionRecordHeaderOf(ctx, recordHeaderForm),
     ...(hasAmendChangedAnswers(ctx.data) && {
       heading: words.amend.changedHeading
     }),
@@ -153,8 +204,8 @@ const sessionReviewModelOf = (ctx, options) =>
  * The review of the notification's hooks. With recordOf, the value the
  * requested record query names reviews the notification recordOf finds for
  * it: read only unless a draft, loaded into the session first when a draft or
- * action required, with its record header unless showsRecordHeader is off,
- * going back to the address dashboardAddressOf gives when
+ * action required, with the record header in the form recordHeaderForm
+ * names, going back to the address dashboardAddressOf gives when
  * requestedRecordGoesBackToDashboard is on, and an unknown value redirects to
  * that address, logged under the query's log field.
  * While a template is being made, the review leaves out the arrival date and
@@ -164,18 +215,18 @@ const sessionReviewModelOf = (ctx, options) =>
  * changed an answer its heading is the page's amend changedHeading.
  * @param {object} options
  * @param {boolean} options.asksForContactAddress Whether the review has a contact address card.
- * @param {'by-part'|'by-commodity'} [options.layout] The layout of the review's cards, as reviewOf takes it.
+ * @param {'by-part'|'by-commodity'|'as-built'} [options.reviewLayout] The layout of the review's cards: 'by-part' gives each part of the goods its own card, 'by-commodity' one card for each commodity holding its species, and 'as-built' one card for each commodity code.
  * @param {object} [options.identificationOptions] The options the journey's identification page names species and chooses fields with.
  * @param {boolean} [options.offersDelete] Whether the review of the visitor's notification offers to delete it, through the page's delete link.
  * @param {Function} [options.recordOf] (ctx, value) to the notification the requested record query's value names: its reference, variant, dateCreated, dateSubmitted and answers.
  * @param {Function} [options.dashboardAddressOf] ctx to the address of the visitor's dashboard.
  * @param {{ queryName: string, logField: string }} [options.requestedRecordQuery] The query name that names the requested record, and the log field its value is logged under. Defaults to the reference.
- * @param {boolean} [options.showsRecordHeader] Whether a requested record shows its record header. Defaults to true.
+ * @param {'none'|'record'|'as-built'} [options.recordHeaderForm] The form of the record header heading a requested record, 'record' by default: 'none' shows none; 'record' gives the reference, the record's status, an actions menu, its date and the notification reference with a copy button; 'as-built' also heads the review of the visitor's own notification, and gives the reference with the session's status, else the page's draft status, Copy as new and Delete buttons unless read only, the page's date created, and the notification reference followed by the page's customs document code, with no copy button.
  * @param {boolean} [options.requestedRecordGoesBackToDashboard] Whether a requested record's Back goes to the address dashboardAddressOf gives. Defaults to false.
  */
 function reviewNotificationPageOf({
   asksForContactAddress,
-  layout,
+  reviewLayout,
   identificationOptions,
   offersDelete = false,
   recordOf,
@@ -184,10 +235,14 @@ function reviewNotificationPageOf({
     queryName: REFERENCE_QUERY_NAME,
     logField: 'reference'
   },
-  showsRecordHeader = true,
+  recordHeaderForm = 'record',
   requestedRecordGoesBackToDashboard = false
 }) {
-  const reviewOptions = { asksForContactAddress, layout, identificationOptions }
+  const reviewOptions = {
+    asksForContactAddress,
+    reviewLayout,
+    identificationOptions
+  }
   const requestedRecordOf = (ctx) => {
     const recordKey = requestedValue(ctx, requestedRecordQuery.queryName)
     return recordOf && recordKey
@@ -196,7 +251,7 @@ function reviewNotificationPageOf({
   }
 
   const requestedRecordModelOf = (ctx, record) => ({
-    ...recordModelOf(ctx, record, { reviewOptions, showsRecordHeader }),
+    ...recordModelOf(ctx, record, { reviewOptions, recordHeaderForm }),
     ...(requestedRecordGoesBackToDashboard && {
       backLink: dashboardAddressOf(ctx)
     })
@@ -231,7 +286,11 @@ function reviewNotificationPageOf({
         { overviewAddress: overviewAddressOf(ctx) },
         requested?.record
           ? requestedRecordModelOf(ctx, requested.record)
-          : sessionReviewModelOf(ctx, { reviewOptions, offersDelete })
+          : sessionReviewModelOf(ctx, {
+              reviewOptions,
+              offersDelete,
+              recordHeaderForm
+            })
       )
     },
 

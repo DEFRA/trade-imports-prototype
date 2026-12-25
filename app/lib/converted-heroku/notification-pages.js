@@ -45,7 +45,7 @@ const IDENTIFICATION_OPTIONS = {
 
 const REVIEW_OPTIONS = {
   asksForContactAddress: false,
-  layout: 'by-commodity',
+  reviewLayout: 'by-commodity',
   identificationOptions: IDENTIFICATION_OPTIONS
 }
 
@@ -129,7 +129,7 @@ function notificationPageHooksOf({
       identificationOptions: IDENTIFICATION_OPTIONS
     }),
     'consignment-address-select': consignmentAddressSelectPageOf({
-      addsThroughSectionPages: true,
+      addAddressThrough: 'section-pages',
       addButtonBesideHeading: true,
       offersSaveAndReturn: true,
       offersAddressDesigns

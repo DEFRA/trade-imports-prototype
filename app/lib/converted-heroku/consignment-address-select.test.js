@@ -185,7 +185,7 @@ describe('consignment address select', () => {
 describe('consignment address select with the add button by the heading and save and return', () => {
   const signInJourney = journeyContext('sign-in-to-dashboard')
   const page = consignmentAddressSelectPageOf({
-    addsThroughSectionPages: true,
+    addAddressThrough: 'section-pages',
     addButtonBesideHeading: true,
     offersSaveAndReturn: true
   })
@@ -258,7 +258,7 @@ describe('the address View link of consignment address select', () => {
     const { model, addressId } = openedPickerOf(
       'import-notification',
       consignmentAddressSelectPageOf({
-        addsThroughSectionPages: true,
+        addAddressThrough: 'section-pages',
         addButtonBesideHeading: true,
         offersSaveAndReturn: true
       })

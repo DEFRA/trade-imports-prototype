@@ -8,13 +8,11 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-full app-review-notification-page">
     {% if recordHeader %}
+      {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
       {% include "includes/converted-heroku/notification-pages/_record-header.html" %}
     {% else %}
       {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
-    {% endif %}
-    {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
-
-    {% if not recordHeader %}
+      {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
       <h1 class="app-review-notification-page__title">{{ heading or content.heading }}</h1>
     {% endif %}
 

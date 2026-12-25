@@ -46,7 +46,7 @@ const germinalSession = () => {
 }
 
 describe('the review by commodity', () => {
-  const byCommodity = { layout: 'by-commodity' }
+  const byCommodity = { reviewLayout: 'by-commodity' }
 
   it('gives each commodity one card, its species holding their quantities and identification table', () => {
     const review = reviewWith(undefined, byCommodity)
@@ -144,7 +144,7 @@ describe('the documents of a review in a journey that lists the health certifica
 
     const review = reviewOf(
       roundTwo.contextForPage('review-notification', { data }),
-      { ...reviewOptions, layout: 'by-commodity' }
+      { ...reviewOptions, reviewLayout: 'by-commodity' }
     )
 
     const typeRow = cardWithId(review, 'review-uploaded-documents-1').rows.find(
@@ -172,7 +172,9 @@ describe('the errors of an incomplete review by commodity', () => {
   }
 
   it('links each error to a section heading, card or species block the review shows', () => {
-    const review = reviewWith(incompleteSession(), { layout: 'by-commodity' })
+    const review = reviewWith(incompleteSession(), {
+      reviewLayout: 'by-commodity'
+    })
 
     const shownIds = [
       ...review.sections.map(({ id }) => `review-section-${id}`),
@@ -188,7 +190,9 @@ describe('the errors of an incomplete review by commodity', () => {
   })
 
   it('lists a species below its identification minimum in the error list by its name, with no identification error on its block', () => {
-    const review = reviewWith(incompleteSession(), { layout: 'by-commodity' })
+    const review = reviewWith(incompleteSession(), {
+      reviewLayout: 'by-commodity'
+    })
 
     const [species] = cardsOf(review)
       .filter(({ kind }) => kind === 'commodity')
@@ -204,7 +208,7 @@ describe('the errors of an incomplete review by commodity', () => {
 
   it('shows the identification error on the block of a species with no saved animal when action is required', () => {
     const review = reviewWith(incompleteSession(), {
-      layout: 'by-commodity',
+      reviewLayout: 'by-commodity',
       showsActionRequired: true
     })
 
@@ -245,5 +249,83 @@ describe('the review by part', () => {
 
     expect(review.errorList).toEqual([])
     expect(cardsOf(review).some(({ hasError }) => hasError)).toBe(false)
+  })
+})
+
+describe('the review as built', () => {
+  const asBuiltJourney = journeyContext('first-notification-as-built')
+  const asBuiltWords = asBuiltJourney.pageWordsOf('review-notification')
+  const cattleSpeciesId = 'cattle-bos-taurus'
+  const cattle = commodities.speciesMatchOf(cattleSpeciesId)
+  const reviewAsBuilt = (data = asBuiltJourney.completeSession()) =>
+    reviewOf(asBuiltJourney.contextForPage('review-notification', { data }), {
+      asksForContactAddress: false,
+      reviewLayout: 'as-built'
+    })
+
+  it('gives what you are importing separate commodity code, common name and species rows', () => {
+    const review = reviewAsBuilt()
+
+    expect(cardWithId(review, 'review-animal-details').rows).toEqual([
+      {
+        key: asBuiltWords.animalDetails.commodityCode,
+        value: cattle.commodity.code
+      },
+      {
+        key: asBuiltWords.animalDetails.commonName,
+        value: commodities.commonNameOf(cattle)
+      },
+      { key: asBuiltWords.animalDetails.species, value: cattle.species.label }
+    ])
+  })
+
+  it('gives the goods one card for each commodity code, each species holding its number of animals, number of packages and identification table, then the additional details', () => {
+    const review = reviewAsBuilt()
+
+    const goods = review.sections.find(({ id }) => id === 'goods')
+    expect(goods.cards.map(({ id }) => id)).toEqual([
+      `review-commodity-${cattle.commodity.id}`,
+      'review-additional-animal-details'
+    ])
+    const [commodityCard] = goods.cards
+    expect(commodityCard.title).toBe(cattle.commodity.code)
+    const [species] = commodityCard.speciesBlocks
+    expect(species.speciesLabel).toBe(cattle.species.label)
+    expect(species.rows.map(({ key, value }) => ({ key, value }))).toEqual([
+      { key: asBuiltWords.commodityCard.numberOfAnimals, value: '2' },
+      {
+        key: asBuiltWords.commodityCard.numberOfPackages,
+        value: asBuiltWords.notApplicable
+      }
+    ])
+    expect(species.identification.rows.map(({ values }) => values)).toEqual([
+      ['UK123456789012', 'PP-0001'],
+      ['UK123456789013', 'PP-0002']
+    ])
+  })
+
+  it('names the species in the hidden words of its change links', () => {
+    const [species] = cardsOf(reviewAsBuilt()).find(
+      ({ kind }) => kind === 'commodity'
+    ).speciesBlocks
+
+    expect(species.rows[0].change.hiddenText).toBe(
+      filled(asBuiltWords.commodityCard.changeNumberOfAnimals, {
+        species: cattle.species.label
+      })
+    )
+    expect(species.identification.change.hiddenText).toBe(
+      filled(asBuiltWords.commodityCard.changeIdentification, {
+        species: cattle.species.label
+      })
+    )
+  })
+
+  it('keeps the commodity details card while no commodity is chosen', () => {
+    const review = reviewAsBuilt({})
+
+    expect(review.sections.find(({ id }) => id === 'goods').cards[0].id).toBe(
+      'review-commodity-details'
+    )
   })
 })

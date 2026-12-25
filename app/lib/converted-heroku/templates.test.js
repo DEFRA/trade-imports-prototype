@@ -315,7 +315,7 @@ describe('viewing a template', () => {
     )
 
     expect(model.useHref).toBe(`/elsewhere/${liveAnimalsTemplate.id}/use`)
-    expect(model.sections[0].cards[0].changeHref).toBe(
+    expect(model.sections[0].cards[0].change.href).toBe(
       `/elsewhere/${liveAnimalsTemplate.id}/change/origin-of-the-import`
     )
   })

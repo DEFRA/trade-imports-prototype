@@ -23,10 +23,10 @@
 {% macro reviewCard(card, text) %}
   {{ reviewCardWrapperStart(card) }}
   <section class="app-review-card{% if card.modifier %} {{ card.modifier }}{% endif %}" aria-labelledby="{{ card.id }}">
-    <div class="app-review-card__title{% if card.changeHref %} app-review-card__title--with-action{% endif %}">
+    <div class="app-review-card__title{% if card.change %} app-review-card__title--with-action{% endif %}">
       <h3 class="app-review-card__title-text" id="{{ card.id }}">{{ card.title }}</h3>
-      {% if card.changeHref %}
-        <a class="govuk-link app-review-card__title-link" href="{{ card.changeHref }}">{{ text.change }}</a>
+      {% if card.change %}
+        <a class="govuk-link app-review-card__title-link" href="{{ card.change.href }}">{{ text.change }}</a>
       {% endif %}
     </div>
 

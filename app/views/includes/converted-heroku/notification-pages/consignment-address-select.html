@@ -152,7 +152,7 @@
                     <td class="govuk-table__cell app-consignment-address-select-table__cell">{{ address.typeLabels | join(", ") }}</td>
                   {% endif %}
                   <td class="govuk-table__cell app-consignment-address-select-table__cell app-consignment-address-select-table__cell--action">
-                    <a class="govuk-link" href="{{ address.viewHref }}">{{ words.table.viewDetails }}</a>
+                    <a class="govuk-link" href="{{ address.viewHref }}">{{ words.table.viewDetails.text }}{% if words.table.viewDetails.hiddenText %}<span class="govuk-visually-hidden"> {{ words.table.viewDetails.hiddenText }}</span>{% endif %}</a>
                   </td>
                 </tr>
               {% endfor %}

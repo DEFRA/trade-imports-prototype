@@ -49,7 +49,7 @@ const changeAddressesIn = (value) => {
   if (!value || typeof value !== 'object') {
     return []
   }
-  const own = typeof value.changeHref === 'string' ? [value.changeHref] : []
+  const own = [value.change?.href].filter((href) => typeof href === 'string')
   return [...own, ...Object.values(value).flatMap(changeAddressesIn)]
 }
 

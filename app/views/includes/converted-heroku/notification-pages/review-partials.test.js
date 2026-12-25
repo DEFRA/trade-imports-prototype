@@ -35,7 +35,9 @@ const headerWords = {
 }
 
 const recordHeader = {
+  form: 'record',
   reference: 'DRAFT.GB.2026.0000001',
+  offersCopy: true,
   statusModifier: 'action-needed',
   status: { text: 'Status word', kind: 'notification', reference: '' },
   actions: [
@@ -63,7 +65,10 @@ const commodityCard = {
       rows: [{ key: 'Row key word', value: 'Row value word' }],
       identification: {
         headers: ['Animal', 'Microchip word'],
-        changeHref: '/journey/animal-identification-details',
+        change: {
+          href: '/journey/animal-identification-details',
+          belowHeading: false
+        },
         rows: [{ label: 'Animal 1', values: ['Chip value word'] }]
       }
     }
@@ -121,6 +126,85 @@ describe('the record header partial', () => {
     ).toEqual([
       `! ${headerWords.warningFallback} ${headerWords.importReference.warning}`
     ])
+  })
+
+  describe('in the as-built form', () => {
+    const asBuiltRecordHeader = {
+      ...recordHeader,
+      form: 'as-built',
+      offersCopy: false,
+      status: {
+        text: 'Heading status word',
+        kind: 'notification',
+        reference: ''
+      },
+      statusModifier: undefined,
+      actions: undefined,
+      warning: undefined,
+      actionButtons: [
+        { text: 'Copy as new word', href: '#' },
+        { text: 'Delete word', href: '#', isWarning: true }
+      ],
+      importReferenceRows: [
+        { key: 'Customs document code word', value: 'Customs code value word' }
+      ]
+    }
+
+    it('heads the page with the reference and its blue status tag, and offers the actions as buttons, the last a warning', () => {
+      const page = header(asBuiltRecordHeader)
+
+      expect(shownText(page('h1'))).toBe(
+        `${recordHeader.reference} Heading status word`
+      )
+      expect(shownText(page('h1 .govuk-tag--blue'))).toBe('Heading status word')
+      expect(
+        page('.govuk-button-group .govuk-button')
+          .map((_, button) => ({
+            text: shownText(page(button)),
+            href: page(button).attr('href'),
+            isWarning: page(button).hasClass('govuk-button--warning')
+          }))
+          .get()
+      ).toEqual([
+        { text: 'Copy as new word', href: '#', isWarning: false },
+        { text: 'Delete word', href: '#', isWarning: true }
+      ])
+    })
+
+    it('shows the date and the import reference rows from its model, the notification reference first, with no copy button', () => {
+      const page = header(asBuiltRecordHeader)
+
+      expect(shownText(page('.app-record-header__date'))).toBe(
+        `${recordHeader.dateLabel} ${recordHeader.dateValue}`
+      )
+      expect(
+        page('.app-import-reference__row')
+          .map((_, referenceRow) => shownText(page(referenceRow)))
+          .get()
+      ).toEqual([
+        `${headerWords.importReference.notificationReference} ${recordHeader.reference}`,
+        'Customs document code word Customs code value word'
+      ])
+      expect(
+        page('.app-import-reference')
+          .children()
+          .map((_, child) => child.tagName)
+          .get()
+      ).toEqual(['h2', 'div', 'div', 'div'])
+      expect(
+        page('.app-import-reference__row')
+          .first()
+          .children()
+          .map((_, child) => child.tagName)
+          .get()
+      ).toEqual(['p', 'p'])
+    })
+
+    it('puts the date straight after the heading when read only', () => {
+      const page = header({ ...asBuiltRecordHeader, actionButtons: [] })
+
+      expect(page('h1').next().hasClass('app-record-header__date')).toBe(true)
+    })
   })
 })
 
@@ -197,5 +281,55 @@ describe('the review sections partial', () => {
     expect(
       shownText(page('.app-review-card__animal-details .govuk-error-message'))
     ).toBe('Identification error word')
+  })
+
+  it('puts a species change link with its hidden words under the identification heading, and a row change link with its hidden words', () => {
+    const [block] = commodityCard.speciesBlocks
+    const page = sections([
+      {
+        id: 'goods',
+        heading: 'Goods word',
+        cards: [
+          {
+            ...commodityCard,
+            speciesBlocks: [
+              {
+                ...block,
+                rows: [
+                  {
+                    key: 'Row key word',
+                    value: 'Row value word',
+                    change: {
+                      href: '/journey/consignment-details',
+                      hiddenText: 'row hidden word'
+                    }
+                  }
+                ],
+                identification: {
+                  ...block.identification,
+                  change: {
+                    href: '/journey/animal-identification-details',
+                    hiddenText: 'identification hidden word',
+                    belowHeading: true
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ])
+
+    expect(shownText(page('.app-review-card__action a'))).toBe(
+      'Change word row hidden word'
+    )
+    const heading = page('.app-review-card__animal-details-heading')
+    expect(shownText(heading.next())).toBe(
+      'Change word identification hidden word'
+    )
+    expect(heading.next().find('a').attr('href')).toBe(
+      '/journey/animal-identification-details'
+    )
+    expect(heading.next().next().is('table')).toBe(true)
   })
 })

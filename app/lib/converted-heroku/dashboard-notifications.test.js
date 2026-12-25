@@ -13,7 +13,8 @@ import {
   listedNotificationOf,
   listedNotificationRecordOf,
   listedNotifications,
-  saveDraftNotification
+  saveDraftNotification,
+  submittedRecordOf
 } from './dashboard-notifications'
 import { CHED_REFERENCE_FORMAT } from './draft-reference'
 import {
@@ -311,6 +312,71 @@ describe('the record of a listed notification', () => {
     )
     expect(
       listedNotificationRecordOf({}, words, amendExample.reference)
+    ).toBeUndefined()
+  })
+})
+
+describe('the first notification listing', () => {
+  useFixedClock()
+
+  const firstNotificationListingOf = (data) =>
+    listedNotifications(data, dashboardPageWords(), {
+      listing: 'first-notification'
+    })
+
+  it('lists the two live animals examples that are submitted or need action, in their stored order, when the session has none', () => {
+    expect(
+      firstNotificationListingOf({}).map(({ reference }) => reference)
+    ).toEqual(['GBN-AG-26-7K8M2P', 'GBN-AG-26-7K8M2U'])
+  })
+
+  it('lists the submitted notifications as they were stored, newest first, then the examples, and no draft', () => {
+    quietInfoLog()
+    const data = {
+      ...sessionWithSubmittedNotifications(2),
+      draftNotifications: sessionWithDraftNotifications(1).draftNotifications
+    }
+
+    const listed = firstNotificationListingOf(data)
+
+    expect(listed.slice(0, 2)).toEqual(data.submittedNotifications)
+    expect(listed.map(({ reference }) => reference)).toEqual([
+      'GBN-TEST-2',
+      'GBN-TEST-1',
+      'GBN-AG-26-7K8M2P',
+      'GBN-AG-26-7K8M2U'
+    ])
+  })
+
+  it('leaves out every notification deleted in the session', () => {
+    expect(
+      firstNotificationListingOf({
+        deletedNotificationReferences: ['GBN-AG-26-7K8M2P']
+      }).map(({ reference }) => reference)
+    ).toEqual(['GBN-AG-26-7K8M2U'])
+  })
+})
+
+describe('the record of a submitted notification by its submitted id', () => {
+  useFixedClock()
+
+  it('gives its reference, the submitted variant and the answers it was submitted with', () => {
+    quietInfoLog()
+    const data = sessionWithSubmittedNotifications(2)
+    const [, requested] = data.submittedNotifications
+
+    expect(submittedRecordOf(data, requested.id)).toEqual({
+      reference: 'GBN-TEST-1',
+      variant: 'submitted',
+      answers: requested.snapshot
+    })
+  })
+
+  it('gives nothing for an id no submitted notification has', () => {
+    quietInfoLog()
+
+    expect(
+      submittedRecordOf(sessionWithSubmittedNotifications(1), 'submitted-0')
     ).toBeUndefined()
   })
 })

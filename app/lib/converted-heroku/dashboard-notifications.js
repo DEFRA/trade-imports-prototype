@@ -1,10 +1,15 @@
 const { cardFieldsOfAnswers } = require('./card-fields')
 const { isReferenceInFormat } = require('./draft-reference')
-const { dashboardNotificationExample } = require('./heroku-only-data')
+const {
+  dashboardNotificationExample,
+  readHerokuOnlyData
+} = require('./heroku-only-data')
 const { exampleNotifications } = require('./notification-examples')
 const { maySaveDraft } = require('./notification-mode')
 const { dateOfText, dayMonthNameYear, slashedDateOf } = require('./real-date')
 const { snapshotOf } = require('./submission')
+
+const SUBMITTED_QUERY_NAME = 'submitted'
 
 const QUIET_DEMO_OUTCOME = {
   cardVariant: 'default',
@@ -115,17 +120,37 @@ const visitorNotificationsOf = (data, pageWords, referenceFormat) =>
     )
   ].filter((notification) => isInReferenceFormat(notification, referenceFormat))
 
+const everyTypeNotificationsOf = (data, pageWords, { referenceFormat }) => [
+  ...visitorNotificationsOf(data, pageWords, referenceFormat),
+  ...exampleNotifications(pageWords.dashboard, { referenceFormat })
+]
+
+const isLiveAnimalsInProgressExample = ({ reviewVariant, categoryLabel }) =>
+  categoryLabel === 'Live animals' &&
+  ['submitted', 'action-required'].includes(reviewVariant)
+
+const firstNotificationNotificationsOf = (data) => [
+  ...(data.submittedNotifications ?? []),
+  ...readHerokuOnlyData('dashboard-notifications').notifications.filter(
+    isLiveAnimalsInProgressExample
+  )
+]
+
 /**
- * The notifications the dashboards list, in order: the visitor's drafts, then
- * the notifications they submitted, then the examples, leaving out every
- * notification deleted in this session. With a notification type, only the
- * notifications of that type. With a reference format, only the visitor's
- * notifications whose reference is in that format, and each example under
- * its reference in that format.
+ * The notifications the dashboards list, leaving out every notification
+ * deleted in this session. The every type listing gives, in order, the
+ * visitor's drafts, then the notifications they submitted, then the
+ * examples; with a reference format, only the visitor's notifications whose
+ * reference is in that format, and each example under its reference in that
+ * format. The first notification listing gives no drafts: the visitor's
+ * submitted notifications as they were stored, then the live animals
+ * examples that are submitted or need action, in their stored order. With a
+ * notification type, only the notifications of that type.
  *
  * @param {object} data the journey's session answers
  * @param {object} pageWords the page's words, with the journey's dashboard words and notification type names
  * @param {object} [options]
+ * @param {'every-type'|'first-notification'} [options.listing] which listing, every type by default
  * @param {string} [options.notificationType] a notification type id, such as live-animals
  * @param {object} [options.referenceFormat] a format draft-reference exports
  * @returns {Array<object>}
@@ -133,13 +158,16 @@ const visitorNotificationsOf = (data, pageWords, referenceFormat) =>
 function listedNotifications(
   data,
   pageWords,
-  { notificationType, referenceFormat } = {}
+  { listing = 'every-type', notificationType, referenceFormat } = {}
 ) {
+  const notificationsByListing = {
+    'every-type': everyTypeNotificationsOf,
+    'first-notification': firstNotificationNotificationsOf
+  }
   const deleted = data.deletedNotificationReferences ?? []
-  return [
-    ...visitorNotificationsOf(data, pageWords, referenceFormat),
-    ...exampleNotifications(pageWords.dashboard, { referenceFormat })
-  ].filter(
+  return notificationsByListing[listing](data, pageWords, {
+    referenceFormat
+  }).filter(
     (notification) =>
       (!notificationType ||
         isOfNotificationType(notification, notificationType)) &&
@@ -178,6 +206,20 @@ const listedNotificationOf = (
 const answersOfListedNotification = (notification) =>
   notification.answers ?? dashboardNotificationExample(notification)
 
+const reviewRecordOf = ({
+  reference,
+  reviewVariant,
+  dateCreated,
+  dateSubmitted,
+  answers
+}) => ({
+  reference,
+  variant: reviewVariant,
+  dateCreated,
+  dateSubmitted,
+  answers
+})
+
 /**
  * The record of the listed notification of the reference given: its
  * reference, review variant, dates and answers. Nothing when no listed
@@ -196,13 +238,33 @@ function listedNotificationRecordOf(data, pageWords, reference, options) {
   if (!notification || notification.isAmend) {
     return undefined
   }
-  return {
-    reference: notification.reference,
-    variant: notification.reviewVariant,
-    dateCreated: notification.dateCreated,
-    dateSubmitted: notification.dateSubmitted,
+  return reviewRecordOf({
+    ...notification,
     answers: answersOfListedNotification(notification)
-  }
+  })
+}
+
+/**
+ * The record of the session's submitted notification the submitted id names:
+ * its reference, the submitted variant and the answers it was submitted with.
+ * Nothing when no submitted notification has that id.
+ *
+ * @param {object} data the journey's session answers
+ * @param {string} submittedId the id a submitted notification was stored under
+ * @returns {object|undefined}
+ */
+function submittedRecordOf(data, submittedId) {
+  const submitted = (data.submittedNotifications ?? []).find(
+    ({ id }) => id === submittedId
+  )
+  return (
+    submitted &&
+    reviewRecordOf({
+      reference: submitted.reference,
+      reviewVariant: 'submitted',
+      answers: submitted.snapshot
+    })
+  )
 }
 
 /**
@@ -243,9 +305,11 @@ function saveDraftNotification(ctx, { now = new Date() } = {}) {
 }
 
 module.exports = {
+  SUBMITTED_QUERY_NAME,
   listedNotifications,
   listedNotificationOf,
   listedNotificationRecordOf,
+  submittedRecordOf,
   answersOfListedNotification,
   cardOfAnswers,
   saveDraftNotification

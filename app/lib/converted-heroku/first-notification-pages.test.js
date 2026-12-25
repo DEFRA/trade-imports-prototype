@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   journeyContext,
+  modelOf,
   quietInfoLog,
   recordedResponse,
-  recordedRoutes
+  recordedRoutes,
+  submitPage
 } from '../../../test-support/converted-journey-context'
 import { loadJourney } from '../journey-engine/loader'
 
@@ -14,19 +16,27 @@ const {
 const { GBN_REFERENCE_FORMAT } = require('./draft-reference')
 
 const JOURNEY_ID = 'first-notification-as-built'
-const A_DASHBOARD_ADDRESS = '/a-journey/its-dashboard'
 
-const hooks = firstNotificationPageHooksOf({
-  dashboardAddressOf: () => A_DASHBOARD_ADDRESS
-})
-const { contextWith, viewContextForPage } = journeyContext(JOURNEY_ID)
+const hooksWith = (options) =>
+  firstNotificationPageHooksOf({
+    asksForContactAddress: true,
+    addButtonBesideHeading: false,
+    addAddressThrough: 'page-link',
+    reviewLayout: 'by-part',
+    recordHeaderForm: 'none',
+    linksBelowAddress: false,
+    ...options
+  })
+const hooks = hooksWith({})
+const { contextWith, contextForPage, viewContextForPage, pageAddressOf } =
+  journeyContext(JOURNEY_ID)
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe('#firstNotificationPageHooksOf', () => {
-  it('holds the hooks of the pages from the origin of the import to the transporter and its add pages', () => {
+  it('holds the hooks of the pages from the origin of the import to the submitted page, with the transporter add pages, the address picker, the CPH number and permanent address pages, the overview and the dashboard', () => {
     const pageIds = Object.keys(hooks).filter(
       (key) => !['context', 'routes'].includes(key)
     )
@@ -43,7 +53,17 @@ describe('#firstNotificationPageHooksOf', () => {
       'transporter',
       'transporter-add',
       'transporter-add-private',
-      'transporter-add-commercial'
+      'transporter-add-commercial',
+      'upload-documents',
+      'roles-and-addresses',
+      'consignment-address-select',
+      'cph-number',
+      'permanent-address-animals',
+      'review-notification',
+      'declaration',
+      'notification-submitted',
+      'notification-hub',
+      'dashboard'
     ])
   })
 
@@ -90,7 +110,7 @@ describe('#firstNotificationPageHooksOf', () => {
   })
 
   it.each(['transporter-add-private', 'transporter-add-commercial'])(
-    'returns to the dashboard address it is given when %s is cancelled',
+    "returns to the journey's dashboard page when %s is cancelled",
     async (pageId) => {
       quietInfoLog()
       const ctx = viewContextForPage(pageId, { body: { action: 'cancel' } })
@@ -98,7 +118,50 @@ describe('#firstNotificationPageHooksOf', () => {
       const { value } = await hooks[pageId].validate(ctx)
       const outcome = hooks[pageId].process(ctx, value)
 
-      expect(outcome).toEqual({ redirect: A_DASHBOARD_ADDRESS })
+      expect(outcome).toEqual({ redirect: pageAddressOf('dashboard') })
+    }
+  )
+
+  const notificationCompleteWith = ({ asksForContactAddress }) => {
+    const ctx = contextForPage('roles-and-addresses')
+    submitPage(hooksWith({ asksForContactAddress })['roles-and-addresses'], ctx)
+    return ctx.data.notificationComplete
+  }
+
+  it('marks a notification with every part but a contact address complete when no contact address is asked for', () => {
+    expect(notificationCompleteWith({ asksForContactAddress: false })).toBe(
+      true
+    )
+  })
+
+  it('leaves a notification with every part but a contact address incomplete when a contact address is asked for', () => {
+    expect(notificationCompleteWith({ asksForContactAddress: true })).toBe(
+      false
+    )
+  })
+
+  it("offers to create a new notification from the submitted page at the journey's start address", () => {
+    const ctx = contextForPage('notification-submitted')
+
+    const model = modelOf(hooks['notification-submitted'], ctx)
+
+    expect(model.startNotificationAddress).toBe(startAddressOf(ctx.journey))
+    expect(model.dashboardAddress).toBe(pageAddressOf('dashboard'))
+  })
+
+  it.each([true, false])(
+    'puts Add a new address beside the address picker heading as the option asks: %s',
+    (addButtonBesideHeading) => {
+      const ctx = viewContextForPage('consignment-address-select', {
+        query: { section: 'place-of-origin' }
+      })
+
+      const model = modelOf(
+        hooksWith({ addButtonBesideHeading })['consignment-address-select'],
+        ctx
+      )
+
+      expect(model.addButtonBesideHeading).toBe(addButtonBesideHeading)
     }
   )
 })

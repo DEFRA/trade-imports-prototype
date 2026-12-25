@@ -47,7 +47,7 @@ describe('reviewing a dashboard notification by its reference', () => {
     const model = reviewedModelOf(ctx)
 
     expect(model.readOnly).toBe(true)
-    expect(cardsOf(model).every(({ changeHref }) => !changeHref)).toBe(true)
+    expect(cardsOf(model).every(({ change }) => !change)).toBe(true)
     expect(model.recordHeader.reference).toBe(example.reference)
     expect(model.recordHeader.status.text).toBe(
       reviewWords().recordHeader.statuses.submitted

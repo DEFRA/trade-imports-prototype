@@ -101,12 +101,14 @@ function defaultSectionsModelOf(ctx, { offersRemove }) {
  * @param {boolean} [options.offersRemove] Whether a section holding an address or CPH number offers to remove it.
  * @param {object} [options.identificationOptions] The options the journey names species and chooses identification fields with.
  * @param {boolean} [options.offersAddressDesigns] Follows the session's address types design: with it on, the sections show the page file's `addressTypesDesign` hints, the banner takes its title and says which address gained a type by being chosen, and each section is set apart.
+ * @param {boolean} [options.linksBelowAddress] Puts Change below the box of a chosen address, address summary or CPH number rather than inside it, with the page file's `editDetails` link beside it for an address or address summary.
  */
 function rolesAndAddressesPageOf({
   asksForContactAddress,
   offersRemove = false,
   identificationOptions,
-  offersAddressDesigns = false
+  offersAddressDesigns = false,
+  linksBelowAddress = false
 }) {
   return {
     get(ctx, model) {
@@ -117,7 +119,8 @@ function rolesAndAddressesPageOf({
         ? addressTypesModelOf(ctx, { offersRemove })
         : defaultSectionsModelOf(ctx, { offersRemove })
       Object.assign(model, sectionsModel, {
-        overviewAddress: overviewAddressOf(ctx)
+        overviewAddress: overviewAddressOf(ctx),
+        linksBelowAddress
       })
     },
 

@@ -87,8 +87,9 @@ text:
       manyResults: '{count} results for “{search}”.'
       clear: Clear search
     sortBy: 'Sort by:'
-    showing: 'Show {from}-{to} of {total} results'
-    showingNone: Show 0 of 0 results
+    results:
+      some: 'Show {start}-{end} of {total} results'
+      none: Show 0 of 0 results
     previous: Previous
     next: Next
     additionalFilters: Additional filters

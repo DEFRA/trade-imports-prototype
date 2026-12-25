@@ -1,8 +1,12 @@
 const {
   firstNotificationPageHooksOf
 } = require('../converted-heroku/first-notification-pages')
-const { linkAddressOf } = require('../converted-heroku/page-links')
 
 module.exports = firstNotificationPageHooksOf({
-  dashboardAddressOf: (ctx) => linkAddressOf(ctx, 'Dashboard')
+  asksForContactAddress: false,
+  addButtonBesideHeading: true,
+  addAddressThrough: 'page-link',
+  reviewLayout: 'as-built',
+  recordHeaderForm: 'as-built',
+  linksBelowAddress: true
 })

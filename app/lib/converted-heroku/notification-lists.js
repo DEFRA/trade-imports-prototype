@@ -99,6 +99,34 @@ function pageOfNotifications(
   }
 }
 
+/**
+ * The dashboard's sort options, the one the sort asks for selected.
+ * @param {string} sort the sort the query asks for
+ * @returns {Array<{ value: string, text: string, selected: boolean }>}
+ */
+const sortItemsOf = (sort) =>
+  readHerokuOnlyData('dashboard-notifications').sortItems.map((item) => ({
+    ...item,
+    selected: item.value === sort
+  }))
+
+/**
+ * The words saying which notifications of the list are shown: the page
+ * words' `results.some` filled with the first and last shown positions and the
+ * total, or `results.none` when the list is empty.
+ * @param {{ start: number, shownCount: number, total: number }} shownPage the position of the first notification shown, from 0, how many are shown, and how many the list holds
+ * @param {{ results: { some: string, none: string } }} words
+ * @returns {string}
+ */
+const resultsTextOf = ({ start, shownCount, total }, words) =>
+  total === 0
+    ? words.results.none
+    : filled(words.results.some, {
+        start: start + 1,
+        end: start + shownCount,
+        total
+      })
+
 function pagedListOf(
   ctx,
   notifications,
@@ -126,16 +154,11 @@ function pagedListOf(
     notificationType,
     currentPage,
     searchAction: address,
-    sortItems: readHerokuOnlyData('dashboard-notifications').sortItems.map(
-      (item) => ({ ...item, selected: item.value === sort })
+    sortItems: sortItemsOf(sort),
+    resultsText: resultsTextOf(
+      { start, shownCount: shown.length, total: notifications.length },
+      words
     ),
-    resultsText: notifications.length
-      ? filled(words.showing, {
-          from: start + 1,
-          to: start + shown.length,
-          total: notifications.length
-        })
-      : words.showingNone,
     pagination
   }
 }
@@ -289,6 +312,8 @@ module.exports = {
   notificationsNeedingAction,
   notificationsWithStatusChange,
   pageOfNotifications,
+  resultsTextOf,
+  sortItemsOf,
   dashboardHomePage,
   dashboardSectionsPage,
   notificationListPagesOf

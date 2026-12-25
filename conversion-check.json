@@ -4136,6 +4136,95 @@
               }
             }
           }
+        },
+        {
+          "name": "From the upload documents to the review",
+          "liftedStart": "/design-release-1-built/upload-documents",
+          "convertedStart": "/first-notification-as-built/upload-documents",
+          "liftedEnd": "/design-release-1-built/review-notification",
+          "convertedEnd": "/first-notification-as-built/review-notification",
+          "answers": {
+            "documentReference": "DOC-001",
+            "documentType": "veterinary-health-certificate",
+            "dateOfIssue": {
+              "day": 1,
+              "month": 3,
+              "year": 2026
+            }
+          }
+        },
+        {
+          "name": "From the declaration to the notification submitted",
+          "liftedStart": "/design-release-1-built/declaration",
+          "convertedStart": "/first-notification-as-built/declaration",
+          "liftedEnd": "/design-release-1-built/notification-submitted",
+          "convertedEnd": "/first-notification-as-built/notification-submitted",
+          "answers": {
+            "declarationConfirmed": "yes"
+          }
+        },
+        {
+          "name": "The notification overview",
+          "liftedStart": "/design-release-1-built/notification-hub",
+          "convertedStart": "/first-notification-as-built/notification-hub",
+          "liftedEnd": "/design-release-1-built/notification-hub",
+          "convertedEnd": "/first-notification-as-built/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "The dashboard",
+          "liftedStart": "/design-release-1-built/live-animals",
+          "convertedStart": "/first-notification-as-built/dashboard",
+          "liftedEnd": "/design-release-1-built/live-animals",
+          "convertedEnd": "/first-notification-as-built/dashboard",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of origin to the roles and addresses",
+          "liftedStart": "/design-release-1-built/place-of-origin",
+          "convertedStart": "/first-notification-as-built/consignment-address-select?section=place-of-origin",
+          "liftedEnd": "/design-release-1-built/roles-and-addresses",
+          "convertedEnd": "/first-notification-as-built/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From the CPH number to the roles and addresses",
+          "liftedStart": "/design-release-1-built/cph-number",
+          "convertedStart": "/first-notification-as-built/cph-number",
+          "liftedEnd": "/design-release-1-built/roles-and-addresses",
+          "convertedEnd": "/first-notification-as-built/roles-and-addresses",
+          "answers": {
+            "cphNumber": "12/345/6789"
+          }
+        },
+        {
+          "name": "The permanent address of each dog",
+          "setUp": {
+            "liftedStart": "/design-release-1-built/create-notification",
+            "convertedStart": "/first-notification-as-built/start",
+            "liftedEnd": "/design-release-1-built/transporter",
+            "convertedEnd": "/first-notification-as-built/transporter",
+            "answers": {
+              "countryOfOrigin": "France",
+              "commoditySearch": "Canis familiaris",
+              "numberOfAnimals": {
+                "dog-canis-familiaris": "1"
+              },
+              "certificationPurpose": "Pets",
+              "arrivalDateAtPort": {
+                "daysFromToday": 14
+              },
+              "meansOfTransport": "Road",
+              "transportIdentification": "AB12 CDE",
+              "transportDocumentReference": "CMR-4471",
+              "transitCountrySearch": "Belgium"
+            }
+          },
+          "liftedStart": "/design-release-1-built/roles-and-addresses",
+          "convertedStart": "/first-notification-as-built/roles-and-addresses",
+          "follow": "Add a permanent address",
+          "liftedEnd": "/design-release-1-built/permanent-address/select",
+          "convertedEnd": "/first-notification-as-built/permanent-address-animals"
         }
       ]
     }

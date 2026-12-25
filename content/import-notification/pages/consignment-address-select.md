@@ -20,7 +20,8 @@ text:
     country: Country
     type: Type
     action: Action
-    viewDetails: View
+    viewDetails:
+      text: View
   typeLabel: Filter by type
   allTypes: All types
   applyFilter: Apply filter

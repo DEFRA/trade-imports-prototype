@@ -38,7 +38,7 @@ const {
   listedContactAddresses
 } = require('../converted-heroku/contact-addresses')
 const declarationPage = hooks.declaration
-const { dashboardPage } = require('./dashboard')
+const dashboardPage = hooks.dashboard
 const { declarationDate } = require('../converted-heroku/submission')
 const {
   isArrivalDateWithinPickerBounds
@@ -1857,6 +1857,61 @@ describe('dashboard', () => {
       { value: 'oldest', text: 'Oldest first', selected: true }
     ])
   })
+
+  describe('paging', () => {
+    const words = pageWordsOf('dashboard')
+    const address = pageAddressOf('dashboard')
+    const pagedDashboardOf = (submittedCount, query) => {
+      quietInfoLog()
+      vi.spyOn(console, 'warn').mockImplementation(() => {})
+      return dashboardOf(
+        sessionWithSubmittedNotifications(submittedCount),
+        query
+      )
+    }
+
+    it('says how many notifications it lists and offers no pagination while they fit one page', () => {
+      const model = pagedDashboardOf(0)
+
+      expect(model.resultsText).toBe(
+        filled(words.results.some, { start: 1, end: 2, total: 2 })
+      )
+      expect(model.pagination).toEqual({
+        items: null,
+        next: null,
+        previous: null
+      })
+    })
+
+    it('pages the last three of nine submitted notifications onto page 2 with Previous, 1 and 2', () => {
+      const model = pagedDashboardOf(9, { page: '2' })
+
+      expect(model.notifications).toHaveLength(3)
+      expect(model.resultsText).toBe(
+        filled(words.results.some, { start: 9, end: 11, total: 11 })
+      )
+      expect(model.pagination).toEqual({
+        items: [
+          { number: '1', href: address, current: false },
+          { number: '2', href: `${address}?page=2`, current: true }
+        ],
+        next: null,
+        previous: { href: address, text: words.pagination.previous }
+      })
+    })
+
+    it.each([
+      ['0', 1],
+      ['abc', 1],
+      ['9', 2]
+    ])('shows page %s as page %i', (requested, shown) => {
+      const model = pagedDashboardOf(9, { page: requested })
+
+      expect(model.pagination.items.find(({ current }) => current).number).toBe(
+        String(shown)
+      )
+    })
+  })
 })
 
 describe('reviewing a notification submitted in the session', () => {
@@ -1899,7 +1954,7 @@ describe('reviewing a notification submitted in the session', () => {
     expect(
       model.sections
         .flatMap(({ cards }) => cards)
-        .every(({ changeHref }) => !changeHref)
+        .every(({ change }) => !change)
     ).toBe(true)
     expect(data).toEqual(sessionBefore)
   })

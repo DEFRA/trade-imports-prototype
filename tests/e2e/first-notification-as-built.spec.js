@@ -11,17 +11,22 @@ const {
   answerReasonForImport,
   answerWhatAreYouImporting,
   chooseTransporterType,
+  confirmDeclaration,
   continueFromConsignmentDetails,
+  enterCphNumber,
   fillArrivalTransport,
   identifyAnimals,
   openAddTransporterFromTransporter,
   previewReasonOf,
   previewTransportOf,
+  reachConsignmentDetailsFromStart,
+  rolesAndAddressesSection,
   statusReference,
   statusTag
 } = require('./helpers/notification-pages')
 
 const realData = require('../../app/lib/converted-heroku/real-data')
+const commodities = require('../../app/lib/converted-heroku/commodities')
 const {
   GBN_REFERENCE_FORMAT
 } = require('../../app/lib/converted-heroku/draft-reference')
@@ -71,8 +76,59 @@ const pageIdsWithDifferences = [
   'additional-animal-details',
   'arrival-details',
   'transit-countries',
-  'transporter-add'
+  'transporter-add',
+  'roles-and-addresses',
+  'notification-hub'
 ]
+
+const pageIdsBuiltAsDesigned = [
+  'transporter',
+  'upload-documents',
+  'cph-number',
+  'declaration',
+  'notification-submitted'
+]
+
+const PICKER_SECTION_ID = 'place-of-origin'
+const pickerAddressOf = (sectionId) =>
+  `${copy.pageOf('consignment-address-select').path}?section=${sectionId}`
+const pickerAddress = pickerAddressOf(PICKER_SECTION_ID)
+
+const CATTLE = { search: 'cattle', speciesId }
+const DOG = { search: 'Canis familiaris', speciesId: 'dog-canis-familiaris' }
+const previewReason = previewReasonOf(copy.sampleAnswer)
+
+async function chooseFirstAddressFor(page, sectionId) {
+  await page.goto(pickerAddressOf(sectionId))
+  const [firstRow] = await page.locator('[data-row-filter-row]').all()
+  const chosenName = await firstRow.locator('td').nth(1).innerText()
+  await firstRow.getByRole('radio').check()
+  await page
+    .getByRole('button', {
+      name: textOf('consignment-address-select').continue
+    })
+    .click()
+  await copy.expectHeading(page, 'roles-and-addresses')
+  return chosenName
+}
+
+async function openFromSectionChangeAndGoBack(page, { sectionId, pageId }) {
+  await rolesAndAddressesSection(page, copy, sectionId)
+    .getByRole('link', {
+      name: textOf('roles-and-addresses').change,
+      exact: true
+    })
+    .click()
+  await copy.expectHeading(page, pageId)
+
+  await page.getByRole('navigation', { name: 'Back' }).getByRole('link').click()
+
+  await expect(page).toHaveURL(copy.pageOf('roles-and-addresses').path)
+  await copy.expectHeading(page, 'roles-and-addresses')
+}
+
+const elementAfterPhaseBanner = (page) =>
+  page.locator('.govuk-phase-banner + *')
 
 const pageCopyOn = (page, copyText) =>
   page.getByRole('main').getByText(copyText)
@@ -125,20 +181,78 @@ test.describe('the note on how each page was built', () => {
     })
   }
 
-  test('the transporter page shows the built as designed words in a closed note counting no differences', async ({
+  for (const pageId of pageIdsBuiltAsDesigned) {
+    test(`${pageId} shows the built as designed words in a closed note counting no differences`, async ({
+      page
+    }) => {
+      await page.goto(`${copy.base}/start`)
+
+      await page.goto(copy.pageOf(pageId).path)
+
+      await copy.expectHeading(page, pageId)
+      const note = await openClosedBuildDifferencesNote(
+        page,
+        textOf(pageId).buildDifferences
+      )
+      await expect(note.getByText(noteWords.builtAsDesigned)).toBeVisible()
+      await expect(note.getByRole('listitem')).toHaveCount(0)
+    })
+  }
+
+  test('the review, headed by the notification reference, shows its differences from its page file in a closed note', async ({
+    page
+  }) => {
+    await page.goto(`${copy.base}/start`)
+    const reference = await statusReference(page).innerText()
+
+    await page.goto(copy.pageOf('review-notification').path)
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      reference
+    )
+    await expectBuildDifferencesListedInClosedNote(page, 'review-notification')
+  })
+
+  test('the address picker shows its differences from its page file in a closed note', async ({
     page
   }) => {
     await page.goto(`${copy.base}/start`)
 
-    await page.goto(copy.pageOf('transporter').path)
+    await page.goto(pickerAddress)
 
-    await copy.expectHeading(page, 'transporter')
-    const note = await openClosedBuildDifferencesNote(
-      page,
-      textOf('transporter').buildDifferences
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      textOf('roles-and-addresses').sections[PICKER_SECTION_ID].heading
     )
-    await expect(note.getByText(noteWords.builtAsDesigned)).toBeVisible()
-    await expect(note.getByRole('listitem')).toHaveCount(0)
+    await expectBuildDifferencesListedInClosedNote(
+      page,
+      'consignment-address-select'
+    )
+  })
+
+  test('the permanent address page has no note: its Back link follows the phase banner', async ({
+    page
+  }) => {
+    await page.goto(`${copy.base}/start`)
+
+    await page.goto(copy.pageOf('permanent-address-animals').path)
+
+    await copy.expectHeading(page, 'permanent-address-animals')
+    await expect(elementAfterPhaseBanner(page)).toHaveAttribute(
+      'aria-label',
+      'Back'
+    )
+  })
+
+  test('the dashboard has no note: its main content follows the phase banner', async ({
+    page
+  }) => {
+    await page.goto(copy.pageOf('dashboard').path)
+
+    await copy.expectHeading(page, 'dashboard')
+    await expect(elementAfterPhaseBanner(page)).toHaveAttribute(
+      'id',
+      'main-content'
+    )
   })
 
   for (const transporterType of ['private', 'commercial']) {
@@ -158,7 +272,7 @@ test.describe('the note on how each page was built', () => {
 })
 
 test.describe('a cattle notification from the origin of the import to the transporter', () => {
-  test('shows the page files’ built words on each page and leaves the transporter for the upload documents address the journey declares', async ({
+  test('shows the page files’ built words on each page and leaves the transporter for the journey’s own upload documents page', async ({
     page
   }) => {
     const portLabel = previewData.portOfEntry
@@ -269,7 +383,186 @@ test.describe('a cattle notification from the origin of the import to the transp
       .getByRole('button', { name: textOf('transporter').continue })
       .click()
 
-    await expect(page).toHaveURL(copy.pageOf('transporter').next[0].goto)
+    await expect(page).toHaveURL(copy.pageOf('upload-documents').path)
+    await copy.expectHeading(page, 'upload-documents')
+  })
+})
+
+test.describe('a cattle notification from the roles and addresses to the dashboard', () => {
+  test('shows the built roles links and review heading, submits, and opens the submitted notification read only from the journey’s dashboard', async ({
+    page
+  }) => {
+    const roles = textOf('roles-and-addresses')
+    const review = textOf('review-notification')
+    const headerWords = review.recordHeader
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...CATTLE,
+      reason: previewReason
+    })
+    const reference = await statusReference(page).innerText()
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId,
+      numberOfAnimals: previewData.numberOfAnimals[speciesId]
+    })
+
+    await chooseFirstAddressFor(page, PICKER_SECTION_ID)
+
+    await expect(pageCopyOn(page, roles.intro)).toBeVisible()
+    await expect(
+      page
+        .locator('.app-roles-and-addresses-page__selected-address + p')
+        .first()
+        .getByRole('link')
+    ).toHaveText([roles.change, roles.editDetails])
+
+    await page.getByRole('button', { name: roles.continue }).click()
+
+    const recordHeading = page.locator('h1.app-record-header__reference')
+    await expect(recordHeading).toContainText(reference)
+    await expect(recordHeading.locator('.govuk-tag--blue')).toHaveText(
+      headerWords.statuses.draft
+    )
+    await expect(page.locator('.govuk-button-group').first()).toHaveText(
+      new RegExp(
+        `${headerWords.actions.copyAsNew}\\s+${headerWords.actions.delete}`
+      )
+    )
+    await expect(page.locator('.app-record-header__date')).toHaveText(
+      `${headerWords.dateCreated} ${headerWords.dateCreatedValue}`
+    )
+    await expect(page.locator('.app-import-reference__row')).toHaveText([
+      `${headerWords.importReference.notificationReference} ${reference}`,
+      `${headerWords.importReference.customsDocumentCode} ${headerWords.importReference.customsDocumentCodeValue}`
+    ])
+    await expect(
+      page.locator('.app-review-notification-page__section-heading')
+    ).toHaveText(Object.values(review.sections))
+    const cattle = commodities.speciesMatchOf(speciesId)
+    const goodsSection = page.getByRole('region', {
+      name: review.sections.goods
+    })
+    await expect(
+      goodsSection.locator('.app-review-card__title-text')
+    ).toHaveText([cattle.commodity.code, review.additionalDetails.title])
+    await expect(
+      goodsSection.locator('.app-review-card__group-heading')
+    ).toHaveText([cattle.species.label])
+
+    await confirmDeclaration(page, copy)
+    await copy.expectHeading(page, 'notification-submitted')
+    await page
+      .getByRole('link', {
+        name: textOf('notification-submitted').amend.dashboard
+      })
+      .click()
+    await copy.expectHeading(page, 'dashboard')
+    await expect(
+      page.locator('.app-dashboard-notification-card__reference').first()
+    ).toHaveText(reference)
+    await page
+      .locator('.app-dashboard-notification-card')
+      .first()
+      .getByRole('link', { name: textOf('dashboard').card.view })
+      .click()
+
+    await expect(page).toHaveURL(
+      new RegExp(
+        `^[^?]*${copy.pageOf('review-notification').path}\\?submitted=`
+      )
+    )
+    await expect(page.locator('.app-record-header h1 + *')).toHaveClass(
+      /app-record-header__date/
+    )
+  })
+})
+
+test.describe('the overview, the address picker, and the CPH number and permanent address pages', () => {
+  test('the overview shows the page file’s task list heading and its sections up to the addresses', async ({
+    page
+  }) => {
+    const overview = textOf('notification-hub')
+    await page.goto(`${copy.base}/start`)
+
+    await page.goto(copy.pageOf('notification-hub').path)
+
+    await expect(pageCopyOn(page, overview.tasklistHeading)).toBeVisible()
+    await expect(
+      page.locator('.app-notification-hub-section__heading')
+    ).toHaveText(Object.values(overview.sections).map(({ title }) => title))
+  })
+
+  test('the address picker puts Add a new address beside its heading, opening the root version’s address book, and offers View on each row', async ({
+    page
+  }) => {
+    const picker = textOf('consignment-address-select')
+    await page.goto(`${copy.base}/start`)
+
+    await page.goto(pickerAddress)
+
+    const addButton = page
+      .locator('.app-consignment-address-select-page__title-row')
+      .getByRole('button', { name: picker.addAddress })
+    await expect(addButton).toHaveAttribute(
+      'href',
+      `/heroku-first-notification/address-book-lookup?from=${PICKER_SECTION_ID}`
+    )
+    await expect(
+      page.locator('[data-row-filter-row]').first().getByRole('link')
+    ).toHaveText(
+      `${picker.table.viewDetails.text} ${picker.table.viewDetails.hiddenText}`
+    )
+  })
+
+  test('cph-number, opened from its section’s Change on roles and addresses, goes back to it', async ({
+    page
+  }) => {
+    const [county, parish, holding] = previewData.cphNumber.split('/')
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...CATTLE,
+      reason: previewReason
+    })
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId,
+      numberOfAnimals: previewData.numberOfAnimals[speciesId]
+    })
+    await enterCphNumber(page, copy, { county, parish, holding })
+    await copy.expectHeading(page, 'roles-and-addresses')
+
+    await openFromSectionChangeAndGoBack(page, {
+      sectionId: 'cph',
+      pageId: 'cph-number'
+    })
+  })
+
+  test('permanent-address-animals, opened from its section’s Change on roles and addresses, goes back to it', async ({
+    page
+  }) => {
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...DOG,
+      reason: previewReason
+    })
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId: DOG.speciesId,
+      numberOfAnimals: '1'
+    })
+    await chooseFirstAddressFor(page, 'place-of-destination')
+    await rolesAndAddressesSection(page, copy, 'permanent-address')
+      .getByRole('link', {
+        name: textOf('roles-and-addresses').sections['permanent-address']
+          .addLink
+      })
+      .click()
+    const permanentAddress = textOf('permanent-address-animals')
+    await page
+      .getByRole('radio', { name: permanentAddress.sameAsDestination })
+      .check()
+    await page.getByRole('button', { name: permanentAddress.continue }).click()
+    await copy.expectHeading(page, 'roles-and-addresses')
+
+    await openFromSectionChangeAndGoBack(page, {
+      sectionId: 'permanent-address',
+      pageId: 'permanent-address-animals'
+    })
   })
 })
 

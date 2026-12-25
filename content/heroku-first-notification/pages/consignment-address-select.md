@@ -17,7 +17,8 @@ text:
     address: Address
     country: Country
     action: Action
-    viewDetails: View details
+    viewDetails:
+      text: View details
   addAddress: Add a new address
   addedBannerTitle: Success
   addedBanner: '{name} address added to your address book.'

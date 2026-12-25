@@ -146,7 +146,7 @@ const privateCase = (name, extra) =>
 const consignorCardValues = {
   id: 'card-1',
   title: 'Consignor',
-  changeHref: '/review/consignor',
+  change: { href: '/review/consignor' },
   hasError: true,
   errorMessage: 'Add a consignor',
   rows: [
@@ -560,7 +560,12 @@ const includeCases = [
       card: consignorCardValues,
       text: { change: 'Change', error: 'Error:', missing: 'Missing' }
     },
-    herokuContext: { card: consignorCardValues }
+    herokuContext: {
+      card: {
+        ...consignorCardValues,
+        changeHref: consignorCardValues.change.href
+      }
+    }
   }),
   includeCase({
     name: 'temporary admission horses select with errors',

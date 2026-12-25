@@ -614,3 +614,162 @@ describe('the notification card of a dashboard', () => {
     ).toHaveLength(0)
   })
 })
+
+describe('the links of a chosen address on the roles and addresses page', () => {
+  const rolesWords = journeyContext('first-notification-as-built').pageWordsOf(
+    'roles-and-addresses'
+  )
+  const rolesPageWith = ({ linksBelowAddress }) =>
+    load(
+      renderWith(
+        '{% include "includes/converted-heroku/notification-pages/roles-and-addresses.html" %}',
+        {
+          data: {},
+          answers: {},
+          page: { path: '/journey/roles-and-addresses' },
+          content: { heading: 'Roles heading', text: rolesWords },
+          linksBelowAddress,
+          sections: [
+            {
+              heading: 'Address section',
+              hint: 'Address hint',
+              selectedAddress: { name: 'Origin Farm', lines: ['1 Farm Lane'] },
+              changeHref: '/journey/consignment-address-select'
+            },
+            {
+              heading: 'CPH section',
+              hint: 'CPH hint',
+              selectedCphNumber: '12/345/6789',
+              changeHref: '/journey/cph-number'
+            }
+          ]
+        }
+      )
+    )
+  const linksAfterBoxes = (page) =>
+    page('.app-roles-and-addresses-page__selected-address')
+      .map((_, box) =>
+        page(box)
+          .next()
+          .find('a')
+          .map((_, link) => ({
+            text: shownText(page(link)),
+            href: page(link).attr('href')
+          }))
+          .get()
+      )
+      .get()
+
+  it('puts Change and Edit details after the box of a chosen address, and Change alone after the box of a CPH number, with the links below the address', () => {
+    const page = rolesPageWith({ linksBelowAddress: true })
+
+    expect(linksAfterBoxes(page)).toEqual([
+      { text: rolesWords.change, href: '/journey/consignment-address-select' },
+      { text: rolesWords.editDetails, href: '#' },
+      { text: rolesWords.change, href: '/journey/cph-number' }
+    ])
+  })
+
+  it('puts Change inside the box of each chosen address otherwise', () => {
+    const page = rolesPageWith({ linksBelowAddress: false })
+
+    expect(
+      page('.app-roles-and-addresses-page__selected-address a')
+        .map((_, link) => page(link).attr('href'))
+        .get()
+    ).toEqual(['/journey/consignment-address-select', '/journey/cph-number'])
+  })
+})
+
+describe('the View link on each row of the address picker', () => {
+  const pickerWordsOf = (journeyId) =>
+    journeyContext(journeyId).pageWordsOf('consignment-address-select')
+  const viewLinkOf = (words) => {
+    const page = load(
+      renderWith(
+        '{% include "includes/converted-heroku/notification-pages/consignment-address-select.html" %}',
+        {
+          data: {},
+          answers: {},
+          page: { path: '/journey/consignment-address-select' },
+          content: { heading: 'Picker heading', text: words },
+          sectionHeading: 'Place of origin',
+          addresses: [
+            {
+              id: 'origin-farm',
+              name: 'Origin Farm',
+              addressLines: ['1 Farm Lane'],
+              country: 'Ireland',
+              viewHref: '/journey/address-book-view?addressId=origin-farm'
+            }
+          ]
+        }
+      )
+    )
+    return page('.app-consignment-address-select-table__cell--action a')
+  }
+
+  it('follows the shown word with the page file’s hidden word when it gives one', () => {
+    const words = pickerWordsOf('first-notification-as-built')
+
+    const link = viewLinkOf(words)
+
+    expect(link.text()).toBe(
+      `${words.table.viewDetails.text} ${words.table.viewDetails.hiddenText}`
+    )
+    expect(link.find('.govuk-visually-hidden').text()).toBe(
+      ` ${words.table.viewDetails.hiddenText}`
+    )
+  })
+
+  it('shows the page file’s word alone when it gives no hidden word', () => {
+    const words = pickerWordsOf('heroku-first-notification')
+
+    const link = viewLinkOf(words)
+
+    expect(link.text()).toBe(words.table.viewDetails.text)
+  })
+})
+
+describe('the error summary of the review of a notification', () => {
+  const reviewWords = journeyContext('first-notification-as-built').pageWordsOf(
+    'review-notification'
+  )
+  const errorList = [{ text: 'Complete origin of import', href: '#origin' }]
+  const classesOfFirstTwoBlocksWith = (context) => {
+    const page = load(
+      renderWith(
+        '{% include "includes/converted-heroku/notification-pages/review-notification.html" %}',
+        {
+          data: {},
+          answers: {},
+          sections: [],
+          readOnly: true,
+          errorList,
+          page: { path: '/journey/review-notification' },
+          content: { heading: 'Review heading', text: reviewWords },
+          ...context
+        }
+      )
+    )
+    return page('.app-review-notification-page')
+      .children()
+      .slice(0, 2)
+      .map((_, block) => page(block).attr('class').split(' ')[0])
+      .get()
+  }
+
+  it('comes before the record header, which holds the heading', () => {
+    expect(
+      classesOfFirstTwoBlocksWith({
+        recordHeader: {
+          reference: 'GBN-AG-26-000001',
+          form: 'as-built',
+          status: { text: reviewWords.recordHeader.statuses.draft },
+          actionButtons: [],
+          importReferenceRows: []
+        }
+      })
+    ).toEqual(['govuk-error-summary', 'app-record-header'])
+  })
+})

@@ -435,7 +435,7 @@ pages:
 
   - id: dashboard
     type: custom
-    template: heroku-first-notification/dashboard
+    template: includes/converted-heroku/dashboard-pages/first-notification-dashboard
     handler: custom
     back: []
     links:

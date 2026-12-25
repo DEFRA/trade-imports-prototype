@@ -623,16 +623,50 @@ describe('the lifted design-release-1-built pages, against the first-notificatio
     'transporter',
     'transporter-add',
     'transporter-add-private',
-    'transporter-add-commercial'
+    'transporter-add-commercial',
+    'upload-documents',
+    'roles-and-addresses',
+    'consignment-address-select',
+    'cph-number',
+    'permanent-address-animals',
+    'notification-hub',
+    'review-notification',
+    'declaration',
+    'notification-submitted',
+    'dashboard'
   ]
+  const ADDRESS_BOOK_VIEWS = [
+    'address-book',
+    'address-book-add',
+    'address-book-add-usage',
+    'address-book-lookup',
+    'address-book-view',
+    'delete-address',
+    'find-address',
+    'find-address-select',
+    'postcode-lookup'
+  ]
+  const versionViews = () =>
+    htmlIdsIn(path.join(VIEWS, 'design-release-1-built'))
 
-  it('has a lifted view for each notification page the journey converts', () => {
-    expect(htmlIdsIn(path.join(VIEWS, 'design-release-1-built'))).toEqual(
-      expect.arrayContaining(NOTIFICATION_VIEWS)
+  it('has a lifted view for each page the journey converts', () => {
+    expect(versionViews()).toEqual(expect.arrayContaining(NOTIFICATION_VIEWS))
+  })
+
+  it('serves each page of the version from the origin of the import to the submitted page, with its overview and dashboard, and no other page', () => {
+    expect(pageIdsOf('first-notification-as-built').sort()).toEqual(
+      [...NOTIFICATION_VIEWS].sort()
     )
   })
 
-  it('serves each notification page from the origin of the import to the transporter and its add pages, and no other page', () => {
-    expect(pageIdsOf('first-notification-as-built')).toEqual(NOTIFICATION_VIEWS)
+  it('leaves only the permanent address of the version without a page, beside its address book', () => {
+    const coveredViews = [
+      ...pageIdsOf('first-notification-as-built'),
+      ...ADDRESS_BOOK_VIEWS
+    ]
+
+    expect(
+      versionViews().filter((view) => !coveredViews.includes(view))
+    ).toEqual(['permanent-address'])
   })
 })
