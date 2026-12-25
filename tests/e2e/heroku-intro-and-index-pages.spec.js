@@ -154,30 +154,43 @@ test.describe('the index of versions', () => {
     }
   })
 
-  test("the live animals research round 2 row opens that journey's live animals dashboard", async ({
-    page
-  }) => {
-    const roundTwo = copyOf('live-animals-research-round-2')
-    const dashboardPath = roundTwo.pageOf('live-animals').path
-    const { sections } = readCannedYaml({
-      journeyId: 'heroku-pages',
-      pageId: 'index',
-      fileName: 'versions.yaml'
+  const researchRounds = [
+    {
+      journeyId: 'live-animals-research-round-2',
+      dashboardPageId: 'live-animals'
+    },
+    {
+      journeyId: 'germinal-products-research-round-1',
+      dashboardPageId: 'germinal-products'
+    }
+  ]
+
+  for (const { journeyId, dashboardPageId } of researchRounds) {
+    test(`the ${journeyId} row opens that journey's ${dashboardPageId} dashboard`, async ({
+      page
+    }) => {
+      const researchRound = copyOf(journeyId)
+      const dashboardPath = researchRound.pageOf(dashboardPageId).path
+      const { sections } = readCannedYaml({
+        journeyId: 'heroku-pages',
+        pageId: 'index',
+        fileName: 'versions.yaml'
+      })
+      const researchRoundVersion = sections
+        .flatMap((section) => section.versions)
+        .find((version) => version.href === dashboardPath)
+      await page.goto('/heroku-pages/index')
+
+      await page
+        .locator('.govuk-task-list__item')
+        .filter({ hasText: researchRoundVersion.title })
+        .getByRole('link')
+        .first()
+        .click()
+
+      await researchRound.expectOnPage(page, dashboardPageId)
     })
-    const roundTwoVersion = sections
-      .flatMap((section) => section.versions)
-      .find((version) => version.href === dashboardPath)
-    await page.goto('/heroku-pages/index')
-
-    await page
-      .locator('.govuk-task-list__item')
-      .filter({ hasText: roundTwoVersion.title })
-      .getByRole('link')
-      .first()
-      .click()
-
-    await roundTwo.expectOnPage(page, 'live-animals')
-  })
+  }
 })
 
 test.describe('the intro guidance pages', () => {

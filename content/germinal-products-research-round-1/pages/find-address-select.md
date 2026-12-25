@@ -14,6 +14,7 @@ text:
   continue: Continue
   manual: Enter address manually
   cancel:
+    addressBook: Cancel and return to address book
     notification: Cancel and return to hub
   errors:
     addressNotChosen: Select an address

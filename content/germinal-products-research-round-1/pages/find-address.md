@@ -3,6 +3,7 @@ type: custom
 title: Add an address
 text:
   headings:
+    addressBook: Add an address
     sections:
       consignee: Add an address for a consignee
       importer: Add an address for an importer
@@ -12,6 +13,7 @@ text:
   find: Find address
   manual: Enter address manually
   cancel:
+    addressBook: Cancel and return to address book
     notification: Cancel and return to hub
   errors:
     postcodeMissing: Enter a postcode

@@ -3827,6 +3827,223 @@
           "liftedEnd": "/testing4/notification-hub",
           "convertedEnd": "/germinal-products-research-round-1/notification-hub",
           "answers": {}
+        },
+        {
+          "name": "The templates list",
+          "liftedStart": "/testing4/templates",
+          "convertedStart": "/germinal-products-research-round-1/templates",
+          "liftedEnd": "/testing4/templates",
+          "convertedEnd": "/germinal-products-research-round-1/templates",
+          "answers": {}
+        },
+        {
+          "name": "Creating a new template",
+          "liftedStart": "/testing4/templates/create?new=1",
+          "convertedStart": "/germinal-products-research-round-1/create-template?new=1",
+          "liftedEnd": "/testing4/what-are-you-importing",
+          "convertedEnd": "/germinal-products-research-round-1/what-are-you-importing",
+          "answers": {
+            "templateName": "Cattle from France",
+            "countryOfOrigin": "France"
+          }
+        },
+        {
+          "name": "Making a template from a notification",
+          "liftedStart": "/testing4/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/germinal-products-research-round-1/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing4/templates/create",
+          "convertedEnd": "/germinal-products-research-round-1/create-template",
+          "answers": {}
+        },
+        {
+          "name": "Saving a template made from a notification",
+          "setUp": {
+            "liftedStart": "/testing4/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/germinal-products-research-round-1/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing4/review-notification",
+            "convertedEnd": "/germinal-products-research-round-1/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing4/templates/save",
+          "convertedStart": "/germinal-products-research-round-1/save-template",
+          "liftedEnd": "/testing4/templates",
+          "convertedEnd": "/germinal-products-research-round-1/templates",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a saved template",
+          "setUp": {
+            "liftedStart": "/testing4/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/germinal-products-research-round-1/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing4/review-notification",
+            "convertedEnd": "/germinal-products-research-round-1/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing4/templates/save",
+          "convertedStart": "/germinal-products-research-round-1/save-template",
+          "follow": "Review template",
+          "liftedEnd": "/testing4/templates/cattle-from-france",
+          "convertedEnd": "/germinal-products-research-round-1/view-template",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a saved template",
+          "setUp": {
+            "liftedStart": "/testing4/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/germinal-products-research-round-1/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing4/review-notification",
+            "convertedEnd": "/germinal-products-research-round-1/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing4/templates/save",
+          "convertedStart": "/germinal-products-research-round-1/save-template",
+          "follow": ["Review template", "Delete"],
+          "liftedEnd": "/testing4/templates/cattle-from-france/delete",
+          "convertedEnd": "/germinal-products-research-round-1/delete-template",
+          "answers": {}
+        },
+        {
+          "name": "Changing a section of a saved template",
+          "setUp": {
+            "liftedStart": "/testing4/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/germinal-products-research-round-1/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing4/review-notification",
+            "convertedEnd": "/germinal-products-research-round-1/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing4/templates/save",
+          "convertedStart": "/germinal-products-research-round-1/save-template",
+          "follow": ["Review template", "Change"],
+          "liftedEnd": "/testing4/origin-of-the-import",
+          "convertedEnd": "/germinal-products-research-round-1/origin-of-the-import",
+          "answers": {}
+        },
+        {
+          "name": "Using a saved template",
+          "setUp": {
+            "liftedStart": "/testing4/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/germinal-products-research-round-1/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing4/review-notification",
+            "convertedEnd": "/germinal-products-research-round-1/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing4/templates/save",
+          "convertedStart": "/germinal-products-research-round-1/save-template",
+          "follow": "Use template",
+          "liftedEnd": "/testing4/review-notification",
+          "convertedEnd": "/germinal-products-research-round-1/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Discarding a template made from a notification",
+          "setUp": {
+            "liftedStart": "/testing4/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/germinal-products-research-round-1/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing4/review-notification",
+            "convertedEnd": "/germinal-products-research-round-1/review-notification",
+            "answers": {
+              "templateName": "Cattle from France"
+            }
+          },
+          "liftedStart": "/testing4/templates/discard",
+          "convertedStart": "/germinal-products-research-round-1/discard-template",
+          "liftedEnd": "/testing4/templates",
+          "convertedEnd": "/germinal-products-research-round-1/templates",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling a template made from a notification",
+          "setUp": {
+            "liftedStart": "/testing4/notifications/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/germinal-products-research-round-1/make-template?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing4/templates/create",
+            "convertedEnd": "/germinal-products-research-round-1/create-template",
+            "answers": {}
+          },
+          "liftedStart": "/testing4/notifications/make-template/cancel",
+          "convertedStart": "/germinal-products-research-round-1/cancel-make-template",
+          "liftedEnd": "/testing4/review-notification",
+          "convertedEnd": "/germinal-products-research-round-1/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "The address book",
+          "liftedStart": "/testing4/address-book",
+          "convertedStart": "/germinal-products-research-round-1/address-book",
+          "liftedEnd": "/testing4/address-book",
+          "convertedEnd": "/germinal-products-research-round-1/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The add address type page",
+          "liftedStart": "/testing4/address-book/add",
+          "convertedStart": "/germinal-products-research-round-1/address-book-add",
+          "liftedEnd": "/testing4/address-book/add",
+          "convertedEnd": "/germinal-products-research-round-1/address-book-add",
+          "answers": {}
+        },
+        {
+          "name": "Viewing one address",
+          "liftedStart": "/testing4/address-book/astra-rosales-0",
+          "convertedStart": "/germinal-products-research-round-1/address-book-view?addressId=astra-rosales",
+          "liftedEnd": "/testing4/address-book/astra-rosales-0",
+          "convertedEnd": "/germinal-products-research-round-1/address-book-view",
+          "answers": {}
+        },
+        {
+          "name": "Changing one address",
+          "liftedStart": "/testing4/address-book/astra-rosales-0/edit",
+          "convertedStart": "/germinal-products-research-round-1/address-book-lookup?addressId=astra-rosales",
+          "liftedEnd": "/testing4/address-book/astra-rosales-0/edit",
+          "convertedEnd": "/germinal-products-research-round-1/address-book-lookup",
+          "answers": {}
+        },
+        {
+          "name": "Deleting one address",
+          "liftedStart": "/testing4/address-book/astra-rosales-0/delete",
+          "convertedStart": "/germinal-products-research-round-1/delete-address?addressId=astra-rosales",
+          "liftedEnd": "/testing4/address-book",
+          "convertedEnd": "/germinal-products-research-round-1/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Adding a branch address through find address",
+          "liftedStart": "/testing4/address-book/add",
+          "convertedStart": "/germinal-products-research-round-1/address-book-add",
+          "liftedEnd": "/testing4/address-book",
+          "convertedEnd": "/germinal-products-research-round-1/address-book",
+          "answers": {
+            "addressType": "branch",
+            "addressCategory": "branch",
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "branch-address"
+          },
+          "postcodes": ["BB4 4AF"],
+          "postcodeField": "findAddressPostcode"
+        },
+        {
+          "name": "Adding a transporter from the address book",
+          "liftedStart": "/testing4/address-book/add",
+          "convertedStart": "/germinal-products-research-round-1/address-book-add",
+          "liftedEnd": "/testing4/transporter/add",
+          "convertedEnd": "/germinal-products-research-round-1/transporter-add",
+          "answers": {
+            "addressType": "transporter",
+            "addressCategory": "transporter"
+          }
         }
       ]
     }

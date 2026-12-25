@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  CHED_GERMINAL_REFERENCE,
   itListsItsDashboardsAndCancelsAnAmendOnItsOwnPage,
+  itMakesAndUsesItsTemplatesAndReturnsTransportersToItsAddressBook,
   itReturnsToItsOwnOverviewAndCountsTheHealthCertificate,
   journeyContext,
   modelOf,
@@ -85,4 +87,23 @@ describe('the dashboards and notification actions of the journey', () => {
       pageWordsOf('live-animals').notificationTypeNames['live-animals']
     )
   })
+})
+
+describe('the templates and address book', () => {
+  itMakesAndUsesItsTemplatesAndReturnsTransportersToItsAddressBook(
+    journeyId,
+    hooks,
+    {
+      templateNotificationType: 'germinal-products',
+      savedTemplate: {
+        reference: CHED_GERMINAL_REFERENCE,
+        name: 'Cattle embryos',
+        answers: {
+          notificationType: 'germinal-products',
+          selectedSpecies: ['cattle-embryos-ova-bos-taurus']
+        }
+      },
+      usedTemplateChedType: 'CHEDP'
+    }
+  )
 })

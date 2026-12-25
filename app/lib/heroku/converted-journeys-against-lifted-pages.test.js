@@ -408,6 +408,58 @@ const itMapsEachDashboardAndActionViewToAPage = (versionFolder, journeyId) => {
   })
 }
 
+const itMapsEachTemplateAndAddressBookViewToAPage = (
+  versionFolder,
+  journeyId
+) => {
+  it('serves a page for each template view of the version', () => {
+    expect(htmlIdsIn(path.join(VIEWS, versionFolder))).toEqual(
+      expect.arrayContaining(Object.keys(PAGES_OF_TEMPLATE_VIEWS))
+    )
+    expect(pageIdsOf(journeyId)).toEqual(
+      expect.arrayContaining(Object.values(PAGES_OF_TEMPLATE_VIEWS).flat())
+    )
+  })
+
+  it('has a page for each root view the address book renders, and for the version deleting an address', () => {
+    const addressBookViews = [
+      'address-book',
+      'address-book-add',
+      'address-book-lookup',
+      'address-book-view'
+    ]
+
+    expect(htmlIdsIn(VIEWS)).toEqual(expect.arrayContaining(addressBookViews))
+    expect(htmlIdsIn(path.join(VIEWS, versionFolder))).toContain(
+      'delete-address'
+    )
+    expect(pageIdsOf(journeyId)).toEqual(
+      expect.arrayContaining([...addressBookViews, 'delete-address'])
+    )
+  })
+}
+
+const itLeavesOnlyTheDashboardHomeAndPermanentAddressWithoutAPage = (
+  versionFolder,
+  journeyId
+) => {
+  it('leaves only the dashboard home and the permanent address of the version without a page', () => {
+    const pagesOfViews = {
+      ...PAGES_OF_DASHBOARD_AND_ACTION_VIEWS,
+      ...PAGES_OF_TEMPLATE_VIEWS
+    }
+    const pageIds = pageIdsOf(journeyId)
+    const isCovered = (view) =>
+      Object.hasOwn(pagesOfViews, view) || pageIds.includes(view)
+
+    expect(
+      htmlIdsIn(path.join(VIEWS, versionFolder))
+        .filter((view) => !isCovered(view))
+        .sort()
+    ).toEqual(['dashboard-home', 'permanent-address'])
+  })
+}
+
 describe('the lifted testing3 notification pages, against the live-animals-research-round-2 journey', () => {
   const NOTIFICATION_VIEWS = [
     'notification-type',
@@ -463,45 +515,15 @@ describe('the lifted testing3 notification pages, against the live-animals-resea
     'live-animals-research-round-2'
   )
 
-  it('serves a page for each template view of the version', () => {
-    expect(htmlIdsIn(path.join(VIEWS, 'testing3'))).toEqual(
-      expect.arrayContaining(Object.keys(PAGES_OF_TEMPLATE_VIEWS))
-    )
-    expect(pageIdsOf('live-animals-research-round-2')).toEqual(
-      expect.arrayContaining(Object.values(PAGES_OF_TEMPLATE_VIEWS).flat())
-    )
-  })
+  itMapsEachTemplateAndAddressBookViewToAPage(
+    'testing3',
+    'live-animals-research-round-2'
+  )
 
-  it('has a page for each root view the address book renders, and for the version deleting an address', () => {
-    const addressBookViews = [
-      'address-book',
-      'address-book-add',
-      'address-book-lookup',
-      'address-book-view'
-    ]
-
-    expect(htmlIdsIn(VIEWS)).toEqual(expect.arrayContaining(addressBookViews))
-    expect(htmlIdsIn(path.join(VIEWS, 'testing3'))).toContain('delete-address')
-    expect(pageIdsOf('live-animals-research-round-2')).toEqual(
-      expect.arrayContaining([...addressBookViews, 'delete-address'])
-    )
-  })
-
-  it('leaves only the dashboard home and the permanent address of the version without a page', () => {
-    const pagesOfViews = {
-      ...PAGES_OF_DASHBOARD_AND_ACTION_VIEWS,
-      ...PAGES_OF_TEMPLATE_VIEWS
-    }
-    const pageIds = pageIdsOf('live-animals-research-round-2')
-    const isCovered = (view) =>
-      Object.hasOwn(pagesOfViews, view) || pageIds.includes(view)
-
-    expect(
-      htmlIdsIn(path.join(VIEWS, 'testing3'))
-        .filter((view) => !isCovered(view))
-        .sort()
-    ).toEqual(['dashboard-home', 'permanent-address'])
-  })
+  itLeavesOnlyTheDashboardHomeAndPermanentAddressWithoutAPage(
+    'testing3',
+    'live-animals-research-round-2'
+  )
 })
 
 describe('the lifted testing4 notification pages, against the germinal-products-research-round-1 journey', () => {
@@ -545,7 +567,17 @@ describe('the lifted testing4 notification pages, against the germinal-products-
     'germinal-products-research-round-1'
   )
 
-  it('serves each notification page from the notification type to the submitted page, with the overview, finding an address by postcode, the dashboards, the notification actions and copying as new, and no other page', () => {
+  itMapsEachTemplateAndAddressBookViewToAPage(
+    'testing4',
+    'germinal-products-research-round-1'
+  )
+
+  itLeavesOnlyTheDashboardHomeAndPermanentAddressWithoutAPage(
+    'testing4',
+    'germinal-products-research-round-1'
+  )
+
+  it('serves each notification page from the notification type to the submitted page, with the overview, finding an address by postcode, the dashboards, the notification actions, copying as new, the templates and the address book, and no other page', () => {
     expect(pageIdsOf('germinal-products-research-round-1')).toEqual([
       ...NOTIFICATION_VIEWS,
       ...FIND_ADDRESS_VIEWS,
@@ -557,7 +589,22 @@ describe('the lifted testing4 notification pages, against the germinal-products-
       'delete-notification',
       'amend-notification',
       'cancel-amend',
-      'copy-as-new'
+      'copy-as-new',
+      'make-template',
+      'cancel-make-template',
+      'templates',
+      'create-template',
+      'save-template',
+      'use-template',
+      'view-template',
+      'change-template-section',
+      'delete-template',
+      'discard-template',
+      'address-book',
+      'address-book-add',
+      'address-book-lookup',
+      'address-book-view',
+      'delete-address'
     ])
   })
 })

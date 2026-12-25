@@ -33,7 +33,7 @@ pages:
       - { goto: /heroku-first-notification/start, text: Design release 1 (as designed) }
       - { goto: /design-release-1-built/create-notification, text: Design release 1 (as built) }
       - { goto: /live-animals-research-round-2/live-animals, text: Round 2 (Live animals) }
-      - { goto: /testing4, text: Round 1 (Germinals) }
+      - { goto: /germinal-products-research-round-1/germinal-products, text: Round 1 (Germinals) }
       - { goto: /testing, text: Round 1 (Live animals) }
       - { goto: /sign-in-to-dashboard/start, text: Sign-in to dashboard }
       - { goto: /sign-in-to-dashboard/choose, text: 'Choose import type: cards, stacked, code on the right' }

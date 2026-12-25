@@ -1,10 +1,17 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf } = require('./journey')
+const { startAddressBookAddress } = require('./address-book')
+const {
+  expectConvertedLayout,
+  expectListsEveryLinkItMakes
+} = require('./converted-layout')
 const {
   addAddressFromSectionPicker,
   chooseListedAddress,
+  chooseTransporterType,
   confirmDeclaration,
   enterCphNumber,
+  nameTemplate,
   openCheckAnswersFromOverview,
   previewReasonOf,
   reachDogNotificationRolesAndAddresses,
@@ -402,6 +409,227 @@ function reviewActionsDeleteAmendAndCopyAsNew(
   })
 }
 
+/**
+ * Declares the tests that, in the journey journeyId, the header's Templates
+ * and Address book, from its homeDashboardPageId dashboard, open the journey's
+ * own pages; that a template made from the templates list is saved, reviewed,
+ * changed and deleted, each page listing every link it makes; that using a
+ * saved template with no commodity opens the review of a draft whose
+ * reference names the usedTemplate.notificationType and ends
+ * usedTemplate.chedType; that a
+ * template made from a notification is saved and listed; that an address
+ * added through the postcode lookup is listed and deleted; and that Cancel on
+ * a commercial transporter added from the address book returns to its
+ * transporters.
+ */
+function templatesAndAddressBookOpenSaveUseAndDelete(
+  journeyId,
+  { homeDashboardPageId, usedTemplate }
+) {
+  const copy = copyOf(journeyId)
+  const { expectHeading, expectOnPage, journey, pageOf, text } = copy
+  const usedTemplateTypeName =
+    journey.text.notificationTypeNames[usedTemplate.notificationType]
+  const usedTemplateReference = new RegExp(
+    `^${usedTemplateTypeName} - GB\\.2026\\.\\d{7} - ${usedTemplate.chedType}$`
+  )
+  const templatesBanner = (page) => page.getByRole('main').getByRole('alert')
+  const templateCard = (page, name) =>
+    page.getByRole('article', { name, exact: true })
+  const headerLink = (page, href) =>
+    page.locator('.govuk-service-navigation__item').getByRole('link', {
+      name: journey.header.menu.links.find((link) => link.href === href).text
+    })
+
+  async function saveTemplateNamed(page, name) {
+    await page.goto(pageOf('templates').path)
+    await page
+      .getByRole('button', { name: text('templates', 'createTemplate') })
+      .click()
+    await expectOnPage(page, 'create-template')
+    await nameTemplate(page, copy, name)
+    await expectOnPage(page, 'origin-of-the-import')
+    await page.goto(pageOf('notification-hub').path)
+    await page
+      .getByRole('button', {
+        name: text('notification-hub', 'template').review
+      })
+      .click()
+    await expectOnPage(page, 'review-notification')
+    await page
+      .getByRole('button', {
+        name: text('review-notification', 'template').save
+      })
+      .click()
+    await expectOnPage(page, 'templates')
+  }
+
+  test(`the header's Templates and Address book, from the ${homeDashboardPageId} dashboard, open the journey's own templates and address book`, async ({
+    page
+  }) => {
+    await page.goto(pageOf(homeDashboardPageId).path)
+
+    await headerLink(page, 'templates').click()
+    await expectOnPage(page, 'templates')
+    await expect(page.getByRole('main')).toContainText(
+      text('templates', 'noTemplates')
+    )
+    await headerLink(page, 'address-book').click()
+    await expectOnPage(page, 'address-book')
+  })
+
+  test('a template made from the templates list asks no notification type, is listed under the saved banner, and its review, delete and change pages list every link they make', async ({
+    page
+  }) => {
+    const name = 'Made from the templates list'
+    await saveTemplateNamed(page, name)
+
+    await expect(templatesBanner(page)).toContainText(
+      text('templates', 'saved').replace('{name}', name)
+    )
+    await expect(templateCard(page, name)).toBeVisible()
+    await templateCard(page, name)
+      .getByRole('link', { name: text('templates', 'reviewTemplate') })
+      .click()
+    await expect(page).toHaveURL(
+      new RegExp(`${pageOf('view-template').path}\\?`)
+    )
+    await expectListsEveryLinkItMakes(page, journey, 'view-template')
+    const viewTemplateAddress = page.url()
+    await expectConvertedLayout(page, viewTemplateAddress)
+    await page
+      .getByRole('link', { name: text('view-template', 'change') })
+      .first()
+      .click()
+    await expectOnPage(page, 'origin-of-the-import')
+    await expectListsEveryLinkItMakes(page, journey, 'origin-of-the-import')
+    await expectConvertedLayout(page, page.url())
+    await page.goto(viewTemplateAddress)
+    await page
+      .getByRole('button', { name: text('view-template', 'delete') })
+      .click()
+    await expect(page).toHaveURL(
+      new RegExp(`${pageOf('delete-template').path}\\?`)
+    )
+    await expectListsEveryLinkItMakes(page, journey, 'delete-template')
+    await expectConvertedLayout(page, page.url())
+    await page
+      .getByRole('button', { name: journey.text.deleteConfirmation.confirm })
+      .click()
+
+    await expectOnPage(page, 'templates')
+    await expect(templatesBanner(page)).toContainText(
+      text('templates', 'deleted').replace('{name}', name)
+    )
+    await expect(templateCard(page, name)).toHaveCount(0)
+  })
+
+  test(`using a saved template with no commodity opens the review of a draft with a new ${usedTemplateTypeName.toLowerCase()} ${usedTemplate.chedType} reference`, async ({
+    page
+  }) => {
+    const name = 'Template to use'
+    await saveTemplateNamed(page, name)
+
+    await templateCard(page, name)
+      .getByRole('link', { name: text('templates', 'useTemplate') })
+      .click()
+
+    await expectOnPage(page, 'review-notification')
+    await expectConvertedLayout(page, page.url())
+    await expect(statusTag(page)).toHaveText(
+      journey.text.notificationStatus.draft
+    )
+    await expect(statusReference(page)).toHaveText(usedTemplateReference)
+  })
+
+  test('a template made from a notification is named, saved from its review and listed on the templates', async ({
+    page
+  }) => {
+    const name = 'Made from a notification'
+    await pressReviewActionFor(page, copy, 'make-template')
+    await expectOnPage(page, 'create-template')
+
+    await page.getByRole('textbox').fill(name)
+    await page
+      .getByRole('button', {
+        name: text('create-template', 'continueFromNotification')
+      })
+      .click()
+    await expectOnPage(page, 'review-notification')
+    await page
+      .getByRole('button', {
+        name: text('review-notification', 'template').save
+      })
+      .click()
+
+    await expectOnPage(page, 'templates')
+    await expect(templateCard(page, name)).toBeVisible()
+  })
+
+  test('an address added to the address book through the postcode lookup is listed under the added banner, and deleted from its view', async ({
+    page
+  }) => {
+    const [chosenAddress] = LISTED_ADDRESSES_AT_POSTCODE
+    const details = text('address-book-lookup', 'foundAddressFields')
+    const { name, email, phone } = FOUND_ADDRESS_CONTACT
+    const addressBookBanner = text('address-book', 'banner')
+    await startAddressBookAddress(page, copy, 'branch')
+    await findAddressesAtPostcode(page, pageOf('find-address').content.text)
+    await chooseListedAddress(page, copy, chosenAddress)
+    await expectHeading(page, 'address-book-lookup')
+    await page.getByLabel(details.nameOrOrganisation).fill(name)
+    await page.getByLabel(details.email).fill(email)
+    await page.getByLabel(details.phone).fill(phone)
+    await page
+      .getByLabel(text('address-book-lookup', 'uses').options['branch-address'])
+      .check()
+    await page
+      .getByRole('button', { name: text('address-book-lookup', 'save').add })
+      .click()
+
+    await expectHeading(page, 'address-book')
+    await expect(page.locator('.govuk-notification-banner')).toContainText(
+      addressBookBanner.added.replace('{name}', name)
+    )
+    await page
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell', { name, exact: true }) })
+      .getByRole('link')
+      .click()
+    await expect(page).toHaveURL(
+      new RegExp(`${pageOf('address-book-view').path}\\?`)
+    )
+    await page
+      .getByRole('button', { name: text('address-book-view', 'delete') })
+      .click()
+    await expect(page).toHaveURL(
+      new RegExp(`${pageOf('delete-address').path}\\?`)
+    )
+    await page
+      .getByRole('button', { name: text('delete-address', 'confirm') })
+      .click()
+
+    await expectHeading(page, 'address-book')
+    await expect(page.getByRole('cell', { name, exact: true })).toHaveCount(0)
+  })
+
+  test('adding a commercial transporter from the address book returns to its transporters on cancel', async ({
+    page
+  }) => {
+    const addWords = pageOf('transporter-add-commercial').content.text
+    await startAddressBookAddress(page, copy, 'transporter')
+    await expectOnPage(page, 'transporter-add')
+    await chooseTransporterType(page, copy, 'commercial')
+    await expectHeading(page, 'transporter-add-commercial')
+
+    await page
+      .getByRole('button', { name: addWords.cancelToAddressBook })
+      .click()
+
+    await expectOnPage(page, 'address-book', 'category=transporter')
+  })
+}
+
 module.exports = {
   consigneeAddedThroughFindAddressShowsOnRolesAndAddresses,
   cphNumberShowsOnRolesAndAddresses,
@@ -409,5 +637,6 @@ module.exports = {
   homeDashboardShowsItsWordsAndSearches,
   overviewSubmitsToTheSubmittedPage,
   overviewReturnsToItsDeclaredDashboard,
-  reviewActionsDeleteAmendAndCopyAsNew
+  reviewActionsDeleteAmendAndCopyAsNew,
+  templatesAndAddressBookOpenSaveUseAndDelete
 }

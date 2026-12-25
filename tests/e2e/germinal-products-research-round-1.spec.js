@@ -11,7 +11,8 @@ const {
   homeDashboardShowsItsWordsAndSearches,
   overviewReturnsToItsDeclaredDashboard,
   overviewSubmitsToTheSubmittedPage,
-  reviewActionsDeleteAmendAndCopyAsNew
+  reviewActionsDeleteAmendAndCopyAsNew,
+  templatesAndAddressBookOpenSaveUseAndDelete
 } = require('./helpers/converted-journey-tests')
 const {
   addPrivateTransporterThroughPostcodeLookup,
@@ -336,5 +337,12 @@ test.describe(`the dashboards and notification actions of ${journeyId}`, () => {
   })
   reviewActionsDeleteAmendAndCopyAsNew(journeyId, {
     homeDashboardPageId: 'germinal-products'
+  })
+})
+
+test.describe(`the templates and address book of ${journeyId}`, () => {
+  templatesAndAddressBookOpenSaveUseAndDelete(journeyId, {
+    homeDashboardPageId: 'germinal-products',
+    usedTemplate: { notificationType: 'live-animals', chedType: 'CHEDA' }
   })
 })

@@ -4,8 +4,14 @@ import { saveDraftNotification } from '../app/lib/converted-heroku/dashboard-not
 import { keepAnswersBeforeAmend } from '../app/lib/converted-heroku/notification-mode'
 import realData from '../app/lib/converted-heroku/real-data'
 import { submitNotification } from '../app/lib/converted-heroku/submission'
-import { saveTemplatePage } from '../app/lib/converted-heroku/templates'
-import { listedTransporters } from '../app/lib/converted-heroku/transporters'
+import {
+  exampleTemplates,
+  saveTemplatePage
+} from '../app/lib/converted-heroku/templates'
+import {
+  ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY,
+  listedTransporters
+} from '../app/lib/converted-heroku/transporters'
 import { loadJourney } from '../app/lib/journey-engine/loader'
 
 export const speciesIdOf = (commodityId) =>
@@ -507,6 +513,115 @@ export const itListsItsDashboardsAndCancelsAnAmendOnItsOwnPage = (
     expect(data.amendedNotificationReference).toBeUndefined()
   })
 }
+
+export const itMakesAndUsesItsTemplatesAndReturnsTransportersToItsAddressBook =
+  (
+    journeyId,
+    hooks,
+    { templateNotificationType, savedTemplate, usedTemplateChedType }
+  ) => {
+    const {
+      viewContextForPage,
+      pageAddressOf,
+      pageWordsOf,
+      saveTemplateUnderReference
+    } = journeyContext(journeyId)
+    const templateTypeName =
+      pageWordsOf('create-template').notificationTypeNames[
+        templateNotificationType
+      ].toLowerCase()
+
+    afterEach(() => {
+      vi.restoreAllMocks()
+    })
+
+    it("lists no template, shows the page file's empty words and links Create new template with new=1", () => {
+      const model = modelOf(
+        hooks.templates,
+        viewContextForPage('templates', { data: {} })
+      )
+
+      expect(model.templates).toEqual([])
+      expect(model.noTemplatesText).toBe(pageWordsOf('templates').noTemplates)
+      expect(model.createTemplateHref).toMatch(/[?&]new=1$/)
+    })
+
+    it(`starts a ${templateTypeName} template from the create template page and stays on it to name the template, asking no type`, () => {
+      const data = {}
+      quietInfoLog()
+
+      const outcome = hooks['create-template'].load(
+        viewContextForPage('create-template', { data, query: { new: '1' } })
+      )
+
+      expect(outcome).toEqual({ redirect: pageAddressOf('create-template') })
+      expect(data.notificationType).toBe(templateNotificationType)
+    })
+
+    it.each(['view-template', 'delete-template', 'change-template-section'])(
+      'redirects an example template on %s to the templates',
+      (pageId) => {
+        vi.spyOn(console, 'warn').mockImplementation(() => {})
+        const ctx = viewContextForPage(pageId, {
+          data: {},
+          query: {
+            template: exampleTemplates()[0].id,
+            section: 'origin-of-the-import'
+          }
+        })
+
+        expect(hooks[pageId].load(ctx)).toEqual({
+          redirect: pageAddressOf('templates')
+        })
+      }
+    )
+
+    it(`starts a ${usedTemplateChedType} notification from a saved template and opens its review`, () => {
+      const data = {}
+      quietInfoLog()
+      const template = saveTemplateUnderReference(
+        data,
+        savedTemplate.reference,
+        { name: savedTemplate.name, answers: savedTemplate.answers }
+      )
+
+      const outcome = hooks['use-template'].load(
+        viewContextForPage('use-template', {
+          data,
+          query: { template: template.id }
+        })
+      )
+
+      expect(data.notificationReference).toMatch(
+        new RegExp(`^GB\\.2026\\.\\d{7} - ${usedTemplateChedType}$`)
+      )
+      expect(outcome.redirect).toMatch(
+        new RegExp(`^${pageAddressOf('review-notification')}`)
+      )
+    })
+
+    it("cancels adding a transporter from the address book back to the address book, with the page file's cancel words", async () => {
+      const data = { [ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY]: true }
+      quietInfoLog()
+      const ctx = viewContextForPage('transporter-add-commercial', {
+        data,
+        body: { action: 'cancel' }
+      })
+
+      const page = hooks['transporter-add-commercial']
+
+      const model = modelOf(page, ctx)
+      const { value } = await page.validate(ctx)
+      const outcome = page.process(ctx, value)
+
+      expect(model.cancelText).toBe(
+        pageWordsOf('transporter-add-commercial').cancelToAddressBook
+      )
+      expect(outcome.redirect).toMatch(
+        new RegExp(`^${pageAddressOf('address-book')}`)
+      )
+    })
+  }
 
 export const useFixedClock = (now = new Date(2026, 11, 17)) => {
   beforeEach(() => {
