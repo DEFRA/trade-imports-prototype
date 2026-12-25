@@ -27,7 +27,7 @@ The example journeys show everything below in use:
 - `review-juggling-applications`: an internal service on the `staff` layout
 - `page-type-examples`: a date page (with the GOV.UK date input and with the MoJ date picker), a radios page and a checkboxes page that reveal fields, a task list and an add-another list with its item page
 - `trade-imports-example`: the smallest journey, with a hub that has its own template and a plain Kit page
-- `cross-journey-dashboard`, `sign-in-to-dashboard`, `import-notification`, `live-animals-research-round-2` and `germinal-products-research-round-1`: converted Heroku journeys on the converted layout
+- `cross-journey-dashboard`, `sign-in-to-dashboard`, `import-notification`, `live-animals-research-round-2`, `germinal-products-research-round-1` and `first-notification-as-built`: converted Heroku journeys on the converted layout
 
 ## Editing a page
 
@@ -189,12 +189,12 @@ Every page can also set `layout` to change its chrome:
 - `default`: the prototype header and banner
 - `one-login`: the GOV.UK One Login look used by the shared sign-in pages
 - `government-gateway`: the Government Gateway look: a "Government Gateway" bar, the language toggle, no banner
-- `defra-id`: the Defra ID look used by the shared registration pages: a Defra header and the shared footer, no banner
-- `defra-account`: the signed-in Defra account look, with the account navigation
+- `defra-id`: the Defra ID look used by the shared registration pages: a Defra header and the Government Gateway footer, no banner
+- `defra-account`: the signed-in Defra account look, with the account navigation and the Government Gateway footer
 - `document`: bare crown header, full width, no banner or back link; `type: document` pages get this automatically
-- `email`: the same bare header at the usual reading width, for the emails the service sends, so they do not look like a page of the service
-- `staff`: an internal service for the people who run it: a blue GOV.UK header with the service name and the signed-in user's account, a dropdown holding the menu and account links, the Prototype banner, and a page up to 1440px wide so tables have room
-- `converted-heroku`: a converted Heroku journey: the crown header with the service name and a service navigation of the journey's `header.menu.links`, or the items its hooks set for a request (`headerItems`) when the visitor is signed in, with the `header.account` items at the end of the bar when the visitor is signed in, the Prototype banner, and the converted pages' own stylesheet
+- `email`: the same bare header at the usual reading width, with a plain grey band in place of the GOV.UK footer, for the emails the service sends, so they do not look like a page of the service
+- `staff`: an internal service for the people who run it: a blue GOV.UK header with the service name and the signed-in user's account, a dropdown holding the menu and account links, the Prototype banner, and a page up to 1440px wide so tables have room; a page's own body class is kept beside the layout's
+- `converted-heroku`: a converted Heroku journey: the crown header with the service name and a service navigation of the journey's `header.menu.links`, or the items its hooks set for a request (`headerItems`) when the visitor is signed in, with the `header.account` items at the end of the bar when the visitor is signed in, the Prototype banner, and the converted pages' own stylesheet. A page whose `text:` holds a `buildDifferences` list (each item a `what`, `built` and `designed`) shows a note on how it was built above its back link, with the labels from the journey's `text:` `buildDifferencesNote`; an empty list shows the note's built as designed line
 
 `layout:` at the top of `journey.yaml` sets the layout for every page of that journey that does not name its own; the shared sign-in pages keep theirs.
 

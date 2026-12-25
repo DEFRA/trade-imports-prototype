@@ -38,7 +38,8 @@ const CONVERTED_JOURNEYS = [
   'heroku-first-notification',
   'import-notification',
   'live-animals-research-round-2',
-  'germinal-products-research-round-1'
+  'germinal-products-research-round-1',
+  'first-notification-as-built'
 ]
 
 for (const convertedId of CONVERTED_JOURNEYS) {

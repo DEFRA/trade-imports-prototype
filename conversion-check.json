@@ -4046,6 +4046,98 @@
           }
         }
       ]
+    },
+    {
+      "id": "first-notification-as-built",
+      "title": "Design release 1 (as built)",
+      "walks": [
+        {
+          "name": "From the start to the consignment details",
+          "liftedStart": "/design-release-1-built/create-notification",
+          "convertedStart": "/first-notification-as-built/start",
+          "liftedEnd": "/design-release-1-built/consignment-details",
+          "convertedEnd": "/first-notification-as-built/consignment-details",
+          "answers": {
+            "commoditySearch": "Bos taurus"
+          }
+        },
+        {
+          "name": "From the reason for import to the consignment details",
+          "liftedStart": "/design-release-1-built/reason-for-import",
+          "convertedStart": "/first-notification-as-built/reason-for-import",
+          "liftedEnd": "/design-release-1-built/consignment-details",
+          "convertedEnd": "/first-notification-as-built/consignment-details",
+          "answers": {}
+        },
+        {
+          "name": "From the additional animal details to the transporter",
+          "liftedStart": "/design-release-1-built/additional-animal-details",
+          "convertedStart": "/first-notification-as-built/additional-animal-details",
+          "liftedEnd": "/design-release-1-built/transporter",
+          "convertedEnd": "/first-notification-as-built/transporter",
+          "answers": {
+            "certificationPurpose": "Further keeping",
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471"
+          }
+        },
+        {
+          "name": "From adding a private transporter to the transporter",
+          "liftedStart": "/design-release-1-built/transporter/add",
+          "convertedStart": "/first-notification-as-built/transporter-add",
+          "liftedEnd": "/design-release-1-built/transporter",
+          "convertedEnd": "/first-notification-as-built/transporter",
+          "answers": {
+            "transporterType": "private",
+            "transporterPrivateName": "Jo Carter",
+            "transporterPrivateAddressLine1": "1 High Street",
+            "transporterPrivateTownOrCity": "Leeds",
+            "transporterPrivatePostcode": "LS1 1AA",
+            "transporterPrivateCountry": "United Kingdom",
+            "transporterPrivateEmail": "jo@example.com",
+            "transporterPrivatePhone": "01132 000000"
+          }
+        },
+        {
+          "name": "From adding a commercial transporter to the transporter",
+          "liftedStart": "/design-release-1-built/transporter/add",
+          "convertedStart": "/first-notification-as-built/transporter-add",
+          "liftedEnd": "/design-release-1-built/transporter",
+          "convertedEnd": "/first-notification-as-built/transporter",
+          "answers": {
+            "transporterType": "commercial",
+            "transporterCommercialAuthorisationNumber": "TRA-1234"
+          }
+        },
+        {
+          "name": "From the consignment details through the animal identification to the additional animal details",
+          "setUp": {
+            "liftedStart": "/design-release-1-built/create-notification",
+            "convertedStart": "/first-notification-as-built/start",
+            "liftedEnd": "/design-release-1-built/consignment-details",
+            "convertedEnd": "/first-notification-as-built/consignment-details",
+            "answers": {
+              "commoditySearch": "Bos taurus"
+            }
+          },
+          "liftedStart": "/design-release-1-built/consignment-details",
+          "convertedStart": "/first-notification-as-built/consignment-details",
+          "liftedEnd": "/design-release-1-built/additional-animal-details",
+          "convertedEnd": "/first-notification-as-built/additional-animal-details",
+          "answers": {
+            "numberOfAnimals": {
+              "cattle-bos-taurus": "1"
+            },
+            "identifiers": {
+              "cattle-bos-taurus": {
+                "ear-tag": "UK123456789012",
+                "passport": "PASS-0001"
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "decisions": [

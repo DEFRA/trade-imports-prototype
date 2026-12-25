@@ -7,6 +7,10 @@ const {
   writeSnapshotRecord
 } = require('../../../test-support/content-folder')
 const { viewEngine } = require('../../../test-support/view-engine')
+const {
+  buildDifferencesPageTextOf,
+  twoBuildDifferences
+} = require('../../../test-support/converted-include-cases')
 
 const folders = trackTempDirs()
 
@@ -23,6 +27,7 @@ const realLayoutEnvironmentOf = (snapshotsDir) =>
     snapshotsDir,
     withRealLayout: true,
     govukMacros: {
+      govukBackLink: 'back-link',
       govukPhaseBanner: 'phase-banner',
       govukHeader: 'header',
       govukServiceNavigation: 'service-navigation'
@@ -92,15 +97,61 @@ describe('the converted Heroku layout', () => {
       }
     }
   }
-  const renderConverted = (page) =>
+  const renderConverted = (page, { text, backLink } = {}) =>
     realLayoutEnvironmentOf(snapshotsDirOfNewPrototype()).renderString(
       '{% extends "journey-engine/_page.html" %}',
       {
         journey: convertedJourney,
         page,
-        content: { title: 'A page' }
+        content: { title: 'A page', text },
+        backLink
       }
     )
+  const buildDifferencesNotePlacement = (html) => {
+    const rendered = load(html)
+    const elements = rendered('*').toArray()
+    return {
+      noteFormsRendered: rendered('.app-build-differences').length,
+      notesInsideMain: rendered('#main-content .app-build-differences').length,
+      noteComesFirst:
+        elements.indexOf(rendered('aside.app-build-differences')[0]) <
+        elements.indexOf(rendered('.govuk-back-link')[0])
+    }
+  }
+
+  it('shows the note on how a page was built, above the back link and outside the main content, for a converted page that declares its differences', () => {
+    const html = renderConverted(convertedPage(AN_UNLISTED_PATH), {
+      text: buildDifferencesPageTextOf(twoBuildDifferences),
+      backLink: '/a-journey/before'
+    })
+
+    expect(buildDifferencesNotePlacement(html)).toEqual({
+      noteFormsRendered: 2,
+      notesInsideMain: 0,
+      noteComesFirst: true
+    })
+  })
+
+  it('shows no note on how a page was built for a converted page that declares no differences', () => {
+    const html = renderConverted(convertedPage(AN_UNLISTED_PATH), {
+      text: buildDifferencesPageTextOf(),
+      backLink: '/a-journey/before'
+    })
+
+    expect(load(html)('.app-build-differences')).toHaveLength(0)
+  })
+
+  it('shows no note on how a page was built for a page on another layout that declares differences', () => {
+    const html = renderConverted(
+      { layout: 'default', path: AN_UNLISTED_PATH },
+      {
+        text: buildDifferencesPageTextOf(twoBuildDifferences),
+        backLink: '/a-journey/before'
+      }
+    )
+
+    expect(load(html)('.app-build-differences')).toHaveLength(0)
+  })
 
   it('links the kit stylesheet then the converted stylesheet, and nothing else', () => {
     expect(

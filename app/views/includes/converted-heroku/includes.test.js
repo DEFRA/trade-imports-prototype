@@ -3,10 +3,16 @@ import { load } from 'cheerio'
 import { journeyContext } from '../../../../test-support/converted-journey-context'
 
 const { trackTempDirs } = require('../../../../test-support/content-folder')
-const { viewEngine } = require('../../../../test-support/view-engine')
+const {
+  shownText,
+  viewEngine
+} = require('../../../../test-support/view-engine')
 const {
   amendingViewContextOf,
-  includeCases
+  buildDifferencesNoteWords,
+  buildDifferencesPageTextOf,
+  includeCases,
+  twoBuildDifferences
 } = require('../../../../test-support/converted-include-cases')
 
 const { tempDir, removeAll } = trackTempDirs()
@@ -523,6 +529,60 @@ describe('the cancel amend button of the review of an amended notification', () 
     expect(cancelAmendButton.attr('data-dialog-open')).toBe(
       'cancel-amend-dialog'
     )
+  })
+})
+
+describe('the build differences note', () => {
+  const noteOf = (differences) =>
+    load(
+      renderWith(
+        '{% include "includes/converted-heroku/build-differences-note.html" %}',
+        { content: { text: buildDifferencesPageTextOf(differences) } }
+      )
+    )
+  const itemsIn = (note, container) =>
+    note(`${container} .app-build-differences__item`)
+      .map((_, item) => shownText(note(item)))
+      .get()
+  const shownItemOf = ({ what, built, designed }) =>
+    `${what} ${buildDifferencesNoteWords.built} ${built} ${buildDifferencesNoteWords.designed} ${designed}`
+  const noteSummaryFor = (count) =>
+    buildDifferencesNoteWords.summary.replace('{count}', String(count))
+
+  it('shows the note words and each difference with its built and designed labels in the wide screen panel', () => {
+    const note = noteOf(twoBuildDifferences)
+
+    expect(shownText(note('aside .app-build-differences__tag'))).toBe(
+      buildDifferencesNoteWords.tag
+    )
+    expect(shownText(note('aside h2'))).toBe(buildDifferencesNoteWords.heading)
+    expect(itemsIn(note, 'aside')).toEqual(twoBuildDifferences.map(shownItemOf))
+  })
+
+  it('shows the same differences in a closed details element whose summary counts them', () => {
+    const note = noteOf(twoBuildDifferences)
+
+    expect(note('details').attr('open')).toBeUndefined()
+    expect(shownText(note('details summary'))).toBe(
+      noteSummaryFor(twoBuildDifferences.length)
+    )
+    expect(itemsIn(note, 'details')).toEqual(
+      twoBuildDifferences.map(shownItemOf)
+    )
+  })
+
+  it("shows the page's as-designed line and a count of 0 for an empty list", () => {
+    const note = noteOf([])
+
+    expect(shownText(note('aside p'))).toBe(
+      buildDifferencesNoteWords.builtAsDesigned
+    )
+    expect(shownText(note('details summary'))).toBe(noteSummaryFor(0))
+    expect(note('.app-build-differences__item')).toHaveLength(0)
+  })
+
+  it('shows nothing for a page that declares no list of differences', () => {
+    expect(noteOf(undefined)('.app-build-differences')).toHaveLength(0)
   })
 })
 

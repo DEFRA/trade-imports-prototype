@@ -729,4 +729,36 @@ const amendingViewContextOf = ({
   cancelAmendOpensPage
 })
 
-module.exports = { amendingViewContextOf, includeCases }
+const buildDifferencesNoteWords = {
+  tag: 'Note tag',
+  heading: 'Note heading',
+  built: 'Built label',
+  designed: 'Designed label',
+  builtAsDesigned: 'Built as designed words',
+  summary: 'Note summary ({count})'
+}
+
+const twoBuildDifferences = [
+  { what: 'First what', built: 'First built', designed: 'First designed' },
+  { what: 'Second what', built: 'Second built', designed: 'Second designed' }
+]
+
+/**
+ * The page text of a converted page that declares how it was built
+ * differently: the note's words, and the page's list of differences when one
+ * is given.
+ * @param {Array<{what: string, built: string, designed: string}>} [differences]
+ * @returns {object}
+ */
+const buildDifferencesPageTextOf = (differences) => ({
+  buildDifferencesNote: buildDifferencesNoteWords,
+  ...(differences ? { buildDifferences: differences } : {})
+})
+
+module.exports = {
+  amendingViewContextOf,
+  buildDifferencesNoteWords,
+  buildDifferencesPageTextOf,
+  includeCases,
+  twoBuildDifferences
+}

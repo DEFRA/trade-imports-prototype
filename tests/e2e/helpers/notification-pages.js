@@ -138,6 +138,38 @@ async function answerGerminalConsignmentDetails(
 }
 
 /**
+ * Answers what are you importing with search and the species speciesId and
+ * the reason for import with reason, and waits on the consignment details.
+ */
+async function reachConsignmentDetailsFromWhatAreYouImporting(
+  page,
+  copy,
+  { search, speciesId, reason }
+) {
+  await answerWhatAreYouImporting(page, copy, { search, speciesId })
+  await copy.expectHeading(page, 'reason-for-import')
+  await answerReasonForImport(page, copy, reason)
+  await copy.expectHeading(page, 'consignment-details')
+}
+
+/**
+ * Fills numberOfAnimals of the species speciesId on the consignment details
+ * page and continues.
+ */
+async function continueFromConsignmentDetails(
+  page,
+  { text },
+  { speciesId, numberOfAnimals }
+) {
+  await page
+    .locator(`input[name="numberOfAnimals[${speciesId}]"]`)
+    .fill(numberOfAnimals)
+  await page
+    .getByRole('button', { name: text('consignment-details', 'continue') })
+    .click()
+}
+
+/**
  * Answers what are you importing with search and the species speciesId,
  * the reason for import with reason, and the consignment details with
  * numberOfAnimals of that species, and continues.
@@ -147,16 +179,15 @@ async function continuePastConsignmentDetails(
   copy,
   { search, speciesId, numberOfAnimals, reason }
 ) {
-  await answerWhatAreYouImporting(page, copy, { search, speciesId })
-  await copy.expectHeading(page, 'reason-for-import')
-  await answerReasonForImport(page, copy, reason)
-  await copy.expectHeading(page, 'consignment-details')
-  await page
-    .locator(`input[name="numberOfAnimals[${speciesId}]"]`)
-    .fill(numberOfAnimals)
-  await page
-    .getByRole('button', { name: copy.text('consignment-details', 'continue') })
-    .click()
+  await reachConsignmentDetailsFromWhatAreYouImporting(page, copy, {
+    search,
+    speciesId,
+    reason
+  })
+  await continueFromConsignmentDetails(page, copy, {
+    speciesId,
+    numberOfAnimals
+  })
 }
 
 /**
@@ -195,6 +226,34 @@ async function continueGerminalProductsToGrossWeight(
     storageTemperature: germinalAnswers.storageTemperature
   })
   await copy.expectHeading(page, 'consignment-gross-weight')
+}
+
+/**
+ * Opens the start address of the journey of copy, answers the origin and
+ * waits on what are you importing.
+ */
+async function reachWhatAreYouImportingFromStart(page, copy) {
+  await page.goto(`${copy.base}/start`)
+  await answerOrigin(page, copy)
+  await copy.expectHeading(page, 'what-are-you-importing')
+}
+
+/**
+ * Opens the start address of the journey of copy, answers the origin, what
+ * are you importing with search and the species speciesId and the reason for
+ * import with reason, and waits on the consignment details.
+ */
+async function reachConsignmentDetailsFromStart(
+  page,
+  copy,
+  { search, speciesId, reason }
+) {
+  await reachWhatAreYouImportingFromStart(page, copy)
+  await reachConsignmentDetailsFromWhatAreYouImporting(page, copy, {
+    search,
+    speciesId,
+    reason
+  })
 }
 
 /**
@@ -323,19 +382,36 @@ async function confirmDeclaration(page, copy) {
 
 /**
  * Fills each set of identifiers, by field id, as an animal of the species
- * speciesId on the animal identification page, saving each with the
- * species' save button when there are several sets, and continues.
+ * speciesId on the animal identification page, through each field's label in
+ * the page file. When there are several sets it saves each with the species'
+ * save button, named by the page file's `saveAndAddAnother` words for every
+ * set before the last and its `saveAndFinish` words for the last, and checks that the saved animals then list
+ * as many animals as have been saved. Then it continues.
  */
 async function identifyAnimals(page, { text }, { speciesId, identifierSets }) {
+  const words = (key) => text('animal-identification-details', key)
+  const fieldLabels = words('identifierFields')
   const savesEachAnimal = identifierSets.length > 1
-  for (const identifiers of identifierSets) {
+  const removeSavedAnimal = page.getByRole('button', {
+    name: words('savedAnimals').remove
+  })
+  const speciesSaveButton = (name) =>
+    page
+      .getByRole('button', { name, exact: true })
+      .and(page.locator(`button[name="action"][value="save:${speciesId}"]`))
+  for (const [index, identifiers] of identifierSets.entries()) {
     for (const [fieldId, value] of Object.entries(identifiers)) {
-      await page.locator(`#identifier-${speciesId}-${fieldId}`).fill(value)
+      await page
+        .getByLabel(fieldLabels[fieldId], { exact: true })
+        .and(page.locator(`#identifier-${speciesId}-${fieldId}`))
+        .fill(value)
     }
     if (savesEachAnimal) {
-      await page
-        .locator(`button[name="action"][value="save:${speciesId}"]`)
-        .click()
+      const isLastSet = index === identifierSets.length - 1
+      await speciesSaveButton(
+        words(isLastSet ? 'saveAndFinish' : 'saveAndAddAnother')
+      ).click()
+      await expect(removeSavedAnimal).toHaveCount(index + 1)
     }
   }
   await page
@@ -539,8 +615,12 @@ module.exports = {
   answerWhatAreYouImporting,
   answerReasonForImport,
   answerGerminalConsignmentDetails,
+  reachConsignmentDetailsFromWhatAreYouImporting,
+  continueFromConsignmentDetails,
   continuePastConsignmentDetails,
   continueGerminalProductsToGrossWeight,
+  reachWhatAreYouImportingFromStart,
+  reachConsignmentDetailsFromStart,
   reachLiveAnimalsWhatAreYouImporting,
   reachDogNotificationRolesAndAddresses,
   rolesAndAddressesSection,

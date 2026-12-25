@@ -1,0 +1,285 @@
+id: first-notification-as-built
+name: Design release 1 (as built)
+serviceName: Import notification service
+basePath: /first-notification-as-built
+start: origin-of-the-import
+layout: converted-heroku
+
+text:
+  errorSummaryTitle: There is a problem
+  notificationStatus:
+    template: Template
+    draft: Draft
+    amend: Amend
+    cancelAmend: Cancel amend
+  buildDifferencesNote:
+    tag: Prototype note
+    heading: Differences from the design
+    built: 'Built:'
+    designed: 'Designed:'
+    builtAsDesigned: This page was built as designed.
+    summary: 'Prototype note: differences from the design ({count})'
+
+header:
+  homePage: /heroku-first-notification/dashboard
+  menu:
+    links:
+      - { text: Dashboard, href: /heroku-first-notification/dashboard }
+      - { text: Address book, href: /heroku-first-notification/address-book }
+      - { text: Manage account, href: '#' }
+      - { text: Log out, href: '#' }
+
+homepage:
+  family: other
+  status: experimental
+  title: Design release 1 (as built)
+  description: >-
+    The journey as the developers have built it in the test environment. A
+    note on each page lists how it differs from the design.
+
+session:
+  - notificationReference
+  - notificationStatus
+  - notificationType
+  - countryOfOrigin
+  - regionOfOriginRequired
+  - regionOfOriginCodeSuffix
+  - regionOfOriginCode
+  - internalReference
+  - startedFromCategoryDashboard
+  - selectedSpecies
+  - commoditySelections
+  - commodityId
+  - commodityCode
+  - commodityName
+  - needsAnimalIdentification
+  - germinalProductsOnly
+  - speciesChosenForType
+  - unweanedAnimals
+  - numberOfAnimals
+  - numberOfPackages
+  - germinalQuantity
+  - germinalPackages
+  - storageTemperature
+  - animalIdentifiers
+  - certificationPurpose
+  - importReason
+  - internalMarketPurpose
+  - transhipmentDestinationCountry
+  - transitExitBorderControlPost
+  - transitDestinationCountry
+  - temporaryAdmissionExitDate
+  - temporaryAdmissionPortOfExit
+  - arrivalDateAtPort
+  - portOfEntry
+  - meansOfTransport
+  - transportIdentification
+  - transportDocumentReference
+  - needsTransitCountries
+  - transitCountries
+  - transporterId
+  - transporter
+  - addedTransporters
+  - transporterAddType
+  - transporterSuccessMessage
+  - uploadedDocuments
+  - placeOfOriginAddress
+  - placeOfOriginAddressId
+  - consignorAddress
+  - consignorAddressId
+  - consigneeAddress
+  - consigneeAddressId
+  - importerAddress
+  - importerAddressId
+  - placeOfDestinationAddress
+  - placeOfDestinationAddressId
+  - cphNumber
+  - permanentAddress
+  - permanentAddressId
+  - permanentAddressSameAsDestination
+  - permanentAddressSummary
+  - permanentAnimalAddresses
+  - notificationComplete
+  - contactAddress
+  - contactAddressId
+  - contactAddedAddresses
+  - addressBookAddedAddresses
+  - addressBookAddressCategory
+  - addressBookAddressType
+  - foundAddress
+  - addressBookDeletedAddressIds
+  - addressBookUpdatedEntries
+  - addressBookSuccessMessage
+  - consignmentAddedAddresses
+  - consignmentAddressSuccessMessage
+  - contactAddressSuccessMessage
+  - declarationConfirmedAt
+  - submittedNotifications
+  - draftNotifications
+
+preview:
+  data:
+    countryOfOrigin: France
+    regionOfOriginRequired: 'No'
+    selectedSpecies:
+      - cattle-bos-taurus
+    needsAnimalIdentification: true
+    numberOfAnimals:
+      cattle-bos-taurus: '2'
+    animalIdentifiers:
+      cattle-bos-taurus:
+        - ear-tag: UK123456789012
+          passport: PP-0001
+        - ear-tag: UK123456789013
+          passport: PP-0002
+    certificationPurpose: Further keeping
+    importReason: Internal market
+    internalMarketPurpose: Breeding
+    unweanedAnimals: 'No'
+    arrivalDateAtPort: 16/6/2027
+    portOfEntry: Aberdeen Airport - GB DYC
+    meansOfTransport: Road
+    transportIdentification: AB12 CDE
+    transportDocumentReference: CMR-4471
+    needsTransitCountries: true
+    transitCountries:
+      - Belgium
+    transporterId: garcia-livestock-transport
+    transporter:
+      name: García Livestock Transport SL
+      address: 43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor, Quasoccaecat ut ear, 30055, Switzerland
+      approvalNumber: ES-T2-45001294
+      type: Commercial
+      status: Approved
+
+pages:
+  - id: origin-of-the-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/origin-of-the-import
+    handler: custom
+    back: /heroku-first-notification/dashboard
+    next: what-are-you-importing
+
+  - id: what-are-you-importing
+    type: custom
+    template: includes/converted-heroku/notification-pages/what-are-you-importing
+    handler: custom
+    back: origin-of-the-import
+    next: reason-for-import
+    preview:
+      data:
+        commoditySearch: Bos taurus
+    links:
+      - { goto: /heroku-first-notification/notification-hub, text: Notification overview }
+
+  - id: reason-for-import
+    type: custom
+    template: includes/converted-heroku/notification-pages/reason-for-import
+    handler: custom
+    back: what-are-you-importing
+    next: consignment-details
+    links:
+      - { goto: /heroku-first-notification/notification-hub, text: Notification overview }
+
+  - id: consignment-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/consignment-details
+    handler: custom
+    back: what-are-you-importing
+    next:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: additional-animal-details
+    links:
+      - what-are-you-importing
+      - { goto: /heroku-first-notification/notification-hub, text: Notification overview }
+
+  - id: animal-identification-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/animal-identification-details
+    handler: custom
+    back: consignment-details
+    next: additional-animal-details
+    links:
+      - what-are-you-importing
+      - consignment-details
+      - { goto: /heroku-first-notification/notification-hub, text: Notification overview }
+
+  - id: additional-animal-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/additional-animal-details
+    handler: custom
+    back:
+      - when: { key: needsAnimalIdentification, truthy: true }
+        goto: animal-identification-details
+      - goto: consignment-details
+    next: arrival-details
+    links:
+      - { goto: /heroku-first-notification/notification-hub, text: Notification overview }
+
+  - id: arrival-details
+    type: custom
+    template: includes/converted-heroku/notification-pages/arrival-details
+    handler: custom
+    back: /heroku-first-notification/notification-hub
+    next:
+      - when: { key: needsTransitCountries, truthy: true }
+        goto: transit-countries
+      - goto: transporter
+    links:
+      - { goto: /heroku-first-notification/notification-hub, text: Notification overview }
+
+  - id: transit-countries
+    type: custom
+    template: includes/converted-heroku/notification-pages/transit-countries
+    handler: custom
+    back: arrival-details
+    next: transporter
+    preview:
+      data:
+        transitCountrySearch: Belgium
+    links:
+      - { goto: /heroku-first-notification/notification-hub, text: Notification overview }
+
+  - id: transporter
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter
+    handler: custom
+    back: /heroku-first-notification/notification-hub
+    next: /heroku-first-notification/upload-documents
+    links:
+      - { goto: /heroku-first-notification/notification-hub, text: Notification overview }
+      - { goto: transporter-add, text: Add a transporter }
+      - { goto: /heroku-first-notification/address-book-view, text: View details }
+
+  - id: transporter-add
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add
+    handler: custom
+    back: transporter
+    next:
+      - when: { key: transporterAddType, equals: private }
+        goto: transporter-add-private
+      - goto: transporter-add-commercial
+
+  - id: transporter-add-private
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-private
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: private, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - { goto: /heroku-first-notification/dashboard, text: Dashboard }
+
+  - id: transporter-add-commercial
+    type: custom
+    template: includes/converted-heroku/notification-pages/transporter-add-commercial
+    handler: custom
+    guard:
+      { key: transporterAddType, equals: commercial, redirect: transporter-add }
+    back: transporter-add
+    next: transporter
+    links:
+      - { goto: /heroku-first-notification/dashboard, text: Dashboard }

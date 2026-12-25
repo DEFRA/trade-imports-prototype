@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test')
-const { copyOf, optionText } = require('./helpers/journey')
+const { copyOf } = require('./helpers/journey')
 const { fillDocumentDetails, uploadDocument } = require('./helpers/file-upload')
 const { fillTransporterAddress } = require('./helpers/transporter-address')
 const {
@@ -10,9 +10,15 @@ const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
 const {
-  answerOrigin,
   answerWhatAreYouImporting,
-  chooseCountryOfOrigin
+  chooseCountryOfOrigin,
+  chooseTransporterType,
+  continueFromConsignmentDetails,
+  identifyAnimals,
+  openAddTransporterFromTransporter,
+  previewReasonOf,
+  reachConsignmentDetailsFromStart,
+  reachWhatAreYouImportingFromStart
 } = require('./helpers/notification-pages')
 const {
   readCannedYaml
@@ -133,10 +139,7 @@ const CATTLE_SPECIES_ID = 'cattle-bos-taurus'
 const cattle = { search: 'cattle', speciesId: CATTLE_SPECIES_ID }
 const BEES_SPECIES_ID = speciesIdOf('bees')
 
-async function reachWhatAreYouImporting(page) {
-  await page.goto(`${copy.base}/start`)
-  await answerOrigin(page, copy)
-}
+const previewReason = previewReasonOf(copy.sampleAnswer)
 
 async function chooseCommodity(page, commodity) {
   await answerWhatAreYouImporting(page, copy, commodity)
@@ -145,49 +148,12 @@ async function chooseCommodity(page, commodity) {
 
 const chooseCattle = (page) => chooseCommodity(page, cattle)
 
-async function reachConsignmentDetails(page, commodity) {
-  await reachWhatAreYouImporting(page)
-  await chooseCommodity(page, commodity)
-  await page
-    .getByRole('button', { name: textOf('reason-for-import').continue })
-    .click()
-  await copy.expectHeading(page, 'consignment-details')
-}
-
-async function continueFromConsignmentDetails(page, numberOfAnimals) {
-  const consignment = textOf('consignment-details')
-  const numberField = page.locator('input[name^="numberOfAnimals"]')
-  await expect(numberField).toBeEnabled()
-  await numberField.fill(numberOfAnimals)
-  await page.getByRole('button', { name: consignment.continue }).click()
-}
-
-async function saveAnimal(page, { button, earTag, passport, savedCount }) {
-  const identification = textOf('animal-identification-details')
-  const earTagField = page.getByLabel(
-    identification.identifierFields['ear-tag'],
-    {
-      exact: true
-    }
-  )
-  await expect(earTagField).toBeEnabled()
-  await earTagField.fill(earTag)
-  await page
-    .getByLabel(identification.identifierFields.passport, { exact: true })
-    .fill(passport)
-  await page.getByRole('button', { name: button }).click()
-  await expect(
-    page.getByRole('button', { name: identification.savedAnimals.remove })
-  ).toHaveCount(savedCount)
-}
-
 test.describe('the flow from the origin of the import through the converted pages to the review of the notification', () => {
   test('a notification built from the origin to the contact address reaches a review that shows the document and the contact address', async ({
     page
   }) => {
     const reason = textOf('reason-for-import')
     const consignment = textOf('consignment-details')
-    const identification = textOf('animal-identification-details')
     const additional = textOf('additional-animal-details')
     const arrival = textOf('arrival-details')
     const transit = textOf('transit-countries')
@@ -197,8 +163,7 @@ test.describe('the flow from the origin of the import through the converted page
     const [port] = realData.portsOfEntry()
     const portLabel = `${port.name} - ${port.code}`
     const [listedTransporter] = realData.transporters()
-    await reachWhatAreYouImporting(page)
-    await copy.expectHeading(page, 'what-are-you-importing')
+    await reachWhatAreYouImportingFromStart(page, copy)
 
     await chooseCattle(page)
 
@@ -215,7 +180,10 @@ test.describe('the flow from the origin of the import through the converted page
     await expect(
       page.getByLabel(consignment.numberOfPackages.label)
     ).toBeVisible()
-    await continueFromConsignmentDetails(page, '2')
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId: CATTLE_SPECIES_ID,
+      numberOfAnimals: '2'
+    })
 
     await copy.expectHeading(page, 'animal-identification-details')
     await expect(
@@ -223,22 +191,13 @@ test.describe('the flow from the origin of the import through the converted page
         name: `${CATTLE_COMMODITY.name} (${CATTLE_COMMODITY.code})`
       })
     ).toBeVisible()
-    await saveAnimal(page, {
-      button: identification.saveAndAddAnother,
-      earTag: 'UK1',
-      passport: 'P1',
-      savedCount: 1
+    await identifyAnimals(page, copy, {
+      speciesId: CATTLE_SPECIES_ID,
+      identifierSets: [
+        { 'ear-tag': 'UK1', passport: 'P1' },
+        { 'ear-tag': 'UK2', passport: 'P2' }
+      ]
     })
-    await saveAnimal(page, {
-      button: identification.saveAndFinish,
-      earTag: 'UK2',
-      passport: 'P2',
-      savedCount: 2
-    })
-    await expect(
-      page.getByRole('button', { name: identification.savedAnimals.remove })
-    ).toHaveCount(2)
-    await page.getByRole('button', { name: identification.continue }).click()
 
     await copy.expectHeading(page, 'additional-animal-details')
     await page
@@ -319,7 +278,7 @@ test.describe('the declaration and the submitted page', () => {
   test('a ticked declaration submits the notification and shows its reference', async ({
     page
   }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     const draftReference = await page
       .locator('.app-notification-status__reference')
       .innerText()
@@ -358,12 +317,16 @@ test.describe('the branches from the consignment details and the arrival details
   test('a commodity with no identification fields goes from the consignment details to the additional details, which go back to the consignment details', async ({
     page
   }) => {
-    await reachConsignmentDetails(page, {
+    await reachConsignmentDetailsFromStart(page, copy, {
       search: 'bees',
-      speciesId: BEES_SPECIES_ID
+      speciesId: BEES_SPECIES_ID,
+      reason: previewReason
     })
 
-    await continueFromConsignmentDetails(page, '5')
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId: BEES_SPECIES_ID,
+      numberOfAnimals: '5'
+    })
 
     await copy.expectHeading(page, 'additional-animal-details')
     await expect(page.locator('nav[aria-label="Back"] a')).toHaveAttribute(
@@ -376,7 +339,7 @@ test.describe('the branches from the consignment details and the arrival details
     page
   }) => {
     const arrival = textOf('arrival-details')
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await page.goto(`${copy.base}/arrival-details`)
 
     await page.getByLabel(arrival.meansOfTransport.label).selectOption('Air')
@@ -391,7 +354,7 @@ test.describe('the pages from what are you importing to the consignment details'
     page
   }) => {
     const reason = textOf('reason-for-import')
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
 
     await page.getByRole('radio', { name: reason.reasons[0].text }).check()
@@ -405,7 +368,7 @@ test.describe('the pages from what are you importing to the consignment details'
   test('no commodity chosen shows the error from the page file', async ({
     page
   }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
 
     await page
       .getByRole('button', { name: textOf('what-are-you-importing').continue })
@@ -422,7 +385,7 @@ test.describe('the pages from what are you importing to the consignment details'
     page
   }) => {
     const consignment = textOf('consignment-details')
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
     await page
       .getByRole('button', { name: textOf('reason-for-import').continue })
@@ -441,7 +404,7 @@ test.describe('the pages from what are you importing to the consignment details'
   test('removing the only commodity returns to what are you importing', async ({
     page
   }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
     await page
       .getByRole('button', { name: textOf('reason-for-import').continue })
@@ -473,7 +436,7 @@ test.describe('save and return to overview', () => {
       page
     }) => {
       const words = textOf(id)
-      await reachWhatAreYouImporting(page)
+      await reachWhatAreYouImportingFromStart(page, copy)
       await chooseCattle(page)
       await page.goto(`${copy.base}/${id}`)
 
@@ -490,7 +453,7 @@ test.describe('save and return to overview', () => {
     page
   }) => {
     const overview = textOf('notification-hub')
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
 
     await page
@@ -513,7 +476,7 @@ test.describe('the notification overview', () => {
   const overview = textOf('notification-hub')
 
   async function openOverview(page) {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
     await page.goto(copy.pageOf('notification-hub').path)
   }
@@ -563,7 +526,7 @@ test.describe('the dashboard', () => {
   const dashboardLinkText = copy.journey.header.menu.links[0].text
 
   async function declareNotification(page) {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     const reference = await page
       .locator('.app-notification-status__reference')
       .innerText()
@@ -579,7 +542,7 @@ test.describe('the dashboard', () => {
   test('the header menu opens the dashboard with its item marked current and the examples listed', async ({
     page
   }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
 
     await page.getByRole('link', { name: dashboardLinkText }).click()
 
@@ -594,7 +557,7 @@ test.describe('the dashboard', () => {
   })
 
   test('the service name opens the dashboard', async ({ page }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
 
     await page
       .getByRole('link', { name: copy.serviceName('dashboard') })
@@ -672,7 +635,7 @@ test.describe('the upload documents page', () => {
     page
   }) => {
     const documents = textOf('upload-documents')
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await page.goto(`${copy.base}/upload-documents`)
 
     await fillDocumentDetails(page, documents, {
@@ -691,7 +654,7 @@ test.describe('the upload documents page', () => {
 
 test.describe('a page opened for the first time', () => {
   test('shows its heading and no error summary', async ({ page }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
 
     await copy.expectHeading(page, 'what-are-you-importing')
     await expect(
@@ -709,7 +672,10 @@ test.describe('choosing an address on the picker', () => {
     const [party] = realData
       .parties()
       .filter(({ types }) => types.includes('place-of-origin'))
-    await reachConsignmentDetails(page, cattle)
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...cattle,
+      reason: previewReason
+    })
     await page.goto(
       `${copy.base}/consignment-address-select?section=place-of-origin`
     )
@@ -754,7 +720,10 @@ test.describe('adding an address from the picker', () => {
   }) => {
     const lookupWords = textOf('address-book-lookup')
     const pickerWords = textOf('consignment-address-select')
-    await reachConsignmentDetails(page, cattle)
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...cattle,
+      reason: previewReason
+    })
     await page.goto(
       `${copy.base}/consignment-address-select?section=place-of-origin`
     )
@@ -791,7 +760,10 @@ test.describe('adding a contact address', () => {
   }) => {
     const lookupWords = textOf('address-book-lookup')
     const contactWords = textOf('contact-address-for-consignment')
-    await reachConsignmentDetails(page, cattle)
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...cattle,
+      reason: previewReason
+    })
     await page.goto(`${copy.base}/contact-address-for-consignment`)
 
     await page
@@ -825,7 +797,10 @@ test.describe('the CPH number page', () => {
     page
   }) => {
     const words = textOf('cph-number')
-    await reachConsignmentDetails(page, cattle)
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...cattle,
+      reason: previewReason
+    })
     await page.goto(`${copy.base}/cph-number`)
 
     await page
@@ -853,7 +828,10 @@ test.describe('the transporter page search', () => {
     page
   }) => {
     const [listedTransporter] = realData.transporters()
-    await reachConsignmentDetails(page, cattle)
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...cattle,
+      reason: previewReason
+    })
     await page.goto(`${copy.base}/transporter`)
 
     await page
@@ -873,8 +851,14 @@ test.describe('the permanent address page', () => {
     page
   }) => {
     const words = textOf('permanent-address-animals')
-    await reachConsignmentDetails(page, dog)
-    await continueFromConsignmentDetails(page, '1')
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...dog,
+      reason: previewReason
+    })
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId: dog.speciesId,
+      numberOfAnimals: '1'
+    })
     await page.goto(`${copy.base}/permanent-address-animals`)
 
     await expect(page.getByText(words.newAddressHint)).toBeVisible()
@@ -888,8 +872,14 @@ test.describe('the permanent address page', () => {
     page
   }) => {
     const words = textOf('permanent-address-animals')
-    await reachConsignmentDetails(page, dog)
-    await continueFromConsignmentDetails(page, '1')
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...dog,
+      reason: previewReason
+    })
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId: dog.speciesId,
+      numberOfAnimals: '1'
+    })
     await page.goto(`${copy.base}/permanent-address-animals`)
 
     await page.getByRole('radio', { name: words.sameAsDestination }).check()
@@ -907,8 +897,14 @@ test.describe('the permanent address page', () => {
     const [destination] = realData
       .parties()
       .filter(({ types }) => types.includes('place-of-destination'))
-    await reachConsignmentDetails(page, dog)
-    await continueFromConsignmentDetails(page, '1')
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...dog,
+      reason: previewReason
+    })
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId: dog.speciesId,
+      numberOfAnimals: '1'
+    })
     await page.goto(
       `${copy.base}/consignment-address-select?section=place-of-destination`
     )
@@ -943,18 +939,13 @@ test.describe('the permanent address page', () => {
   })
 })
 
-async function startAddingTransporter(page, optionValue) {
-  const typeWords = textOf('transporter-add')
-  const typeText = optionText(typeWords.options, optionValue)
-  await reachConsignmentDetails(page, cattle)
-  await page.goto(`${copy.base}/transporter`)
-  await page
-    .getByRole('button', { name: textOf('transporter').addTransporter })
-    .click()
-
-  await copy.expectHeading(page, 'transporter-add')
-  await page.getByRole('radio', { name: typeText }).check()
-  await page.getByRole('button', { name: typeWords.continue }).click()
+async function startAddingTransporter(page, transporterType) {
+  await reachConsignmentDetailsFromStart(page, copy, {
+    ...cattle,
+    reason: previewReason
+  })
+  await openAddTransporterFromTransporter(page, copy)
+  await chooseTransporterType(page, copy, transporterType)
 }
 
 test.describe('adding a transporter', () => {
@@ -1018,7 +1009,10 @@ test.describe('adding a transporter', () => {
     page
   }) => {
     const typeWords = textOf('transporter-add')
-    await reachConsignmentDetails(page, cattle)
+    await reachConsignmentDetailsFromStart(page, copy, {
+      ...cattle,
+      reason: previewReason
+    })
     await page.goto(`${copy.base}/transporter-add`)
     await page.getByRole('radio', { name: typeWords.options[0].text }).check()
     await page.getByRole('button', { name: typeWords.continue }).click()
@@ -1033,7 +1027,7 @@ test.describe('the reason for import reveal', () => {
   test('choosing a reason with a follow-up opens it and hides that reason hint', async ({
     page
   }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
     const reasons = page.locator(
       '.govuk-radios__item:has(.govuk-radios__hint) input[name="importReason"][aria-controls]'
@@ -1056,7 +1050,7 @@ test.describe('the reason for import reveal', () => {
 
 test.describe('the address book header link', () => {
   test('the header link opens the address book', async ({ page }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
 
     await page
       .getByRole('link', { name: copy.journey.header.menu.links[1].text })
@@ -1083,7 +1077,7 @@ test.describe('the address book', () => {
   }
 
   test.beforeEach(async ({ page }) => {
-    await reachWhatAreYouImporting(page)
+    await reachWhatAreYouImportingFromStart(page, copy)
     await page.goto(`${copy.base}/address-book`)
     await copy.expectHeading(page, 'address-book')
   })
