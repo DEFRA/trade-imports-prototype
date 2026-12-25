@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
+  itListsItsDashboardsAndCancelsAnAmendOnItsOwnPage,
   itReturnsToItsOwnOverviewAndCountsTheHealthCertificate,
   journeyContext,
+  modelOf,
   submitPage
 } from '../../../test-support/converted-journey-context'
 import { POSTCODE_WITH_ADDRESSES } from '../../../tests/e2e/helpers/postcode-lookup'
@@ -10,7 +12,8 @@ const hooks = require('./hooks')
 
 const journeyId = 'germinal-products-research-round-1'
 
-const { viewContextForPage, pageAddressOf } = journeyContext(journeyId)
+const { viewContextForPage, pageAddressOf, pageWordsOf } =
+  journeyContext(journeyId)
 
 describe('the journey hooks', () => {
   it('writes a CHEDP reference on a question page of a germinal products notification and keeps it on the next page', () => {
@@ -45,5 +48,41 @@ describe('the journey hooks', () => {
     expect(outcome).toEqual({
       redirect: `${pageAddressOf('find-address-select')}?section=consignee`
     })
+  })
+})
+
+describe('the dashboards and notification actions of the journey', () => {
+  itListsItsDashboardsAndCancelsAnAmendOnItsOwnPage(journeyId, hooks, {
+    homeDashboardPageId: 'germinal-products',
+    searchWord: 'Briarwood',
+    searchedCard: {
+      reference: 'GB.2026.7963914 - CHEDP',
+      caption: 'Germinal products'
+    },
+    amendedReference: 'GB.2026.7963914 - CHEDP'
+  })
+
+  it("heads the germinal products dashboard with the journey's germinal products type heading", () => {
+    const model = modelOf(
+      hooks['germinal-products'],
+      viewContextForPage('germinal-products', { data: {} })
+    )
+
+    expect(model.dashboardPageHeading).toBe(
+      pageWordsOf('germinal-products').dashboard.typeHeadings[
+        'germinal-products'
+      ]
+    )
+  })
+
+  it('heads the live animals dashboard with the live animals type name', () => {
+    const model = modelOf(
+      hooks['live-animals'],
+      viewContextForPage('live-animals', { data: {} })
+    )
+
+    expect(model.dashboardPageHeading).toBe(
+      pageWordsOf('live-animals').notificationTypeNames['live-animals']
+    )
   })
 })

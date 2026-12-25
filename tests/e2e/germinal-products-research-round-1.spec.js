@@ -8,8 +8,10 @@ const {
   consigneeAddedThroughFindAddressShowsOnRolesAndAddresses,
   cphNumberShowsOnRolesAndAddresses,
   dogNotificationOpensPermanentAddress,
+  homeDashboardShowsItsWordsAndSearches,
   overviewReturnsToItsDeclaredDashboard,
-  overviewSubmitsToTheSubmittedPage
+  overviewSubmitsToTheSubmittedPage,
+  reviewActionsDeleteAmendAndCopyAsNew
 } = require('./helpers/converted-journey-tests')
 const {
   addPrivateTransporterThroughPostcodeLookup,
@@ -324,4 +326,15 @@ test.describe(`the ${journeyId} journey`, () => {
       continueGerminalProductsToAdditionalAnimalDetails
   })
   overviewReturnsToItsDeclaredDashboard(journeyId)
+})
+
+test.describe(`the dashboards and notification actions of ${journeyId}`, () => {
+  homeDashboardShowsItsWordsAndSearches(journeyId, {
+    homeDashboardPageId: 'germinal-products',
+    searchWord: 'Briarwood',
+    firstCard: { notificationType: 'germinal-products', chedType: 'CHEDP' }
+  })
+  reviewActionsDeleteAmendAndCopyAsNew(journeyId, {
+    homeDashboardPageId: 'germinal-products'
+  })
 })

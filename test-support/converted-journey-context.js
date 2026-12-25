@@ -439,6 +439,75 @@ export const itReturnsToItsOwnOverviewAndCountsTheHealthCertificate = (
   })
 }
 
+export const itListsItsDashboardsAndCancelsAnAmendOnItsOwnPage = (
+  journeyId,
+  hooks,
+  { homeDashboardPageId, searchWord, searchedCard, amendedReference }
+) => {
+  const { viewContextForPage, pageAddressOf, completeSession } =
+    journeyContext(journeyId)
+  const amendingSession = () => ({
+    ...completeSession(),
+    ...amendInProgressSession(amendedReference)
+  })
+
+  it(`lists the ${homeDashboardPageId} dashboard in the CHED format, searching for ${searchWord} and captioning the card found`, () => {
+    const model = modelOf(
+      hooks[homeDashboardPageId],
+      viewContextForPage(homeDashboardPageId, {
+        data: {},
+        query: { search: searchWord }
+      })
+    )
+
+    expect(model.notifications.map(({ reference }) => reference)).toEqual([
+      searchedCard.reference
+    ])
+    expect(model.notifications[0].caption).toBe(searchedCard.caption)
+    expect(model.searchState.resultsText).toContain(searchWord)
+  })
+
+  it('lists the actions in the CHED format', () => {
+    const model = modelOf(
+      hooks.actions,
+      viewContextForPage('actions', { data: {} })
+    )
+
+    expect(model.list.notifications.length).toBeGreaterThan(0)
+    expect(
+      model.list.notifications.filter(
+        ({ reference }) => !/^GB\.2026\.\d{7} - CHED[AP]$/.test(reference)
+      )
+    ).toEqual([])
+  })
+
+  it('opens the cancel amend page from a question page while amending, returning to that page', () => {
+    const ctx = viewContextForPage('origin-of-the-import', {
+      data: amendingSession()
+    })
+
+    hooks.context(ctx)
+
+    expect(ctx.res.locals).toMatchObject({
+      cancelAmendHref: `${pageAddressOf('cancel-amend')}?return=${encodeURIComponent(pageAddressOf('origin-of-the-import'))}`,
+      cancelAmendOpensPage: true
+    })
+  })
+
+  it('cancels the amend on the cancel amend page, returning to the review', () => {
+    const data = amendingSession()
+
+    const outcome = hooks['cancel-amend'].process(
+      viewContextForPage('cancel-amend', { data })
+    )
+
+    expect(outcome).toEqual({
+      redirect: `${pageAddressOf('review-notification')}?${new URLSearchParams({ reference: amendedReference })}`
+    })
+    expect(data.amendedNotificationReference).toBeUndefined()
+  })
+}
+
 export const useFixedClock = (now = new Date(2026, 11, 17)) => {
   beforeEach(() => {
     vi.useFakeTimers({ now, toFake: ['Date'] })

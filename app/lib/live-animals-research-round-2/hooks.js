@@ -1,8 +1,4 @@
-const { CHED_REFERENCE_FORMAT } = require('../converted-heroku/draft-reference')
-const {
-  REVIEW_OPTIONS,
-  notificationPagesOf
-} = require('../converted-heroku/notification-pages')
+const { REVIEW_OPTIONS } = require('../converted-heroku/notification-pages')
 const {
   findAddressPage,
   findAddressSelectPage
@@ -16,20 +12,9 @@ const {
   addressBookViewPageOf
 } = require('../converted-heroku/address-book-view')
 const { deleteAddressPageOf } = require('../converted-heroku/delete-address')
-const { linkAddressOf } = require('../converted-heroku/page-links')
 const {
-  notificationContextHookOf
-} = require('../converted-heroku/notification-context-hook')
-const {
-  listedNotificationRecordOf
-} = require('../converted-heroku/dashboard-notifications')
-const { typeDashboardPageOf } = require('../converted-heroku/type-dashboard')
-const {
-  notificationListPagesOf
-} = require('../converted-heroku/notification-lists')
-const {
-  notificationActionPagesOf
-} = require('../converted-heroku/notification-actions')
+  researchRoundNotificationHooksOf
+} = require('../converted-heroku/research-round-notification-hooks')
 const {
   templatesPageOf,
   viewTemplatePageOf,
@@ -41,71 +26,22 @@ const {
   changeTemplateSectionPageOf
 } = require('../converted-heroku/templates')
 
-const referenceFormat = CHED_REFERENCE_FORMAT
-
-const confirmsCancelAmendOnItsOwnPage = true
-
-const dashboardAddressOf = (ctx) => linkAddressOf(ctx, 'Dashboard')
-
 const liveAnimalsImportTypeOf = (ctx) => ({
   id: 'live-animals',
   name: ctx.page.content.text.notificationTypeNames['live-animals']
 })
 
-const { pages: notificationPages, isNotificationPage } = notificationPagesOf({
-  dashboardAddressOf,
-  recordOf: (ctx, reference) =>
-    listedNotificationRecordOf(ctx.data, ctx.page.content.text, reference, {
-      referenceFormat
-    }),
-  returnsTransportersToAddressBook: true,
-  referenceFormat
-})
-
-const {
-  deleteNotificationPage,
-  amendNotificationPage,
-  cancelAmendPage,
-  copyAsNewPage,
-  makeTemplatePage,
-  cancelMakeTemplatePage
-} = notificationActionPagesOf({
-  unknownReferenceAddressOf: dashboardAddressOf,
-  deletedNotificationAddressOf: dashboardAddressOf,
-  referenceFormat,
-  confirmsCancelAmendOnItsOwnPage
-})
-
-const { dashboardActionsPage, dashboardChangesPage, dashboardInspectionPage } =
-  notificationListPagesOf({ referenceFormat, showsCategoryCaption: true })
-
-const typeDashboardPage = typeDashboardPageOf({
-  searches: true,
-  showsCategoryCaption: true,
-  referenceFormat
-})
+const { hooks, actionPages, referenceFormat } =
+  researchRoundNotificationHooksOf({
+    returnsTransportersToAddressBook: true
+  })
 
 const templateOptions = { referenceFormat }
 
 module.exports = {
-  ...notificationContextHookOf({
-    isNotificationPage,
-    referenceFormat,
-    modeOptions: { confirmsCancelAmendOnItsOwnPage }
-  }),
-
-  ...notificationPages,
-  'live-animals': typeDashboardPage,
-  'germinal-products': typeDashboardPage,
-  actions: dashboardActionsPage,
-  changes: dashboardChangesPage,
-  inspection: dashboardInspectionPage,
-  'delete-notification': deleteNotificationPage,
-  'amend-notification': amendNotificationPage,
-  'cancel-amend': cancelAmendPage,
-  'copy-as-new': copyAsNewPage,
-  'make-template': makeTemplatePage,
-  'cancel-make-template': cancelMakeTemplatePage,
+  ...hooks,
+  'make-template': actionPages.makeTemplatePage,
+  'cancel-make-template': actionPages.cancelMakeTemplatePage,
   templates: templatesPageOf(templateOptions),
   'create-template': createTemplatePageOf({
     chosenImportTypeOf: liveAnimalsImportTypeOf

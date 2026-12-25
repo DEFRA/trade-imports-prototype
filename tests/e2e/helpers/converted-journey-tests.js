@@ -10,6 +10,8 @@ const {
   reachDogNotificationRolesAndAddresses,
   rolesAndAddressesSection,
   saveFoundAddressContact,
+  statusReference,
+  statusTag,
   uploadHealthCertificate
 } = require('./notification-pages')
 const {
@@ -17,6 +19,14 @@ const {
   LISTED_ADDRESSES_AT_POSTCODE,
   findAddressesAtPostcode
 } = require('./postcode-lookup')
+const {
+  cancelAmendLink,
+  cancelAmendOnItsOwnPage,
+  confirmAmendWithACancelAmendPage,
+  firstNotificationCard,
+  notificationCards,
+  pressReviewActionFor
+} = require('./notification-actions')
 
 /**
  * Declares the test that a consignee added through find address in the
@@ -185,10 +195,219 @@ function overviewReturnsToItsDeclaredDashboard(journeyId) {
   })
 }
 
+/**
+ * Declares the tests that the header's Dashboard of the journey journeyId
+ * opens its homeDashboardPageId dashboard, headed by its words, with a first
+ * card captioned with the name of firstCard.notificationType and a reference
+ * ending firstCard.chedType, and that the dashboard searches for searchWord,
+ * with Clear search and the delete search button.
+ */
+function homeDashboardShowsItsWordsAndSearches(
+  journeyId,
+  { homeDashboardPageId, searchWord, firstCard }
+) {
+  const { expectOnPage, journey, pageOf } = copyOf(journeyId)
+  const dashboardWords = journey.text.dashboard
+  const homeDashboard = pageOf(homeDashboardPageId).path
+  const searchBox = (page) =>
+    page.getByRole('textbox', { name: dashboardWords.search.label })
+  const deleteSearchButton = (page) =>
+    page.getByRole('button', { name: dashboardWords.search.delete })
+  const searchedDashboardAddress = (search) =>
+    `${homeDashboard}?${new URLSearchParams({ search, sort: 'newest' })}`
+  const dashboardHeaderLink = journey.header.menu.links.find(
+    ({ href }) => href === homeDashboardPageId
+  )
+  const inProgressHeading = (page) =>
+    page.locator('h3', {
+      hasText: dashboardWords.sections['in-progress'].heading
+    })
+  const firstCardTypeName =
+    journey.text.notificationTypeNames[firstCard.notificationType]
+
+  test(`the header's Dashboard opens the journey's ${homeDashboardPageId} dashboard, headed by its words, its first card captioned ${firstCardTypeName} with a ${firstCard.chedType} reference`, async ({
+    page
+  }) => {
+    await page.goto(pageOf('notification-type').path)
+
+    await page
+      .locator('.govuk-service-navigation__item')
+      .getByRole('link', { name: dashboardHeaderLink.text })
+      .click()
+
+    await expectOnPage(page, homeDashboardPageId)
+    await expect(page.locator('#dashboard-page-heading')).toHaveText(
+      dashboardWords.typeHeadings[homeDashboardPageId]
+    )
+    await expect(page.locator('#dashboard-notifications-heading')).toHaveText(
+      dashboardWords.notifications
+    )
+    const card = firstNotificationCard(page)
+    await expect(card.locator('.govuk-caption-m')).toHaveText(firstCardTypeName)
+    await expect(card.locator('h3')).toHaveText(
+      new RegExp(`^GB\\.2026\\.\\d{7} - ${firstCard.chedType}$`)
+    )
+  })
+
+  test(`searching the dashboard for ${searchWord} lists only the matching card under the results heading, with the count quoting the search, and Clear search returns to the tab`, async ({
+    page
+  }) => {
+    await page.goto(homeDashboard)
+
+    await searchBox(page).fill(searchWord)
+    await page
+      .getByRole('button', { name: dashboardWords.search.button, exact: true })
+      .click()
+
+    await expect(
+      page.locator('h3', { hasText: dashboardWords.sections.searched.heading })
+    ).toBeVisible()
+    await expect(page.getByRole('status')).toContainText(
+      dashboardWords.search.oneResult.replace('{search}', searchWord)
+    )
+    await expect(notificationCards(page)).toHaveCount(1)
+    await expect(notificationCards(page)).toContainText(searchWord)
+
+    await page.getByRole('link', { name: dashboardWords.search.clear }).click()
+
+    await expect(inProgressHeading(page)).toBeVisible()
+    await expect(searchBox(page)).toHaveValue('')
+  })
+
+  test('the delete search button is hidden with no search, shown once the search box is typed in and hidden again once it is emptied', async ({
+    page
+  }) => {
+    await page.goto(homeDashboard)
+
+    await expect(deleteSearchButton(page)).toBeHidden()
+    await searchBox(page).fill(searchWord)
+    await expect(deleteSearchButton(page)).toBeVisible()
+    await searchBox(page).fill('')
+    await expect(deleteSearchButton(page)).toBeHidden()
+  })
+
+  test('pressing the delete search button with no search empties the search box, hides the button and keeps focus in the box, on the same address', async ({
+    page
+  }) => {
+    await page.goto(homeDashboard)
+    await searchBox(page).fill(searchWord)
+
+    await deleteSearchButton(page).click()
+
+    await expect(searchBox(page)).toHaveValue('')
+    await expect(searchBox(page)).toBeFocused()
+    await expect(deleteSearchButton(page)).toBeHidden()
+    await expect(page).toHaveURL(homeDashboard)
+  })
+
+  test('with a search in the address, the delete search button stays shown when the box is emptied and opens the Clear search address, keeping the sort', async ({
+    page
+  }) => {
+    await page.goto(searchedDashboardAddress(searchWord))
+
+    await expect(searchBox(page)).toHaveValue(searchWord)
+    await expect(deleteSearchButton(page)).toBeVisible()
+    await searchBox(page).fill('')
+    await expect(deleteSearchButton(page)).toBeVisible()
+    await deleteSearchButton(page).click()
+
+    await expect(page).toHaveURL(`${homeDashboard}?sort=newest`)
+    await expect(inProgressHeading(page)).toBeVisible()
+  })
+}
+
+/**
+ * Declares the tests that, from the review of the first live animals
+ * dashboard notification of the journey journeyId, deleting returns to its
+ * homeDashboardPageId dashboard with the deleted banner, Yes, amend opens the
+ * review under its own heading while no answer has changed, Cancel amend opens
+ * the cancel amend page, which continues or cancels the amend, and copy as
+ * new opens the overview with a new CHEDA draft reference.
+ */
+function reviewActionsDeleteAmendAndCopyAsNew(
+  journeyId,
+  { homeDashboardPageId }
+) {
+  const copy = copyOf(journeyId)
+  const { expectHeading, expectOnPage, journey, text } = copy
+
+  test(`deleting a notification from its review returns to the ${homeDashboardPageId} dashboard with the deleted banner naming its reference`, async ({
+    page
+  }) => {
+    const reference = await pressReviewActionFor(
+      page,
+      copy,
+      'delete-notification'
+    )
+
+    await expectHeading(page, 'delete-notification')
+    await page
+      .getByRole('button', { name: journey.text.deleteConfirmation.confirm })
+      .click()
+
+    await expectOnPage(page, homeDashboardPageId)
+    await expect(
+      page.locator('.govuk-notification-banner--success')
+    ).toContainText(
+      journey.text.dashboard.deleted.replace('{reference}', reference)
+    )
+  })
+
+  test('Yes, amend opens the review under its own heading while no answer has changed', async ({
+    page
+  }) => {
+    await confirmAmendWithACancelAmendPage(page, copy)
+
+    await expectHeading(page, 'review-notification')
+  })
+
+  test('Cancel amend opens the cancel amend page summarising the amended notification, whose No, continue amending returns to the review still amending', async ({
+    page
+  }) => {
+    const reference = await confirmAmendWithACancelAmendPage(page, copy)
+
+    await cancelAmendLink(page, copy).click()
+
+    await expectHeading(page, 'cancel-amend')
+    await expect(page.locator('.govuk-summary-list')).toContainText(reference)
+    await page
+      .getByRole('link', { name: text('cancel-amend', 'cancel') })
+      .click()
+    await expectOnPage(page, 'review-notification')
+    await expect(statusTag(page)).toHaveText(
+      journey.text.notificationStatus.amend
+    )
+  })
+
+  test('cancel amend, confirmed on its own page, opens the read-only review of the notification', async ({
+    page
+  }) => {
+    const reference = await confirmAmendWithACancelAmendPage(page, copy)
+
+    await cancelAmendOnItsOwnPage(page, copy, reference)
+  })
+
+  test('copy as new from a review opens the overview with a new CHEDA draft reference', async ({
+    page
+  }) => {
+    const reference = await pressReviewActionFor(page, copy, 'copy-as-new')
+
+    await expectOnPage(page, 'notification-hub')
+    await expect(statusReference(page)).toHaveText(
+      new RegExp(
+        `^${journey.text.notificationTypeNames['live-animals']} - GB\\.2026\\.\\d{7} - CHEDA$`
+      )
+    )
+    await expect(statusReference(page)).not.toContainText(reference)
+  })
+}
+
 module.exports = {
   consigneeAddedThroughFindAddressShowsOnRolesAndAddresses,
   cphNumberShowsOnRolesAndAddresses,
   dogNotificationOpensPermanentAddress,
+  homeDashboardShowsItsWordsAndSearches,
   overviewSubmitsToTheSubmittedPage,
-  overviewReturnsToItsDeclaredDashboard
+  overviewReturnsToItsDeclaredDashboard,
+  reviewActionsDeleteAmendAndCopyAsNew
 }

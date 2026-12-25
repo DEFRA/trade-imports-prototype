@@ -1,4 +1,5 @@
 const { asSaveAndReturn } = require('./save-and-return')
+const { REFERENCE_DRAWN_BEFORE_TYPE_KEY } = require('./draft-reference')
 const { addressOfPage } = require('./journey-pages')
 const { addressWithQuery, linkAddressOf } = require('./page-links')
 const { RETURN_QUERY_NAME } = require('./page-subject')
@@ -37,7 +38,8 @@ const comparableAnswersOf = (data) => {
   for (const key of [
     'notificationStatus',
     'amendedNotificationReference',
-    'answersBeforeAmend'
+    'answersBeforeAmend',
+    REFERENCE_DRAWN_BEFORE_TYPE_KEY
   ]) {
     delete answers[key]
   }

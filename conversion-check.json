@@ -3682,6 +3682,151 @@
           "answers": {
             "declarationConfirmed": "yes"
           }
+        },
+        {
+          "name": "The germinal products dashboard",
+          "liftedStart": "/testing4/germinal-products",
+          "convertedStart": "/germinal-products-research-round-1/germinal-products",
+          "liftedEnd": "/testing4/germinal-products",
+          "convertedEnd": "/germinal-products-research-round-1/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard, drafts tab",
+          "liftedStart": "/testing4/germinal-products?tab=drafts",
+          "convertedStart": "/germinal-products-research-round-1/germinal-products?tab=drafts",
+          "liftedEnd": "/testing4/germinal-products",
+          "convertedEnd": "/germinal-products-research-round-1/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard, past tab",
+          "liftedStart": "/testing4/germinal-products?tab=completed",
+          "convertedStart": "/germinal-products-research-round-1/germinal-products?tab=past",
+          "liftedEnd": "/testing4/germinal-products",
+          "convertedEnd": "/germinal-products-research-round-1/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard, filtered to submitted",
+          "liftedStart": "/testing4/germinal-products?status=submitted",
+          "convertedStart": "/germinal-products-research-round-1/germinal-products?status=submitted",
+          "liftedEnd": "/testing4/germinal-products",
+          "convertedEnd": "/germinal-products-research-round-1/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The germinal products dashboard, searched",
+          "liftedStart": "/testing4/germinal-products?search=Briarwood",
+          "convertedStart": "/germinal-products-research-round-1/germinal-products?search=Briarwood",
+          "liftedEnd": "/testing4/germinal-products",
+          "convertedEnd": "/germinal-products-research-round-1/germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "The live animals dashboard",
+          "liftedStart": "/testing4/live-animals",
+          "convertedStart": "/germinal-products-research-round-1/live-animals",
+          "liftedEnd": "/testing4/live-animals",
+          "convertedEnd": "/germinal-products-research-round-1/live-animals",
+          "answers": {}
+        },
+        {
+          "name": "Tasks requiring attention",
+          "liftedStart": "/testing4/actions",
+          "convertedStart": "/germinal-products-research-round-1/actions",
+          "liftedEnd": "/testing4/actions",
+          "convertedEnd": "/germinal-products-research-round-1/actions",
+          "answers": {}
+        },
+        {
+          "name": "Tasks requiring attention, germinal-products",
+          "liftedStart": "/testing4/actions?category=germinal-products",
+          "convertedStart": "/germinal-products-research-round-1/actions?category=germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours",
+          "liftedStart": "/testing4/changes",
+          "convertedStart": "/germinal-products-research-round-1/changes",
+          "liftedEnd": "/testing4/changes",
+          "convertedEnd": "/germinal-products-research-round-1/changes",
+          "answers": {}
+        },
+        {
+          "name": "Changes in the past 24 hours, germinal-products",
+          "liftedStart": "/testing4/changes?category=germinal-products",
+          "convertedStart": "/germinal-products-research-round-1/changes?category=germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP",
+          "liftedStart": "/testing4/inspection",
+          "convertedStart": "/germinal-products-research-round-1/inspection",
+          "liftedEnd": "/testing4/inspection",
+          "convertedEnd": "/germinal-products-research-round-1/inspection",
+          "answers": {}
+        },
+        {
+          "name": "Consignments due at the BCP, germinal-products",
+          "liftedStart": "/testing4/inspection?category=germinal-products",
+          "convertedStart": "/germinal-products-research-round-1/inspection?category=germinal-products",
+          "answers": {}
+        },
+        {
+          "name": "Viewing a submitted dashboard notification",
+          "liftedStart": "/testing4/review-notification?reference=GB.2026.7963918%20-%20CHEDA",
+          "convertedStart": "/germinal-products-research-round-1/review-notification?reference=GB.2026.7963918%20-%20CHEDA",
+          "liftedEnd": "/testing4/review-notification",
+          "convertedEnd": "/germinal-products-research-round-1/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Deleting a notification",
+          "liftedStart": "/testing4/notifications/delete?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/germinal-products-research-round-1/delete-notification?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing4/notifications/delete",
+          "convertedEnd": "/germinal-products-research-round-1/delete-notification",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification",
+          "liftedStart": "/testing4/notifications/amend?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/germinal-products-research-round-1/amend-notification?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing4/notifications/amend",
+          "convertedEnd": "/germinal-products-research-round-1/amend-notification",
+          "answers": {}
+        },
+        {
+          "name": "Amending a notification, answering Yes, amend",
+          "liftedStart": "/testing4/notifications/amend?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/germinal-products-research-round-1/amend-notification?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing4/review-notification",
+          "convertedEnd": "/germinal-products-research-round-1/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Cancelling an amend",
+          "setUp": {
+            "liftedStart": "/testing4/notifications/amend?reference=GB.2026.7963913%20-%20CHEDA",
+            "convertedStart": "/germinal-products-research-round-1/amend-notification?reference=GB.2026.7963913%20-%20CHEDA",
+            "liftedEnd": "/testing4/review-notification",
+            "convertedEnd": "/germinal-products-research-round-1/review-notification",
+            "answers": {}
+          },
+          "liftedStart": "/testing4/notifications/cancel-amend",
+          "convertedStart": "/germinal-products-research-round-1/cancel-amend",
+          "liftedEnd": "/testing4/review-notification",
+          "convertedEnd": "/germinal-products-research-round-1/review-notification",
+          "answers": {}
+        },
+        {
+          "name": "Copying a notification as new",
+          "liftedStart": "/testing4/notifications/copy-as-new?reference=GB.2026.7963913%20-%20CHEDA",
+          "convertedStart": "/germinal-products-research-round-1/copy-as-new?reference=GB.2026.7963913%20-%20CHEDA",
+          "liftedEnd": "/testing4/notification-hub",
+          "convertedEnd": "/germinal-products-research-round-1/notification-hub",
+          "answers": {}
         }
       ]
     }

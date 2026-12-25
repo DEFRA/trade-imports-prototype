@@ -146,6 +146,7 @@ const isReferenceDrawnBeforeType = (data) =>
 module.exports = {
   GBN_REFERENCE_FORMAT,
   CHED_REFERENCE_FORMAT,
+  REFERENCE_DRAWN_BEFORE_TYPE_KEY,
   isReferenceInFormat,
   isReferenceDrawnBeforeType,
   matchDraftReferenceToFormat,

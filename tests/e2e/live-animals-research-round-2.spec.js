@@ -10,8 +10,10 @@ const {
   consigneeAddedThroughFindAddressShowsOnRolesAndAddresses,
   cphNumberShowsOnRolesAndAddresses,
   dogNotificationOpensPermanentAddress,
+  homeDashboardShowsItsWordsAndSearches,
   overviewReturnsToItsDeclaredDashboard,
-  overviewSubmitsToTheSubmittedPage
+  overviewSubmitsToTheSubmittedPage,
+  reviewActionsDeleteAmendAndCopyAsNew
 } = require('./helpers/converted-journey-tests')
 const {
   addPrivateTransporterThroughPostcodeLookup,
@@ -36,14 +38,7 @@ const {
   statusTag,
   uploadHealthCertificateAndOtherDocument
 } = require('./helpers/notification-pages')
-const {
-  cancelAmendLink,
-  cancelAmendOnItsOwnPage,
-  confirmAmendWithACancelAmendPage,
-  firstNotificationCard,
-  notificationCards,
-  pressReviewActionFor
-} = require('./helpers/notification-actions')
+const { pressReviewActionFor } = require('./helpers/notification-actions')
 const {
   FOUND_ADDRESS_CONTACT,
   LISTED_ADDRESSES_AT_POSTCODE,
@@ -436,175 +431,13 @@ test.describe(`the ${journeyId} journey`, () => {
 })
 
 test.describe(`the dashboards and notification actions of ${journeyId}`, () => {
-  const dashboardWords = journey.text.dashboard
-  const liveAnimalsDashboard = pageOf('live-animals').path
-  const searchBox = (page) =>
-    page.getByRole('textbox', { name: dashboardWords.search.label })
-  const deleteSearchButton = (page) =>
-    page.getByRole('button', { name: dashboardWords.search.delete })
-  const searchedDashboardAddress = (search) =>
-    `${liveAnimalsDashboard}?${new URLSearchParams({ search, sort: 'newest' })}`
-  const consigneeSearch = 'Alpaca'
-  const dashboardHeaderLink = journey.header.menu.links.find(
-    ({ href }) => href === 'live-animals'
-  )
-
-  test("the header's Dashboard opens the journey's live animals dashboard, headed by its words, with the category on each card and CHED references", async ({
-    page
-  }) => {
-    await page.goto(pageOf('notification-type').path)
-
-    await page
-      .locator('.govuk-service-navigation__item')
-      .getByRole('link', { name: dashboardHeaderLink.text })
-      .click()
-
-    await expectOnPage(page, 'live-animals')
-    await expect(page.locator('#dashboard-page-heading')).toHaveText(
-      dashboardWords.typeHeadings['live-animals']
-    )
-    await expect(page.locator('#dashboard-notifications-heading')).toHaveText(
-      dashboardWords.notifications
-    )
-    const firstCard = firstNotificationCard(page)
-    await expect(firstCard.locator('.govuk-caption-m')).toHaveText(
-      typeNameOf('live-animals')
-    )
-    await expect(firstCard.locator('h3')).toHaveText(
-      /^GB\.2026\.\d{7} - CHEDA$/
-    )
+  homeDashboardShowsItsWordsAndSearches(journeyId, {
+    homeDashboardPageId: 'live-animals',
+    searchWord: 'Alpaca',
+    firstCard: { notificationType: 'live-animals', chedType: 'CHEDA' }
   })
-
-  test('searching the dashboard for a consignee lists only the matching card under the results heading, with the count quoting the search, and Clear search returns to the tab', async ({
-    page
-  }) => {
-    await page.goto(liveAnimalsDashboard)
-
-    await searchBox(page).fill(consigneeSearch)
-    await page
-      .getByRole('button', { name: dashboardWords.search.button, exact: true })
-      .click()
-
-    await expect(
-      page.locator('h3', { hasText: dashboardWords.sections.searched.heading })
-    ).toBeVisible()
-    await expect(page.getByRole('status')).toContainText(
-      dashboardWords.search.oneResult.replace('{search}', consigneeSearch)
-    )
-    await expect(notificationCards(page)).toHaveCount(1)
-    await expect(notificationCards(page)).toContainText(consigneeSearch)
-
-    await page.getByRole('link', { name: dashboardWords.search.clear }).click()
-
-    await expect(
-      page.locator('h3', {
-        hasText: dashboardWords.sections['in-progress'].heading
-      })
-    ).toBeVisible()
-    await expect(searchBox(page)).toHaveValue('')
-  })
-
-  test('the delete search button is hidden with no search, shown once the search box is typed in and hidden again once it is emptied', async ({
-    page
-  }) => {
-    await page.goto(liveAnimalsDashboard)
-
-    await expect(deleteSearchButton(page)).toBeHidden()
-    await searchBox(page).fill(consigneeSearch)
-    await expect(deleteSearchButton(page)).toBeVisible()
-    await searchBox(page).fill('')
-    await expect(deleteSearchButton(page)).toBeHidden()
-  })
-
-  test('pressing the delete search button with no search empties the search box, hides the button and keeps focus in the box, on the same address', async ({
-    page
-  }) => {
-    await page.goto(liveAnimalsDashboard)
-    await searchBox(page).fill(consigneeSearch)
-
-    await deleteSearchButton(page).click()
-
-    await expect(searchBox(page)).toHaveValue('')
-    await expect(searchBox(page)).toBeFocused()
-    await expect(deleteSearchButton(page)).toBeHidden()
-    await expect(page).toHaveURL(liveAnimalsDashboard)
-  })
-
-  test('with a search in the address, the delete search button stays shown when the box is emptied and opens the Clear search address, keeping the sort', async ({
-    page
-  }) => {
-    await page.goto(searchedDashboardAddress(consigneeSearch))
-
-    await expect(searchBox(page)).toHaveValue(consigneeSearch)
-    await expect(deleteSearchButton(page)).toBeVisible()
-    await searchBox(page).fill('')
-    await expect(deleteSearchButton(page)).toBeVisible()
-    await deleteSearchButton(page).click()
-
-    await expect(page).toHaveURL(`${liveAnimalsDashboard}?sort=newest`)
-    await expect(
-      page.locator('h3', {
-        hasText: dashboardWords.sections['in-progress'].heading
-      })
-    ).toBeVisible()
-  })
-
-  test('deleting a notification from its review returns to the dashboard with the deleted banner naming its reference', async ({
-    page
-  }) => {
-    const reference = await pressReviewActionFor(
-      page,
-      copy,
-      'delete-notification'
-    )
-
-    await expectHeading(page, 'delete-notification')
-    await page
-      .getByRole('button', { name: journey.text.deleteConfirmation.confirm })
-      .click()
-
-    await expectOnPage(page, 'live-animals')
-    await expect(
-      page.locator('.govuk-notification-banner--success')
-    ).toContainText(dashboardWords.deleted.replace('{reference}', reference))
-  })
-
-  test('Cancel amend opens the cancel amend page summarising the amended notification, whose No, continue amending returns to the review still amending', async ({
-    page
-  }) => {
-    const reference = await confirmAmendWithACancelAmendPage(page, copy)
-
-    await cancelAmendLink(page, copy).click()
-
-    await expectHeading(page, 'cancel-amend')
-    await expect(page.locator('.govuk-summary-list')).toContainText(reference)
-    await page
-      .getByRole('link', { name: text('cancel-amend', 'cancel') })
-      .click()
-    await expectOnPage(page, 'review-notification')
-    await expect(statusTag(page)).toHaveText(
-      journey.text.notificationStatus.amend
-    )
-  })
-
-  test('cancel amend, confirmed on its own page, opens the read-only review of the notification', async ({
-    page
-  }) => {
-    const reference = await confirmAmendWithACancelAmendPage(page, copy)
-
-    await cancelAmendOnItsOwnPage(page, copy, reference)
-  })
-
-  test('copy as new from a review opens the overview with a new CHEDA draft reference', async ({
-    page
-  }) => {
-    const reference = await pressReviewActionFor(page, copy, 'copy-as-new')
-
-    await expectOnPage(page, 'notification-hub')
-    await expect(statusReference(page)).toHaveText(
-      new RegExp(`^${typeNameOf('live-animals')} - GB\\.2026\\.\\d{7} - CHEDA$`)
-    )
-    await expect(statusReference(page)).not.toContainText(reference)
+  reviewActionsDeleteAmendAndCopyAsNew(journeyId, {
+    homeDashboardPageId: 'live-animals'
   })
 })
 

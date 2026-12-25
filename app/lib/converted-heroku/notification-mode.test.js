@@ -23,6 +23,11 @@ const {
   recordStatusOf,
   refusingOnlyGivenAnswersWhileMakingTemplate
 } = require('./notification-mode')
+const {
+  CHED_REFERENCE_FORMAT,
+  isReferenceDrawnBeforeType,
+  recordReferenceDrawnBeforeType
+} = require('./draft-reference')
 const { arrivalDetailsPage } = require('./arrival-details')
 const { notificationPagesOf } = require('./notification-pages')
 
@@ -81,6 +86,16 @@ describe('the notification mode', () => {
     data.addressBookAddedAddresses.push({ id: 'added-1', name: 'Farm Ltd' })
     data.notificationStatus = 'Amend'
 
+    expect(hasAmendChangedAnswers(data)).toBe(false)
+  })
+
+  it('does not count recording a typeless amended notification reference as drawn before its type as an amend change', () => {
+    const data = amendStartedSession('GB.2026.7963913 - CHEDA', {
+      countryOfOrigin: 'France'
+    })
+    recordReferenceDrawnBeforeType(data, { format: CHED_REFERENCE_FORMAT })
+
+    expect(isReferenceDrawnBeforeType(data)).toBe(true)
     expect(hasAmendChangedAnswers(data)).toBe(false)
   })
 
