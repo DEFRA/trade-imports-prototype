@@ -10,7 +10,7 @@
 
 const fs = require('fs')
 const path = require('path')
-const yaml = require('js-yaml')
+const { loadYaml } = require('./yaml')
 const { validateCondition } = require('./expressions')
 const { extractHeading, parseIfParams } = require('./markdown')
 const { isHandoffDate } = require('./history')
@@ -137,7 +137,7 @@ function parseMarkdownFile(source, file) {
   }
   let frontmatter = {}
   try {
-    frontmatter = yaml.load(match[1]) || {}
+    frontmatter = loadYaml(match[1]) || {}
   } catch (error) {
     throw new Error(`${file}: invalid frontmatter YAML (${error.message})`)
   }
@@ -1003,7 +1003,7 @@ function build(journeyId, options = {}) {
   if (!fs.existsSync(yamlFile)) {
     throw new Error(`Journey '${journeyId}' not found (no ${yamlFile})`)
   }
-  const raw = yaml.load(fs.readFileSync(yamlFile, 'utf8')) || {}
+  const raw = loadYaml(fs.readFileSync(yamlFile, 'utf8')) || {}
   const problems = []
 
   // One summary page (`summaryPage`) or several (`summaryPages`); the first

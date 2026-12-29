@@ -17,7 +17,7 @@
 
 const fs = require('fs')
 const path = require('path')
-const yaml = require('js-yaml')
+const { loadYaml } = require('../../lib/journey-engine/yaml')
 // Require the loader directly rather than the engine index so that tests can
 // import this file without pulling in multer and playwright.
 const {
@@ -40,7 +40,7 @@ function readRegistry() {
   if (registryCache.registry && registryCache.mtimeMs === mtimeMs) {
     return registryCache.registry
   }
-  const raw = yaml.load(fs.readFileSync(REGISTRY_FILE, 'utf8')) || {}
+  const raw = loadYaml(fs.readFileSync(REGISTRY_FILE, 'utf8')) || {}
   const registry = {
     families: (raw.families || []).map((family) => ({
       id: family.id,
@@ -194,7 +194,7 @@ function contentJourney(id) {
     let homepage = {}
     try {
       const file = path.join(CONTENT_DIR, id, 'journey.yaml')
-      homepage = (yaml.load(fs.readFileSync(file, 'utf8')) || {}).homepage || {}
+      homepage = (loadYaml(fs.readFileSync(file, 'utf8')) || {}).homepage || {}
     } catch (ignored) {
       homepage = {}
     }
