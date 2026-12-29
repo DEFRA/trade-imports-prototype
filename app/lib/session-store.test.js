@@ -27,6 +27,26 @@ describe('session store', () => {
     })
   }
 
+  function getSession(sessionId) {
+    return new Promise((resolve, reject) => {
+      store.get(sessionId, (err, session) =>
+        err ? reject(err) : resolve(session)
+      )
+    })
+  }
+
+  it('gives a read that starts during the first write the written session', async () => {
+    const written = setSession('fresh', { cookie: {}, data: { copy: 'test' } })
+    const read = getSession('fresh')
+    await written
+
+    expect(await read).toEqual({ cookie: {}, data: { copy: 'test' } })
+  })
+
+  it('gives a read of a session never written nothing', async () => {
+    expect(await getSession('unknown')).toBeNull()
+  })
+
   it('leaves no temporary file when the rename fails', async () => {
     await fs.mkdir(path.join(dir, 'blocked.json'))
 
