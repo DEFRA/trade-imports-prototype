@@ -90,12 +90,32 @@ async function removeExpiredSessions(dir) {
   await Promise.all(files.map((file) => removeIfStale(dir, file)))
 }
 
+const readSessionFile = FileStore.prototype.get
+const writesInFlight = new Map()
+
+async function writeSession(dir, filename, session) {
+  await fs.mkdir(dir, { recursive: true })
+  await writeAtomically(filename, session)
+}
+
+function trackWrite(filename, write) {
+  const settled = Promise.allSettled([write])
+  writesInFlight.set(filename, settled)
+  settled.then(() => {
+    if (writesInFlight.get(filename) === settled) {
+      writesInFlight.delete(filename)
+    }
+  })
+}
+
 class AtomicFileStore extends FileStore {
   async set(sessionId, session, callback = noop) {
+    const filename = path.join(this.path, `${sessionId}.json`)
+    const write = writeSession(this.path, filename, session)
+    trackWrite(filename, write)
     let failure
     try {
-      await fs.mkdir(this.path, { recursive: true })
-      await writeAtomically(path.join(this.path, `${sessionId}.json`), session)
+      await write
     } catch (err) {
       failure = err
     }
@@ -110,10 +130,16 @@ class AtomicFileStore extends FileStore {
       console.warn('Could not remove expired sessions in %s', this.path, err)
     }
   }
+
+  async get(sessionId, callback = noop) {
+    await writesInFlight.get(path.join(this.path, `${sessionId}.json`))
+    return readSessionFile.call(this, sessionId, callback)
+  }
 }
 
 function useAtomicFileStore() {
   FileStore.prototype.set = AtomicFileStore.prototype.set
+  FileStore.prototype.get = AtomicFileStore.prototype.get
 }
 
 module.exports = { AtomicFileStore, removeExpiredSessions, useAtomicFileStore }

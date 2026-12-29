@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test')
 const fs = require('fs')
 const path = require('path')
-const yaml = require('js-yaml')
+const { loadYaml } = require('../../app/lib/journey-engine/yaml')
 const { gotoTools, hasJourney } = require('./helpers/journey')
 const { loadJourney } = require('../../app/lib/journey-engine/loader')
 const {
@@ -21,7 +21,7 @@ const yamlFile = path.join(
   'journey.yaml'
 )
 const stamped = present
-  ? (yaml.load(fs.readFileSync(yamlFile, 'utf8')).pages || [])
+  ? (loadYaml(fs.readFileSync(yamlFile, 'utf8')).pages || [])
       .filter((page) => page.handoff)
       .map((page) => page.id)
   : []
@@ -275,7 +275,7 @@ test.describe('marking ready for development from the wall', () => {
   } = require('../../app/lib/journey-engine/handoff-marks')
   test.skip(!present, `the ${journeyId} example has been removed`)
   const text = present ? fs.readFileSync(yamlFile, 'utf8') : ''
-  const pages = present ? yaml.load(text).pages : []
+  const pages = present ? loadYaml(text).pages : []
   const unstamped = present ? pages.find((page) => !page.handoff).id : null
 
   test('adds the date to the end of the page entry and nothing else', () => {
@@ -284,7 +284,7 @@ test.describe('marking ready for development from the wall', () => {
     const added = marked.split('\n').filter((line) => !before.includes(line))
     expect(added).toEqual(['    handoff: 2026-10-22'])
     expect(readHandoff(marked, unstamped)).toBe('2026-10-22')
-    const after = yaml.load(marked).pages
+    const after = loadYaml(marked).pages
     expect(after.filter((page) => page.id !== unstamped)).toEqual(
       pages.filter((page) => page.id !== unstamped)
     )
