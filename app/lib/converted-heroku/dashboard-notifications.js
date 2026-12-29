@@ -125,16 +125,24 @@ const everyTypeNotificationsOf = (data, pageWords, { referenceFormat }) => [
   ...exampleNotifications(pageWords.dashboard, { referenceFormat })
 ]
 
-const isLiveAnimalsInProgressExample = ({ reviewVariant, categoryLabel }) =>
-  categoryLabel === 'Live animals' &&
+const isInProgressExample = ({ reviewVariant }) =>
   ['submitted', 'action-required'].includes(reviewVariant)
 
-const firstNotificationNotificationsOf = (data) => [
+const isLiveAnimalsInProgressExample = (example) =>
+  example.categoryLabel === 'Live animals' && isInProgressExample(example)
+
+const submittedThenExamplesOf = (data, isListedExample) => [
   ...(data.submittedNotifications ?? []),
   ...readHerokuOnlyData('dashboard-notifications').notifications.filter(
-    isLiveAnimalsInProgressExample
+    isListedExample
   )
 ]
+
+const firstNotificationNotificationsOf = (data) =>
+  submittedThenExamplesOf(data, isLiveAnimalsInProgressExample)
+
+const inProgressNotificationsOf = (data) =>
+  submittedThenExamplesOf(data, isInProgressExample)
 
 /**
  * The notifications the dashboards list, leaving out every notification
@@ -144,13 +152,15 @@ const firstNotificationNotificationsOf = (data) => [
  * reference is in that format, and each example under its reference in that
  * format. The first notification listing gives no drafts: the visitor's
  * submitted notifications as they were stored, then the live animals
- * examples that are submitted or need action, in their stored order. With a
- * notification type, only the notifications of that type.
+ * examples that are submitted or need action, in their stored order. The in
+ * progress listing gives the same, with the examples of every type that are
+ * submitted or need action. With a notification type, only the notifications
+ * of that type.
  *
  * @param {object} data the journey's session answers
  * @param {object} pageWords the page's words, with the journey's dashboard words and notification type names
  * @param {object} [options]
- * @param {'every-type'|'first-notification'} [options.listing] which listing, every type by default
+ * @param {'every-type'|'first-notification'|'in-progress'} [options.listing] which listing, every type by default
  * @param {string} [options.notificationType] a notification type id, such as live-animals
  * @param {object} [options.referenceFormat] a format draft-reference exports
  * @returns {Array<object>}
@@ -162,7 +172,8 @@ function listedNotifications(
 ) {
   const notificationsByListing = {
     'every-type': everyTypeNotificationsOf,
-    'first-notification': firstNotificationNotificationsOf
+    'first-notification': firstNotificationNotificationsOf,
+    'in-progress': inProgressNotificationsOf
   }
   const deleted = data.deletedNotificationReferences ?? []
   return notificationsByListing[listing](data, pageWords, {

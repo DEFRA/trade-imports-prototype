@@ -16,18 +16,19 @@ const {
 const {
   addedTransportersReturnToTheTransporterChosen,
   cattleNotificationFromTheOriginToTheTransporter,
+  cphNumberOpenedFromItsSectionGoesBack,
   headerShowsTheServiceNameAndMenuItems,
+  overviewShowsItsTaskListHeadingAndSections,
+  permanentAddressOpenedFromItsSectionGoesBack,
   startOpensTheOriginAsADraftWithItsReference
 } = require('./helpers/converted-journey-tests')
 const {
+  chooseFirstAddressFor,
   chooseTransporterType,
   confirmDeclaration,
-  continueFromConsignmentDetails,
-  enterCphNumber,
   pageCopyOn,
-  previewReasonOf,
-  reachConsignmentDetailsFromStart,
-  rolesAndAddressesSection,
+  pickerAddressOf,
+  reachCattleNotificationPastConsignmentDetails,
   statusReference,
   statusTag
 } = require('./helpers/notification-pages')
@@ -40,8 +41,6 @@ const {
 const JOURNEY_ID = 'first-notification-as-built'
 const copy = copyOf(JOURNEY_ID)
 const { journey } = copy
-const previewData = journey.preview.data
-const [speciesId] = previewData.selectedSpecies
 const noteWords = journey.text.buildDifferencesNote
 
 const shownDifferenceOf = ({ what, built, designed }) =>
@@ -100,42 +99,7 @@ const pageIdsBuiltAsDesigned = [
 ]
 
 const PICKER_SECTION_ID = 'place-of-origin'
-const pickerAddressOf = (sectionId) =>
-  `${copy.pageOf('consignment-address-select').path}?section=${sectionId}`
-const pickerAddress = pickerAddressOf(PICKER_SECTION_ID)
-
-const CATTLE = { search: 'cattle', speciesId }
-const DOG = { search: 'Canis familiaris', speciesId: 'dog-canis-familiaris' }
-const previewReason = previewReasonOf(copy.sampleAnswer)
-
-async function chooseFirstAddressFor(page, sectionId) {
-  await page.goto(pickerAddressOf(sectionId))
-  const [firstRow] = await page.locator('[data-row-filter-row]').all()
-  const chosenName = await firstRow.locator('td').nth(1).innerText()
-  await firstRow.getByRole('radio').check()
-  await page
-    .getByRole('button', {
-      name: copy.textOf('consignment-address-select').continue
-    })
-    .click()
-  await copy.expectHeading(page, 'roles-and-addresses')
-  return chosenName
-}
-
-async function openFromSectionChangeAndGoBack(page, { sectionId, pageId }) {
-  await rolesAndAddressesSection(page, copy, sectionId)
-    .getByRole('link', {
-      name: copy.textOf('roles-and-addresses').change,
-      exact: true
-    })
-    .click()
-  await copy.expectHeading(page, pageId)
-
-  await page.getByRole('navigation', { name: 'Back' }).getByRole('link').click()
-
-  await expect(page).toHaveURL(copy.pageOf('roles-and-addresses').path)
-  await copy.expectHeading(page, 'roles-and-addresses')
-}
+const pickerAddress = pickerAddressOf(copy, PICKER_SECTION_ID)
 
 const elementAfterPhaseBanner = (page) =>
   page.locator('.govuk-phase-banner + *')
@@ -268,17 +232,10 @@ test.describe('a cattle notification from the roles and addresses to the dashboa
     const roles = copy.textOf('roles-and-addresses')
     const review = copy.textOf('review-notification')
     const headerWords = review.recordHeader
-    await reachConsignmentDetailsFromStart(page, copy, {
-      ...CATTLE,
-      reason: previewReason
-    })
-    const reference = await statusReference(page).innerText()
-    await continueFromConsignmentDetails(page, copy, {
-      speciesId,
-      numberOfAnimals: previewData.numberOfAnimals[speciesId]
-    })
+    const { reference, speciesId } =
+      await reachCattleNotificationPastConsignmentDetails(page, copy)
 
-    await chooseFirstAddressFor(page, PICKER_SECTION_ID)
+    await chooseFirstAddressFor(page, copy, PICKER_SECTION_ID)
 
     await expect(pageCopyOn(page, roles.intro)).toBeVisible()
     await expect(
@@ -350,19 +307,7 @@ test.describe('a cattle notification from the roles and addresses to the dashboa
 })
 
 test.describe('the overview, the address picker, and the CPH number and permanent address pages', () => {
-  test('the overview shows the page file’s task list heading and its sections up to the addresses', async ({
-    page
-  }) => {
-    const overview = copy.textOf('notification-hub')
-    await page.goto(`${copy.base}/start`)
-
-    await page.goto(copy.pageOf('notification-hub').path)
-
-    await expect(pageCopyOn(page, overview.tasklistHeading)).toBeVisible()
-    await expect(
-      page.locator('.app-notification-hub-section__heading')
-    ).toHaveText(Object.values(overview.sections).map(({ title }) => title))
-  })
+  overviewShowsItsTaskListHeadingAndSections(JOURNEY_ID)
 
   test('the address picker puts Add a new address beside its heading, opening the journey’s own address details page, and offers View on each row', async ({
     page
@@ -386,57 +331,9 @@ test.describe('the overview, the address picker, and the CPH number and permanen
     )
   })
 
-  test('cph-number, opened from its section’s Change on roles and addresses, goes back to it', async ({
-    page
-  }) => {
-    const [county, parish, holding] = previewData.cphNumber.split('/')
-    await reachConsignmentDetailsFromStart(page, copy, {
-      ...CATTLE,
-      reason: previewReason
-    })
-    await continueFromConsignmentDetails(page, copy, {
-      speciesId,
-      numberOfAnimals: previewData.numberOfAnimals[speciesId]
-    })
-    await enterCphNumber(page, copy, { county, parish, holding })
-    await copy.expectHeading(page, 'roles-and-addresses')
+  cphNumberOpenedFromItsSectionGoesBack(JOURNEY_ID)
 
-    await openFromSectionChangeAndGoBack(page, {
-      sectionId: 'cph',
-      pageId: 'cph-number'
-    })
-  })
-
-  test('permanent-address-animals, opened from its section’s Change on roles and addresses, goes back to it', async ({
-    page
-  }) => {
-    await reachConsignmentDetailsFromStart(page, copy, {
-      ...DOG,
-      reason: previewReason
-    })
-    await continueFromConsignmentDetails(page, copy, {
-      speciesId: DOG.speciesId,
-      numberOfAnimals: '1'
-    })
-    await chooseFirstAddressFor(page, 'place-of-destination')
-    await rolesAndAddressesSection(page, copy, 'permanent-address')
-      .getByRole('link', {
-        name: copy.textOf('roles-and-addresses').sections['permanent-address']
-          .addLink
-      })
-      .click()
-    const permanentAddress = copy.textOf('permanent-address-animals')
-    await page
-      .getByRole('radio', { name: permanentAddress.sameAsDestination })
-      .check()
-    await page.getByRole('button', { name: permanentAddress.continue }).click()
-    await copy.expectHeading(page, 'roles-and-addresses')
-
-    await openFromSectionChangeAndGoBack(page, {
-      sectionId: 'permanent-address',
-      pageId: 'permanent-address-animals'
-    })
-  })
+  permanentAddressOpenedFromItsSectionGoesBack(JOURNEY_ID)
 })
 
 test.describe('adding a transporter', () => {

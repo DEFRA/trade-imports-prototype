@@ -45,3 +45,27 @@
   color: #6e3619;
   background: #fcd6c3;
 }
+
+.app-ipaffs-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  max-width: 100%;
+  padding: 5px 8px 4px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: govuk-colour('black');
+}
+.app-ipaffs-tag--draft {
+  color: #383f43;
+  background: #eeefef;
+}
+.app-ipaffs-tag--submitted {
+  color: govuk-colour('black');
+  background: #d9763f;
+}

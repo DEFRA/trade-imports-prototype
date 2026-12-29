@@ -357,6 +357,31 @@ describe('the first notification listing', () => {
   })
 })
 
+describe('the in progress listing', () => {
+  useFixedClock()
+
+  it('lists the submitted notifications as they were stored, then the examples of every type that are submitted or need action, in their stored order, and no draft', () => {
+    quietInfoLog()
+    const data = {
+      ...sessionWithSubmittedNotifications(1),
+      draftNotifications: sessionWithDraftNotifications(1).draftNotifications
+    }
+
+    const listed = listedNotifications(data, dashboardPageWords(), {
+      listing: 'in-progress'
+    })
+
+    expect(listed[0]).toEqual(data.submittedNotifications[0])
+    expect(listed.map(({ reference }) => reference)).toEqual([
+      'GBN-TEST-1',
+      'GBN-AG-26-7K8M2P',
+      'GBN-GP-26-7K8M2Q',
+      'GBN-AG-26-7K8M2U',
+      'GBN-GP-26-7K8M2V'
+    ])
+  })
+})
+
 describe('the record of a submitted notification by its submitted id', () => {
   useFixedClock()
 

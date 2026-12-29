@@ -160,6 +160,7 @@ export const FIRST_NOTIFICATION_PAGE_IDS = [
   'declaration',
   'notification-submitted',
   'notification-hub',
+  'contact-address-for-consignment',
   'dashboard',
   'address-book',
   'address-book-add',
@@ -441,17 +442,8 @@ export const itLeavesTheAddressDesignsOff = (journeyId, hooks) => {
   )
 }
 
-export const itReturnsToItsOwnOverviewAndCountsTheHealthCertificate = (
-  journeyId,
-  hooks
-) => {
-  const { viewContextForPage, pageAddressOf, pageWordsOf, completeSession } =
-    journeyContext(journeyId)
-  const submittedFollowUpsOf = (data) =>
-    modelOf(
-      hooks['notification-submitted'],
-      viewContextForPage('notification-submitted', { data })
-    ).outstandingFollowUps
+export const itSavesAndReturnsToItsOwnOverview = (journeyId, hooks) => {
+  const { viewContextForPage, pageAddressOf } = journeyContext(journeyId)
 
   it("saves and returns from what are you importing to the journey's own notification overview", () => {
     const outcome = submitPage(
@@ -461,6 +453,21 @@ export const itReturnsToItsOwnOverviewAndCountsTheHealthCertificate = (
 
     expect(outcome).toEqual({ redirect: pageAddressOf('notification-hub') })
   })
+}
+
+export const itReturnsToItsOwnOverviewAndCountsTheHealthCertificate = (
+  journeyId,
+  hooks
+) => {
+  const { viewContextForPage, pageWordsOf, completeSession } =
+    journeyContext(journeyId)
+  const submittedFollowUpsOf = (data) =>
+    modelOf(
+      hooks['notification-submitted'],
+      viewContextForPage('notification-submitted', { data })
+    ).outstandingFollowUps
+
+  itSavesAndReturnsToItsOwnOverview(journeyId, hooks)
 
   it('lists no follow-up on the submitted page of the preview notification once a health certificate is uploaded', () => {
     const data = {

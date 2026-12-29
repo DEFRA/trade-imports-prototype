@@ -7,9 +7,11 @@ import {
 
 const {
   dashboardHomePage,
-  notificationListPagesOf
+  notificationListPagesOf,
+  sortItemsOf
 } = require('./notification-lists')
 const { CHED_REFERENCE_FORMAT } = require('./draft-reference')
+const { readHerokuOnlyData } = require('./heroku-only-data')
 
 const { dashboardActionsPage, dashboardChangesPage, dashboardInspectionPage } =
   notificationListPagesOf()
@@ -264,5 +266,29 @@ describe('the inspection list', () => {
       list.notifications.every(({ chosenForInspection }) => chosenForInspection)
     ).toBe(true)
     expect(backLink).toBe('/sign-in-to-dashboard/dashboard-home')
+  })
+})
+
+describe('#sortItemsOf', () => {
+  it('marks the option the sort asks for selected among the options given', () => {
+    const { sortOptions } = journeyContext(
+      'live-animals-research-round-1'
+    ).pageWordsOf('dashboard')
+    const asked = sortOptions.at(-1)
+
+    expect(sortItemsOf(asked.value, sortOptions)).toEqual(
+      sortOptions.map((option) => ({
+        ...option,
+        selected: option === asked
+      }))
+    )
+  })
+
+  it("marks the option the sort asks for selected among the dashboard notifications' own options when none are given", () => {
+    const { sortItems } = readHerokuOnlyData('dashboard-notifications')
+
+    expect(sortItemsOf('newest')).toEqual(
+      sortItems.map((item) => ({ ...item, selected: item.value === 'newest' }))
+    )
   })
 })

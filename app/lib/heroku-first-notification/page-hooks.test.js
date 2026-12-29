@@ -31,9 +31,8 @@ const realData = require('../converted-heroku/real-data')
 const hooks = require('./hooks')
 
 const uploadDocumentsPage = hooks['upload-documents']
-const {
-  contactAddressForConsignmentPage
-} = require('./contact-address-for-consignment')
+const contactAddressForConsignmentPage =
+  hooks['contact-address-for-consignment']
 const {
   listedContactAddresses
 } = require('../converted-heroku/contact-addresses')

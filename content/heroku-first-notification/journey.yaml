@@ -368,7 +368,7 @@ pages:
 
   - id: contact-address-for-consignment
     type: custom
-    template: heroku-first-notification/contact-address-for-consignment
+    template: includes/converted-heroku/notification-pages/contact-address-for-consignment
     handler: custom
     back: roles-and-addresses
     next: review-notification

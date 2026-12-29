@@ -1,18 +1,20 @@
-const { filled } = require('../converted-heroku/filled-text')
-const { addressOfPage } = require('../converted-heroku/journey-pages')
-const { errorListOf, refusal } = require('../converted-heroku/page-errors')
-const { listedAnswer } = require('../converted-heroku/posted-values')
-const { takeBannerName } = require('../converted-heroku/success-banner')
+const { filled } = require('./filled-text')
+const { errorListOf, refusal } = require('./page-errors')
+const { FROM_QUERY_NAME } = require('./page-subject')
+const { linkAddressOf } = require('./page-links')
+const { listedAnswer } = require('./posted-values')
+const { takeBannerName } = require('./success-banner')
 const {
   chooseContactAddress,
   contactAddressItems,
   listedContactAddresses
-} = require('../converted-heroku/contact-addresses')
+} = require('./contact-addresses')
 
 const contactAddressForConsignmentPage = {
   getOnError: true,
 
   get(ctx, model) {
+    const words = ctx.page.content.text
     const addedName = takeBannerName(ctx.data, 'contactAddressSuccessMessage')
     Object.assign(model, {
       errors: model.errors ?? {},
@@ -21,11 +23,11 @@ const contactAddressForConsignmentPage = {
         ctx.data,
         model.values?.contactAddressId ?? ctx.data.contactAddressId
       ),
-      addAddressHref: addressOfPage(ctx.journey, 'address-book-lookup', {
-        from: 'contact-address'
+      addAddressHref: linkAddressOf(ctx, words.addBranchAddress, {
+        query: { [FROM_QUERY_NAME]: 'contact-address' }
       }),
       addedMessage: addedName
-        ? filled(ctx.page.content.text.addedBanner, { name: addedName })
+        ? filled(words.addedBanner, { name: addedName })
         : ''
     })
   },

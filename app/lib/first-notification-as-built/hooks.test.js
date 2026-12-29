@@ -5,7 +5,7 @@ import {
   journeyContext,
   modelOf,
   quietInfoLog,
-  submitPage,
+  itSavesAndReturnsToItsOwnOverview,
   useFixedClock
 } from '../../../test-support/converted-journey-context'
 
@@ -24,14 +24,7 @@ afterEach(() => {
 })
 
 describe('the first notification as built hooks', () => {
-  it("saves and returns from what are you importing to the journey's overview", () => {
-    const outcome = submitPage(
-      hooks['what-are-you-importing'],
-      viewContextForPage('what-are-you-importing', { body: { action: 'hub' } })
-    )
-
-    expect(outcome).toEqual({ redirect: pageAddressOf('notification-hub') })
-  })
+  itSavesAndReturnsToItsOwnOverview('first-notification-as-built', hooks)
 
   it('lists the overview sections up to the addresses, with no contact address section', () => {
     const words = pageWordsOf('notification-hub')

@@ -47,7 +47,7 @@ afterEach(() => {
 })
 
 describe('#firstNotificationPageHooksOf', () => {
-  it('holds the hooks of the pages from the origin of the import to the submitted page, with the transporter add pages, the address picker, the CPH number and permanent address pages, the overview, the dashboard and the address book pages', () => {
+  it('holds the hooks of the pages from the origin of the import to the submitted page, with the transporter add pages, the address picker, the CPH number and permanent address pages, the overview, the contact address page, the dashboard and the address book pages', () => {
     expect(hookedPageIdsOf(hooks)).toEqual(FIRST_NOTIFICATION_PAGE_IDS)
   })
 
@@ -123,23 +123,6 @@ describe('#firstNotificationPageHooksOf', () => {
     }
   )
 
-  it.each(['transporter-add-private', 'transporter-add-commercial'])(
-    'returns to the address the given dashboard address function gives when %s is cancelled',
-    async (pageId) => {
-      quietInfoLog()
-      const givenDashboardAddress = '/another-journey/dashboard'
-      const page = hooksWith({
-        dashboardAddressOf: () => givenDashboardAddress
-      })[pageId]
-      const ctx = viewContextForPage(pageId, { body: { action: 'cancel' } })
-
-      const { value } = await page.validate(ctx)
-      const outcome = page.process(ctx, value)
-
-      expect(outcome).toEqual({ redirect: givenDashboardAddress })
-    }
-  )
-
   const notificationCompleteWith = ({ asksForContactAddress }) => {
     const ctx = contextForPage('roles-and-addresses')
     submitPage(hooksWith({ asksForContactAddress })['roles-and-addresses'], ctx)
@@ -200,6 +183,32 @@ describe('#firstNotificationPageHooksOf', () => {
       )
     }
   )
+
+  it('opens the address the address picker declares under its Add a new address words, with the section, given the declared link', () => {
+    const declaringJourney = journeyContext('live-animals-research-round-1')
+    const ctx = declaringJourney.viewContextForPage(
+      'consignment-address-select',
+      { query: { section: 'place-of-origin' } }
+    )
+    const declaredLink = declaringJourney
+      .pageLinksOf('consignment-address-select')
+      .find(
+        ({ text }) =>
+          text ===
+          declaringJourney.pageWordsOf('consignment-address-select').addAddress
+      )
+
+    const model = modelOf(
+      hooksWith({ addAddressThrough: 'declared-link' })[
+        'consignment-address-select'
+      ],
+      ctx
+    )
+
+    expect(model.addAddressHref).toBe(
+      `${declaredLink.goto}?from=place-of-origin`
+    )
+  })
 })
 
 describe('the address book form', () => {

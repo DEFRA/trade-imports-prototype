@@ -293,6 +293,34 @@ async function reachDogNotificationRolesAndAddresses(page, copy, { reason }) {
 }
 
 /**
+ * Starts a cattle notification of the journey of copy with its preview
+ * species, reason for import and number of animals, and continues from the
+ * consignment details. Returns the notification's reference and the species
+ * id.
+ */
+async function reachCattleNotificationPastConsignmentDetails(page, copy) {
+  const previewData = copy.journey.preview.data
+  const [speciesId] = previewData.selectedSpecies
+  await reachConsignmentDetailsFromStart(page, copy, {
+    search: 'cattle',
+    speciesId,
+    reason: previewReasonOf(copy.sampleAnswer)
+  })
+  const reference = await statusReference(page).innerText()
+  await continueFromConsignmentDetails(page, copy, {
+    speciesId,
+    numberOfAnimals: previewData.numberOfAnimals[speciesId]
+  })
+  return { reference, speciesId }
+}
+
+/**
+ * The address of the address picker of the journey of copy for sectionId.
+ */
+const pickerAddressOf = ({ pageOf }, sectionId) =>
+  `${pageOf('consignment-address-select').path}?section=${sectionId}`
+
+/**
  * The section of roles and addresses headed with the page file's heading
  * for sectionId.
  */
@@ -303,16 +331,88 @@ const rolesAndAddressesSection = (page, { text }, sectionId) =>
   })
 
 /**
+ * Opens the address picker of the journey of copy for sectionId, chooses its
+ * first listed address and saves it, expecting roles and addresses, and
+ * returns the name of the address chosen.
+ */
+async function chooseFirstAddressFor(page, copy, sectionId) {
+  await page.goto(pickerAddressOf(copy, sectionId))
+  const [firstRow] = await page.locator('[data-row-filter-row]').all()
+  const chosenName = await firstRow.locator('td').nth(1).innerText()
+  await firstRow.getByRole('radio').check()
+  await page
+    .getByRole('button', {
+      name: copy.textOf('consignment-address-select').continue
+    })
+    .click()
+  await copy.expectHeading(page, 'roles-and-addresses')
+  return chosenName
+}
+
+/**
+ * Opens the page pageId of the journey of copy from the Change of its
+ * section sectionId on roles and addresses, then presses Back, expecting
+ * roles and addresses again.
+ */
+async function openFromSectionChangeAndGoBack(
+  page,
+  copy,
+  { sectionId, pageId }
+) {
+  await rolesAndAddressesSection(page, copy, sectionId)
+    .getByRole('link', {
+      name: copy.textOf('roles-and-addresses').change,
+      exact: true
+    })
+    .click()
+  await copy.expectHeading(page, pageId)
+
+  await page.getByRole('navigation', { name: 'Back' }).getByRole('link').click()
+
+  await expect(page).toHaveURL(copy.pageOf('roles-and-addresses').path)
+  await copy.expectHeading(page, 'roles-and-addresses')
+}
+
+/**
+ * Starts a cattle notification of the journey of copy with its preview
+ * answers up to the consignment details, uploads a health certificate,
+ * chooses the first place of origin, continues from roles and addresses
+ * through the contact address page, choosing its first address, to check
+ * answers, and submits it from the declaration. Returns the notification's
+ * reference.
+ */
+async function submitCattleNotificationWithContactAddress(page, copy) {
+  const { reference } = await reachCattleNotificationPastConsignmentDetails(
+    page,
+    copy
+  )
+  await uploadHealthCertificate(page, copy, 'DOC-001')
+  await chooseFirstAddressFor(page, copy, 'place-of-origin')
+  await page
+    .getByRole('button', { name: copy.textOf('roles-and-addresses').continue })
+    .click()
+  await copy.expectHeading(page, 'contact-address-for-consignment')
+  await page.getByRole('radio').first().check()
+  await page
+    .getByRole('button', {
+      name: copy.textOf('contact-address-for-consignment').continue
+    })
+    .click()
+  await copy.expectHeading(page, 'review-notification')
+  await confirmDeclaration(page, copy)
+  await copy.expectHeading(page, 'notification-submitted')
+  return reference
+}
+
+/**
  * Opens the address picker of the journey of copy for sectionId and presses
  * its Add a new address.
  */
-async function addAddressFromSectionPicker(page, { pageOf, text }, sectionId) {
-  await page.goto(
-    `${pageOf('consignment-address-select').path}?section=${sectionId}`
-  )
+async function addAddressFromSectionPicker(page, copy, sectionId) {
+  await page.goto(pickerAddressOf(copy, sectionId))
   await page
     .getByRole('button', {
-      name: text('consignment-address-select', 'addAddress')
+      name: copy.text('consignment-address-select', 'addAddress')
     })
     .first()
     .click()
@@ -630,7 +730,12 @@ module.exports = {
   reachConsignmentDetailsFromStart,
   reachLiveAnimalsWhatAreYouImporting,
   reachDogNotificationRolesAndAddresses,
+  reachCattleNotificationPastConsignmentDetails,
+  pickerAddressOf,
   rolesAndAddressesSection,
+  chooseFirstAddressFor,
+  openFromSectionChangeAndGoBack,
+  submitCattleNotificationWithContactAddress,
   addAddressFromSectionPicker,
   chooseListedAddress,
   saveFoundAddressContact,

@@ -36,7 +36,10 @@ const {
   submittedRecordOf
 } = require('./dashboard-notifications')
 const {
-  firstNotificationDashboardPage
+  contactAddressForConsignmentPage
+} = require('./contact-address-for-consignment')
+const {
+  firstNotificationDashboardPageOf
 } = require('./first-notification-dashboard')
 const {
   firstNotificationAddressBookPage
@@ -86,32 +89,36 @@ function addressBookOptionsOf(addressBookForm) {
  * hook that matches the draft reference to the reference format on every page; a
  * `routes` hook whose start address starts a new notification and opens the
  * journey's start page; and the pages from the origin of the import to the
- * submitted page, with the transporter add pages, the address picker, whose
- * Add a new address opens the address book's add details with the section,
- * the CPH number and permanent address pages, the overview, the dashboard,
- * whose View opens the review of a submitted notification by its submitted
- * id and goes back to the dashboard, and the address book's list, add, add
- * details, view and delete pages.
+ * submitted page, with the transporter add pages, the address picker, the
+ * CPH number and permanent address pages, the contact address page, whose add
+ * a new branch address opens the address the page declares under its
+ * `addBranchAddress` words, the overview, the dashboard, whose View opens the
+ * review of a submitted notification by its submitted id and goes back to the
+ * dashboard, and the address book's list, add, add details, view and delete
+ * pages. The transporter add pages' Cancel, the review, the submitted page
+ * and the overview open the journey's own `dashboard` page.
  * @param {object} options
  * @param {boolean} options.asksForContactAddress - whether a notification needs a contact address to be complete, and the overview and review list it
  * @param {boolean} options.addButtonBesideHeading - puts the address picker's Add a new address beside its heading
+ * @param {'address-book'|'declared-link'} [options.addAddressThrough] - what the address picker's Add a new address opens, with the section: 'address-book' (the default) the journey's own address book add details, and 'declared-link' the address the picker declares under its Add a new address words
  * @param {'designed'|'as-built'} options.addressBookForm - the form of the address book: one address type chosen on its add page, with the add details as designed; or one of three groups chosen on its add page, each opening the add details with no find address, the add details in its as-built form, and transporters added from the address book returning to it
  * @param {'by-part'|'as-built'} options.reviewLayout - the layout of the review's cards: one card for each part of the goods, or one card for each commodity code
  * @param {'none'|'as-built'} options.recordHeaderForm - the form of the record header heading the review: none, or the reference with its status, Copy as new and Delete, the date created and the customs document code
  * @param {boolean} options.linksBelowAddress - puts the roles and addresses page's links below each chosen address
  * @param {object} [options.referenceFormat] - a format draft-reference exports, which every draft reference is matched to; the GBN format when not given
- * @param {function(object): string} [options.dashboardAddressOf] - the dashboard address for a page's context, opened by the transporter add pages' Cancel, the review, the submitted page and the overview; the journey's own `dashboard` page when not given
+ * @param {'designed'|'ipaffs'} [options.dashboardForm] - the dashboard's form, as the first notification dashboard takes it; 'designed' when not given
  * @returns {object} the hooks keyed by page id, with `context` and `routes`
  */
 const firstNotificationPageHooksOf = ({
   asksForContactAddress,
   addButtonBesideHeading,
+  addAddressThrough = 'address-book',
   addressBookForm,
   reviewLayout,
   recordHeaderForm,
   linksBelowAddress,
   referenceFormat = GBN_REFERENCE_FORMAT,
-  dashboardAddressOf = ownDashboardAddressOf
+  dashboardForm = 'designed'
 }) => {
   const addressBook = addressBookOptionsOf(addressBookForm)
   return {
@@ -139,12 +146,12 @@ const firstNotificationPageHooksOf = ({
     transporter: transporterPageOf(),
     'transporter-add': transporterAddPage,
     'transporter-add-private': transporterAddPrivatePageOf({
-      dashboardAddressOf,
+      dashboardAddressOf: ownDashboardAddressOf,
       returnsTransportersToAddressBook:
         addressBook.returnsTransportersToAddressBook
     }),
     'transporter-add-commercial': transporterAddCommercialPageOf({
-      dashboardAddressOf,
+      dashboardAddressOf: ownDashboardAddressOf,
       returnsTransportersToAddressBook:
         addressBook.returnsTransportersToAddressBook
     }),
@@ -154,6 +161,7 @@ const firstNotificationPageHooksOf = ({
       linksBelowAddress
     }),
     'consignment-address-select': consignmentAddressSelectPageOf({
+      addAddressThrough,
       addButtonBesideHeading
     }),
     'cph-number': cphNumberPageOf(),
@@ -162,7 +170,7 @@ const firstNotificationPageHooksOf = ({
       asksForContactAddress,
       reviewLayout,
       recordOf: (ctx, submittedId) => submittedRecordOf(ctx.data, submittedId),
-      dashboardAddressOf,
+      dashboardAddressOf: ownDashboardAddressOf,
       requestedRecordQuery: {
         queryName: SUBMITTED_QUERY_NAME,
         logField: 'submittedId'
@@ -172,14 +180,15 @@ const firstNotificationPageHooksOf = ({
     }),
     declaration: declarationPageOf(),
     'notification-submitted': notificationSubmittedPageOf({
-      dashboardAddressOf,
+      dashboardAddressOf: ownDashboardAddressOf,
       startNotificationAddressOf: (ctx) => startAddressOf(ctx.journey)
     }),
     'notification-hub': notificationHubPageOf({
-      dashboardAddressOf,
+      dashboardAddressOf: ownDashboardAddressOf,
       asksForContactAddress
     }),
-    dashboard: firstNotificationDashboardPage,
+    'contact-address-for-consignment': contactAddressForConsignmentPage,
+    dashboard: firstNotificationDashboardPageOf({ form: dashboardForm }),
     'address-book': firstNotificationAddressBookPage,
     'address-book-add': addressBookAddPageOf(addressBook.addPage),
     'address-book-lookup': addressBookLookupPageOf({

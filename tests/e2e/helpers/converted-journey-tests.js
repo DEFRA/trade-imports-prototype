@@ -11,6 +11,7 @@ const {
   answerOrigin,
   answerReasonForImport,
   answerWhatAreYouImporting,
+  chooseFirstAddressFor,
   chooseListedAddress,
   chooseTransporterType,
   confirmDeclaration,
@@ -21,9 +22,12 @@ const {
   nameTemplate,
   openAddTransporterFromTransporter,
   openCheckAnswersFromOverview,
+  openFromSectionChangeAndGoBack,
   pageCopyOn,
   previewReasonOf,
   previewTransportOf,
+  reachCattleNotificationPastConsignmentDetails,
+  reachConsignmentDetailsFromStart,
   reachDogNotificationRolesAndAddresses,
   rolesAndAddressesSection,
   saveFoundAddressContact,
@@ -140,6 +144,95 @@ function dogNotificationOpensPermanentAddress(journeyId) {
     await expect(
       page.getByText(text('permanent-address-animals', 'question'))
     ).toBeVisible()
+  })
+}
+
+/**
+ * Declares the test that the overview of the journey journeyId shows its
+ * page file's task list heading and the titles of its sections.
+ */
+function overviewShowsItsTaskListHeadingAndSections(journeyId) {
+  const copy = copyOf(journeyId)
+
+  test('the overview shows the page file’s task list heading and the titles of all its sections', async ({
+    page
+  }) => {
+    const overview = copy.textOf('notification-hub')
+    await page.goto(`${copy.base}/start`)
+
+    await page.goto(copy.pageOf('notification-hub').path)
+
+    await expect(pageCopyOn(page, overview.tasklistHeading)).toBeVisible()
+    await expect(
+      page.locator('.app-notification-hub-section__heading')
+    ).toHaveText(Object.values(overview.sections).map(({ title }) => title))
+  })
+}
+
+/**
+ * Declares the test that the CPH number page of the journey journeyId,
+ * opened from its section's Change on roles and addresses of a cattle
+ * notification with the journey's preview CPH number, goes back to roles and
+ * addresses.
+ */
+function cphNumberOpenedFromItsSectionGoesBack(journeyId) {
+  const copy = copyOf(journeyId)
+  test('cph-number, opened from its section’s Change on roles and addresses, goes back to it', async ({
+    page
+  }) => {
+    const [county, parish, holding] =
+      copy.journey.preview.data.cphNumber.split('/')
+    await reachCattleNotificationPastConsignmentDetails(page, copy)
+    await enterCphNumber(page, copy, { county, parish, holding })
+    await copy.expectHeading(page, 'roles-and-addresses')
+
+    await openFromSectionChangeAndGoBack(page, copy, {
+      sectionId: 'cph',
+      pageId: 'cph-number'
+    })
+  })
+}
+
+/**
+ * Declares the test that the permanent address page of the journey
+ * journeyId, answered the same as the destination for a dog notification and
+ * opened again from its section's Change on roles and addresses, goes back
+ * to roles and addresses.
+ */
+function permanentAddressOpenedFromItsSectionGoesBack(journeyId) {
+  const copy = copyOf(journeyId)
+  const dogSpeciesId = 'dog-canis-familiaris'
+
+  test('permanent-address-animals, opened from its section’s Change on roles and addresses, goes back to it', async ({
+    page
+  }) => {
+    await reachConsignmentDetailsFromStart(page, copy, {
+      search: 'Canis familiaris',
+      speciesId: dogSpeciesId,
+      reason: previewReasonOf(copy.sampleAnswer)
+    })
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId: dogSpeciesId,
+      numberOfAnimals: '1'
+    })
+    await chooseFirstAddressFor(page, copy, 'place-of-destination')
+    await rolesAndAddressesSection(page, copy, 'permanent-address')
+      .getByRole('link', {
+        name: copy.textOf('roles-and-addresses').sections['permanent-address']
+          .addLink
+      })
+      .click()
+    const permanentAddress = copy.textOf('permanent-address-animals')
+    await page
+      .getByRole('radio', { name: permanentAddress.sameAsDestination })
+      .check()
+    await page.getByRole('button', { name: permanentAddress.continue }).click()
+    await copy.expectHeading(page, 'roles-and-addresses')
+
+    await openFromSectionChangeAndGoBack(page, copy, {
+      sectionId: 'permanent-address',
+      pageId: 'permanent-address-animals'
+    })
   })
 }
 
@@ -933,12 +1026,15 @@ module.exports = {
   cattleNotificationFromTheOriginToTheTransporter,
   headerShowsTheServiceNameAndMenuItems,
   consigneeAddedThroughFindAddressShowsOnRolesAndAddresses,
+  cphNumberOpenedFromItsSectionGoesBack,
   cphNumberShowsOnRolesAndAddresses,
   declaredLinkAddressOf,
   dogNotificationOpensPermanentAddress,
   homeDashboardShowsItsWordsAndSearches,
+  overviewShowsItsTaskListHeadingAndSections,
   overviewSubmitsToTheSubmittedPage,
   overviewReturnsToItsDeclaredDashboard,
+  permanentAddressOpenedFromItsSectionGoesBack,
   reviewActionsDeleteAmendAndCopyAsNew,
   startOpensTheOriginAsADraftWithItsReference,
   templatesAndAddressBookOpenSaveUseAndDelete

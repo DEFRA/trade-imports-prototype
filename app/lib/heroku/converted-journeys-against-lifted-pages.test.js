@@ -680,18 +680,36 @@ describe('the lifted testing pages, against the live-animals-research-round-1 jo
     'transporter',
     'transporter-add',
     'transporter-add-private',
-    'transporter-add-commercial'
+    'transporter-add-commercial',
+    'upload-documents',
+    'roles-and-addresses',
+    'consignment-address-select',
+    'contact-address-for-consignment',
+    'cph-number',
+    'permanent-address-animals',
+    'notification-hub',
+    'review-notification',
+    'declaration',
+    'notification-submitted',
+    'dashboard'
   ]
+  const versionViews = () => htmlIdsIn(path.join(VIEWS, 'testing'))
 
   it('has a lifted view for each page the journey converts', () => {
-    expect(htmlIdsIn(path.join(VIEWS, 'testing'))).toEqual(
-      expect.arrayContaining(CONVERTED_VIEWS)
-    )
+    expect(versionViews()).toEqual(expect.arrayContaining(CONVERTED_VIEWS))
   })
 
-  it('serves each page of the version from the origin of the import to the transporter and its add pages, and no other page', () => {
+  it('serves each page of the version from the origin of the import to the submitted page, with its overview and dashboard, and no other page', () => {
     expect(pageIdsOf('live-animals-research-round-1').sort()).toEqual(
       [...CONVERTED_VIEWS].sort()
     )
+  })
+
+  it('leaves only the view the version never renders without a page: its permanent address', () => {
+    const pageIds = pageIdsOf('live-animals-research-round-1')
+
+    expect(versionViews().filter((view) => !pageIds.includes(view))).toEqual([
+      'permanent-address'
+    ])
   })
 })

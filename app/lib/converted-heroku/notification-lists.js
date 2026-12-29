@@ -100,12 +100,17 @@ function pageOfNotifications(
 }
 
 /**
- * The dashboard's sort options, the one the sort asks for selected.
+ * The sort options given, else the dashboard notifications' own, with the one
+ * the sort asks for selected.
  * @param {string} sort the sort the query asks for
+ * @param {Array<{ value: string, text: string }>} [options] the sort options
  * @returns {Array<{ value: string, text: string, selected: boolean }>}
  */
-const sortItemsOf = (sort) =>
-  readHerokuOnlyData('dashboard-notifications').sortItems.map((item) => ({
+const sortItemsOf = (
+  sort,
+  options = readHerokuOnlyData('dashboard-notifications').sortItems
+) =>
+  options.map((item) => ({
     ...item,
     selected: item.value === sort
   }))

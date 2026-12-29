@@ -4468,6 +4468,104 @@
               }
             }
           }
+        },
+        {
+          "name": "From the upload documents to the review",
+          "liftedStart": "/testing/upload-documents",
+          "convertedStart": "/live-animals-research-round-1/upload-documents",
+          "liftedEnd": "/testing/review-notification",
+          "convertedEnd": "/live-animals-research-round-1/review-notification",
+          "answers": {
+            "documentReference": "DOC-001",
+            "documentType": "health-certificate",
+            "dateOfIssue": {
+              "day": 1,
+              "month": 3,
+              "year": 2026
+            },
+            "contactAddressId": "aberdeen-livestock-union-street"
+          }
+        },
+        {
+          "name": "From the declaration to the notification submitted",
+          "liftedStart": "/testing/declaration",
+          "convertedStart": "/live-animals-research-round-1/declaration",
+          "liftedEnd": "/testing/notification-submitted",
+          "convertedEnd": "/live-animals-research-round-1/notification-submitted",
+          "answers": {
+            "declarationConfirmed": "yes"
+          }
+        },
+        {
+          "name": "The notification overview",
+          "liftedStart": "/testing/notification-hub",
+          "convertedStart": "/live-animals-research-round-1/notification-hub",
+          "liftedEnd": "/testing/notification-hub",
+          "convertedEnd": "/live-animals-research-round-1/notification-hub",
+          "answers": {}
+        },
+        {
+          "name": "The dashboard",
+          "liftedStart": "/testing",
+          "convertedStart": "/live-animals-research-round-1/dashboard",
+          "liftedEnd": "/testing",
+          "convertedEnd": "/live-animals-research-round-1/dashboard",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of origin to the roles and addresses",
+          "liftedStart": "/testing/place-of-origin",
+          "convertedStart": "/live-animals-research-round-1/consignment-address-select?section=place-of-origin",
+          "liftedEnd": "/testing/roles-and-addresses",
+          "convertedEnd": "/live-animals-research-round-1/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From choosing a place of destination to the roles and addresses",
+          "liftedStart": "/testing/place-of-destination",
+          "convertedStart": "/live-animals-research-round-1/consignment-address-select?section=place-of-destination",
+          "liftedEnd": "/testing/roles-and-addresses",
+          "convertedEnd": "/live-animals-research-round-1/roles-and-addresses",
+          "answers": {}
+        },
+        {
+          "name": "From the CPH number to the roles and addresses",
+          "liftedStart": "/testing/cph-number",
+          "convertedStart": "/live-animals-research-round-1/cph-number",
+          "liftedEnd": "/testing/roles-and-addresses",
+          "convertedEnd": "/live-animals-research-round-1/roles-and-addresses",
+          "answers": {
+            "cphNumber": "12/345/6789"
+          }
+        },
+        {
+          "name": "The permanent address of each dog",
+          "setUp": {
+            "liftedStart": "/testing/create-notification",
+            "convertedStart": "/live-animals-research-round-1/start",
+            "liftedEnd": "/testing/transporter",
+            "convertedEnd": "/live-animals-research-round-1/transporter",
+            "answers": {
+              "countryOfOrigin": "France",
+              "commoditySearch": "Canis familiaris",
+              "numberOfAnimals": {
+                "dog-canis-familiaris": "1"
+              },
+              "certificationPurpose": "Pets",
+              "arrivalDateAtPort": {
+                "daysFromToday": 14
+              },
+              "meansOfTransport": "Road",
+              "transportIdentification": "AB12 CDE",
+              "transportDocumentReference": "CMR-4471",
+              "transitCountrySearch": "Belgium"
+            }
+          },
+          "liftedStart": "/testing/roles-and-addresses",
+          "convertedStart": "/live-animals-research-round-1/roles-and-addresses",
+          "follow": "Add a permanent address",
+          "liftedEnd": "/testing/permanent-address/select",
+          "convertedEnd": "/live-animals-research-round-1/permanent-address-animals"
         }
       ]
     }

@@ -140,9 +140,10 @@ const DATA_MAP = [
     why: 'A research round shows what it was tested with'
   },
   {
-    subject: 'Dashboard example notifications and templates',
+    subject:
+      "Dashboard example notifications, templates and the IPAFFS dashboard's fixed consignee and consignor names",
     source: HEROKU,
-    why: "Status, reference and dates are not in the real example notifications, and a snapshot does not claim stored notifications. A template's port of entry may not be one the port of entry page offers, so using that template asks for the port again"
+    why: "Status, reference and dates are not in the real example notifications, and a snapshot does not claim stored notifications. A template's port of entry may not be one the port of entry page offers, so using that template asks for the port again. The IPAFFS dashboard's fixed consignee and consignor names, in app/data/converted-heroku/ipaffs-dashboard-parties.json, are Heroku's own examples and have no real counterpart"
   },
   {
     subject: 'Commodity identifiers and curated fields',

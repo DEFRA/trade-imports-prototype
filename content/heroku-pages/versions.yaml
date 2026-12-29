@@ -39,7 +39,7 @@ sections:
       - title: Round 1 (Live animals)
         description: Tested in the first round of research on live animals. Uses CHEDA reference numbers and a dashboard that looks like IPAFFS.
         updated: 17 November 2026
-        href: /testing
+        href: /live-animals-research-round-1/dashboard
         status: Tested
         statusColour: green
   - heading: Experimental versions
