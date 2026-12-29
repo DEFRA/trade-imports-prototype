@@ -138,6 +138,39 @@ export const transporterTypeFlowList = (data) =>
 export const snapshotCommercialTransporter = () =>
   realData.transporters().find(({ type }) => type === 'Commercial')
 
+export const FIRST_NOTIFICATION_PAGE_IDS = [
+  'origin-of-the-import',
+  'what-are-you-importing',
+  'reason-for-import',
+  'consignment-details',
+  'animal-identification-details',
+  'additional-animal-details',
+  'arrival-details',
+  'transit-countries',
+  'transporter',
+  'transporter-add',
+  'transporter-add-private',
+  'transporter-add-commercial',
+  'upload-documents',
+  'roles-and-addresses',
+  'consignment-address-select',
+  'cph-number',
+  'permanent-address-animals',
+  'review-notification',
+  'declaration',
+  'notification-submitted',
+  'notification-hub',
+  'dashboard',
+  'address-book',
+  'address-book-add',
+  'address-book-lookup',
+  'address-book-view',
+  'delete-address'
+]
+
+export const hookedPageIdsOf = (hooks) =>
+  Object.keys(hooks).filter((key) => !['context', 'routes'].includes(key))
+
 export const submitPage = (page, ctx) => {
   const outcome = page.validate(ctx)
   return outcome.ok ? page.process(ctx, outcome.value) : outcome

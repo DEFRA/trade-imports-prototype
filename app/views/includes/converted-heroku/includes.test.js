@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { load } from 'cheerio'
-import { journeyContext } from '../../../../test-support/converted-journey-context'
+import {
+  journeyContext,
+  modelOf
+} from '../../../../test-support/converted-journey-context'
 
 const { trackTempDirs } = require('../../../../test-support/content-folder')
 const {
@@ -14,6 +17,10 @@ const {
   includeCases,
   twoBuildDifferences
 } = require('../../../../test-support/converted-include-cases')
+
+const {
+  addressBookLookupPageOf
+} = require('../../../lib/converted-heroku/address-book-lookup')
 
 const { tempDir, removeAll } = trackTempDirs()
 
@@ -583,6 +590,114 @@ describe('the build differences note', () => {
 
   it('shows nothing for a page that declares no list of differences', () => {
     expect(noteOf(undefined)('.app-build-differences')).toHaveLength(0)
+  })
+
+  it("shows the list its page hook gives, and its count, in place of the page text's list", () => {
+    const [hookDifference] = twoBuildDifferences
+    const note = load(
+      renderWith(
+        '{% include "includes/converted-heroku/build-differences-note.html" %}',
+        {
+          content: { text: buildDifferencesPageTextOf(twoBuildDifferences) },
+          buildDifferences: [hookDifference]
+        }
+      )
+    )
+
+    expect(itemsIn(note, 'aside')).toEqual([shownItemOf(hookDifference)])
+    expect(shownText(note('details summary'))).toBe(noteSummaryFor(1))
+  })
+})
+
+describe('the address details page', () => {
+  const asBuilt = journeyContext('first-notification-as-built')
+  const asBuiltWords = asBuilt.pageWordsOf('address-book-lookup')
+  const renderedDetailsPage = (hooks, ctx) =>
+    load(
+      renderWith(
+        '{% extends "includes/converted-heroku/notification-pages/address-book-lookup.html" %}',
+        {
+          ...modelOf(hooks, ctx),
+          page: {},
+          data: ctx.data,
+          content: ctx.page.content
+        }
+      )
+    )
+  const actionsOf = (page) =>
+    page('button[name="action"]')
+      .map((_, button) => ({
+        value: button.attribs.value,
+        text: shownText(page(button))
+      }))
+      .get()
+  const asBuiltPage = addressBookLookupPageOf({
+    detailsForm: 'as-built',
+    opensFindAddress: false
+  })
+
+  it('shows the caption and status above the heading, and the section add words on its two save buttons and its cancel link to the overview, when the as-built form adds for a section', () => {
+    const page = renderedDetailsPage(
+      asBuiltPage,
+      asBuilt.contextForPage('address-book-lookup', {
+        query: { from: 'place-of-origin' }
+      })
+    )
+
+    expect(shownText(page('.govuk-caption-l'))).toBe(asBuiltWords.caption)
+    expect(page('.app-notification-status')).toHaveLength(1)
+    expect(shownText(page('legend'))).toBe(asBuiltWords.sectionAdd.uses.legend)
+    expect(actionsOf(page)).toEqual([
+      { value: 'select', text: asBuiltWords.sectionAdd.save.select },
+      { value: 'return', text: asBuiltWords.sectionAdd.save.return }
+    ])
+    expect(page('form a.govuk-link').attr('href')).toBe(
+      asBuilt.pageAddressOf('notification-hub')
+    )
+    expect(shownText(page('form a.govuk-link'))).toBe(
+      asBuiltWords.sectionAdd.cancel
+    )
+  })
+
+  it('shows one save button and a cancel link to the address book when the as-built form adds from the address book', () => {
+    const page = renderedDetailsPage(
+      asBuiltPage,
+      asBuilt.contextForPage('address-book-lookup', {
+        data: {
+          addressBookAddressCategory: 'origin-and-consignor',
+          addressBookAddressType: 'place-of-origin'
+        }
+      })
+    )
+
+    expect(page('.app-notification-status')).toHaveLength(0)
+    expect(actionsOf(page)).toEqual([
+      { value: 'continue', text: asBuiltWords.save.add }
+    ])
+    expect(page('form a.govuk-link').attr('href')).toBe(
+      asBuilt.pageAddressOf('address-book')
+    )
+    expect(shownText(page('form a.govuk-link'))).toBe(
+      asBuiltWords.cancel.addressBook
+    )
+  })
+
+  it('shows its save and cancel buttons with the designed form', () => {
+    const designed = journeyContext('heroku-first-notification')
+    const words = designed.pageWordsOf('address-book-lookup')
+
+    const page = renderedDetailsPage(
+      addressBookLookupPageOf(),
+      designed.contextForPage('address-book-lookup', {
+        data: { addressBookAddressType: 'consignee' }
+      })
+    )
+
+    expect(page('.govuk-caption-l')).toHaveLength(0)
+    expect(actionsOf(page)).toEqual([
+      { value: 'continue', text: words.save.add },
+      { value: 'cancel', text: words.cancel.addressBook }
+    ])
   })
 })
 

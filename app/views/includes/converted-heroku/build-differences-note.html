@@ -1,4 +1,4 @@
-{% set differences = content.text.buildDifferences %}
+{% set differences = buildDifferences if buildDifferences is defined else content.text.buildDifferences %}
 {% if differences is defined %}
 {% set noteWords = content.text.buildDifferencesNote %}
 

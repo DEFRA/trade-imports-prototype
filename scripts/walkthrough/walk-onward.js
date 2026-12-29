@@ -1,4 +1,4 @@
-const { answerForm, fillMissingText, primaryButton } = require('./answer-form')
+const { answerForm, buttonToPress, fillMissingText } = require('./answer-form')
 const { WalkFailure, annotate, pageStep, press } = require('./steps')
 
 const ANSWERED_BY_DEFAULT = 'Answered by default'
@@ -37,7 +37,8 @@ const walkOnward = async (
     stopAt = () => false,
     stopBefore = () => false,
     onArrive = () => {},
-    step = pageStep
+    step = pageStep,
+    pressButtonText
   }
 ) => {
   const seen = new Set()
@@ -57,7 +58,9 @@ const walkOnward = async (
     }
     seen.add(address)
     onArrive(here)
-    const button = await primaryButton(walk.page)
+    const button = await buttonToPress(walk.page, {
+      pressButtonText
+    })
     const last = button === null || stopAt(here)
     await step(walk, {
       role: last ? 'final' : 'page',

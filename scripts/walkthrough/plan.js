@@ -149,7 +149,8 @@ const setUpOfSide = (setUp, side) =>
 const comparisonSide = (walk, side) => ({
   ...pathsOfSide(walk, side),
   setUp: setUpOfSide(walk.setUp, side),
-  follow: walk.follow
+  follow: walk.follow,
+  pressButtonText: walk.press
 })
 
 const comparisonStoriesOf = (walk) => {

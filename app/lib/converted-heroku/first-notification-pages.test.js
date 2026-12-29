@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  FIRST_NOTIFICATION_PAGE_IDS,
+  hookedPageIdsOf,
   journeyContext,
   modelOf,
   quietInfoLog,
@@ -14,6 +16,7 @@ const {
   startAddressOf
 } = require('./first-notification-pages')
 const { GBN_REFERENCE_FORMAT } = require('./draft-reference')
+const { ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY } = require('./transporters')
 
 const JOURNEY_ID = 'first-notification-as-built'
 
@@ -21,50 +24,28 @@ const hooksWith = (options) =>
   firstNotificationPageHooksOf({
     asksForContactAddress: true,
     addButtonBesideHeading: false,
-    addAddressThrough: 'page-link',
+    addressBookForm: 'designed',
     reviewLayout: 'by-part',
     recordHeaderForm: 'none',
     linksBelowAddress: false,
     ...options
   })
 const hooks = hooksWith({})
-const { contextWith, contextForPage, viewContextForPage, pageAddressOf } =
-  journeyContext(JOURNEY_ID)
+const {
+  contextWith,
+  contextForPage,
+  viewContextForPage,
+  pageAddressOf,
+  pageWordsOf
+} = journeyContext(JOURNEY_ID)
 
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe('#firstNotificationPageHooksOf', () => {
-  it('holds the hooks of the pages from the origin of the import to the submitted page, with the transporter add pages, the address picker, the CPH number and permanent address pages, the overview and the dashboard', () => {
-    const pageIds = Object.keys(hooks).filter(
-      (key) => !['context', 'routes'].includes(key)
-    )
-
-    expect(pageIds).toEqual([
-      'origin-of-the-import',
-      'what-are-you-importing',
-      'reason-for-import',
-      'consignment-details',
-      'animal-identification-details',
-      'additional-animal-details',
-      'arrival-details',
-      'transit-countries',
-      'transporter',
-      'transporter-add',
-      'transporter-add-private',
-      'transporter-add-commercial',
-      'upload-documents',
-      'roles-and-addresses',
-      'consignment-address-select',
-      'cph-number',
-      'permanent-address-animals',
-      'review-notification',
-      'declaration',
-      'notification-submitted',
-      'notification-hub',
-      'dashboard'
-    ])
+  it('holds the hooks of the pages from the origin of the import to the submitted page, with the transporter add pages, the address picker, the CPH number and permanent address pages, the overview, the dashboard and the address book pages', () => {
+    expect(hookedPageIdsOf(hooks)).toEqual(FIRST_NOTIFICATION_PAGE_IDS)
   })
 
   it('writes a GBN draft reference on a page of a notification with none', () => {
@@ -164,4 +145,79 @@ describe('#firstNotificationPageHooksOf', () => {
       expect(model.addButtonBesideHeading).toBe(addButtonBesideHeading)
     }
   )
+
+  it.each(['designed', 'as-built'])(
+    "opens the journey's own address details page with the section from the address picker's Add a new address, with the %s address book",
+    (addressBookForm) => {
+      const ctx = viewContextForPage('consignment-address-select', {
+        query: { section: 'place-of-origin' }
+      })
+
+      const model = modelOf(
+        hooksWith({ addressBookForm })['consignment-address-select'],
+        ctx
+      )
+
+      expect(model.addAddressHref).toBe(
+        `${pageAddressOf('address-book-lookup')}?from=place-of-origin`
+      )
+    }
+  )
+})
+
+describe('the address book form', () => {
+  it("offers the journey's address types on the add page with the designed address book", () => {
+    const ctx = viewContextForPage('address-book-add', { data: {} })
+
+    const model = modelOf(
+      hooksWith({ addressBookForm: 'designed' })['address-book-add'],
+      ctx,
+      { loadsFirst: true }
+    )
+
+    expect(
+      model.choice.items.map(({ value, divider }) => value ?? divider)
+    ).toEqual(
+      ctx.page.content.text.addressTypeOptions.map(
+        ({ value, divider }) => value ?? divider
+      )
+    )
+  })
+
+  it('opens the address details page, not find address, for the destination, consignee and importer group with the as-built address book', () => {
+    const data = {}
+    const page = hooksWith({ addressBookForm: 'as-built' })['address-book-add']
+    const ctx = viewContextForPage('address-book-add', {
+      data,
+      body: { addressCategory: 'destination-consignee-importer' }
+    })
+    page.load(ctx)
+
+    const outcome = submitPage(page, ctx)
+
+    expect(outcome).toEqual({ redirect: pageAddressOf('address-book-lookup') })
+    expect(data.addressBookAddressCategory).toBe(
+      'destination-consignee-importer'
+    )
+  })
+
+  it("returns a transporter cancelled while adding from the address book to the address book, under the page file's Cancel words, with the as-built address book", async () => {
+    quietInfoLog()
+    const page = hooksWith({ addressBookForm: 'as-built' })[
+      'transporter-add-private'
+    ]
+    const ctx = viewContextForPage('transporter-add-private', {
+      data: { [ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY]: true },
+      body: { action: 'cancel' }
+    })
+
+    const model = modelOf(page, ctx)
+    const { value } = await page.validate(ctx)
+    const outcome = page.process(ctx, value)
+
+    expect(model.cancelText).toBe(pageWordsOf('transporter-add-private').cancel)
+    expect(outcome).toEqual({
+      redirect: `${pageAddressOf('address-book')}?category=transporter`
+    })
+  })
 })

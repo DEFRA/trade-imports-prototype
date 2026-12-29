@@ -1,24 +1,5 @@
-const { lookupPostcode } = require('../postcode-lookup/lookup-postcode')
 const { readCannedYaml } = require('../converted-heroku/read-canned-yaml')
-
-const postcodeLookup = {
-  async get(ctx, model) {
-    const { postcode } = ctx.req.query
-    if (postcode === undefined) {
-      return
-    }
-    const lookup = await lookupPostcode(postcode)
-    const errorWords = {
-      missing: model.content.text.missingError,
-      invalid: model.content.text.invalidError
-    }
-    Object.assign(model, {
-      postcodeInput: String(postcode),
-      error: errorWords[lookup.status],
-      lookup
-    })
-  }
-}
+const { postcodeLookupPage } = require('../converted-heroku/postcode-lookup')
 
 const index = {
   get(ctx, model) {
@@ -33,4 +14,4 @@ const index = {
   }
 }
 
-module.exports = { index, 'postcode-lookup': postcodeLookup }
+module.exports = { index, 'postcode-lookup': postcodeLookupPage }

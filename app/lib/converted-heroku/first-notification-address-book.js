@@ -2,9 +2,9 @@ const {
   addressBookEntries,
   listedEntries,
   successMessageOf
-} = require('../converted-heroku/address-book-entries')
-const { addressOfPage } = require('../converted-heroku/journey-pages')
-const { trimmed } = require('../converted-heroku/posted-values')
+} = require('./address-book-entries')
+const { addressOfPage } = require('./journey-pages')
+const { trimmed } = require('./posted-values')
 
 function takeBannerChange(data) {
   const change = data.addressBookSuccessMessage
@@ -12,7 +12,7 @@ function takeBannerChange(data) {
   return change
 }
 
-const addressBookPage = {
+const firstNotificationAddressBookPage = {
   get(ctx, model) {
     const { journey, page, query } = ctx
     const words = page.content.text
@@ -49,4 +49,4 @@ const addressBookPage = {
   }
 }
 
-module.exports = { addressBookPage }
+module.exports = { firstNotificationAddressBookPage }

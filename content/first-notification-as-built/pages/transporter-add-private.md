@@ -29,6 +29,7 @@ text:
     approvalNumber: Not applicable
   continue: Save and continue
   cancel: Cancel and return to dashboard
+  cancelToAddressBook: Cancel and return to dashboard
   buildDifferences:
     - what: Page heading
       built: “Add a private transporter”

@@ -44,9 +44,7 @@ function addAddressHrefOf(ctx, section, addAddressThrough) {
   const hrefByAddAddressThrough = {
     'address-book': () =>
       addressOfPage(ctx.journey, 'address-book-lookup', query),
-    'section-pages': () => sectionAddAddressOf(ctx.journey, section),
-    'page-link': () =>
-      linkAddressOf(ctx, ctx.page.content.text.addAddress, { query })
+    'section-pages': () => sectionAddAddressOf(ctx.journey, section)
   }
   return hrefByAddAddressThrough[addAddressThrough]()
 }
@@ -166,7 +164,7 @@ function addSectionTypeByChoice(ctx, section, address) {
 /**
  * The consignment address picker's hooks.
  * @param {object} [options]
- * @param {'address-book'|'section-pages'|'page-link'} [options.addAddressThrough] What Add a new address opens, with the section: 'address-book' (the default) the address book's add details, 'section-pages' the section's own find address or add address page, and 'page-link' the address of the page's link whose words are the page file's `addAddress`.
+ * @param {'address-book'|'section-pages'} [options.addAddressThrough] What Add a new address opens, with the section: 'address-book' (the default) the address book's add details, and 'section-pages' the section's own find address or add address page.
  * @param {boolean} [options.addButtonBesideHeading] Puts Add a new address beside the page heading.
  * @param {boolean} [options.offersSaveAndReturn] Whether the page offers to save and return to the notification overview, or cancel to it, beside Save and continue.
  * @param {boolean} [options.offersAddressDesigns] Follows the session's address types design: with it on, the page lists the address book entries of the section's category with their types, filtered by `?type=` (the section's own type unless `all` or another type of the category is asked for), shows the page file's `addressTypesDesign` intro, and adds the section's type to a chosen address that lacks it.

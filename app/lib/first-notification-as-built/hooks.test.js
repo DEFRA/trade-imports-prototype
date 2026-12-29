@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
+  FIRST_NOTIFICATION_PAGE_IDS,
+  hookedPageIdsOf,
   journeyContext,
   modelOf,
   quietInfoLog,
@@ -112,6 +114,65 @@ describe('the first notification as built hooks', () => {
       text: 'Status in the session'
     })
   })
+
+  it('holds a hook for every page of the journey that has one: the first notification pages and the postcode lookup', () => {
+    expect(hookedPageIdsOf(hooks)).toEqual([
+      ...FIRST_NOTIFICATION_PAGE_IDS,
+      'postcode-lookup'
+    ])
+  })
+
+  it("opens the journey's own address details page with the section from the address picker's Add a new address", () => {
+    const model = modelOf(
+      hooks['consignment-address-select'],
+      viewContextForPage('consignment-address-select', {
+        query: { section: 'place-of-origin' }
+      })
+    )
+
+    expect(model.addAddressHref).toBe(
+      `${pageAddressOf('address-book-lookup')}?from=place-of-origin`
+    )
+  })
+
+  it("shows the address details page's section note when it is opened from a section", () => {
+    const model = modelOf(
+      hooks['address-book-lookup'],
+      viewContextForPage('address-book-lookup', {
+        query: { from: 'place-of-origin' }
+      })
+    )
+
+    expect(model.buildDifferences).toEqual(
+      pageWordsOf('address-book-lookup').buildDifferencesOpenedFrom.section
+    )
+  })
+
+  it.each([
+    [
+      'opened from the address book',
+      {
+        data: {
+          addressBookAddressCategory: 'origin-and-consignor',
+          addressBookAddressType: 'place-of-origin'
+        }
+      }
+    ],
+    ['changing an entry', { query: { addressId: 'tech-imports-ltd' } }]
+  ])(
+    "shows the address details page's address book note when %s",
+    (_, options) => {
+      const model = modelOf(
+        hooks['address-book-lookup'],
+        viewContextForPage('address-book-lookup', options)
+      )
+
+      expect(model.buildDifferences).toEqual(
+        pageWordsOf('address-book-lookup').buildDifferencesOpenedFrom
+          .addressBook
+      )
+    }
+  )
 
   describe('a submitted notification', () => {
     useFixedClock()

@@ -1,7 +1,6 @@
 {% extends "journey-engine/_page.html" %}
 
-{% from "govuk/components/button/macro.njk" import govukButton %}
-{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "includes/converted-heroku/notification-pages/_section-address-add-macros.njk" import sectionAddressAddActions %}
 
 {% block pageBody %}
 {% set words = content.text %}
@@ -25,40 +24,14 @@
         <h2 class="govuk-heading-m app-consignment-add-address-page__usage-heading">{{ words.uses.legend }}</h2>
         <p class="govuk-body">{{ savedAsText }}</p>
       </div>
-    {% elif useItems | length %}
-      {{ govukCheckboxes({
-        idPrefix: "address-use",
-        name: "addressUses",
-        fieldset: {
-          legend: {
-            text: words.uses.legend,
-            classes: "govuk-fieldset__legend--m"
-          }
-        },
-        hint: { text: usesHint },
-        classes: "app-address-book-lookup-page__uses",
-        items: useItems
-      }) }}
     {% endif %}
 
-    <div class="app-address-book-lookup-page__actions">
-      {{ govukButton({
-        text: words.save.select,
-        name: "action",
-        value: "select"
-      }) }}
-
-      {{ govukButton({
-        text: words.save.return,
-        name: "action",
-        value: "return",
-        classes: "govuk-button--secondary"
-      }) }}
-    </div>
-
-    <p class="govuk-body">
-      <a class="govuk-link" href="{{ cancelHref }}">{{ words.cancel }}</a>
-    </p>
+    {{ sectionAddressAddActions({
+      words: words,
+      useItems: useItems,
+      usesHint: usesHint,
+      cancelHref: cancelHref
+    }) }}
   </form>
 </div>
 {% endblock %}

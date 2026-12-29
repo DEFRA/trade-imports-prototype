@@ -322,6 +322,18 @@ const primaryButton = async (page) => {
   return (await continuing.count()) > 0 ? continuing.first() : buttons.first()
 }
 
+const buttonToPress = async (page, { pressButtonText } = {}) => {
+  if (pressButtonText) {
+    const offered = page
+      .locator('#main-content form[method="post"] button:not([type="button"])')
+      .filter({ hasText: pressButtonText })
+    if ((await offered.count()) > 0) {
+      return offered.first()
+    }
+  }
+  return primaryButton(page)
+}
+
 const missingTextFor = ({ type, name }) => {
   const missingText = {
     number: '1',
@@ -369,4 +381,10 @@ const fillMissingText = async (walk) => {
   return notes
 }
 
-module.exports = { lookupAnswer, answerForm, fillMissingText, primaryButton }
+module.exports = {
+  lookupAnswer,
+  answerForm,
+  buttonToPress,
+  fillMissingText,
+  primaryButton
+}

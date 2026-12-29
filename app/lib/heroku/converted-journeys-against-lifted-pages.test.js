@@ -611,7 +611,7 @@ describe('the lifted testing4 notification pages, against the germinal-products-
 })
 
 describe('the lifted design-release-1-built pages, against the first-notification-as-built journey', () => {
-  const NOTIFICATION_VIEWS = [
+  const CONVERTED_VIEWS = [
     'origin-of-the-import',
     'what-are-you-importing',
     'reason-for-import',
@@ -633,40 +633,35 @@ describe('the lifted design-release-1-built pages, against the first-notificatio
     'review-notification',
     'declaration',
     'notification-submitted',
-    'dashboard'
-  ]
-  const ADDRESS_BOOK_VIEWS = [
+    'dashboard',
     'address-book',
     'address-book-add',
-    'address-book-add-usage',
     'address-book-lookup',
     'address-book-view',
     'delete-address',
-    'find-address',
-    'find-address-select',
     'postcode-lookup'
   ]
   const versionViews = () =>
     htmlIdsIn(path.join(VIEWS, 'design-release-1-built'))
 
   it('has a lifted view for each page the journey converts', () => {
-    expect(versionViews()).toEqual(expect.arrayContaining(NOTIFICATION_VIEWS))
+    expect(versionViews()).toEqual(expect.arrayContaining(CONVERTED_VIEWS))
   })
 
-  it('serves each page of the version from the origin of the import to the submitted page, with its overview and dashboard, and no other page', () => {
+  it('serves each page of the version from the origin of the import to the submitted page, with its overview, dashboard, address book and postcode lookup, and no other page', () => {
     expect(pageIdsOf('first-notification-as-built').sort()).toEqual(
-      [...NOTIFICATION_VIEWS].sort()
+      [...CONVERTED_VIEWS].sort()
     )
   })
 
-  it('leaves only the permanent address of the version without a page, beside its address book', () => {
-    const coveredViews = [
-      ...pageIdsOf('first-notification-as-built'),
-      ...ADDRESS_BOOK_VIEWS
-    ]
+  it('leaves only the views the version never renders without a page: its find address, select address and usage pages, and its permanent address', () => {
+    const pageIds = pageIdsOf('first-notification-as-built')
 
-    expect(
-      versionViews().filter((view) => !coveredViews.includes(view))
-    ).toEqual(['permanent-address'])
+    expect(versionViews().filter((view) => !pageIds.includes(view))).toEqual([
+      'address-book-add-usage',
+      'find-address-select',
+      'find-address',
+      'permanent-address'
+    ])
   })
 })

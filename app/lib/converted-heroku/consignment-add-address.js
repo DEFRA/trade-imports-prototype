@@ -1,19 +1,13 @@
-const { addEntry, recordOfManualAddress } = require('./address-book-entries')
 const {
   emptyManualAddress,
   manualAddressErrors,
   postedManualAddress
 } = require('./address-book-manual-address')
 const {
-  addressCategoryOfSection,
-  usesInConsignmentOrder
-} = require('./address-categories')
-const {
   HOME_COUNTRY,
   countryItemsOf,
   homeCountryItems
 } = require('./address-fields')
-const { storeEnteredAddressInSection } = require('./address-sections')
 const { foundAddressFor } = require('./find-address')
 const { addressOfPage } = require('./journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
@@ -23,23 +17,17 @@ const {
   SECTION_QUERY_NAME,
   pickerAddressOfSection
 } = require('./picker-address')
-const { listedAnswers } = require('./posted-values')
-
-function addingOf(section) {
-  const { category, sectionUse } = addressCategoryOfSection(section)
-  return {
-    section,
-    sectionUse,
-    findsByPostcode: category.findsByPostcode,
-    otherUses: usesInConsignmentOrder(category).filter(
-      (use) => use !== sectionUse
-    )
-  }
-}
+const {
+  addingForSection,
+  isChosenForSection,
+  otherUseItemsOf,
+  postedOtherUses,
+  saveAddressForSection
+} = require('./section-address-add')
 
 function sectionAddingOf(ctx) {
   const { section, redirect } = pickerSectionOf(ctx)
-  return redirect ? { redirect } : { adding: addingOf(section) }
+  return redirect ? { redirect } : { adding: addingForSection(section) }
 }
 
 const manualFieldWordsOf = (words, { followsAddressTypes }) =>
@@ -58,16 +46,6 @@ const startingManualAddress = (
     : {}),
   ...foundAddressFor(ctx.data, section.id)
 })
-
-const postedUses = (ctx, { otherUses }) =>
-  listedAnswers(ctx, { field: 'addressUses', listed: otherUses })
-
-const useItemsOf = (words, { otherUses }, checkedUses) =>
-  otherUses.map((use) => ({
-    value: use,
-    text: words.uses.options[use],
-    checked: checkedUses.includes(use)
-  }))
 
 const sectionQueryOf = ({ section }) => ({ [SECTION_QUERY_NAME]: section.id })
 
@@ -149,7 +127,7 @@ const consignmentAddAddressPageOf = ({ offersAddressDesigns = false } = {}) => {
         }),
         useItems: followsAddressTypes
           ? []
-          : useItemsOf(words, adding, model.values?.uses ?? []),
+          : otherUseItemsOf(words, adding, model.values?.uses ?? []),
         savedAsText: followsAddressTypes
           ? words.uses.savedAs[adding.section.id]
           : undefined,
@@ -171,7 +149,7 @@ const consignmentAddAddressPageOf = ({ offersAddressDesigns = false } = {}) => {
       const manualAddress = postedAddressOf(ctx, adding)
       const uses = followsAddressTypesDesign(ctx.data, { offersAddressDesigns })
         ? []
-        : postedUses(ctx, adding)
+        : postedOtherUses(ctx, adding)
       const errors = manualAddressErrors(manualAddress, ctx.page.content.text)
       if (Object.keys(errors).length) {
         return refusal({ errors, values: { manualAddress, uses } })
@@ -182,40 +160,24 @@ const consignmentAddAddressPageOf = ({ offersAddressDesigns = false } = {}) => {
           adding,
           manualAddress,
           uses,
-          chosenForSection: ctx.body.action !== 'return'
+          chosenForSection: isChosenForSection(ctx)
         }
       }
     },
 
-    process(ctx, { redirect, adding, manualAddress, uses, chosenForSection }) {
+    process(ctx, { redirect, ...added }) {
       if (redirect) {
         return { redirect }
       }
-      const { data, journey, page } = ctx
-      const record = recordOfManualAddress({
-        id: `added-address-${Date.now()}`,
-        types: [adding.sectionUse, ...uses],
-        manualAddress
-      })
-      addEntry(data, record)
-      data.foundAddress = null
-      console.info('Address added for a section', {
-        journeyId: journey.id,
-        pageId: page.id,
-        sectionId: adding.section.id,
-        addressId: record.id,
-        notificationReference: data.notificationReference ?? null,
-        chosenForSection
-      })
-      data.consignmentAddressSuccessMessage = record.name
-      if (chosenForSection) {
-        storeEnteredAddressInSection(data, adding.section.id, {
-          id: record.id,
-          manualAddress
-        })
-        return { redirect: addressOfPage(journey, 'roles-and-addresses') }
-      }
-      return { redirect: pickerAddressOfSection(journey, adding.section.id) }
+      saveAddressForSection(ctx, added)
+      return added.chosenForSection
+        ? { redirect: addressOfPage(ctx.journey, 'roles-and-addresses') }
+        : {
+            redirect: pickerAddressOfSection(
+              ctx.journey,
+              added.adding.section.id
+            )
+          }
     }
   }
 }

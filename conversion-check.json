@@ -4225,6 +4225,157 @@
           "follow": "Add a permanent address",
           "liftedEnd": "/design-release-1-built/permanent-address/select",
           "convertedEnd": "/first-notification-as-built/permanent-address-animals"
+        },
+        {
+          "name": "The address book",
+          "liftedStart": "/design-release-1-built/address-book",
+          "convertedStart": "/first-notification-as-built/address-book",
+          "liftedEnd": "/design-release-1-built/address-book",
+          "convertedEnd": "/first-notification-as-built/address-book",
+          "answers": {}
+        },
+        {
+          "name": "The add address type page",
+          "liftedStart": "/design-release-1-built/address-book/add",
+          "convertedStart": "/first-notification-as-built/address-book-add",
+          "liftedEnd": "/design-release-1-built/address-book/add",
+          "convertedEnd": "/first-notification-as-built/address-book-add",
+          "answers": {}
+        },
+        {
+          "name": "Adding an origin or consignor address from the address book",
+          "liftedStart": "/design-release-1-built/address-book/add",
+          "convertedStart": "/first-notification-as-built/address-book-add",
+          "liftedEnd": "/design-release-1-built/address-book",
+          "convertedEnd": "/first-notification-as-built/address-book",
+          "answers": {
+            "addressType": "origin-or-consignor",
+            "addressCategory": "origin-and-consignor",
+            "addressBookManualName": "Hill Farm",
+            "addressBookManualNameOrOrganisation": "Hill Farm",
+            "addressBookManualAddressLine1": "1 High Street",
+            "addressBookManualTownOrCity": "Leeds",
+            "addressBookManualPostcode": "LS1 1AA",
+            "addressBookManualEmail": "hill@example.com",
+            "addressBookManualPhone": "01132 000000",
+            "addressUses": "consignor"
+          }
+        },
+        {
+          "name": "Adding a destination address from the address book",
+          "liftedStart": "/design-release-1-built/address-book/add",
+          "convertedStart": "/first-notification-as-built/address-book-add",
+          "liftedEnd": "/design-release-1-built/address-book",
+          "convertedEnd": "/first-notification-as-built/address-book",
+          "answers": {
+            "addressType": "destination-consignee-or-importer",
+            "addressCategory": "destination-consignee-importer",
+            "addressBookManualName": "Holme Vale Farm",
+            "addressBookManualNameOrOrganisation": "Holme Vale Farm",
+            "addressBookManualAddressLine1": "2 Mill Lane",
+            "addressBookManualTownOrCity": "York",
+            "addressBookManualPostcode": "YO1 1AA",
+            "addressBookManualEmail": "farm@example.com",
+            "addressBookManualPhone": "01632 960000",
+            "addressUses": "consignee"
+          }
+        },
+        {
+          "name": "Adding a transporter from the address book",
+          "liftedStart": "/design-release-1-built/address-book/add",
+          "convertedStart": "/first-notification-as-built/address-book-add",
+          "liftedEnd": "/design-release-1-built/address-book",
+          "convertedEnd": "/first-notification-as-built/address-book",
+          "answers": {
+            "addressType": "transporter",
+            "addressCategory": "transporter",
+            "transporterType": "private",
+            "transporterPrivateName": "Jo Carter",
+            "transporterPrivateAddressLine1": "1 High Street",
+            "transporterPrivateTownOrCity": "Leeds",
+            "transporterPrivatePostcode": "LS1 1AA",
+            "transporterPrivateCountry": "United Kingdom",
+            "transporterPrivateEmail": "jo@example.com",
+            "transporterPrivatePhone": "01132 000000"
+          }
+        },
+        {
+          "name": "Adding a place of origin from the address picker with Save and select",
+          "setUp": {
+            "liftedStart": "/design-release-1-built/create-notification",
+            "convertedStart": "/first-notification-as-built/start",
+            "liftedEnd": "/design-release-1-built/origin-of-the-import",
+            "convertedEnd": "/first-notification-as-built/origin-of-the-import",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-1-built/address-book/add?from=place-of-origin",
+          "convertedStart": "/first-notification-as-built/address-book-lookup?from=place-of-origin",
+          "liftedEnd": "/design-release-1-built/roles-and-addresses",
+          "convertedEnd": "/first-notification-as-built/roles-and-addresses",
+          "answers": {
+            "addressBookManualName": "Hill Farm",
+            "addressBookManualNameOrOrganisation": "Hill Farm",
+            "addressBookManualAddressLine1": "1 High Street",
+            "addressBookManualTownOrCity": "Leeds",
+            "addressBookManualPostcode": "LS1 1AA",
+            "addressBookManualEmail": "hill@example.com",
+            "addressBookManualPhone": "01132 000000"
+          }
+        },
+        {
+          "name": "Adding a place of origin from the address picker with Save and return to address page",
+          "setUp": {
+            "liftedStart": "/design-release-1-built/create-notification",
+            "convertedStart": "/first-notification-as-built/start",
+            "liftedEnd": "/design-release-1-built/origin-of-the-import",
+            "convertedEnd": "/first-notification-as-built/origin-of-the-import",
+            "answers": {}
+          },
+          "liftedStart": "/design-release-1-built/address-book/add?from=place-of-origin",
+          "convertedStart": "/first-notification-as-built/address-book-lookup?from=place-of-origin",
+          "press": "Save and return to address page",
+          "liftedEnd": "/design-release-1-built/place-of-origin",
+          "convertedEnd": "/first-notification-as-built/consignment-address-select",
+          "answers": {
+            "addressBookManualName": "Hill Farm",
+            "addressBookManualNameOrOrganisation": "Hill Farm",
+            "addressBookManualAddressLine1": "1 High Street",
+            "addressBookManualTownOrCity": "Leeds",
+            "addressBookManualPostcode": "LS1 1AA",
+            "addressBookManualEmail": "hill@example.com",
+            "addressBookManualPhone": "01132 000000"
+          }
+        },
+        {
+          "name": "Viewing one address",
+          "liftedStart": "/design-release-1-built/address-book/astra-rosales-0",
+          "convertedStart": "/first-notification-as-built/address-book-view?addressId=astra-rosales",
+          "liftedEnd": "/design-release-1-built/address-book/astra-rosales-0",
+          "convertedEnd": "/first-notification-as-built/address-book-view",
+          "answers": {}
+        },
+        {
+          "name": "Changing one address",
+          "liftedStart": "/design-release-1-built/address-book/astra-rosales-0/edit",
+          "convertedStart": "/first-notification-as-built/address-book-lookup?addressId=astra-rosales",
+          "liftedEnd": "/design-release-1-built/address-book/astra-rosales-0/edit",
+          "convertedEnd": "/first-notification-as-built/address-book-lookup",
+          "answers": {}
+        },
+        {
+          "name": "Deleting one address",
+          "liftedStart": "/design-release-1-built/address-book/astra-rosales-0/delete",
+          "convertedStart": "/first-notification-as-built/delete-address?addressId=astra-rosales",
+          "liftedEnd": "/design-release-1-built/address-book",
+          "convertedEnd": "/first-notification-as-built/address-book",
+          "answers": {}
+        },
+        {
+          "name": "Find addresses at a postcode",
+          "liftedStart": "/design-release-1-built/postcode-lookup",
+          "convertedStart": "/first-notification-as-built/postcode-lookup",
+          "answers": {},
+          "postcodes": ["BB4 4AF", "BB4 4AQ", "BB4 0LH", "BB4 4AA"]
         }
       ]
     }

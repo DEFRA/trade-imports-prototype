@@ -19,7 +19,10 @@ const followLink = async (walk, text) => {
   await pageStep(walk, { action: () => press(walk, link) })
 }
 
-const walkSide = async (walk, { setUp, start, follow, end, answers }) => {
+const walkSide = async (
+  walk,
+  { setUp, start, follow, pressButtonText, end, answers }
+) => {
   if (setUp) {
     await walkSetUp(walk, setUp)
   }
@@ -29,7 +32,8 @@ const walkSide = async (walk, { setUp, start, follow, end, answers }) => {
   }
   await walkOnward(walk, {
     answersFor: () => answers,
-    stopAt: (url) => end !== undefined && url.pathname === end
+    stopAt: (url) => end !== undefined && url.pathname === end,
+    pressButtonText
   })
 }
 

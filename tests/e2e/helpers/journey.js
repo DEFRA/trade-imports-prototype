@@ -364,6 +364,10 @@ function copyOf(journeyId) {
     return value
   }
 
+  function textOf(id) {
+    return pageOf(id).content.text
+  }
+
   function serviceName(id) {
     return pageOf(id).serviceName || journey.serviceName
   }
@@ -530,6 +534,7 @@ function copyOf(journeyId) {
     followResearchLink,
     notificationTitle,
     text,
+    textOf,
     serviceName,
     answer,
     optionLocator,

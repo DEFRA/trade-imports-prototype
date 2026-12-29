@@ -315,18 +315,24 @@ function addressLinesOf(
   return [addressLine1, addressLine2, ...placeLines].filter(Boolean)
 }
 
-const fieldsOfManualAddress = (manualAddress) => ({
+const fieldsOfManualAddress = (manualAddress, { placeOnOneLine } = {}) => ({
   name: manualAddress.nameOrOrganisation,
-  addressLines: addressLinesOf(manualAddress),
+  addressLines: addressLinesOf(manualAddress, { placeOnOneLine }),
   country: manualAddress.country,
   details: manualAddress
 })
 
-const recordOfManualAddress = ({ id, types, typeLabel, manualAddress }) => ({
+const recordOfManualAddress = ({
   id,
   types,
   typeLabel,
-  ...fieldsOfManualAddress(manualAddress)
+  manualAddress,
+  placeOnOneLine
+}) => ({
+  id,
+  types,
+  typeLabel,
+  ...fieldsOfManualAddress(manualAddress, { placeOnOneLine })
 })
 
 function addEntry(data, record) {

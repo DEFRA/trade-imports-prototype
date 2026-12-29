@@ -19,7 +19,7 @@ sections:
       - title: Design release 1 (as built)
         description: The journey as the developers have built it in the test environment. A note on each page lists how it differs from the design.
         updated: 8 December 2026
-        href: /design-release-1-built/create-notification
+        href: /first-notification-as-built/start
         status: In production
         statusColour: turquoise
   - heading: Testing

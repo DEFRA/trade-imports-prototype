@@ -171,6 +171,31 @@ describe('the pairs in the record', () => {
     ])
   })
 
+  it('refuses a walk whose button to press is blank', () => {
+    expect(
+      recordProblems({
+        pairs: [{ id: 'notification', walks: [{ ...walk, press: ' ' }] }],
+        decisions: []
+      })
+    ).toEqual([
+      'Pair "notification" walk "Standard walk" needs press to be the text of a button.'
+    ])
+  })
+
+  it('accepts a walk that names a button to press', () => {
+    expect(
+      recordProblems({
+        pairs: [
+          {
+            id: 'notification',
+            walks: [{ ...walk, press: 'Save and return to address page' }]
+          }
+        ],
+        decisions: []
+      })
+    ).toEqual([])
+  })
+
   it('accepts a walk that follows a list of links in turn', () => {
     expect(
       recordProblems({

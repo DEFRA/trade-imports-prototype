@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 const { withFastPacedWalk } = require('../../test-support/fast-paced-page-walk')
 const {
   answerForm,
+  buttonToPress,
   fillMissingText,
   lookupAnswer,
   primaryButton
@@ -103,6 +104,32 @@ describe('the button that submits a form', () => {
         expect(await button.textContent()).toBe('Save and go on')
       }
     )
+  })
+
+  const twoButtonPage = `
+    <main id="main-content">
+      <form method="post">
+        <button type="submit">Save and select</button>
+        <button type="submit" class="govuk-button--secondary">Save and return</button>
+      </form>
+    </main>`
+
+  it('the button to press is the offered button named by its text', async () => {
+    await withFastPacedWalk(twoButtonPage, async ({ page }) => {
+      const button = await buttonToPress(page, {
+        pressButtonText: 'Save and return'
+      })
+
+      expect(await button.textContent()).toBe('Save and return')
+    })
+  })
+
+  it('the button to press is the primary button when no button has the text', async () => {
+    await withFastPacedWalk(twoButtonPage, async ({ page }) => {
+      const button = await buttonToPress(page, { pressButtonText: 'Delete' })
+
+      expect(await button.textContent()).toBe('Save and select')
+    })
   })
 })
 

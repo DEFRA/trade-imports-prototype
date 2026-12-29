@@ -505,7 +505,7 @@ pages:
 
   - id: address-book
     type: custom
-    template: heroku-first-notification/address-book
+    template: includes/converted-heroku/dashboard-pages/first-notification-address-book
     handler: custom
     back: []
     links:

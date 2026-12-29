@@ -62,14 +62,19 @@ const setUpProblems = (named, setUp) =>
         { prefix: 'setUp.', required: true }
       )
 
-const isLinkText = (text) => typeof text === 'string' && text.trim() !== ''
+const isNonEmptyText = (text) => typeof text === 'string' && text.trim() !== ''
 
 const followProblems = (named, follow) =>
   follow === undefined ||
-  isLinkText(follow) ||
-  (Array.isArray(follow) && follow.length > 0 && follow.every(isLinkText))
+  isNonEmptyText(follow) ||
+  (Array.isArray(follow) && follow.length > 0 && follow.every(isNonEmptyText))
     ? []
     : [`${named} needs follow to be the text of a link, or a list of them.`]
+
+const pressProblems = (named, press) =>
+  press === undefined || isNonEmptyText(press)
+    ? []
+    : [`${named} needs press to be the text of a button.`]
 
 const walkProblems = (pair, walk) => {
   const named = `Pair "${pair.id}" walk "${walk.name}"`
@@ -85,7 +90,8 @@ const walkProblems = (pair, walk) => {
       ? []
       : [`${named} needs postcodes to be a list.`]),
     ...setUpProblems(named, walk.setUp),
-    ...followProblems(named, walk.follow)
+    ...followProblems(named, walk.follow),
+    ...pressProblems(named, walk.press)
   ]
 }
 

@@ -35,6 +35,13 @@ const {
 const {
   firstNotificationDashboardPage
 } = require('./first-notification-dashboard')
+const {
+  firstNotificationAddressBookPage
+} = require('./first-notification-address-book')
+const { addressBookAddPageOf } = require('./address-book-add')
+const { addressBookLookupPageOf } = require('./address-book-lookup')
+const { addressBookViewPageOf } = require('./address-book-view')
+const { deleteAddressPageOf } = require('./delete-address')
 
 /**
  * The address that starts a new notification in a journey.
@@ -45,19 +52,47 @@ const startAddressOf = (journey) => `${journey.basePath}/start`
 
 const dashboardAddressOf = (ctx) => addressOfPage(ctx.journey, 'dashboard')
 
+function addressBookOptionsOf(addressBookForm) {
+  const optionsByForm = {
+    designed: {
+      choosesCategory: false,
+      detailsForm: 'designed',
+      opensFindAddress: true,
+      returnsTransportersToAddressBook: false
+    },
+    'as-built': {
+      choosesCategory: true,
+      detailsForm: 'as-built',
+      opensFindAddress: false,
+      returnsTransportersToAddressBook: true
+    }
+  }
+  const { choosesCategory, ...shared } = optionsByForm[addressBookForm]
+  return {
+    ...shared,
+    addPage: {
+      choosesCategory,
+      opensFindAddress: shared.opensFindAddress,
+      returnsTransportersToAddressBook: shared.returnsTransportersToAddressBook
+    }
+  }
+}
+
 /**
  * The hooks of the first notification design, keyed by page id: a `context`
  * hook that matches the draft reference to the GBN format on every page; a
  * `routes` hook whose start address starts a new notification and opens the
  * journey's start page; and the pages from the origin of the import to the
- * submitted page, with the transporter add pages, the address picker, the
- * CPH number and permanent address pages, the overview and the dashboard,
+ * submitted page, with the transporter add pages, the address picker, whose
+ * Add a new address opens the address book's add details with the section,
+ * the CPH number and permanent address pages, the overview, the dashboard,
  * whose View opens the review of a submitted notification by its submitted
- * id and goes back to the dashboard.
+ * id and goes back to the dashboard, and the address book's list, add, add
+ * details, view and delete pages.
  * @param {object} options
  * @param {boolean} options.asksForContactAddress - whether a notification needs a contact address to be complete, and the overview and review list it
  * @param {boolean} options.addButtonBesideHeading - puts the address picker's Add a new address beside its heading
- * @param {'address-book'|'page-link'} options.addAddressThrough - what the address picker's Add a new address opens: the address book's add details, or the address of the page's own Add a new address link
+ * @param {'designed'|'as-built'} options.addressBookForm - the form of the address book: one address type chosen on its add page, with the add details as designed; or one of three groups chosen on its add page, each opening the add details with no find address, the add details in its as-built form, and transporters added from the address book returning to it
  * @param {'by-part'|'as-built'} options.reviewLayout - the layout of the review's cards: one card for each part of the goods, or one card for each commodity code
  * @param {'none'|'as-built'} options.recordHeaderForm - the form of the record header heading the review: none, or the reference with its status, Copy as new and Delete, the date created and the customs document code
  * @param {boolean} options.linksBelowAddress - puts the roles and addresses page's links below each chosen address
@@ -66,73 +101,88 @@ const dashboardAddressOf = (ctx) => addressOfPage(ctx.journey, 'dashboard')
 const firstNotificationPageHooksOf = ({
   asksForContactAddress,
   addButtonBesideHeading,
-  addAddressThrough,
+  addressBookForm,
   reviewLayout,
   recordHeaderForm,
   linksBelowAddress
-}) => ({
-  context(ctx) {
-    matchDraftReferenceToFormat(ctx.data)
-  },
-
-  routes(router, journey) {
-    const startAddress = startAddressOf(journey)
-    router.get(startAddress, (req, res) => {
-      startNotification(req.session.data, { sessionKeys: journey.session })
-      res.redirect(addressOfPage(journey, journey.start))
-    })
-    return { START_NOTIFICATION: startAddress }
-  },
-
-  'origin-of-the-import': originPage,
-  'what-are-you-importing': whatAreYouImportingPageOf(),
-  'reason-for-import': reasonForImportPage,
-  'consignment-details': consignmentDetailsPageOf(),
-  'animal-identification-details': animalIdentificationDetailsPageOf(),
-  'additional-animal-details': additionalAnimalDetailsPage,
-  'arrival-details': arrivalDetailsPage,
-  'transit-countries': transitCountriesPage,
-  transporter: transporterPageOf(),
-  'transporter-add': transporterAddPage,
-  'transporter-add-private': transporterAddPrivatePageOf({
-    dashboardAddressOf
-  }),
-  'transporter-add-commercial': transporterAddCommercialPageOf({
-    dashboardAddressOf
-  }),
-  'upload-documents': uploadDocumentsPageOf({ confirmsRemoval: false }),
-  'roles-and-addresses': rolesAndAddressesPageOf({
-    asksForContactAddress,
-    linksBelowAddress
-  }),
-  'consignment-address-select': consignmentAddressSelectPageOf({
-    addAddressThrough,
-    addButtonBesideHeading
-  }),
-  'cph-number': cphNumberPageOf(),
-  'permanent-address-animals': permanentAddressAnimalsPageOf(),
-  'review-notification': reviewNotificationPageOf({
-    asksForContactAddress,
-    reviewLayout,
-    recordOf: (ctx, submittedId) => submittedRecordOf(ctx.data, submittedId),
-    dashboardAddressOf,
-    requestedRecordQuery: {
-      queryName: SUBMITTED_QUERY_NAME,
-      logField: 'submittedId'
+}) => {
+  const addressBook = addressBookOptionsOf(addressBookForm)
+  return {
+    context(ctx) {
+      matchDraftReferenceToFormat(ctx.data)
     },
-    recordHeaderForm,
-    requestedRecordGoesBackToDashboard: true
-  }),
-  declaration: declarationPageOf(),
-  'notification-submitted': notificationSubmittedPageOf({
-    dashboardAddressOf,
-    startNotificationAddressOf: (ctx) => startAddressOf(ctx.journey)
-  }),
-  'notification-hub': notificationHubPageOf({
-    dashboardAddressOf,
-    asksForContactAddress
-  }),
-  dashboard: firstNotificationDashboardPage
-})
+
+    routes(router, journey) {
+      const startAddress = startAddressOf(journey)
+      router.get(startAddress, (req, res) => {
+        startNotification(req.session.data, { sessionKeys: journey.session })
+        res.redirect(addressOfPage(journey, journey.start))
+      })
+      return { START_NOTIFICATION: startAddress }
+    },
+
+    'origin-of-the-import': originPage,
+    'what-are-you-importing': whatAreYouImportingPageOf(),
+    'reason-for-import': reasonForImportPage,
+    'consignment-details': consignmentDetailsPageOf(),
+    'animal-identification-details': animalIdentificationDetailsPageOf(),
+    'additional-animal-details': additionalAnimalDetailsPage,
+    'arrival-details': arrivalDetailsPage,
+    'transit-countries': transitCountriesPage,
+    transporter: transporterPageOf(),
+    'transporter-add': transporterAddPage,
+    'transporter-add-private': transporterAddPrivatePageOf({
+      dashboardAddressOf,
+      returnsTransportersToAddressBook:
+        addressBook.returnsTransportersToAddressBook
+    }),
+    'transporter-add-commercial': transporterAddCommercialPageOf({
+      dashboardAddressOf,
+      returnsTransportersToAddressBook:
+        addressBook.returnsTransportersToAddressBook
+    }),
+    'upload-documents': uploadDocumentsPageOf({ confirmsRemoval: false }),
+    'roles-and-addresses': rolesAndAddressesPageOf({
+      asksForContactAddress,
+      linksBelowAddress
+    }),
+    'consignment-address-select': consignmentAddressSelectPageOf({
+      addButtonBesideHeading
+    }),
+    'cph-number': cphNumberPageOf(),
+    'permanent-address-animals': permanentAddressAnimalsPageOf(),
+    'review-notification': reviewNotificationPageOf({
+      asksForContactAddress,
+      reviewLayout,
+      recordOf: (ctx, submittedId) => submittedRecordOf(ctx.data, submittedId),
+      dashboardAddressOf,
+      requestedRecordQuery: {
+        queryName: SUBMITTED_QUERY_NAME,
+        logField: 'submittedId'
+      },
+      recordHeaderForm,
+      requestedRecordGoesBackToDashboard: true
+    }),
+    declaration: declarationPageOf(),
+    'notification-submitted': notificationSubmittedPageOf({
+      dashboardAddressOf,
+      startNotificationAddressOf: (ctx) => startAddressOf(ctx.journey)
+    }),
+    'notification-hub': notificationHubPageOf({
+      dashboardAddressOf,
+      asksForContactAddress
+    }),
+    dashboard: firstNotificationDashboardPage,
+    'address-book': firstNotificationAddressBookPage,
+    'address-book-add': addressBookAddPageOf(addressBook.addPage),
+    'address-book-lookup': addressBookLookupPageOf({
+      asksForContactAddress,
+      detailsForm: addressBook.detailsForm,
+      opensFindAddress: addressBook.opensFindAddress
+    }),
+    'address-book-view': addressBookViewPageOf(),
+    'delete-address': deleteAddressPageOf()
+  }
+}
 
 module.exports = { firstNotificationPageHooksOf, startAddressOf }

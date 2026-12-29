@@ -1005,3 +1005,180 @@ describe('the address book pages offering the address designs', () => {
     })
   })
 })
+
+describe('the address details page adding for a section', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  it("saves the consignor section's address as a consignor with the town and postcode on their own lines and chooses it for the section with the designed form", () => {
+    quietInfoLog()
+    const { ctx, result } = submitted(
+      'address-book-lookup',
+      addressBookLookupPage,
+      {
+        body: { ...manualPosted, action: 'continue' },
+        query: { from: 'consignor-or-exporter' }
+      }
+    )
+
+    const [added] = ctx.data.addressBookAddedAddresses
+    expect(added.types).toEqual(['consignor'])
+    expect(added.addressLines).toEqual(['1 High Street', 'Leeds', 'LS1 1AA'])
+    expect(ctx.data.consignorAddressId).toBe(added.id)
+    expect(result).toEqual({
+      redirect: pickerAddressOfSection(ctx.journey, 'consignor-or-exporter')
+    })
+  })
+})
+
+describe('the address details page in its as-built form', () => {
+  afterEach(() => vi.restoreAllMocks())
+
+  const asBuilt = journeyContext('first-notification-as-built')
+  const asBuiltLookupPage = addressBookLookupPageOf({
+    detailsForm: 'as-built',
+    opensFindAddress: false
+  })
+  const words = asBuilt.pageWordsOf('address-book-lookup')
+
+  const asBuiltContext = (options) =>
+    asBuilt.contextForPage('address-book-lookup', { data: {}, ...options })
+
+  const submittedAsBuilt = (options) => {
+    const ctx = asBuiltContext(options)
+    return { ctx, result: submitPage(asBuiltLookupPage, ctx) }
+  }
+
+  it.each([
+    ['place-of-origin', 'Place of origin', ['consignor']],
+    ['consignee', 'Consignee', ['importer', 'place-of-destination']]
+  ])(
+    'adds for the %s section with the caption, marked as adding for a section, every manual field, its other uses and the hint naming its own use',
+    (sectionId, useLabel, otherUses) => {
+      const model = modelOf(
+        asBuiltLookupPage,
+        asBuiltContext({ query: { from: sectionId } })
+      )
+
+      expect(model).toMatchObject({
+        caption: words.caption,
+        addsForSection: true,
+        addsFromAddressBookAsBuilt: false,
+        offersSearch: false,
+        isManualShown: true,
+        addressFieldWords: words.manualFields,
+        omitsCounty: false,
+        usesHint: words.sectionAdd.uses.hint.replace('{use}', useLabel),
+        cancelHref: asBuilt.pageAddressOf('notification-hub'),
+        backHref: pickerAddressOfSection(asBuiltContext().journey, sectionId)
+      })
+      expect(model.useItems).toEqual(
+        otherUses.map((use) => ({
+          value: use,
+          text: words.sectionAdd.uses.options[use],
+          checked: false
+        }))
+      )
+    }
+  )
+
+  it('saves and selects for the consignor section with the section’s own use then the ticked use and the town and postcode on one line, chooses it, returns to the picker and logs once', () => {
+    const info = quietInfoLog()
+    const { ctx, result } = submittedAsBuilt({
+      body: {
+        ...manualPosted,
+        addressUses: ['place-of-origin'],
+        action: 'select'
+      },
+      query: { from: 'consignor-or-exporter' }
+    })
+
+    const [added] = ctx.data.addressBookAddedAddresses
+    expect(added.types).toEqual(['consignor', 'place-of-origin'])
+    expect(added.addressLines).toEqual(['1 High Street', 'Leeds, LS1 1AA'])
+    expect(ctx.data.consignorAddressId).toBe(added.id)
+    expect(ctx.data.consignmentAddressSuccessMessage).toBe('Hill Farm')
+    expect(result).toEqual({
+      redirect: pickerAddressOfSection(ctx.journey, 'consignor-or-exporter')
+    })
+    expectOneLog(
+      info,
+      'Address added for a section',
+      {
+        sectionId: 'consignor-or-exporter',
+        addressId: added.id,
+        notificationReference: null,
+        chosenForSection: true
+      },
+      ctx
+    )
+  })
+
+  it("saves without choosing, leaving the section's address as it was, returns to the picker with the success message and logs once", () => {
+    const info = quietInfoLog()
+    const earlierAddress = {
+      name: 'Origin Farm',
+      addressLines: ['1 Farm Lane'],
+      country: 'Ireland'
+    }
+    const { ctx, result } = submittedAsBuilt({
+      data: {
+        placeOfOriginAddressId: 'origin-farm',
+        placeOfOriginAddress: earlierAddress
+      },
+      body: { ...manualPosted, action: 'return' },
+      query: { from: 'place-of-origin' }
+    })
+
+    const [added] = ctx.data.addressBookAddedAddresses
+    expect(added.types).toEqual(['place-of-origin'])
+    expect(ctx.data.placeOfOriginAddressId).toBe('origin-farm')
+    expect(ctx.data.placeOfOriginAddress).toEqual(earlierAddress)
+    expect(ctx.data.consignmentAddressSuccessMessage).toBe('Hill Farm')
+    expect(result).toEqual({
+      redirect: pickerAddressOfSection(ctx.journey, 'place-of-origin')
+    })
+    expectOneLog(
+      info,
+      'Address added for a section',
+      {
+        sectionId: 'place-of-origin',
+        addressId: added.id,
+        notificationReference: null,
+        chosenForSection: false
+      },
+      ctx
+    )
+  })
+
+  it('adds from the address book after the destination group with its uses unticked under the found legend, every manual field and a cancel link to the address book', () => {
+    const model = modelOf(
+      asBuiltLookupPage,
+      asBuiltContext({
+        data: {
+          addressBookAddressCategory: UK_ADDRESS_CATEGORY,
+          addressBookAddressType: 'place-of-destination'
+        }
+      })
+    )
+
+    expect(model).toMatchObject({
+      caption: words.caption,
+      addsForSection: false,
+      addsFromAddressBookAsBuilt: true,
+      offersSearch: false,
+      addressFieldWords: words.manualFields,
+      omitsCounty: false,
+      usesFieldset: { legend: words.uses.legendFound, hint: words.uses.hint },
+      cancelHref: asBuilt.pageAddressOf('address-book'),
+      cancelText: words.cancel.addressBook,
+      backHref: asBuilt.pageAddressOf('address-book-add')
+    })
+    expect(
+      model.useItems.map(({ value, checked }) => ({ value, checked }))
+    ).toEqual([
+      { value: 'place-of-destination', checked: false },
+      { value: 'consignee', checked: false },
+      { value: 'importer', checked: false }
+    ])
+  })
+})

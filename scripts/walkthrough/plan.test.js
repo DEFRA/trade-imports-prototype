@@ -357,6 +357,25 @@ describe('the comparison plan', () => {
     })
   })
 
+  it('gives both sides the button the walk presses', () => {
+    const [journey] = buildComparisonPlan([
+      {
+        id: 'notification',
+        walks: [
+          {
+            name: 'Saving and returning',
+            liftedStart: '/lifted/address',
+            convertedStart: '/converted/address',
+            press: 'Save and return'
+          }
+        ]
+      }
+    ])
+
+    expect(journey.stories[0].lifted.pressButtonText).toBe('Save and return')
+    expect(journey.stories[0].converted.pressButtonText).toBe('Save and return')
+  })
+
   it('gives a side no set-up walk and no link to follow when the walk names neither', () => {
     const [journey] = buildComparisonPlan([pair])
 

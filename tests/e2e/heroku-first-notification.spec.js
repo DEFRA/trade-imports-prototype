@@ -10,6 +10,14 @@ const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
 const {
+  addressBookEntryRow,
+  addressBookTypeCells,
+  changeAddressBookEntryTown,
+  deleteAddressBookEntry,
+  filterAddressBookByType,
+  viewAddressBookEntry
+} = require('./helpers/address-book')
+const {
   answerWhatAreYouImporting,
   chooseCountryOfOrigin,
   chooseTransporterType,
@@ -47,8 +55,6 @@ const rootVersion = sections
   .flatMap((section) => section.versions)
   .find((version) => version.href.startsWith(copy.base))
 
-const textOf = (id) => copy.pageOf(id).content.text
-
 const COUNTRY_OF_ORIGIN = copy.sampleAnswer('countryOfOrigin')
 const REGION_PREFIX = readHerokuOnlyData('country-region-prefixes')[
   COUNTRY_OF_ORIGIN
@@ -64,7 +70,9 @@ const consignmentAddressSections = readHerokuOnlyData(
 const consignmentAddressHeadings = (
   consignmentAddressSections.byCommodityCode[CATTLE_COMMODITY.code] ??
   consignmentAddressSections.default
-).map((sectionId) => textOf('roles-and-addresses').sections[sectionId].heading)
+).map(
+  (sectionId) => copy.textOf('roles-and-addresses').sections[sectionId].heading
+)
 
 everyPageIsOnTheConvertedLayout([JOURNEY_ID])
 
@@ -87,7 +95,7 @@ test.describe('starting from the index of versions', () => {
     ).toHaveText(/^GBN-AG-26-[A-Z0-9]{6}$/)
     await expect(
       page.locator('.app-notification-status .govuk-tag')
-    ).toHaveText(textOf('origin-of-the-import').notificationStatus.draft)
+    ).toHaveText(copy.textOf('origin-of-the-import').notificationStatus.draft)
   })
 })
 
@@ -95,7 +103,7 @@ test.describe('the origin of the import page', () => {
   test('chosen country shows its region of origin code prefix and the code is saved', async ({
     page
   }) => {
-    const { regionOfOrigin } = textOf('origin-of-the-import')
+    const { regionOfOrigin } = copy.textOf('origin-of-the-import')
     await page.goto(`${copy.base}/start`)
 
     await chooseCountryOfOrigin(page, copy, COUNTRY_OF_ORIGIN)
@@ -105,7 +113,9 @@ test.describe('the origin of the import page', () => {
     )
     await page.getByLabel(regionOfOrigin.codeLabel).fill('a1')
     await page
-      .getByRole('button', { name: textOf('origin-of-the-import').continue })
+      .getByRole('button', {
+        name: copy.textOf('origin-of-the-import').continue
+      })
       .click()
     await page.goto(`${copy.base}/origin-of-the-import`)
 
@@ -118,7 +128,7 @@ test.describe('the origin of the import page', () => {
   test('yes with no region code shows the error from the page file', async ({
     page
   }) => {
-    const { regionOfOrigin, continue: continueText } = textOf(
+    const { regionOfOrigin, continue: continueText } = copy.textOf(
       'origin-of-the-import'
     )
     await page.goto(`${copy.base}/start`)
@@ -152,13 +162,13 @@ test.describe('the flow from the origin of the import through the converted page
   test('a notification built from the origin to the contact address reaches a review that shows the document and the contact address', async ({
     page
   }) => {
-    const reason = textOf('reason-for-import')
-    const consignment = textOf('consignment-details')
-    const additional = textOf('additional-animal-details')
-    const arrival = textOf('arrival-details')
-    const transit = textOf('transit-countries')
-    const transporter = textOf('transporter')
-    const documents = textOf('upload-documents')
+    const reason = copy.textOf('reason-for-import')
+    const consignment = copy.textOf('consignment-details')
+    const additional = copy.textOf('additional-animal-details')
+    const arrival = copy.textOf('arrival-details')
+    const transit = copy.textOf('transit-countries')
+    const transporter = copy.textOf('transporter')
+    const documents = copy.textOf('upload-documents')
     const [contactAddress] = readHerokuOnlyData('contact-addresses')
     const [port] = realData.portsOfEntry()
     const portLabel = `${port.name} - ${port.code}`
@@ -257,14 +267,16 @@ test.describe('the flow from the origin of the import through the converted page
       ).toBeVisible()
     }
     await page
-      .getByRole('button', { name: textOf('roles-and-addresses').continue })
+      .getByRole('button', {
+        name: copy.textOf('roles-and-addresses').continue
+      })
       .click()
 
     await copy.expectHeading(page, 'contact-address-for-consignment')
     await page.getByRole('radio', { name: contactAddress.name }).check()
     await page
       .getByRole('button', {
-        name: textOf('contact-address-for-consignment').continue
+        name: copy.textOf('contact-address-for-consignment').continue
       })
       .click()
 
@@ -286,21 +298,21 @@ test.describe('the declaration and the submitted page', () => {
     await copy.expectHeading(page, 'declaration')
 
     await page
-      .getByRole('button', { name: textOf('declaration').continue })
+      .getByRole('button', { name: copy.textOf('declaration').continue })
       .click()
     await expect(
       page.getByRole('link', {
-        name: textOf('declaration').errors.declarationConfirmed
+        name: copy.textOf('declaration').errors.declarationConfirmed
       })
     ).toBeVisible()
 
     await page.getByRole('checkbox').check()
     await page
-      .getByRole('button', { name: textOf('declaration').continue })
+      .getByRole('button', { name: copy.textOf('declaration').continue })
       .click()
 
     await copy.expectHeading(page, 'notification-submitted')
-    const submitted = textOf('notification-submitted')
+    const submitted = copy.textOf('notification-submitted')
     await expect(page.locator('.govuk-panel__body')).toContainText(
       submitted.referenceLabel
     )
@@ -338,7 +350,7 @@ test.describe('the branches from the consignment details and the arrival details
   test('air goes from the arrival details straight to the transporter', async ({
     page
   }) => {
-    const arrival = textOf('arrival-details')
+    const arrival = copy.textOf('arrival-details')
     await reachWhatAreYouImportingFromStart(page, copy)
     await page.goto(`${copy.base}/arrival-details`)
 
@@ -353,7 +365,7 @@ test.describe('the pages from what are you importing to the consignment details'
   test('a reason chosen without its follow-up shows the error from the page file', async ({
     page
   }) => {
-    const reason = textOf('reason-for-import')
+    const reason = copy.textOf('reason-for-import')
     await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
 
@@ -371,12 +383,14 @@ test.describe('the pages from what are you importing to the consignment details'
     await reachWhatAreYouImportingFromStart(page, copy)
 
     await page
-      .getByRole('button', { name: textOf('what-are-you-importing').continue })
+      .getByRole('button', {
+        name: copy.textOf('what-are-you-importing').continue
+      })
       .click()
 
     await expect(
       page.getByRole('link', {
-        name: textOf('what-are-you-importing').search.missingError
+        name: copy.textOf('what-are-you-importing').search.missingError
       })
     ).toBeVisible()
   })
@@ -384,11 +398,11 @@ test.describe('the pages from what are you importing to the consignment details'
   test('a missing number of animals shows the error for that species', async ({
     page
   }) => {
-    const consignment = textOf('consignment-details')
+    const consignment = copy.textOf('consignment-details')
     await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
     await page
-      .getByRole('button', { name: textOf('reason-for-import').continue })
+      .getByRole('button', { name: copy.textOf('reason-for-import').continue })
       .click()
     await copy.expectHeading(page, 'consignment-details')
 
@@ -407,12 +421,12 @@ test.describe('the pages from what are you importing to the consignment details'
     await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
     await page
-      .getByRole('button', { name: textOf('reason-for-import').continue })
+      .getByRole('button', { name: copy.textOf('reason-for-import').continue })
       .click()
     await copy.expectHeading(page, 'consignment-details')
 
     await page
-      .getByRole('button', { name: textOf('consignment-details').remove })
+      .getByRole('button', { name: copy.textOf('consignment-details').remove })
       .click()
 
     await copy.expectHeading(page, 'what-are-you-importing')
@@ -435,7 +449,7 @@ test.describe('save and return to overview', () => {
     test(`${id} offers the button and the cancel link from its page file`, async ({
       page
     }) => {
-      const words = textOf(id)
+      const words = copy.textOf(id)
       await reachWhatAreYouImportingFromStart(page, copy)
       await chooseCattle(page)
       await page.goto(`${copy.base}/${id}`)
@@ -452,13 +466,13 @@ test.describe('save and return to overview', () => {
   test('pressing it on reason for import with nothing answered lands on the overview with the reason task to do', async ({
     page
   }) => {
-    const overview = textOf('notification-hub')
+    const overview = copy.textOf('notification-hub')
     await reachWhatAreYouImportingFromStart(page, copy)
     await chooseCattle(page)
 
     await page
       .getByRole('button', {
-        name: textOf('reason-for-import').saveAndReturn
+        name: copy.textOf('reason-for-import').saveAndReturn
       })
       .click()
 
@@ -473,7 +487,7 @@ test.describe('save and return to overview', () => {
 })
 
 test.describe('the notification overview', () => {
-  const overview = textOf('notification-hub')
+  const overview = copy.textOf('notification-hub')
 
   async function openOverview(page) {
     await reachWhatAreYouImportingFromStart(page, copy)
@@ -514,7 +528,7 @@ test.describe('the notification overview', () => {
 })
 
 test.describe('the dashboard', () => {
-  const dashboard = textOf('dashboard')
+  const dashboard = copy.textOf('dashboard')
   const dashboardPath = copy.pageOf('dashboard').path
   const exampleReferences = readHerokuOnlyData('dashboard-notifications')
     .notifications.filter(
@@ -533,7 +547,7 @@ test.describe('the dashboard', () => {
     await page.goto(copy.pageOf('declaration').path)
     await page.getByRole('checkbox').check()
     await page
-      .getByRole('button', { name: textOf('declaration').continue })
+      .getByRole('button', { name: copy.textOf('declaration').continue })
       .click()
     await copy.expectHeading(page, 'notification-submitted')
     return reference
@@ -573,7 +587,7 @@ test.describe('the dashboard', () => {
 
     await page
       .getByRole('link', {
-        name: textOf('notification-submitted').amend.dashboard
+        name: copy.textOf('notification-submitted').amend.dashboard
       })
       .click()
 
@@ -589,7 +603,7 @@ test.describe('the dashboard', () => {
     await declareNotification(page)
     await page
       .getByRole('link', {
-        name: textOf('notification-submitted').amend.dashboard
+        name: copy.textOf('notification-submitted').amend.dashboard
       })
       .click()
 
@@ -607,12 +621,12 @@ test.describe('the dashboard', () => {
     await copy.expectHeading(page, 'review-notification')
     await expect(
       page.locator('.app-review-card').filter({
-        hasText: textOf('review-notification').origin.countryOfOrigin
+        hasText: copy.textOf('review-notification').origin.countryOfOrigin
       })
     ).toContainText(COUNTRY_OF_ORIGIN)
     await expect(
       page.getByRole('link', {
-        name: textOf('review-notification').cardText.change
+        name: copy.textOf('review-notification').cardText.change
       })
     ).toHaveCount(0)
     await page.locator('.govuk-back-link').click()
@@ -634,7 +648,7 @@ test.describe('the upload documents page', () => {
   test('a missing attachment names the one attachment field and describes it with the error', async ({
     page
   }) => {
-    const documents = textOf('upload-documents')
+    const documents = copy.textOf('upload-documents')
     await reachWhatAreYouImportingFromStart(page, copy)
     await page.goto(`${copy.base}/upload-documents`)
 
@@ -659,7 +673,7 @@ test.describe('a page opened for the first time', () => {
     await copy.expectHeading(page, 'what-are-you-importing')
     await expect(
       page.getByRole('heading', {
-        name: textOf('what-are-you-importing').errorSummaryTitle
+        name: copy.textOf('what-are-you-importing').errorSummaryTitle
       })
     ).toHaveCount(0)
   })
@@ -682,7 +696,7 @@ test.describe('choosing an address on the picker', () => {
 
     await page
       .getByRole('searchbox', {
-        name: textOf('consignment-address-select').searchLabel
+        name: copy.textOf('consignment-address-select').searchLabel
       })
       .fill(party.name)
 
@@ -692,7 +706,7 @@ test.describe('choosing an address on the picker', () => {
     await rows.first().getByRole('radio').check()
     await page
       .getByRole('button', {
-        name: textOf('consignment-address-select').continue
+        name: copy.textOf('consignment-address-select').continue
       })
       .click()
 
@@ -704,7 +718,7 @@ test.describe('choosing an address on the picker', () => {
 const SEARCHED_ADDRESS_ID = 'acorn-farm-kirkby'
 
 async function chooseSearchedAddress(page) {
-  const lookupWords = textOf('address-book-lookup')
+  const lookupWords = copy.textOf('address-book-lookup')
   const option = searchOptions().find(({ id }) => id === SEARCHED_ADDRESS_ID)
   await chooseSearchResult(page, {
     input: page.getByRole('searchbox', { name: lookupWords.search.label }),
@@ -718,8 +732,8 @@ test.describe('adding an address from the picker', () => {
   test('a searched address fills the manual fields, and saving returns to the picker with the added banner and the address chosen', async ({
     page
   }) => {
-    const lookupWords = textOf('address-book-lookup')
-    const pickerWords = textOf('consignment-address-select')
+    const lookupWords = copy.textOf('address-book-lookup')
+    const pickerWords = copy.textOf('consignment-address-select')
     await reachConsignmentDetailsFromStart(page, copy, {
       ...cattle,
       reason: previewReason
@@ -758,8 +772,8 @@ test.describe('adding a contact address', () => {
   test('the manual fields opened with their toggle and saved return to the contact address with the added banner and the address chosen', async ({
     page
   }) => {
-    const lookupWords = textOf('address-book-lookup')
-    const contactWords = textOf('contact-address-for-consignment')
+    const lookupWords = copy.textOf('address-book-lookup')
+    const contactWords = copy.textOf('contact-address-for-consignment')
     await reachConsignmentDetailsFromStart(page, copy, {
       ...cattle,
       reason: previewReason
@@ -796,7 +810,7 @@ test.describe('the CPH number page', () => {
   test('digits typed into the first part fill the three parts, and the saved number shows on the roles and addresses page', async ({
     page
   }) => {
-    const words = textOf('cph-number')
+    const words = copy.textOf('cph-number')
     await reachConsignmentDetailsFromStart(page, copy, {
       ...cattle,
       reason: previewReason
@@ -835,7 +849,7 @@ test.describe('the transporter page search', () => {
     await page.goto(`${copy.base}/transporter`)
 
     await page
-      .getByRole('searchbox', { name: textOf('transporter').search.label })
+      .getByRole('searchbox', { name: copy.textOf('transporter').search.label })
       .fill(listedTransporter.name)
 
     const rows = page.locator('[data-row-filter-row]:not([hidden])')
@@ -850,7 +864,7 @@ test.describe('the permanent address page', () => {
   test('choosing a new address opens the new address fields and hides its hint', async ({
     page
   }) => {
-    const words = textOf('permanent-address-animals')
+    const words = copy.textOf('permanent-address-animals')
     await reachConsignmentDetailsFromStart(page, copy, {
       ...dog,
       reason: previewReason
@@ -871,7 +885,7 @@ test.describe('the permanent address page', () => {
   test('choosing the same as the place of destination with no destination chosen is refused with the no-destination error', async ({
     page
   }) => {
-    const words = textOf('permanent-address-animals')
+    const words = copy.textOf('permanent-address-animals')
     await reachConsignmentDetailsFromStart(page, copy, {
       ...dog,
       reason: previewReason
@@ -893,7 +907,7 @@ test.describe('the permanent address page', () => {
   test('the same as the place of destination, with a destination chosen on the picker, shows the destination in the permanent address section', async ({
     page
   }) => {
-    const words = textOf('permanent-address-animals')
+    const words = copy.textOf('permanent-address-animals')
     const [destination] = realData
       .parties()
       .filter(({ types }) => types.includes('place-of-destination'))
@@ -910,7 +924,7 @@ test.describe('the permanent address page', () => {
     )
     await page
       .getByRole('searchbox', {
-        name: textOf('consignment-address-select').searchLabel
+        name: copy.textOf('consignment-address-select').searchLabel
       })
       .fill(destination.name)
     await page
@@ -920,7 +934,7 @@ test.describe('the permanent address page', () => {
       .check()
     await page
       .getByRole('button', {
-        name: textOf('consignment-address-select').continue
+        name: copy.textOf('consignment-address-select').continue
       })
       .click()
     await copy.expectHeading(page, 'roles-and-addresses')
@@ -952,7 +966,7 @@ test.describe('adding a transporter', () => {
   test('Commercial then the commercial form saved lands on the transporter page with the success banner and the new transporter chosen', async ({
     page
   }) => {
-    const commercialWords = textOf('transporter-add-commercial')
+    const commercialWords = copy.textOf('transporter-add-commercial')
     const { fields } = commercialWords
     await startAddingTransporter(page, 'commercial')
 
@@ -971,7 +985,7 @@ test.describe('adding a transporter', () => {
     await copy.expectHeading(page, 'transporter')
     await expect(
       page.getByText(
-        textOf('transporter').addedBanner.replace('{name}', 'Kent haulage')
+        copy.textOf('transporter').addedBanner.replace('{name}', 'Kent haulage')
       )
     ).toBeVisible()
     await expect(
@@ -982,7 +996,7 @@ test.describe('adding a transporter', () => {
   test('a private transporter added from the transporter page is listed and chosen, with the added banner', async ({
     page
   }) => {
-    const privateWords = textOf('transporter-add-private')
+    const privateWords = copy.textOf('transporter-add-private')
     await startAddingTransporter(page, 'private')
 
     await copy.expectHeading(page, 'transporter-add-private')
@@ -999,7 +1013,7 @@ test.describe('adding a transporter', () => {
     await copy.expectHeading(page, 'transporter')
     await expect(
       page.getByText(
-        textOf('transporter').addedBanner.replace('{name}', 'Jo haulier')
+        copy.textOf('transporter').addedBanner.replace('{name}', 'Jo haulier')
       )
     ).toBeVisible()
     await expect(page.getByRole('radio', { name: /Jo Haulier/ })).toBeChecked()
@@ -1008,7 +1022,7 @@ test.describe('adding a transporter', () => {
   test('opening the commercial page with private chosen lands on the type page', async ({
     page
   }) => {
-    const typeWords = textOf('transporter-add')
+    const typeWords = copy.textOf('transporter-add')
     await reachConsignmentDetailsFromStart(page, copy, {
       ...cattle,
       reason: previewReason
@@ -1064,17 +1078,7 @@ test.describe('the address book', () => {
   const ENTRY_NAME = 'Tech Imports Ltd'
   const SHOWN_ENTRY_NAME = 'Tech imports ltd'
   const ENTRY_TYPE = 'place-of-destination'
-  const words = textOf('address-book')
-
-  const entryRow = (page) =>
-    page.locator('.app-address-book-table__row', { hasText: ENTRY_NAME })
-
-  async function viewEntry(page) {
-    await entryRow(page).getByRole('link', { name: words.table.view }).click()
-    await expect(
-      page.getByRole('heading', { name: ENTRY_NAME, exact: true })
-    ).toBeVisible()
-  }
+  const words = copy.textOf('address-book')
 
   test.beforeEach(async ({ page }) => {
     await reachWhatAreYouImportingFromStart(page, copy)
@@ -1085,17 +1089,9 @@ test.describe('the address book', () => {
   test('the type filter narrows the list to the entries of that type', async ({
     page
   }) => {
-    const typeSelect = page.getByLabel(words.typeLabel, { exact: true })
-    await expect(async () => {
-      await typeSelect.selectOption(ENTRY_TYPE)
-      await expect(page).toHaveURL(new RegExp(`type=${ENTRY_TYPE}`), {
-        timeout: 1000
-      })
-    }).toPass()
+    await filterAddressBookByType(page, copy, ENTRY_TYPE)
 
-    const typeCells = page.locator(
-      '.app-address-book-table__row td:nth-child(2)'
-    )
+    const typeCells = addressBookTypeCells(page)
     await expect(typeCells.first()).toBeVisible()
     for (const cell of await typeCells.all()) {
       await expect(cell).toContainText(words.addressTypeLabels[ENTRY_TYPE])
@@ -1103,7 +1099,7 @@ test.describe('the address book', () => {
   })
 
   test('an entry can be viewed with its name and address', async ({ page }) => {
-    await viewEntry(page)
+    await viewAddressBookEntry(page, copy, ENTRY_NAME)
 
     await expect(
       page.locator('.app-address-book-view-page__summary-list')
@@ -1113,21 +1109,12 @@ test.describe('the address book', () => {
   test('an entry changed to another town shows that town on its view, with the updated banner', async ({
     page
   }) => {
-    const viewWords = textOf('address-book-view')
-    const lookupWords = textOf('address-book-lookup')
-    await viewEntry(page)
+    await changeAddressBookEntryTown(page, copy, ENTRY_NAME, 'Testville')
 
-    await page.getByRole('button', { name: viewWords.edit }).click()
-    await page
-      .getByLabel(lookupWords.manualFields.townOrCity, { exact: true })
-      .fill('Testville')
-    await page.getByRole('button', { name: lookupWords.save.change }).click()
-
-    await copy.expectHeading(page, 'address-book')
     await expect(
       page.getByText(words.banner.updated.replace('{name}', SHOWN_ENTRY_NAME))
     ).toBeVisible()
-    await viewEntry(page)
+    await viewAddressBookEntry(page, copy, ENTRY_NAME)
     await expect(
       page.locator('.app-address-book-view-page__summary-list')
     ).toContainText('Testville')
@@ -1136,18 +1123,11 @@ test.describe('the address book', () => {
   test('an entry deleted is gone from the list, with the deleted banner', async ({
     page
   }) => {
-    const viewWords = textOf('address-book-view')
-    await viewEntry(page)
+    await deleteAddressBookEntry(page, copy, ENTRY_NAME)
 
-    await page.getByRole('button', { name: viewWords.delete }).click()
-    await page
-      .getByRole('button', { name: textOf('delete-address').confirm })
-      .click()
-
-    await copy.expectHeading(page, 'address-book')
     await expect(
       page.getByText(words.banner.deleted.replace('{name}', SHOWN_ENTRY_NAME))
     ).toBeVisible()
-    await expect(entryRow(page)).toHaveCount(0)
+    await expect(addressBookEntryRow(page, ENTRY_NAME)).toHaveCount(0)
   })
 })

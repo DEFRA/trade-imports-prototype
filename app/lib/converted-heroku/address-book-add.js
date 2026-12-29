@@ -54,20 +54,22 @@ const addressTypePage = {
   }
 }
 
-function firstPageOfCategory(journey, category) {
+function firstPageOfCategory(journey, category, { opensFindAddress }) {
   if (category.addsTransporter) {
     return addressOfPage(journey, 'transporter-add')
   }
   return addressOfPage(
     journey,
-    category.findsByPostcode ? 'find-address' : 'address-book-lookup'
+    opensFindAddress && category.findsByPostcode
+      ? 'find-address'
+      : 'address-book-lookup'
   )
 }
 
 function chooseCategory(
   ctx,
   addressCategory,
-  { returnsTransportersToAddressBook }
+  { returnsTransportersToAddressBook, opensFindAddress }
 ) {
   const category = addressCategoryNamed(addressCategory)
   Object.assign(ctx.data, {
@@ -78,7 +80,9 @@ function chooseCategory(
     ctx.data[ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY] =
       category.addsTransporter
   }
-  return { redirect: firstPageOfCategory(ctx.journey, category) }
+  return {
+    redirect: firstPageOfCategory(ctx.journey, category, { opensFindAddress })
+  }
 }
 
 function chooseIndividualType(ctx, value, options) {
@@ -100,9 +104,10 @@ function chooseIndividualType(ctx, value, options) {
 
 const addressCategoryPageOf = ({
   offersAddressDesigns,
-  returnsTransportersToAddressBook
+  returnsTransportersToAddressBook,
+  opensFindAddress
 }) => {
-  const choiceOptions = { returnsTransportersToAddressBook }
+  const choiceOptions = { returnsTransportersToAddressBook, opensFindAddress }
   const choiceOf = (ctx) =>
     listDesignFor(ctx.data, { offersAddressDesigns })
       ? {
@@ -181,16 +186,19 @@ const addressCategoryPageOf = ({
  * @param {boolean} [options.choosesCategory] The visitor chooses a category of address.
  * @param {boolean} [options.offersAddressDesigns] With `choosesCategory`, follows the session's address book list design: with one chosen, the page offers the page file's `individualTypeOptions` in place of the categories, records the address type an individual type stands for as the use to start with, and opens a transporter type's own add page.
  * @param {boolean} [options.returnsTransportersToAddressBook] With `choosesCategory`, records in the session whether the visitor is adding a transporter from the address book, so the add transporter pages return there.
+ * @param {boolean} [options.opensFindAddress] With `choosesCategory`, a category found by postcode opens the find address page rather than the address details page. Defaults to true.
  */
 const addressBookAddPageOf = ({
   choosesCategory = false,
   offersAddressDesigns = false,
-  returnsTransportersToAddressBook = false
+  returnsTransportersToAddressBook = false,
+  opensFindAddress = true
 } = {}) =>
   choosesCategory
     ? addressCategoryPageOf({
         offersAddressDesigns,
-        returnsTransportersToAddressBook
+        returnsTransportersToAddressBook,
+        opensFindAddress
       })
     : addressTypePage
 
