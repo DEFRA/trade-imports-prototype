@@ -36,7 +36,7 @@ const {
   useTemplatePageOf,
   changeTemplateSectionPageOf
 } = require('../converted-heroku/templates')
-const { linkAddressOf } = require('../converted-heroku/page-links')
+const { declaredDashboardAddressOf } = require('../converted-heroku/page-links')
 const {
   notificationContextHookOf
 } = require('../converted-heroku/notification-context-hook')
@@ -49,12 +49,10 @@ const { transporterTypePage } = require('./transporter-type')
 const { transporterShortcutPage } = require('./transporter-shortcut')
 const { applyDesignChoices } = require('../converted-heroku/design-switches')
 
-const dashboardAddressOf = (ctx) => linkAddressOf(ctx, 'Dashboard')
-
 const addressDesignOptions = { offersAddressDesigns: true }
 
 const { pages: notificationPages, isNotificationPage } = notificationPagesOf({
-  dashboardAddressOf,
+  dashboardAddressOf: declaredDashboardAddressOf,
   recordOf: (ctx, reference) =>
     listedNotificationRecordOf(ctx.data, ctx.page.content.text, reference),
   offersTransporterTypeFlow: true,
@@ -79,8 +77,8 @@ const {
   makeTemplatePage,
   cancelMakeTemplatePage
 } = notificationActionPagesOf({
-  unknownReferenceAddressOf: dashboardAddressOf,
-  deletedNotificationAddressOf: dashboardAddressOf
+  unknownReferenceAddressOf: declaredDashboardAddressOf,
+  deletedNotificationAddressOf: declaredDashboardAddressOf
 })
 
 const { dashboardActionsPage, dashboardChangesPage, dashboardInspectionPage } =

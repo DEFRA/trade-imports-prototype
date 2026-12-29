@@ -20,6 +20,12 @@ const statusReference = (page) =>
 const statusTag = (page) => page.locator('.app-notification-status .govuk-tag')
 
 /**
+ * The text copyText in the page's main content.
+ */
+const pageCopyOn = (page, copyText) =>
+  page.getByRole('main').getByText(copyText)
+
+/**
  * Chooses notificationType, by its option value, on the notification type
  * page and continues.
  */
@@ -608,6 +614,7 @@ async function nameTemplate(page, { text }, name) {
 module.exports = {
   statusReference,
   statusTag,
+  pageCopyOn,
   chooseNotificationType,
   nameTemplate,
   chooseCountryOfOrigin,

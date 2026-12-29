@@ -6,6 +6,7 @@
 
 {% block pageBody %}
 {% set words = content.text %}
+<div class="app-what-importing-page">
 {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
 {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
@@ -81,6 +82,7 @@
 
   {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
 </form>
+</div>
 {% endblock %}
 
 {% block pageScripts %}

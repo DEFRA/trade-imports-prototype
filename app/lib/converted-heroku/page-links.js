@@ -46,4 +46,13 @@ function linkAddressOf(ctx, linkText, { params = {}, query = {} } = {}) {
   })
 }
 
-module.exports = { addressWithQuery, linkAddressOf }
+/**
+ * The address of the Dashboard link ctx.page declares.
+ */
+const declaredDashboardAddressOf = (ctx) => linkAddressOf(ctx, 'Dashboard')
+
+module.exports = {
+  addressWithQuery,
+  declaredDashboardAddressOf,
+  linkAddressOf
+}

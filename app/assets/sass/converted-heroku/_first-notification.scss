@@ -1241,6 +1241,109 @@ $commodity-search-stripe-colour: #f3f2f1;
   }
 }
 
+%app-transporter-add-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+
+  > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
+
+.app-transporter-add-page {
+  @extend %app-transporter-add-stack;
+  max-width: 630px;
+
+  &__header {
+    margin: 0;
+  }
+
+  &__caption {
+    margin: 0 0 5px;
+    font-family: 'GDS Transport', arial, sans-serif;
+    font-size: 24px;
+    font-weight: 300;
+    line-height: 30px;
+    color: #505a5f;
+  }
+
+  &__heading {
+    margin: 0;
+    font-family: 'GDS Transport', arial, sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 40px;
+    color: govuk-colour('black');
+  }
+
+  &__warning {
+    margin: 0;
+  }
+
+  &__question {
+    width: 100%;
+    margin: 0;
+
+    .govuk-fieldset {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+
+    .govuk-fieldset__legend {
+      margin: 0;
+      float: none;
+      max-width: 100%;
+    }
+  }
+
+  &__continue-button.govuk-button {
+    margin-bottom: 0;
+  }
+}
+
+.app-transporter-add-form {
+  @extend %app-transporter-add-stack;
+  align-items: flex-start;
+
+  .govuk-form-group {
+    width: 100%;
+    margin-bottom: 0;
+  }
+}
+
+.app-transporter-add-radios {
+  width: 100%;
+
+  > .govuk-radios__item > .govuk-radios__label::before {
+    background: govuk-colour('white');
+  }
+}
+
+.app-transporter-add-private-form,
+.app-transporter-add-commercial-form {
+  @extend %app-transporter-add-stack;
+}
+
+.app-transporter-add-private-form__actions,
+.app-transporter-add-commercial-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  align-items: center;
+}
+
+.app-transporter-add-private-form__continue-button.govuk-button,
+.app-transporter-add-private-form__cancel-button.govuk-button,
+.app-transporter-add-commercial-form__continue-button.govuk-button,
+.app-transporter-add-commercial-form__cancel-button.govuk-button {
+  margin-bottom: 0;
+}
+
 .app-origin-reference {
   width: 100%;
   margin-bottom: 0;

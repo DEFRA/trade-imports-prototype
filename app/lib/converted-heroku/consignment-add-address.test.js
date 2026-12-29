@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   addressDesignsSession,
+  expectManualAddressWithNoCountyAndACountryToSelect,
   expectOneLog,
   expectUnlistedAnswerWarning,
   journeyContext,
@@ -282,16 +283,11 @@ describe('adding an address with the address types design', () => {
 
     designPage.get(onDesignPage('place-of-origin'), model)
 
-    const fieldWords = importJourney.pageWordsOf(
-      'consignment-add-address'
-    ).addressTypesDesignManualFields
-    expect(model.addressFieldWords).toBe(fieldWords)
-    expect(model.omitsCounty).toBe(true)
-    expect(model.countryItems[0]).toEqual({
-      value: '',
-      text: fieldWords.selectCountry,
-      selected: true
-    })
+    expectManualAddressWithNoCountyAndACountryToSelect(
+      model,
+      importJourney.pageWordsOf('consignment-add-address')
+        .addressTypesDesignManualFields
+    )
   })
 
   it("asks for a manual address in the page file's manual fields, with a county, without the address types design", () => {

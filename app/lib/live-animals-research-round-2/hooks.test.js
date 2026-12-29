@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CHED_LIVE_ANIMALS_REFERENCE,
+  expectManualAddressWithNoCountyAndACountryToSelect,
   itListsItsDashboardsAndCancelsAnAmendOnItsOwnPage,
   itMakesAndUsesItsTemplatesAndReturnsTransportersToItsAddressBook,
   itReturnsToItsOwnOverviewAndCountsTheHealthCertificate,
@@ -48,14 +49,10 @@ describe('the journey hooks', () => {
       })
     )
 
-    const fieldWords = pageWordsOf('consignment-add-address').manualFields
-    expect(model.addressFieldWords).toBe(fieldWords)
-    expect(model.omitsCounty).toBe(true)
-    expect(model.countryItems[0]).toEqual({
-      value: '',
-      text: fieldWords.selectCountry,
-      selected: true
-    })
+    expectManualAddressWithNoCountyAndACountryToSelect(
+      model,
+      pageWordsOf('consignment-add-address').manualFields
+    )
   })
 })
 

@@ -1,6 +1,6 @@
 const { CHED_REFERENCE_FORMAT } = require('./draft-reference')
 const { notificationPagesOf } = require('./notification-pages')
-const { linkAddressOf } = require('./page-links')
+const { declaredDashboardAddressOf } = require('./page-links')
 const { notificationContextHookOf } = require('./notification-context-hook')
 const { listedNotificationRecordOf } = require('./dashboard-notifications')
 const { typeDashboardPageOf } = require('./type-dashboard')
@@ -17,10 +17,9 @@ const researchRoundNotificationHooksOf = (
 ) => {
   const referenceFormat = CHED_REFERENCE_FORMAT
   const confirmsCancelAmendOnItsOwnPage = true
-  const dashboardAddressOf = (ctx) => linkAddressOf(ctx, 'Dashboard')
 
   const { pages: notificationPages, isNotificationPage } = notificationPagesOf({
-    dashboardAddressOf,
+    dashboardAddressOf: declaredDashboardAddressOf,
     recordOf: (ctx, reference) =>
       listedNotificationRecordOf(ctx.data, ctx.page.content.text, reference, {
         referenceFormat
@@ -30,8 +29,8 @@ const researchRoundNotificationHooksOf = (
   })
 
   const actionPages = notificationActionPagesOf({
-    unknownReferenceAddressOf: dashboardAddressOf,
-    deletedNotificationAddressOf: dashboardAddressOf,
+    unknownReferenceAddressOf: declaredDashboardAddressOf,
+    deletedNotificationAddressOf: declaredDashboardAddressOf,
     referenceFormat,
     confirmsCancelAmendOnItsOwnPage
   })

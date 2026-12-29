@@ -7,13 +7,23 @@ const {
 } = require('./converted-layout')
 const {
   addAddressFromSectionPicker,
+  answerAdditionalAnimalDetails,
+  answerOrigin,
+  answerReasonForImport,
+  answerWhatAreYouImporting,
   chooseListedAddress,
   chooseTransporterType,
   confirmDeclaration,
+  continueFromConsignmentDetails,
   enterCphNumber,
+  fillArrivalTransport,
+  identifyAnimals,
   nameTemplate,
+  openAddTransporterFromTransporter,
   openCheckAnswersFromOverview,
+  pageCopyOn,
   previewReasonOf,
+  previewTransportOf,
   reachDogNotificationRolesAndAddresses,
   rolesAndAddressesSection,
   saveFoundAddressContact,
@@ -21,6 +31,9 @@ const {
   statusTag,
   uploadHealthCertificate
 } = require('./notification-pages')
+const { chooseSearchResult } = require('./search-results')
+const { fillTransporterAddress } = require('./transporter-address')
+const realData = require('../../../app/lib/converted-heroku/real-data')
 const {
   FOUND_ADDRESS_CONTACT,
   LISTED_ADDRESSES_AT_POSTCODE,
@@ -177,19 +190,65 @@ function addressOfLinkTarget(pageOf, goto) {
 }
 
 /**
+ * The address of the link the page pageId of copy's journey declares with
+ * the text linkText: a page id opens that page's path, an absolute address
+ * opens itself.
+ */
+function declaredLinkAddressOf(copy, pageId, linkText) {
+  const link = copy.pageOf(pageId).links.find(({ text }) => text === linkText)
+  return addressOfLinkTarget(copy.pageOf, link.goto)
+}
+
+/**
+ * Declares, under a title naming referenceName, the test that the start
+ * address of the journey journeyId opens the origin page as a draft whose
+ * reference matches referenceFormat, and ends with referenceEnding when it
+ * is given, with the page file's region of origin hint.
+ */
+function startOpensTheOriginAsADraftWithItsReference(
+  journeyId,
+  { referenceName, referenceFormat, referenceEnding }
+) {
+  const copy = copyOf(journeyId)
+  const { expectHeading, textOf } = copy
+
+  test(`the start address opens the origin page as a draft with a ${referenceName} reference and the page file’s region of origin hint`, async ({
+    page
+  }) => {
+    await page.goto(`${copy.base}/start`)
+
+    await expectHeading(page, 'origin-of-the-import')
+    await expect(statusReference(page)).toHaveText(
+      new RegExp(`^${referenceFormat.source}$`)
+    )
+    if (referenceEnding) {
+      await expect(statusReference(page)).toHaveText(referenceEnding)
+    }
+    await expect(statusTag(page)).toHaveText(
+      textOf('origin-of-the-import').notificationStatus.draft
+    )
+    await expect(
+      pageCopyOn(page, textOf('origin-of-the-import').regionOfOrigin.hint)
+    ).toBeVisible()
+  })
+}
+
+/**
  * Declares the test that Return to dashboard on the overview of the journey
  * journeyId opens the Dashboard address the overview declares.
  */
 function overviewReturnsToItsDeclaredDashboard(journeyId) {
-  const { pageOf, text } = copyOf(journeyId)
+  const copy = copyOf(journeyId)
+  const { pageOf, text } = copy
 
   test('Return to dashboard on the overview opens the Dashboard address the overview declares', async ({
     page
   }) => {
-    const dashboardLink = pageOf('notification-hub').links.find(
-      (link) => link.text === 'Dashboard'
+    const dashboardAddress = declaredLinkAddressOf(
+      copy,
+      'notification-hub',
+      'Dashboard'
     )
-    const dashboardAddress = addressOfLinkTarget(pageOf, dashboardLink.goto)
     await page.goto(pageOf('notification-hub').path)
 
     await page
@@ -630,13 +689,257 @@ function templatesAndAddressBookOpenSaveUseAndDelete(
   })
 }
 
+/**
+ * Declares the test that the header of the journey journeyId shows its
+ * service name and its menu items from its journey.yaml.
+ */
+function headerShowsTheServiceNameAndMenuItems(journeyId) {
+  const { base, journey } = copyOf(journeyId)
+
+  test('the header shows the service name and the journey’s menu items', async ({
+    page
+  }) => {
+    await page.goto(`${base}/start`)
+
+    await expect(
+      page.locator('.govuk-service-navigation__service-name')
+    ).toHaveText(journey.serviceName)
+    await expect(page.locator('.govuk-service-navigation__item')).toHaveText(
+      journey.header.menu.links.map((link) => link.text)
+    )
+  })
+}
+
+const cattleWalkTitleOf = (landingPageId) =>
+  landingPageId
+    ? `shows the page files’ words on each page and continues from the transporter to the address its next declares, headed by the ${landingPageId} page file’s heading`
+    : 'shows the page files’ words on each page and continues from the transporter to the address its next declares'
+
+async function answerArrivalDetails(page, copy) {
+  const portLabel = copy.journey.preview.data.portOfEntry
+  const port = realData
+    .portsOfEntry()
+    .find(({ name, code }) => `${name} - ${code}` === portLabel)
+  await chooseSearchResult(page, {
+    input: page.locator('#port-of-entry'),
+    text: port.name,
+    resultName: portLabel
+  })
+  await fillArrivalTransport(page, copy, previewTransportOf(copy.sampleAnswer))
+  await page
+    .getByRole('button', { name: copy.textOf('arrival-details').continue })
+    .click()
+}
+
+async function answerTransitCountries(page, copy) {
+  const transitCountry = copy.pageSampleAnswer(
+    'transit-countries',
+    'transitCountrySearch'
+  )
+  await chooseSearchResult(page, {
+    input: page.locator('#transit-country-search'),
+    text: transitCountry,
+    resultName: transitCountry
+  })
+  await page
+    .getByRole('button', { name: copy.textOf('transit-countries').continue })
+    .click()
+}
+
+/**
+ * Declares the test that a cattle notification of the journey journeyId,
+ * answered with its preview data from the origin of the import to the
+ * transporter, shows its page files' words on each page and continues from
+ * the transporter to the address the transporter's next declares. Given
+ * landingPageId, a page of the journey, it also expects that page's heading.
+ */
+function cattleNotificationFromTheOriginToTheTransporter(
+  journeyId,
+  { landingPageId } = {}
+) {
+  const copy = copyOf(journeyId)
+  const { expectHeading, journey, pageOf, textOf } = copy
+  const previewData = journey.preview.data
+  const [speciesId] = previewData.selectedSpecies
+
+  test(cattleWalkTitleOf(landingPageId), async ({ page }) => {
+    const reason = previewReasonOf(copy.sampleAnswer)
+    const chosenReason = textOf('reason-for-import').reasons.find(
+      ({ value }) => value === reason.importReason
+    )
+    const [{ goto: transporterNext }] = pageOf('transporter').next
+    await page.goto(`${copy.base}/start`)
+
+    await expectHeading(page, 'origin-of-the-import')
+    await expect(
+      pageCopyOn(page, textOf('origin-of-the-import').regionOfOrigin.hint)
+    ).toBeVisible()
+    await answerOrigin(page, copy)
+    await expectHeading(page, 'what-are-you-importing')
+    await expect(
+      pageCopyOn(page, textOf('what-are-you-importing').inset)
+    ).toBeVisible()
+    await expect(
+      pageCopyOn(page, textOf('what-are-you-importing').search.hint)
+    ).toBeVisible()
+    await answerWhatAreYouImporting(page, copy, {
+      search: copy.pageSampleAnswer(
+        'what-are-you-importing',
+        'commoditySearch'
+      ),
+      speciesId
+    })
+    await expectHeading(page, 'reason-for-import')
+    await expect(pageCopyOn(page, chosenReason.hint)).toBeVisible()
+    await answerReasonForImport(page, copy, reason)
+    await expectHeading(page, 'consignment-details')
+    await expect(
+      pageCopyOn(page, textOf('consignment-details').caption)
+    ).toBeVisible()
+    await expect(
+      page
+        .getByRole('main')
+        .getByText(textOf('consignment-details').commonName, { exact: true })
+    ).toBeVisible()
+    await continueFromConsignmentDetails(page, copy, {
+      speciesId,
+      numberOfAnimals: previewData.numberOfAnimals[speciesId]
+    })
+    await expectHeading(page, 'animal-identification-details')
+    await expect(
+      page
+        .getByRole('main')
+        .getByText(textOf('animal-identification-details').commonName, {
+          exact: true
+        })
+    ).toBeVisible()
+    await identifyAnimals(page, copy, {
+      speciesId,
+      identifierSets: previewData.animalIdentifiers[speciesId]
+    })
+    await expectHeading(page, 'additional-animal-details')
+    await expect(
+      pageCopyOn(
+        page,
+        textOf('additional-animal-details').certificationPurpose.hint
+      )
+    ).toBeVisible()
+    await answerAdditionalAnimalDetails(page, copy, {
+      certificationPurpose: previewData.certificationPurpose,
+      unweanedAnimals: previewData.unweanedAnimals
+    })
+    await expectHeading(page, 'arrival-details')
+    await expect(
+      pageCopyOn(page, textOf('arrival-details').portOfEntry.hint)
+    ).toBeVisible()
+    await expect(
+      pageCopyOn(page, textOf('arrival-details').transportIdentification.hint)
+    ).toBeVisible()
+    await answerArrivalDetails(page, copy)
+    await expectHeading(page, 'transit-countries')
+    await expect(
+      pageCopyOn(page, textOf('transit-countries').intro[0])
+    ).toBeVisible()
+    await answerTransitCountries(page, copy)
+    await expectHeading(page, 'transporter')
+    await expect(pageCopyOn(page, textOf('transporter').intro)).toBeVisible()
+
+    await page
+      .getByRole('button', { name: textOf('transporter').continue })
+      .click()
+
+    await expect(page).toHaveURL(addressOfLinkTarget(pageOf, transporterNext))
+    if (landingPageId) {
+      await expectHeading(page, landingPageId)
+    }
+  })
+}
+
+/**
+ * Declares the tests that, in the journey journeyId, the add a transporter
+ * page shows its page file's warning, and a private and a commercial
+ * transporter saved each return to the transporter with it chosen.
+ */
+function addedTransportersReturnToTheTransporterChosen(journeyId) {
+  const copy = copyOf(journeyId)
+  const { base, expectHeading, textOf } = copy
+
+  async function openTransporterAddFor(page, transporterType) {
+    await page.goto(`${base}/start`)
+    await openAddTransporterFromTransporter(page, copy)
+    await chooseTransporterType(page, copy, transporterType)
+    await expectHeading(page, `transporter-add-${transporterType}`)
+  }
+
+  test('the add a transporter page shows the page file’s warning', async ({
+    page
+  }) => {
+    await page.goto(`${base}/start`)
+
+    await openAddTransporterFromTransporter(page, copy)
+
+    await expect(
+      pageCopyOn(page, textOf('transporter-add').warning)
+    ).toBeVisible()
+  })
+
+  test('a private transporter saved returns to the transporter with it chosen', async ({
+    page
+  }) => {
+    const privateWords = textOf('transporter-add-private')
+    await openTransporterAddFor(page, 'private')
+    await fillTransporterAddress(page, privateWords.fields, {
+      nameOrOrganisation: 'Jo Haulier',
+      addressLine1: '2 Mill Lane',
+      townOrCity: 'York',
+      postcode: 'YO1 1AA',
+      email: 'jo@example.com',
+      phone: '01904 000000'
+    })
+
+    await page.getByRole('button', { name: privateWords.continue }).click()
+
+    await expectHeading(page, 'transporter')
+    await expect(page.getByRole('radio', { name: /Jo Haulier/ })).toBeChecked()
+  })
+
+  test('a commercial transporter saved returns to the transporter with it chosen', async ({
+    page
+  }) => {
+    const commercialWords = textOf('transporter-add-commercial')
+    const { fields } = commercialWords
+    await openTransporterAddFor(page, 'commercial')
+    await page.getByLabel(fields.authorisationNumber).fill('NI-AUTH-001')
+    await fillTransporterAddress(page, fields, {
+      nameOrOrganisation: 'Kent Haulage',
+      addressLine1: '4 Dock Road',
+      townOrCity: 'Belfast',
+      postcode: 'BT1 1AA',
+      email: 'k@example.com',
+      phone: '02890 000000'
+    })
+
+    await page.getByRole('button', { name: commercialWords.continue }).click()
+
+    await expectHeading(page, 'transporter')
+    await expect(
+      page.getByRole('radio', { name: /Kent Haulage/ })
+    ).toBeChecked()
+  })
+}
+
 module.exports = {
+  addedTransportersReturnToTheTransporterChosen,
+  cattleNotificationFromTheOriginToTheTransporter,
+  headerShowsTheServiceNameAndMenuItems,
   consigneeAddedThroughFindAddressShowsOnRolesAndAddresses,
   cphNumberShowsOnRolesAndAddresses,
+  declaredLinkAddressOf,
   dogNotificationOpensPermanentAddress,
   homeDashboardShowsItsWordsAndSearches,
   overviewSubmitsToTheSubmittedPage,
   overviewReturnsToItsDeclaredDashboard,
   reviewActionsDeleteAmendAndCopyAsNew,
+  startOpensTheOriginAsADraftWithItsReference,
   templatesAndAddressBookOpenSaveUseAndDelete
 }

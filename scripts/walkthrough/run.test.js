@@ -1,9 +1,9 @@
 import fs from 'node:fs'
-import net from 'node:net'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 
 const { trackTempDirs } = require('../../test-support/content-folder')
+const { listenOnPortThenClose } = require('../../test-support/port')
 const { FIDELITY_FILE } = require('../lift-heroku/fidelity')
 const {
   citeHerokuWalk,
@@ -127,12 +127,7 @@ describe('the server a run walks against', () => {
     const { port } = await serverFor()
 
     expect(Number.isInteger(port)).toBe(true)
-    const server = net.createServer()
-    await new Promise((resolve, reject) => {
-      server.once('error', reject)
-      server.listen(port, '127.0.0.1', resolve)
-    })
-    await new Promise((resolve) => server.close(resolve))
+    await listenOnPortThenClose(port)
   })
 })
 

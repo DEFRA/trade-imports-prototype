@@ -15,7 +15,10 @@ const {
   firstNotificationPageHooksOf,
   startAddressOf
 } = require('./first-notification-pages')
-const { GBN_REFERENCE_FORMAT } = require('./draft-reference')
+const {
+  CHED_REFERENCE_FORMAT,
+  GBN_REFERENCE_FORMAT
+} = require('./draft-reference')
 const { ADDING_TRANSPORTER_FROM_ADDRESS_BOOK_KEY } = require('./transporters')
 
 const JOURNEY_ID = 'first-notification-as-built'
@@ -57,6 +60,23 @@ describe('#firstNotificationPageHooksOf', () => {
       new RegExp(`^${GBN_REFERENCE_FORMAT.source}$`)
     )
   })
+
+  it.each([
+    ['no reference', {}],
+    ['a GBN reference', { notificationReference: 'GBN-AG-26-ABC123' }]
+  ])(
+    'writes a CHEDA draft reference on a page of a notification with %s, given the CHED format',
+    (_, data) => {
+      const ctx = contextWith({ data })
+
+      hooksWith({ referenceFormat: CHED_REFERENCE_FORMAT }).context(ctx)
+
+      expect(ctx.data.notificationReference).toMatch(
+        new RegExp(`^${CHED_REFERENCE_FORMAT.source}$`)
+      )
+      expect(ctx.data.notificationReference).toMatch(/ - CHEDA$/)
+    }
+  )
 
   it('gives the journey start address as its base path followed by /start and registers its start route there', () => {
     const journey = loadJourney(JOURNEY_ID)
@@ -100,6 +120,23 @@ describe('#firstNotificationPageHooksOf', () => {
       const outcome = hooks[pageId].process(ctx, value)
 
       expect(outcome).toEqual({ redirect: pageAddressOf('dashboard') })
+    }
+  )
+
+  it.each(['transporter-add-private', 'transporter-add-commercial'])(
+    'returns to the address the given dashboard address function gives when %s is cancelled',
+    async (pageId) => {
+      quietInfoLog()
+      const givenDashboardAddress = '/another-journey/dashboard'
+      const page = hooksWith({
+        dashboardAddressOf: () => givenDashboardAddress
+      })[pageId]
+      const ctx = viewContextForPage(pageId, { body: { action: 'cancel' } })
+
+      const { value } = await page.validate(ctx)
+      const outcome = page.process(ctx, value)
+
+      expect(outcome).toEqual({ redirect: givenDashboardAddress })
     }
   )
 

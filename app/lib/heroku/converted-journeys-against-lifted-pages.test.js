@@ -44,7 +44,8 @@ describe('the lifted pages of every converted Heroku journey, against the journe
     'import-notification',
     'live-animals-research-round-2',
     'germinal-products-research-round-1',
-    'first-notification-as-built'
+    'first-notification-as-built',
+    'live-animals-research-round-1'
   ])('sets the converted layout for every page of %s', (journeyId) => {
     const { pages } = loadJourney(journeyId)
 
@@ -663,5 +664,34 @@ describe('the lifted design-release-1-built pages, against the first-notificatio
       'find-address',
       'permanent-address'
     ])
+  })
+})
+
+describe('the lifted testing pages, against the live-animals-research-round-1 journey', () => {
+  const CONVERTED_VIEWS = [
+    'origin-of-the-import',
+    'what-are-you-importing',
+    'reason-for-import',
+    'consignment-details',
+    'animal-identification-details',
+    'additional-animal-details',
+    'arrival-details',
+    'transit-countries',
+    'transporter',
+    'transporter-add',
+    'transporter-add-private',
+    'transporter-add-commercial'
+  ]
+
+  it('has a lifted view for each page the journey converts', () => {
+    expect(htmlIdsIn(path.join(VIEWS, 'testing'))).toEqual(
+      expect.arrayContaining(CONVERTED_VIEWS)
+    )
+  })
+
+  it('serves each page of the version from the origin of the import to the transporter and its add pages, and no other page', () => {
+    expect(pageIdsOf('live-animals-research-round-1').sort()).toEqual(
+      [...CONVERTED_VIEWS].sort()
+    )
   })
 })

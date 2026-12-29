@@ -1,4 +1,7 @@
-const { matchDraftReferenceToFormat } = require('./draft-reference')
+const {
+  GBN_REFERENCE_FORMAT,
+  matchDraftReferenceToFormat
+} = require('./draft-reference')
 const { addressOfPage } = require('./journey-pages')
 const { startNotification } = require('./start-notification')
 const { originPage } = require('./origin')
@@ -50,7 +53,7 @@ const { deleteAddressPageOf } = require('./delete-address')
  */
 const startAddressOf = (journey) => `${journey.basePath}/start`
 
-const dashboardAddressOf = (ctx) => addressOfPage(ctx.journey, 'dashboard')
+const ownDashboardAddressOf = (ctx) => addressOfPage(ctx.journey, 'dashboard')
 
 function addressBookOptionsOf(addressBookForm) {
   const optionsByForm = {
@@ -80,7 +83,7 @@ function addressBookOptionsOf(addressBookForm) {
 
 /**
  * The hooks of the first notification design, keyed by page id: a `context`
- * hook that matches the draft reference to the GBN format on every page; a
+ * hook that matches the draft reference to the reference format on every page; a
  * `routes` hook whose start address starts a new notification and opens the
  * journey's start page; and the pages from the origin of the import to the
  * submitted page, with the transporter add pages, the address picker, whose
@@ -96,6 +99,8 @@ function addressBookOptionsOf(addressBookForm) {
  * @param {'by-part'|'as-built'} options.reviewLayout - the layout of the review's cards: one card for each part of the goods, or one card for each commodity code
  * @param {'none'|'as-built'} options.recordHeaderForm - the form of the record header heading the review: none, or the reference with its status, Copy as new and Delete, the date created and the customs document code
  * @param {boolean} options.linksBelowAddress - puts the roles and addresses page's links below each chosen address
+ * @param {object} [options.referenceFormat] - a format draft-reference exports, which every draft reference is matched to; the GBN format when not given
+ * @param {function(object): string} [options.dashboardAddressOf] - the dashboard address for a page's context, opened by the transporter add pages' Cancel, the review, the submitted page and the overview; the journey's own `dashboard` page when not given
  * @returns {object} the hooks keyed by page id, with `context` and `routes`
  */
 const firstNotificationPageHooksOf = ({
@@ -104,12 +109,14 @@ const firstNotificationPageHooksOf = ({
   addressBookForm,
   reviewLayout,
   recordHeaderForm,
-  linksBelowAddress
+  linksBelowAddress,
+  referenceFormat = GBN_REFERENCE_FORMAT,
+  dashboardAddressOf = ownDashboardAddressOf
 }) => {
   const addressBook = addressBookOptionsOf(addressBookForm)
   return {
     context(ctx) {
-      matchDraftReferenceToFormat(ctx.data)
+      matchDraftReferenceToFormat(ctx.data, { format: referenceFormat })
     },
 
     routes(router, journey) {

@@ -684,6 +684,19 @@ export const expectOneLogAmongOthers = (spy, message, details, ctx) =>
 export const expectUnlistedAnswerWarning = (warn, field, ctx) =>
   expectOneLog(warn, 'Unlisted answer ignored', { field }, ctx)
 
+export const expectManualAddressWithNoCountyAndACountryToSelect = (
+  model,
+  fieldWords
+) => {
+  expect(model.addressFieldWords).toBe(fieldWords)
+  expect(model.omitsCounty).toBe(true)
+  expect(model.countryItems[0]).toEqual({
+    value: '',
+    text: fieldWords.selectCountry,
+    selected: true
+  })
+}
+
 export const recordedRoutes = () => {
   const registered = new Map()
   const record = (method) => (path, handler) =>

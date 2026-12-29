@@ -4378,6 +4378,98 @@
           "postcodes": ["BB4 4AF", "BB4 4AQ", "BB4 0LH", "BB4 4AA"]
         }
       ]
+    },
+    {
+      "id": "live-animals-research-round-1",
+      "title": "Round 1 (Live animals)",
+      "walks": [
+        {
+          "name": "From the start to the consignment details",
+          "liftedStart": "/testing/create-notification",
+          "convertedStart": "/live-animals-research-round-1/start",
+          "liftedEnd": "/testing/consignment-details",
+          "convertedEnd": "/live-animals-research-round-1/consignment-details",
+          "answers": {
+            "commoditySearch": "Bos taurus"
+          }
+        },
+        {
+          "name": "From the reason for import to the consignment details",
+          "liftedStart": "/testing/reason-for-import",
+          "convertedStart": "/live-animals-research-round-1/reason-for-import",
+          "liftedEnd": "/testing/consignment-details",
+          "convertedEnd": "/live-animals-research-round-1/consignment-details",
+          "answers": {}
+        },
+        {
+          "name": "From the additional animal details to the transporter",
+          "liftedStart": "/testing/additional-animal-details",
+          "convertedStart": "/live-animals-research-round-1/additional-animal-details",
+          "liftedEnd": "/testing/transporter",
+          "convertedEnd": "/live-animals-research-round-1/transporter",
+          "answers": {
+            "certificationPurpose": "Further keeping",
+            "meansOfTransport": "Road",
+            "transportIdentification": "AB12 CDE",
+            "transportDocumentReference": "CMR-4471"
+          }
+        },
+        {
+          "name": "From adding a private transporter to the transporter",
+          "liftedStart": "/testing/transporter/add",
+          "convertedStart": "/live-animals-research-round-1/transporter-add",
+          "liftedEnd": "/testing/transporter",
+          "convertedEnd": "/live-animals-research-round-1/transporter",
+          "answers": {
+            "transporterType": "private",
+            "transporterPrivateName": "Jo Carter",
+            "transporterPrivateAddressLine1": "1 High Street",
+            "transporterPrivateTownOrCity": "Leeds",
+            "transporterPrivatePostcode": "LS1 1AA",
+            "transporterPrivateCountry": "United Kingdom",
+            "transporterPrivateEmail": "jo@example.com",
+            "transporterPrivatePhone": "01132 000000"
+          }
+        },
+        {
+          "name": "From adding a commercial transporter to the transporter",
+          "liftedStart": "/testing/transporter/add",
+          "convertedStart": "/live-animals-research-round-1/transporter-add",
+          "liftedEnd": "/testing/transporter",
+          "convertedEnd": "/live-animals-research-round-1/transporter",
+          "answers": {
+            "transporterType": "commercial",
+            "transporterCommercialAuthorisationNumber": "TRA-1234"
+          }
+        },
+        {
+          "name": "From the consignment details through the animal identification to the additional animal details",
+          "setUp": {
+            "liftedStart": "/testing/create-notification",
+            "convertedStart": "/live-animals-research-round-1/start",
+            "liftedEnd": "/testing/consignment-details",
+            "convertedEnd": "/live-animals-research-round-1/consignment-details",
+            "answers": {
+              "commoditySearch": "Bos taurus"
+            }
+          },
+          "liftedStart": "/testing/consignment-details",
+          "convertedStart": "/live-animals-research-round-1/consignment-details",
+          "liftedEnd": "/testing/additional-animal-details",
+          "convertedEnd": "/live-animals-research-round-1/additional-animal-details",
+          "answers": {
+            "numberOfAnimals": {
+              "cattle-bos-taurus": "1"
+            },
+            "identifiers": {
+              "cattle-bos-taurus": {
+                "ear-tag": "UK123456789012",
+                "passport": "PASS-0001"
+              }
+            }
+          }
+        }
+      ]
     }
   ],
   "decisions": [

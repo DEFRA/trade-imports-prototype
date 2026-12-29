@@ -39,7 +39,8 @@ const CONVERTED_JOURNEYS = [
   'import-notification',
   'live-animals-research-round-2',
   'germinal-products-research-round-1',
-  'first-notification-as-built'
+  'first-notification-as-built',
+  'live-animals-research-round-1'
 ]
 
 for (const convertedId of CONVERTED_JOURNEYS) {

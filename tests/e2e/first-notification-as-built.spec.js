@@ -10,31 +10,28 @@ const {
   startAddressBookAddress,
   viewAddressBookEntry
 } = require('./helpers/address-book')
-const { chooseSearchResult } = require('./helpers/search-results')
 const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
 const {
-  answerAdditionalAnimalDetails,
-  answerOrigin,
-  answerReasonForImport,
-  answerWhatAreYouImporting,
+  addedTransportersReturnToTheTransporterChosen,
+  cattleNotificationFromTheOriginToTheTransporter,
+  headerShowsTheServiceNameAndMenuItems,
+  startOpensTheOriginAsADraftWithItsReference
+} = require('./helpers/converted-journey-tests')
+const {
   chooseTransporterType,
   confirmDeclaration,
   continueFromConsignmentDetails,
   enterCphNumber,
-  fillArrivalTransport,
-  identifyAnimals,
-  openAddTransporterFromTransporter,
+  pageCopyOn,
   previewReasonOf,
-  previewTransportOf,
   reachConsignmentDetailsFromStart,
   rolesAndAddressesSection,
   statusReference,
   statusTag
 } = require('./helpers/notification-pages')
 
-const realData = require('../../app/lib/converted-heroku/real-data')
 const commodities = require('../../app/lib/converted-heroku/commodities')
 const {
   GBN_REFERENCE_FORMAT
@@ -143,40 +140,14 @@ async function openFromSectionChangeAndGoBack(page, { sectionId, pageId }) {
 const elementAfterPhaseBanner = (page) =>
   page.locator('.govuk-phase-banner + *')
 
-const pageCopyOn = (page, copyText) =>
-  page.getByRole('main').getByText(copyText)
-
 everyPageIsOnTheConvertedLayout([JOURNEY_ID])
 
 test.describe(`the ${JOURNEY_ID} journey`, () => {
-  test('the header shows the service name and the journey’s menu items', async ({
-    page
-  }) => {
-    await page.goto(`${copy.base}/start`)
+  headerShowsTheServiceNameAndMenuItems(JOURNEY_ID)
 
-    await expect(
-      page.locator('.govuk-service-navigation__service-name')
-    ).toHaveText(journey.serviceName)
-    await expect(page.locator('.govuk-service-navigation__item')).toHaveText(
-      journey.header.menu.links.map((link) => link.text)
-    )
-  })
-
-  test('the start address opens the origin page as a draft with a GBN reference and the page file’s region of origin hint', async ({
-    page
-  }) => {
-    await page.goto(`${copy.base}/start`)
-
-    await copy.expectHeading(page, 'origin-of-the-import')
-    await expect(statusReference(page)).toHaveText(
-      new RegExp(`^${GBN_REFERENCE_FORMAT.source}$`)
-    )
-    await expect(statusTag(page)).toHaveText(
-      copy.textOf('origin-of-the-import').notificationStatus.draft
-    )
-    await expect(
-      pageCopyOn(page, copy.textOf('origin-of-the-import').regionOfOrigin.hint)
-    ).toBeVisible()
+  startOpensTheOriginAsADraftWithItsReference(JOURNEY_ID, {
+    referenceName: 'GBN',
+    referenceFormat: GBN_REFERENCE_FORMAT
   })
 })
 
@@ -285,126 +256,8 @@ test.describe('the note on how each page was built', () => {
 })
 
 test.describe('a cattle notification from the origin of the import to the transporter', () => {
-  test('shows the page files’ built words on each page and leaves the transporter for the journey’s own upload documents page', async ({
-    page
-  }) => {
-    const portLabel = previewData.portOfEntry
-    const port = realData
-      .portsOfEntry()
-      .find(({ name, code }) => `${name} - ${code}` === portLabel)
-    const transitCountry = copy.pageSampleAnswer(
-      'transit-countries',
-      'transitCountrySearch'
-    )
-    const reason = previewReasonOf(copy.sampleAnswer)
-    const chosenReason = copy
-      .textOf('reason-for-import')
-      .reasons.find(({ value }) => value === reason.importReason)
-    await page.goto(`${copy.base}/start`)
-
-    await copy.expectHeading(page, 'origin-of-the-import')
-    await expect(
-      pageCopyOn(page, copy.textOf('origin-of-the-import').regionOfOrigin.hint)
-    ).toBeVisible()
-    await answerOrigin(page, copy)
-    await copy.expectHeading(page, 'what-are-you-importing')
-    await expect(
-      pageCopyOn(page, copy.textOf('what-are-you-importing').inset)
-    ).toBeVisible()
-    await answerWhatAreYouImporting(page, copy, {
-      search: copy.pageSampleAnswer(
-        'what-are-you-importing',
-        'commoditySearch'
-      ),
-      speciesId
-    })
-    await copy.expectHeading(page, 'reason-for-import')
-    await expect(pageCopyOn(page, chosenReason.hint)).toBeVisible()
-    await answerReasonForImport(page, copy, reason)
-    await copy.expectHeading(page, 'consignment-details')
-    await expect(
-      pageCopyOn(page, copy.textOf('consignment-details').caption)
-    ).toBeVisible()
-    await expect(
-      page
-        .getByRole('main')
-        .getByText(copy.textOf('consignment-details').commonName, {
-          exact: true
-        })
-    ).toBeVisible()
-    await continueFromConsignmentDetails(page, copy, {
-      speciesId,
-      numberOfAnimals: previewData.numberOfAnimals[speciesId]
-    })
-    await copy.expectHeading(page, 'animal-identification-details')
-    await expect(
-      page
-        .getByRole('main')
-        .getByText(copy.textOf('animal-identification-details').commonName, {
-          exact: true
-        })
-    ).toBeVisible()
-    await identifyAnimals(page, copy, {
-      speciesId,
-      identifierSets: previewData.animalIdentifiers[speciesId]
-    })
-    await copy.expectHeading(page, 'additional-animal-details')
-    await expect(
-      pageCopyOn(
-        page,
-        copy.textOf('additional-animal-details').certificationPurpose.hint
-      )
-    ).toBeVisible()
-    await answerAdditionalAnimalDetails(page, copy, {
-      certificationPurpose: previewData.certificationPurpose,
-      unweanedAnimals: previewData.unweanedAnimals
-    })
-    await copy.expectHeading(page, 'arrival-details')
-    await expect(
-      pageCopyOn(page, copy.textOf('arrival-details').portOfEntry.hint)
-    ).toBeVisible()
-    await expect(
-      pageCopyOn(
-        page,
-        copy.textOf('arrival-details').transportIdentification.hint
-      )
-    ).toBeVisible()
-    await chooseSearchResult(page, {
-      input: page.locator('#port-of-entry'),
-      text: port.name,
-      resultName: portLabel
-    })
-    await fillArrivalTransport(
-      page,
-      copy,
-      previewTransportOf(copy.sampleAnswer)
-    )
-    await page
-      .getByRole('button', { name: copy.textOf('arrival-details').continue })
-      .click()
-    await copy.expectHeading(page, 'transit-countries')
-    await expect(
-      pageCopyOn(page, copy.textOf('transit-countries').intro[0])
-    ).toBeVisible()
-    await chooseSearchResult(page, {
-      input: page.locator('#transit-country-search'),
-      text: transitCountry,
-      resultName: transitCountry
-    })
-    await page
-      .getByRole('button', { name: copy.textOf('transit-countries').continue })
-      .click()
-    await copy.expectHeading(page, 'transporter')
-    await expect(
-      pageCopyOn(page, copy.textOf('transporter').intro)
-    ).toBeVisible()
-
-    await page
-      .getByRole('button', { name: copy.textOf('transporter').continue })
-      .click()
-
-    await expect(page).toHaveURL(copy.pageOf('upload-documents').path)
-    await copy.expectHeading(page, 'upload-documents')
+  cattleNotificationFromTheOriginToTheTransporter(JOURNEY_ID, {
+    landingPageId: 'upload-documents'
   })
 })
 
@@ -587,67 +440,7 @@ test.describe('the overview, the address picker, and the CPH number and permanen
 })
 
 test.describe('adding a transporter', () => {
-  test('the add a transporter page shows the page file’s warning', async ({
-    page
-  }) => {
-    await page.goto(`${copy.base}/start`)
-
-    await openAddTransporterFromTransporter(page, copy)
-
-    await expect(
-      pageCopyOn(page, copy.textOf('transporter-add').warning)
-    ).toBeVisible()
-  })
-
-  test('a private transporter saved returns to the transporter with it chosen', async ({
-    page
-  }) => {
-    const privateWords = copy.textOf('transporter-add-private')
-    await page.goto(`${copy.base}/start`)
-    await openAddTransporterFromTransporter(page, copy)
-    await chooseTransporterType(page, copy, 'private')
-    await copy.expectHeading(page, 'transporter-add-private')
-    await fillTransporterAddress(page, privateWords.fields, {
-      nameOrOrganisation: 'Jo Haulier',
-      addressLine1: '2 Mill Lane',
-      townOrCity: 'York',
-      postcode: 'YO1 1AA',
-      email: 'jo@example.com',
-      phone: '01904 000000'
-    })
-
-    await page.getByRole('button', { name: privateWords.continue }).click()
-
-    await copy.expectHeading(page, 'transporter')
-    await expect(page.getByRole('radio', { name: /Jo Haulier/ })).toBeChecked()
-  })
-
-  test('a commercial transporter saved returns to the transporter with it chosen', async ({
-    page
-  }) => {
-    const commercialWords = copy.textOf('transporter-add-commercial')
-    const { fields } = commercialWords
-    await page.goto(`${copy.base}/start`)
-    await openAddTransporterFromTransporter(page, copy)
-    await chooseTransporterType(page, copy, 'commercial')
-    await copy.expectHeading(page, 'transporter-add-commercial')
-    await page.getByLabel(fields.authorisationNumber).fill('NI-AUTH-001')
-    await fillTransporterAddress(page, fields, {
-      nameOrOrganisation: 'Kent Haulage',
-      addressLine1: '4 Dock Road',
-      townOrCity: 'Belfast',
-      postcode: 'BT1 1AA',
-      email: 'k@example.com',
-      phone: '02890 000000'
-    })
-
-    await page.getByRole('button', { name: commercialWords.continue }).click()
-
-    await copy.expectHeading(page, 'transporter')
-    await expect(
-      page.getByRole('radio', { name: /Kent Haulage/ })
-    ).toBeChecked()
-  })
+  addedTransportersReturnToTheTransporterChosen(JOURNEY_ID)
 })
 
 const ADDED_ADDRESS = {

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   MERGEABLE_PAIR_IDS,
   addressDesignsSession,
+  expectManualAddressWithNoCountyAndACountryToSelect,
   expectOneLog,
   expectUnlistedAnswerWarning,
   journeyContext,
@@ -760,14 +761,10 @@ describe('the address details for a chosen category', () => {
 
     addressBookLookupPage.get(ctx, model)
 
-    const fieldWords = ctx.page.content.text.categoryAddressFields
-    expect(model.addressFieldWords).toEqual(fieldWords)
-    expect(model.omitsCounty).toBe(true)
-    expect(model.countryItems[0]).toEqual({
-      value: '',
-      text: fieldWords.selectCountry,
-      selected: true
-    })
+    expectManualAddressWithNoCountyAndACountryToSelect(
+      model,
+      ctx.page.content.text.categoryAddressFields
+    )
     expect(model.countryItems.map(({ value }) => value)).toContain('France')
   })
 
