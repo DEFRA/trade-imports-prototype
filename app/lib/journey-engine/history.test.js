@@ -10,6 +10,7 @@ const JOURNEY_FILE = 'content/renew/journey.yaml'
 const PAGE_FILE = 'content/renew/pages/start.md'
 const VARIANT_FILE = 'content/renew/pages/start~short.md'
 const CHANGES_FILE = 'app/lib/journey-engine/handoff-changes.js'
+const YAML_FILE = 'app/lib/journey-engine/yaml.js'
 const REAL_REPO_ROOT = path.join(__dirname, '../../..')
 const HANDED_OVER_JOURNEY =
   'id: renew\npages:\n  - id: start\n    next: years\n    handoff: 2026-01-01\n  - id: years\n    next: end\n'
@@ -65,6 +66,7 @@ describe('handoff history', () => {
         path.join(__dirname, 'handoff-changes.js'),
         'utf8'
       ),
+      [YAML_FILE]: fs.readFileSync(path.join(__dirname, 'yaml.js'), 'utf8'),
       [JOURNEY_FILE]: HANDED_OVER_JOURNEY,
       [PAGE_FILE]: 'Handed over copy\n'
     })

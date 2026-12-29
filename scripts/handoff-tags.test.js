@@ -47,6 +47,9 @@ describe('handoff tags', () => {
         ),
         'app/lib/journey-engine/handoff-changes.js': projectFile(
           'app/lib/journey-engine/handoff-changes.js'
+        ),
+        'app/lib/journey-engine/yaml.js': projectFile(
+          'app/lib/journey-engine/yaml.js'
         )
       },
       'first handoff'

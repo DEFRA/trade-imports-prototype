@@ -3,6 +3,7 @@ const os = require('os')
 const path = require('path')
 const yaml = require('js-yaml')
 const { loadJourney, CONTENT_DIR } = require('../app/lib/journey-engine/loader')
+const { loadYaml } = require('../app/lib/journey-engine/yaml')
 
 function makeTempDir(prefix) {
   return fs.mkdtempSync(path.join(os.tmpdir(), `${prefix}-`))
@@ -167,7 +168,7 @@ pages:
 }
 
 function readHerokuPagesVersions() {
-  return yaml.load(
+  return loadYaml(
     fs.readFileSync(
       path.join(CONTENT_DIR, 'heroku-pages', 'versions.yaml'),
       'utf8'

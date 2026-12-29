@@ -1,5 +1,5 @@
 const { isDeepStrictEqual } = require('util')
-const yaml = require('js-yaml')
+const { loadYaml } = require('./yaml')
 
 const WORKING_TREE = 'working tree'
 const UNPARSABLE = Symbol('unparsable journey.yaml')
@@ -13,7 +13,7 @@ const copyFamilyOf = (pageFile) => {
 
 const ruleEntryOf = ({ yamlText, journeyId, pageId, commit }) => {
   try {
-    const entry = (yaml.load(yamlText)?.pages ?? []).find(
+    const entry = (loadYaml(yamlText)?.pages ?? []).find(
       (page) => page?.id === pageId
     )
     if (!entry) {

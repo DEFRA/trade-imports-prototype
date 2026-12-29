@@ -19,7 +19,7 @@
 
 const { execFileSync } = require('child_process')
 const path = require('path')
-const yaml = require('js-yaml')
+const { loadYaml } = require('../app/lib/journey-engine/yaml')
 const { tagFor, isHandoffDate } = require('../app/lib/journey-engine/history')
 
 const ROOT = path.join(__dirname, '..')
@@ -51,7 +51,7 @@ function handoffsIn(ref, file) {
   }
   let raw
   try {
-    raw = yaml.load(text) || {}
+    raw = loadYaml(text) || {}
   } catch (error) {
     return {}
   }

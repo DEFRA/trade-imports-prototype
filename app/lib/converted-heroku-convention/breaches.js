@@ -1,6 +1,6 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const yaml = require('js-yaml')
+const { loadYaml } = require('../journey-engine/yaml')
 const { loadableJourneys } = require('../journey-engine/loader')
 
 const REPO_ROOT = path.join(__dirname, '..', '..', '..')
@@ -62,7 +62,7 @@ const isServedBy = (target, basePath) =>
   target.startsWith(`${basePath}?`)
 
 const linksAddressNoJourneyServes = (text, { servedBasePaths }) => {
-  const journey = yaml.load(text) ?? {}
+  const journey = loadYaml(text) ?? {}
   return [
     ...(journey.pages ?? []).flatMap(targetsOfPage),
     ...targetsOfHeader(journey.header)
@@ -122,7 +122,7 @@ const convertedJourneyIds = (repoRoot) => {
       const journeyFile = path.join(contentDir, id, 'journey.yaml')
       return (
         fs.existsSync(journeyFile) &&
-        yaml.load(fs.readFileSync(journeyFile, 'utf8'))?.layout ===
+        loadYaml(fs.readFileSync(journeyFile, 'utf8'))?.layout ===
           CONVERTED_LAYOUT
       )
     })

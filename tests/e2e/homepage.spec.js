@@ -1,9 +1,9 @@
 const fs = require('fs')
 const path = require('path')
-const yaml = require('js-yaml')
 const { test, expect } = require('@playwright/test')
 const { SECTIONS, STATUSES } = require('../../app/config/shared/journeys')
 const { longDate } = require('../../app/lib/journey-engine/dates')
+const { loadYaml } = require('../../app/lib/journey-engine/yaml')
 const {
   snapshotJourneyIds
 } = require('../../app/lib/journey-engine/snapshot-record')
@@ -11,19 +11,17 @@ const { journeyCard } = require('./helpers/journey-card')
 
 const SECTION_IDS_WITH_CARDS = ['latest-design', 'testing', 'experimental']
 
-const herokuEntry = yaml
-  .load(
-    fs.readFileSync(
-      path.join(__dirname, '../../app/config/shared/journeys.yaml'),
-      'utf8'
-    )
+const herokuEntry = loadYaml(
+  fs.readFileSync(
+    path.join(__dirname, '../../app/config/shared/journeys.yaml'),
+    'utf8'
   )
-  .journeys.find((journey) => journey.id === 'heroku')
+).journeys.find((journey) => journey.id === 'heroku')
 
 const snapshotHomepages = () =>
   snapshotJourneyIds().map(
     (journeyId) =>
-      yaml.load(
+      loadYaml(
         fs.readFileSync(
           path.join(__dirname, '../../content', journeyId, 'journey.yaml'),
           'utf8'
