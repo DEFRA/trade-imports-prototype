@@ -8,7 +8,7 @@ feedbackUrl: https://www.gov.uk/government/organisations/department-for-environm
 homepage:
   family: example
   version: '1'
-  status: in-progress
+  status: example
   title: Page type examples
   description: >-
     One page of each of the date, reveal, task list and add-another page types, reached from a task list, with a check answers page that shows what was entered.

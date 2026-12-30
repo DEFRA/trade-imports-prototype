@@ -24,13 +24,18 @@ header:
 
 homepage:
   family: heroku
-  status: experimental
+  status: tested
+  order: 5
   title: Round 1 (Live animals)
   description: >-
-    The first round of live animals research, from the dashboard through the
-    notification to the submitted page, with the reference in the research
-    round's CHED format and an IPAFFS-style dashboard. Its address book opens
-    the first notification journey's.
+    Tested in the first round of research on live animals, with CHEDA
+    reference numbers and a dashboard like IPAFFS. Open it to see what was
+    tested before Design release 2.
+  changesTitle: More about this version
+  changes:
+    - heading: What it covers
+      items:
+        - The journey from the dashboard through the notification to the submitted page, with the reference in the research round's CHED format and an IPAFFS-style dashboard. Its address book opens the first notification journey's
 
 session:
   - notificationReference

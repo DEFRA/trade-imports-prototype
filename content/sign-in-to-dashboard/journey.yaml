@@ -197,18 +197,25 @@ header:
 homepage:
   family: heroku
   status: experimental
+  order: 4
   title: Sign-in to dashboard
   description: >-
-    A start page and a sign-in step lead to a dashboard for each notification
-    type, with a page for choosing the type in several layouts to compare.
-  changesTitle: Design changes
+    An idea for how users get started: a start page, signing in and a
+    dashboard for each import type. Open it to compare 6 layouts for choosing
+    the import type.
+  changesTitle: More about this idea
   changes:
-    - A start page and a sign-in step
-    - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
-    - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
-    - Placeholder dashboards for wild marine fish and high-risk plants
-    - The notification from its type to the submitted page and the address book are part of the journey: Create new starts the notification, and Save and continue after the transporter opens upload documents
-    - Its answers sit in the prototype's one session, shared with the other journeys
+    - heading: What it covers
+      items:
+        - A start page and a sign-in step lead to a dashboard for each notification type, with a page for choosing the type in several layouts to compare
+    - heading: In this prototype
+      items:
+        - A start page and a sign-in step
+        - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
+        - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
+        - Placeholder dashboards for wild marine fish and high-risk plants
+        - 'The notification from its type to the submitted page and the address book are part of the journey: Create new starts the notification, and Save and continue after the transporter opens upload documents'
+        - Its answers sit in the prototype's one session, shared with the other journeys
 
 session:
   - account

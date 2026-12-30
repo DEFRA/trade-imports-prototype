@@ -45,14 +45,41 @@ describe('#groupJourneysIntoSections', () => {
     }
   })
 
-  it('keeps a tested card beside a testing card', () => {
+  it('puts a tested card in earlier work, after the research cards', () => {
     const sections = groupJourneysIntoSections(
-      [card('a', 'testing'), card('b', 'tested')],
+      [card('a', 'tested'), card('b', 'testing'), card('c', 'earlier')],
       families
     )
 
-    expect(sections).toHaveLength(1)
-    expect(sections[0].cards.map((item) => item.id)).toEqual(['a', 'b'])
+    expect(
+      sections.map((section) => [
+        section.id,
+        section.cards.map((item) => item.id)
+      ])
+    ).toEqual([
+      ['testing', ['b']],
+      ['earlier', ['a', 'c']]
+    ])
+  })
+
+  it('puts an example card in the examples section, last', () => {
+    expect(
+      sectionIdsOf([card('a', 'example'), card('b', 'in-design')])
+    ).toEqual(['latest-design', 'examples'])
+  })
+
+  it('puts the cards with an order first in their section, lowest first, then the rest in family order', () => {
+    const [section] = groupJourneysIntoSections(
+      [
+        card('a', 'in-design'),
+        card('b', 'in-design', { order: 2 }),
+        card('c', 'in-design'),
+        card('d', 'in-design', { order: 1 })
+      ],
+      families
+    )
+
+    expect(section.cards.map((item) => item.id)).toEqual(['d', 'b', 'a', 'c'])
   })
 
   it('places in-progress and error in the first section and spike in experimental', () => {
@@ -111,6 +138,11 @@ describe('#normaliseEntry', () => {
     }
   )
 
+  it('keeps a numeric order and gives an entry without one no order', () => {
+    expect(normaliseEntry({ id: 'a', order: 3 }, 'legacy').order).toBe(3)
+    expect(normaliseEntry({ id: 'a' }, 'legacy').order).toBeNull()
+  })
+
   it('keeps an entry status that the status table has', () => {
     expect(
       normaliseEntry({ id: 'a', status: 'experimental' }, 'legacy').status
@@ -159,30 +191,18 @@ describe('#getJourneys for the converted Heroku journeys', () => {
     ).toEqual(convertedIds.map((id) => ({ id, family: 'heroku' })))
   })
 
-  it('shows the converted journeys on the homepage as one unbroken run of heroku cards in the section their status puts them in', () => {
-    const convertedStatuses = new Set(
-      journeys
-        .filter((journey) => convertedIds.includes(journey.id))
-        .map((journey) => journey.status)
-    )
-    const sectionIds = [...convertedStatuses].map(
-      (status) => STATUSES[status].section
-    )
-    const section = groupJourneysIntoSections(journeys).find(
-      ({ id }) => id === sectionIds[0]
-    )
-    const cardIds = section.cards.map((item) => item.id)
-    const firstConverted = cardIds.findIndex((id) => convertedIds.includes(id))
-    const run = section.cards.slice(
-      firstConverted,
-      firstConverted + convertedIds.length
+  it('shows each converted journey on the homepage in the section its status puts it in', () => {
+    const sectionOfCard = new Map(
+      groupJourneysIntoSections(journeys).flatMap((section) =>
+        section.cards.map((item) => [item.id, section.id])
+      )
     )
 
-    expect(new Set(sectionIds).size).toBe(1)
-    expect(run.map(({ id, family }) => ({ id, family }))).toEqual(
-      [...convertedIds]
-        .sort((left, right) => cardIds.indexOf(left) - cardIds.indexOf(right))
-        .map((id) => ({ id, family: 'heroku' }))
+    expect(convertedIds.map((id) => [id, sectionOfCard.get(id)])).toEqual(
+      convertedIds.map((id) => [
+        id,
+        STATUSES[journeys.find((journey) => journey.id === id).status].section
+      ])
     )
   })
 })

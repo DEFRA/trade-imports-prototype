@@ -4,7 +4,7 @@
 {% from "govuk/components/task-list/macro.njk" import govukTaskList %}
 
 {% macro versionHint(version) %}
-{{ version.description }}<span class="app-prototype-versions__updated">{{ content.text.lastUpdated }} {{ version.updated }}</span>
+{{ version.description }}{% if version.updated %}<span class="app-prototype-versions__updated">{{ content.text.lastUpdated }} {{ version.updated }}</span>{% endif %}
 {% if version.layouts %}
 <span class="app-prototype-versions__sub-heading">{{ version.subHeading }}</span>
 <ul class="govuk-list app-prototype-versions__sub-list">
@@ -19,6 +19,8 @@
 <span class="govuk-caption-l">{{ content.text.caption }}</span>
 <h1 class="govuk-heading-l">{{ content.heading }}</h1>
 <p class="govuk-body">{{ content.text.intro }}</p>
+<p class="govuk-body">{{ content.text.origin }}</p>
+<p class="govuk-body">{{ content.text.homepageLink }} <a class="govuk-link" href="/">{{ content.text.homepageLinkText }}</a>.</p>
 
 {% for section in sections %}
 <h2 class="govuk-heading-m govuk-!-margin-bottom-1">{{ section.heading }}</h2>

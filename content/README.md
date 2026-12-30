@@ -633,7 +633,8 @@ A snapshot journey's `journey.yaml` `preview.data` holds the last answer the fro
    homepage:
      family: example # groups versions of one journey: families in app/config/shared/journeys.yaml
      version: 2 # in a versioned family, the highest version is the main card
-     status: in-progress # error | in-design | in-progress | in-production | testing | tested | experimental | spike; the status picks the homepage section (Latest design, Build, Testing, Experimental versions)
+     status: in-progress # error | in-design | in-progress | in-production | testing | tested | experimental | spike | earlier | example; the status picks the homepage section (Current design, Being built, In research, Ideas being explored, Earlier work, Examples for designers)
+     order: 1 # optional; cards with an order come first in their section, lowest first
      title: Apply for a juggling licence (V2)
      description: One paragraph shown on the card.
      entryPath: /create-notification # optional; the address under the journey's basePath the card opens, the start page when not set

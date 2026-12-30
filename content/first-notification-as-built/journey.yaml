@@ -66,13 +66,17 @@ header:
 
 homepage:
   family: heroku
-  status: experimental
+  status: in-production
   title: Design release 1 (as built)
   description: >-
-    The journey as the developers have built it in the test environment. A
-    note on each page but the permanent address page, the dashboard, and the
-    address book list, view, delete and postcode lookup pages lists how it
-    differs from the design.
+    The first notification journey as the developers have built it in the test
+    environment. Open it to see where the built service differs from the
+    design.
+  changesTitle: More about this version
+  changes:
+    - heading: What it covers
+      items:
+        - A note on each page but the permanent address page, the dashboard, and the address book list, view, delete and postcode lookup pages lists how it differs from the design
 
 session:
   - notificationReference

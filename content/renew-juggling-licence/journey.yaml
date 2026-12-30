@@ -16,7 +16,7 @@ signedIn: { key: account, isSet: true }
 
 homepage:
   family: example
-  status: in-progress
+  status: example
   title: Renew a juggling licence (example with sign in)
   description: >-
     Shows the shared mock sign in pages: the user picks GOV.UK One Login or

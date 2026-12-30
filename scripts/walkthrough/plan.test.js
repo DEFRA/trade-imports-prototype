@@ -53,24 +53,24 @@ const contentJourney = {
 const planOf = (inputs) => buildPlan({ journeys: [], ...inputs })
 
 const HOMEPAGE_CONTENT_JOURNEY_IDS = [
+  'import-notification',
+  'heroku-pages',
+  'germinal-products',
+  'high-risk-plants',
+  'live-animals',
+  'first-notification-as-built',
+  'heroku-first-notification',
+  'live-animals-research-round-2',
+  'germinal-products-research-round-1',
+  'sign-in-to-dashboard',
+  'cross-journey-dashboard',
+  'live-animals-research-round-1',
+  'heroku-intro',
   'apply-juggling-licence',
   'page-type-examples',
   'renew-juggling-licence',
   'review-juggling-applications',
-  'germinal-products',
-  'high-risk-plants',
-  'live-animals',
-  'trade-imports-example',
-  'cross-journey-dashboard',
-  'first-notification-as-built',
-  'germinal-products-research-round-1',
-  'heroku-first-notification',
-  'heroku-intro',
-  'heroku-pages',
-  'import-notification',
-  'live-animals-research-round-1',
-  'live-animals-research-round-2',
-  'sign-in-to-dashboard'
+  'trade-imports-example'
 ]
 
 describe('the story of a handoff', () => {

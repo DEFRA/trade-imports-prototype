@@ -10,7 +10,14 @@ const {
 const { copyOf } = require('./helpers/journey')
 const { journeyCard } = require('./helpers/journey-card')
 
-const SECTION_IDS_WITH_CARDS = ['latest-design', 'experimental']
+const SECTION_IDS_WITH_CARDS = [
+  'latest-design',
+  'build',
+  'testing',
+  'experimental',
+  'earlier',
+  'examples'
+]
 
 const snapshotHomepages = () =>
   snapshotJourneyIds().map(
@@ -78,7 +85,7 @@ test.describe('homepage', () => {
     )
   })
 
-  test('Sign-in to dashboard and Cross-journey dashboard sit under the experimental section with their update dates and design changes', async ({
+  test('Sign-in to dashboard and Cross-journey dashboard sit under the experimental section with their update dates and their details', async ({
     page
   }) => {
     await page.goto('/')
@@ -91,19 +98,23 @@ test.describe('homepage', () => {
       experimental.heading
     )
     await expect(section).toContainText(experimental.line)
-    for (const title of ['Sign-in to dashboard', 'Cross-journey dashboard']) {
-      const card = section.locator('.journey-card', { hasText: title })
+    for (const journeyId of [
+      'sign-in-to-dashboard',
+      'cross-journey-dashboard'
+    ]) {
+      const { title, changesTitle } = loadJourney(journeyId).homepage
+      const card = section.locator(journeyCard(page, title))
       await expect(card).toHaveCount(1)
       await expect(card).toContainText(/Last updated: \d{1,2} \w+ \d{4}/)
-      await expect(card.locator('summary')).toContainText('Design changes')
+      await expect(card.locator('summary')).toContainText(changesTitle)
     }
   })
 
-  test('the Heroku index card sits under the section its status puts it in and opens Heroku’s index of versions', async ({
+  test('the all versions card sits under the section its status puts it in and opens the index of versions', async ({
     page
   }) => {
-    const herokuPages = loadJourney('heroku-pages')
-    const { title, status } = herokuPages.homepage
+    const allVersions = loadJourney('heroku-pages')
+    const { title, status } = allVersions.homepage
     await page.goto('/')
 
     const card = page
@@ -112,6 +123,19 @@ test.describe('homepage', () => {
     await expect(card).toHaveCount(1)
     await card.getByRole('link', { name: /^Start prototype/ }).click()
 
-    await copyOf('heroku-pages').expectHeading(page, herokuPages.start)
+    await copyOf('heroku-pages').expectHeading(page, allVersions.start)
+  })
+
+  test('the intro link opens the index of versions', async ({ page }) => {
+    const allVersions = loadJourney('heroku-pages')
+    await page.goto('/')
+
+    await page
+      .locator(
+        'main .govuk-grid-column-two-thirds a[href="/heroku-pages/index"]'
+      )
+      .click()
+
+    await copyOf('heroku-pages').expectHeading(page, allVersions.start)
   })
 })

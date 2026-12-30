@@ -59,17 +59,20 @@ header:
 
 homepage:
   family: heroku
-  status: experimental
-  title: Heroku first notification journey
+  status: in-production
+  title: Design release 1 (as designed)
   description: >-
-    The dashboard and the overview of the first notification for live animals,
-    through the notification, from the origin of the import to the submitted
-    page, with the address book (list, add, view, change and delete), the
-    address pickers, the CPH number and permanent address pages and the
-    transporter add pages.
-  changesTitle: Design changes
+    The first notification journey for live animals, as it was designed. Open
+    it to see what the developers were asked to build. The later versions are
+    built on this one.
+  changesTitle: More about this version
   changes:
-    - The address book, address pickers, transporter add pages, CPH number and permanent address pages are now pages of this journey
+    - heading: What it covers
+      items:
+        - The dashboard and the overview of the first notification for live animals, through the notification, from the origin of the import to the submitted page, with the address book (list, add, view, change and delete), the address pickers, the CPH number and permanent address pages and the transporter add pages
+    - heading: In this prototype
+      items:
+        - The address book, address pickers, transporter add pages, CPH number and permanent address pages are now pages of this journey
 
 session:
   - notificationReference

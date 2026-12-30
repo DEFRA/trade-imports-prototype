@@ -7,27 +7,30 @@ layout: converted-heroku
 
 homepage:
   family: heroku
-  status: experimental
+  status: testing
+  order: 3
   title: Round 2 (Live animals)
   entryPath: /create-notification
   description: >-
-    The second round of live animals research: its dashboards, with search,
-    the lists of tasks, changes and inspections, deleting, amending and
-    copying a notification, and the notification from its type to the
-    submitted page, with its overview, roles and addresses and check answers,
-    the reference in the research round's format and the health certificate
-    as its document type. It also holds its templates and its address book.
-  changesTitle: Design changes
+    For the second round of research on live animals: a copy of Design
+    release 2 with some words written only for live animals. Open it to see
+    what research participants are shown.
+  changesTitle: More about this version
   changes:
-    - The live animals and germinal products dashboards, headed Your import notifications for live animals, with search and the category on each card
-    - The dashboards list only the notifications started or submitted in this journey, with the examples under the research round's references
-    - Deleting, amending and copying a notification as new, with cancelling an amend confirmed on its own page
-    - The notification from its type to the submitted page is a content journey, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, check answers and the declaration
-    - The submitted page asks for the health certificate until one is uploaded
-    - Templates list only the templates saved in this journey, with no examples; creating one asks no notification type, and using one gives the research round's reference
-    - Making a template from a notification, and saving, changing, using and deleting a template
-    - The address book, with adding, finding by postcode, viewing, changing and deleting an address, and adding a transporter from it returns there
-    - Its answers sit in the prototype's one session, shared with the other journeys
+    - heading: What it covers
+      items:
+        - Its dashboards, with search, the lists of tasks, changes and inspections, deleting, amending and copying a notification, and the notification from its type to the submitted page, with its overview, roles and addresses and check answers, the reference in the research round's format and the health certificate as its document type. It also holds its templates and its address book
+    - heading: In this prototype
+      items:
+        - The live animals and germinal products dashboards, headed Your import notifications for live animals, with search and the category on each card
+        - The dashboards list only the notifications started or submitted in this journey, with the examples under the research round's references
+        - Deleting, amending and copying a notification as new, with cancelling an amend confirmed on its own page
+        - The notification from its type to the submitted page is a content journey, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, check answers and the declaration
+        - The submitted page asks for the health certificate until one is uploaded
+        - Templates list only the templates saved in this journey, with no examples; creating one asks no notification type, and using one gives the research round's reference
+        - Making a template from a notification, and saving, changing, using and deleting a template
+        - The address book, with adding, finding by postcode, viewing, changing and deleting an address, and adding a transporter from it returns there
+        - Its answers sit in the prototype's one session, shared with the other journeys
 
 header:
   menu:

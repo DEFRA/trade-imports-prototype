@@ -7,28 +7,27 @@ layout: converted-heroku
 
 homepage:
   family: heroku
-  status: experimental
+  status: testing
   title: Round 1 (Germinals)
   entryPath: /create-notification
   description: >-
-    The first round of germinal products research: its dashboards, with
-    search, the lists of tasks, changes and inspections, deleting, amending
-    and copying a notification, and the notification from its type to the
-    submitted page, with its overview, the transporter and adding one,
-    uploading and deleting a document, roles and addresses with adding an
-    address, and check answers, with the reference in the research round's
-    format. It also holds its templates, listing the CHED templates saved in
-    either research round, and its address book.
-  changesTitle: Design changes
+    For the first round of research on germinal products: semen, embryos and
+    ova. Open it to see what research participants are shown.
+  changesTitle: More about this version
   changes:
-    - The germinal products and live animals dashboards, with germinal products as home, headed Your import notifications for germinal products, with search and the category on each card
-    - The dashboards list only the CHED notifications, with the examples under the research round's references
-    - Deleting, amending and copying a notification as new, with cancelling an amend confirmed on its own page
-    - The notification from its type to the submitted page is a content journey, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, and check answers
-    - Templates list only the CHED templates, with no examples; creating one asks no notification type and starts a germinal products template, and using one gives the research round's reference
-    - Making a template from a notification, and saving, changing, using and deleting a template
-    - The address book, with adding, finding by postcode, viewing, changing and deleting an address, and adding a transporter from it returns there
-    - Its answers sit in the prototype's one session, shared with the other journeys
+    - heading: What it covers
+      items:
+        - Its dashboards, with search, the lists of tasks, changes and inspections, deleting, amending and copying a notification, and the notification from its type to the submitted page, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, and check answers, with the reference in the research round's format. It also holds its templates, listing the CHED templates saved in either research round, and its address book
+    - heading: In this prototype
+      items:
+        - The germinal products and live animals dashboards, with germinal products as home, headed Your import notifications for germinal products, with search and the category on each card
+        - The dashboards list only the CHED notifications, with the examples under the research round's references
+        - Deleting, amending and copying a notification as new, with cancelling an amend confirmed on its own page
+        - The notification from its type to the submitted page is a content journey, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, and check answers
+        - Templates list only the CHED templates, with no examples; creating one asks no notification type and starts a germinal products template, and using one gives the research round's reference
+        - Making a template from a notification, and saving, changing, using and deleting a template
+        - The address book, with adding, finding by postcode, viewing, changing and deleting an address, and adding a transporter from it returns there
+        - Its answers sit in the prototype's one session, shared with the other journeys
 
 header:
   menu:

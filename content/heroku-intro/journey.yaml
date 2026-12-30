@@ -10,16 +10,21 @@ header:
 
 homepage:
   family: heroku
-  status: experimental
-  title: Heroku intro and checker pages
+  status: earlier
+  title: Guidance, checker and start pages
   description: >-
-    Heroku's product introduction, the step by step guidance on importing goods,
-    the guidance for each kind of goods, the checker and the Import
-    Notification Service start page, on the prototype's own layout.
-  changesTitle: Design changes
+    The introduction, guidance and checker that lead a user to the service's
+    start page. Open it to see how users were guided to the service before
+    the journey begins.
+  changesTitle: More about these pages
   changes:
-    - The introduction, the guidance, the checker and the start page as content pages
-    - Nothing else changed from Heroku
+    - heading: What it covers
+      items:
+        - The product introduction, the step by step guidance on importing goods, the guidance for each kind of goods, the checker and the Import Notification Service start page, on the prototype's own layout
+    - heading: In this prototype
+      items:
+        - The introduction, the guidance, the checker and the start page as content pages
+        - Nothing else changed from the original pages
 
 session:
   - notificationType

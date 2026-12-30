@@ -27,7 +27,7 @@ header:
 
 homepage:
   family: example
-  status: in-progress
+  status: example
   title: Review juggling licence applications (example staff service)
   description: >-
     An internal case-work service on the staff layout: a header with the

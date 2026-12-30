@@ -1,5 +1,5 @@
 id: heroku-pages
-name: Heroku pages outside a version
+name: All versions of the import notification prototype
 serviceName: Import notification service
 basePath: /heroku-pages
 start: index
@@ -10,17 +10,22 @@ header:
 
 homepage:
   family: heroku
-  status: experimental
-  title: Heroku pages outside a version
+  status: in-design
+  order: 2
+  title: All versions of the import notification prototype
   description: >-
-    Heroku's pages that belong to no version, on the prototype's own layout:
-    its index of versions and the page that finds the registered office
-    addresses at a postcode.
-  changesTitle: Design changes
+    Every version of the import notification design on one page, from the
+    current design to earlier rounds of research, with what each one includes.
+    Open it to compare versions or to find an older one.
+  changesTitle: More about this page
   changes:
-    - Heroku's index of versions
-    - Find an address by postcode, on the prototype's own postcode files
-    - Nothing else changed from Heroku
+    - heading: What it covers
+      items:
+        - The list of versions, in the same groups as the homepage
+        - Find an address by postcode, on the prototype's own postcode files
+    - heading: In this prototype
+      items:
+        - These versions came from the earlier prototype site
 
 pages:
   - id: index
@@ -46,6 +51,7 @@ pages:
       - { goto: /import-notification/address-book, text: Address book }
       - { goto: /cross-journey-dashboard/home, text: Cross-journey dashboard }
       - { goto: /import-notification/transporter-shortcut, text: Commercial transporter redesign }
+      - { goto: /heroku-intro/index, text: 'Guidance, checker and start pages' }
 
   - id: postcode-lookup
     type: custom

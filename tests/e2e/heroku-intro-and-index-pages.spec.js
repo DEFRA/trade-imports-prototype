@@ -130,6 +130,32 @@ test.describe('the intro sign in', () => {
 test.describe('the index of versions', () => {
   test.skip(!hasJourney('heroku-pages'), 'heroku-pages is not present')
 
+  test('shows each section of the versions file in order, says where the versions came from and links to the homepage', async ({
+    page
+  }) => {
+    const indexCopy = copyOf('heroku-pages')
+    const { sections } = readCannedYaml({
+      journeyId: 'heroku-pages',
+      pageId: 'index',
+      fileName: 'versions.yaml'
+    })
+    await page.goto('/heroku-pages/index')
+
+    await expect(page.locator('main h2')).toHaveText(
+      sections.map(({ heading }) => heading)
+    )
+    await expect(
+      page.getByText(indexCopy.text('index', 'origin'), { exact: true })
+    ).toBeVisible()
+    await page
+      .getByRole('link', {
+        name: indexCopy.text('index', 'homepageLinkText'),
+        exact: true
+      })
+      .click()
+    expect(new URL(page.url()).pathname).toBe('/')
+  })
+
   test('each choose import type layout link in the Sign-in to dashboard row opens its page', async ({
     page
   }) => {

@@ -22,7 +22,7 @@ summaryPage: check-your-answers
 homepage:
   family: example
   version: 1
-  status: in-progress
+  status: example
   title: Apply for a juggling licence (example)
   description: >-
     A small journey showing what the journey engine can do: radios with a
