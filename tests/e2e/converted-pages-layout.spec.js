@@ -83,4 +83,22 @@ test.describe('the converted notification pages laid out', () => {
       expect(await leftsOf(rows.nth(1))).toEqual(await leftsOf(rows.first()))
     })
   }
+
+  for (const address of [
+    'transporter-add',
+    'transporter-add-private',
+    'transporter-add-commercial',
+    'find-address?section=consignee',
+    'find-address-select?section=consignee'
+  ]) {
+    test(`${address} shows the notification's status above its heading`, async ({
+      page
+    }) => {
+      await page.goto(
+        `${base}/${address}${address.includes('?') ? '&' : '?'}preview=1`
+      )
+
+      await expect(page.locator('.app-notification-status')).toBeVisible()
+    })
+  }
 })

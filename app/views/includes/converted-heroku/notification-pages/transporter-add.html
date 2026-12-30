@@ -7,6 +7,7 @@
 {% block pageBody %}
 {% set words = content.text %}
 <div class="app-transporter-add-page">
+  {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
   {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
   <div class="app-transporter-add-page__header">

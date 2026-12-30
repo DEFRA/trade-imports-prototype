@@ -7,6 +7,9 @@
 {% set words = content.text %}
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
+    {% if addsForSection %}
+      {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+    {% endif %}
     {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
     <h1 class="govuk-heading-l">{{ heading }}</h1>

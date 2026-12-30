@@ -68,6 +68,14 @@ describe('the find address page', () => {
     expect(ctx.data.findAddressPostcode).toBe(POSTCODE_WITH_ADDRESSES)
     expect(result).toEqual({ redirect: pageAddressOf('find-address-select') })
   })
+  it('opened from the address book, says it adds no address for a notification section', () => {
+    const ctx = contextForPage('find-address', { data: ukCategorySession() })
+    const model = {}
+
+    findAddressPage.get(ctx, model)
+
+    expect(model.addsForSection).toBe(false)
+  })
 })
 
 describe('the find address results page', () => {
@@ -203,7 +211,8 @@ describe('the find address pages opened from a picker section', () => {
       backLink: `${pageAddressOf('consignment-address-select')}?section=consignee`,
       manualHref: sectionAddressOf('consignment-add-address'),
       cancelHref: pageAddressOf('notification-hub'),
-      cancelText: words.cancel.notification
+      cancelText: words.cancel.notification,
+      addsForSection: true
     })
   })
 
