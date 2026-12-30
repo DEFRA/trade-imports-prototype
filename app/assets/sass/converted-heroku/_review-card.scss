@@ -130,6 +130,9 @@
   padding: 25px 20px 15px;
   background: govuk-colour('white');
 }
+.app-review-card__groups .app-review-card__animal-details {
+  padding: 20px 0 0;
+}
 .app-review-card__group + .app-review-card__group {
   margin-top: 30px;
 }
