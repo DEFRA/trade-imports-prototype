@@ -23,11 +23,11 @@
     <h3 class="govuk-summary-card__title">{{ n.reference }}</h3>
     {% endif %}
     <ul class="govuk-summary-card__actions">
-      <li>
-        {% for link in n.links %}
-        <a class="govuk-link govuk-!-font-weight-regular" href="{{ viewHref if loop.last else '#' }}">{{ link }}</a>{% if not loop.last %} <span aria-hidden="true">|</span> {% endif %}
-        {% endfor %}
+      {% for link in n.links %}
+      <li class="govuk-summary-card__action">
+        <a class="govuk-link govuk-!-font-weight-regular" href="{{ viewHref if loop.last else '#' }}">{{ link }}</a>
       </li>
+      {% endfor %}
     </ul>
   </div>
   <div class="govuk-summary-card__content">

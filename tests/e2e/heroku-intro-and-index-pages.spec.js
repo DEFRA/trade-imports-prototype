@@ -335,3 +335,26 @@ test.describe('the intro dashboards laid out', () => {
     })
   }
 })
+
+test.describe('the intro dashboard notification cards', () => {
+  test.skip(!introCopy, 'the heroku-intro journey has been removed')
+
+  test('hold only their action links, each in its own item drawn in the GOV.UK font', async ({
+    page
+  }) => {
+    await page.goto(`${introCopy.base}/dashboard?preview=1`)
+    const actions = page.locator('.govuk-summary-card__actions').first()
+    const links = actions.locator('a')
+
+    await expect(actions.locator('.govuk-summary-card__action')).toHaveCount(
+      await links.count()
+    )
+    expect((await actions.innerText()).replace(/\s+/g, '')).toBe(
+      (await links.allInnerTexts()).join('').replace(/\s+/g, '')
+    )
+    const fonts = await links.evaluateAll((anchors) =>
+      anchors.map((anchor) => getComputedStyle(anchor).fontFamily)
+    )
+    expect(fonts.filter((font) => !font.includes('GDS Transport'))).toEqual([])
+  })
+})
