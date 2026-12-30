@@ -50,3 +50,22 @@ describe('the Back link of a page reached only by a link in another page', () =>
     }
   )
 })
+
+describe('the heroku-intro checker and notification type pages', () => {
+  it('give the marketing standards question a Back link to the notification type question', () => {
+    expect(
+      backLinkOf('heroku-intro', 'check-notification-type-marketing-standards')
+    ).toBe('/heroku-intro/check-notification-type')
+  })
+
+  it.each(['checker-answers', 'checker-answers2'])(
+    'send %s on to the import notification start page',
+    (pageId) => {
+      const journey = loadJourney('heroku-intro')
+
+      expect(journey.byId.get(pageId).next.map(({ goto }) => goto)).toEqual([
+        'import-notification-start'
+      ])
+    }
+  )
+})

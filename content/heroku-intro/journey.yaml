@@ -132,6 +132,7 @@ pages:
     next: checker-answers2
   - id: checker-answers2
     back: checker-questions2
+    next: import-notification-start
   - id: checker-stop
     back: import-goods-into-uk
 
@@ -166,6 +167,7 @@ pages:
     back: dashboard-two
     next: checker-questions
   - id: check-notification-type-marketing-standards
+    back: check-notification-type
     field: notification-type
     sessionKey: notificationType
     next: import-notification-start
