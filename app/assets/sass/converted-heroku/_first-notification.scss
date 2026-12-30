@@ -3639,3 +3639,250 @@ $commodity-search-stripe-colour: #f3f2f1;
     display: none;
   }
 }
+
+.app-consignment-details-page
+  .app-consignment-details-form
+  .app-consignment-details-page__temperature
+  .govuk-form-group {
+  margin-bottom: 0;
+}
+
+.app-consignment-details-page
+  .app-consignment-details-form
+  .app-consignment-details-page__temperature
+  .govuk-fieldset__legend {
+  margin-bottom: 5px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 25px;
+  color: #0b0c0c;
+}
+
+.app-notification-hub-section {
+  margin-bottom: 0;
+}
+
+.app-notification-hub-section:last-child {
+  margin-bottom: 0;
+}
+
+.app-roles-and-addresses-page__intro {
+  margin: 20px 0 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 24px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animals-page__caption {
+  margin: 0 0 5px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 30px;
+  color: #505a5f;
+}
+
+.app-permanent-address-animals-page__heading {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 40px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animals-page__warning {
+  margin: 0;
+}
+
+.app-permanent-address-animals-page__guidance {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.app-permanent-address-animals-page__guidance-text,
+.app-permanent-address-animals-page__guidance-list {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 24px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animals-page__question {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animals-page__empty-message {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animals-form {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+}
+
+.app-permanent-address-animals-form > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.app-permanent-address-animal-card {
+  border: 1px solid #b1b4b6;
+  padding: 30px;
+  max-width: 960px;
+}
+
+.app-permanent-address-animal-card .govuk-form-group {
+  margin-bottom: 0;
+}
+
+.app-permanent-address-animal-card .govuk-fieldset {
+  margin: 0;
+}
+
+.app-permanent-address-animal-card__heading {
+  margin: 0 0 15px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animal-card__identifiers {
+  margin: 0 0 20px;
+  max-width: 630px;
+}
+
+.app-permanent-address-animal-card__identifiers-text {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animal-card__identifiers-text strong {
+  font-weight: 700;
+}
+
+.app-permanent-address-animal-card__legend {
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 24px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animal-card__radios {
+  max-width: 630px;
+  margin: 0;
+}
+
+.app-permanent-address-animal-card__radios.govuk-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.app-permanent-address-animal-card__radios .govuk-radios__item {
+  margin-bottom: 10px;
+}
+
+.app-permanent-address-animal-card__radios .govuk-radios__item:last-child {
+  margin-bottom: 0;
+}
+
+.app-permanent-address-animal-card__radios
+  .govuk-radios__item:has(
+    + .govuk-radios__conditional:not(.govuk-radios__conditional--hidden)
+  ) {
+  margin-bottom: 0;
+}
+
+.app-permanent-address-animal-card__radios
+  .govuk-radios__item:has(
+    + .govuk-radios__conditional.govuk-radios__conditional--hidden
+  ) {
+  margin-bottom: 0;
+}
+
+.app-permanent-address-animal-card__radios
+  .govuk-radios__item--conditional-open
+  .govuk-radios__hint {
+  display: none !important;
+}
+
+.app-permanent-address-animal-card__radios .govuk-radios__label {
+  font-family: 'GDS Transport', arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: #0b0c0c;
+}
+
+.app-permanent-address-animal-card__radios .govuk-radios__hint {
+  font-family: 'GDS Transport', arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: #505a5f;
+}
+
+.app-permanent-address-animal-card__radios .govuk-radios__conditional {
+  margin-top: 0;
+  margin-bottom: 0;
+  margin-left: 18px;
+  padding-top: 10px;
+  padding-left: 34px;
+  border-left: 4px solid #b1b4b6;
+}
+
+.app-permanent-address-animal-card__radios
+  .govuk-radios__conditional:not(.govuk-radios__conditional--hidden) {
+  display: block;
+  width: 100%;
+}
+
+.app-permanent-address-animal-card__radios
+  .govuk-radios__conditional.govuk-radios__conditional--hidden {
+  display: none;
+}
+
+.app-transporter-page__success-banner {
+  width: 100%;
+  max-width: none;
+}
+
+.app-transporter-page__success-banner .govuk-notification-banner__content > * {
+  max-width: none;
+}
+
+.app-dashboard-filters__summary-text {
+  flex: 1 1 auto;
+}

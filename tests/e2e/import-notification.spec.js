@@ -357,6 +357,26 @@ test.describe('import notification dashboards', () => {
     await expectOnPage(page, 'live-animals')
   })
 
+  test('the live animals dashboard shows its notifications subheading and each card reference in GDS Transport', async ({
+    page
+  }) => {
+    await page.goto(pageOf('live-animals').path)
+
+    const subheading = page.locator(
+      '.app-notification-dashboard-notifications__subheading'
+    )
+    const cardReference = page
+      .locator('.app-notification-dashboard-notification-card__reference')
+      .first()
+    for (const element of [subheading, cardReference]) {
+      await expect(element).toBeVisible()
+      await expect(element).toHaveCSS(
+        'font-family',
+        /^"GDS Transport", arial, sans-serif$/
+      )
+    }
+  })
+
   test('a notification left at the overview is listed under Draft and Amend on the live animals dashboard', async ({
     page
   }) => {

@@ -488,3 +488,47 @@
 .app-transporter-authorisation-banner__list {
   margin-bottom: 15px;
 }
+
+.app-cph-number-page__header {
+  max-width: 630px;
+}
+
+.app-cph-number-page__caption {
+  margin: 0 0 5px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 30px;
+  color: #505a5f;
+}
+
+.app-cph-number-page__heading {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 40px;
+  color: #0b0c0c;
+}
+
+.app-cph-number-page__details {
+  max-width: 630px;
+  margin-bottom: 0;
+}
+
+.app-cph-number-page__continue-button.govuk-button {
+  margin-bottom: 0;
+}
+
+.app-cph-number-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 30px;
+  width: 100%;
+}
+
+.app-cph-number-form > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}

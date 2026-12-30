@@ -5,7 +5,7 @@
 
 {% block pageBody %}
 {% set words = content.text %}
-<div class="app-notification-type-page">
+<div>
   {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
 
   <form method="post" action="{{ page.path }}" novalidate>

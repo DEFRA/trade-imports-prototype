@@ -711,3 +711,500 @@
     margin-bottom: 0;
   }
 }
+
+.app-consignment-address-select-page__title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  width: 100%;
+  max-width: 960px;
+}
+
+.app-consignment-address-select-page__title-row
+  .app-consignment-address-select-page__title {
+  flex: 1 1 auto;
+  max-width: 630px;
+}
+
+.app-consignment-address-select-page__title {
+  max-width: 630px;
+}
+
+.app-consignment-address-select-page__caption {
+  margin: 0 0 5px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 30px;
+  color: #505a5f;
+}
+
+.app-consignment-address-select-page__heading {
+  margin: 0 0 20px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 40px;
+  color: #0b0c0c;
+}
+
+.app-consignment-address-select-page__intro {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 24px;
+  color: #0b0c0c;
+}
+
+.app-consignment-address-select-page__warning {
+  max-width: 630px;
+}
+
+.app-consignment-address-select-page__intro-list {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: #0b0c0c;
+}
+
+.app-consignment-address-select-page__add-button.govuk-button {
+  flex-shrink: 0;
+  margin: 0;
+}
+
+.app-consignment-address-select-page__search {
+  width: 100%;
+}
+
+.app-consignment-address-select-page__search-label {
+  margin-bottom: 10px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.app-consignment-address-select-page__search-hint {
+  margin-bottom: 15px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: #505a5f;
+}
+
+.app-consignment-address-select-page__search-field {
+  position: relative;
+}
+
+.app-consignment-address-select-page__search-input {
+  width: 100%;
+  height: 40px;
+  padding-right: 40px;
+  margin-bottom: 0;
+}
+
+.app-consignment-address-select-page__search-button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #1d70b8;
+  box-shadow: inset 0 -1px 0 #003078;
+  cursor: pointer;
+}
+
+.app-consignment-address-select-page__search-button:hover {
+  background: #003078;
+}
+
+.app-consignment-address-select-page__search-button:focus {
+  outline: 3px solid #ffdd00;
+  outline-offset: 0;
+}
+
+.app-consignment-address-select-page__search-button-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0 auto;
+  background-color: #ffffff;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill='currentColor' d='M19.71 18.29l-4.11-4.1A7.9 7.9 0 0 0 16 8a8 8 0 1 0-8 8 7.9 7.9 0 0 0 4.19-1.4l4.1 4.11a1 1 0 0 0 1.42-1.42ZM2 8a6 6 0 1 1 6 6 6 6 0 0 1-6-6Z'/%3E%3C/svg%3E");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.app-consignment-address-select-page__results {
+  max-width: 960px;
+}
+
+.app-consignment-address-select-page__results-heading {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  color: #0b0c0c;
+}
+
+.app-consignment-address-select-page__results-count {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: #505a5f;
+}
+
+.app-consignment-address-select-page__table-panel {
+  width: 100%;
+  max-width: 960px;
+}
+
+.app-consignment-address-select-page__fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.app-consignment-address-select-page__continue-button.govuk-button {
+  margin-bottom: 0;
+}
+
+.app-consignment-address-select-page
+  .app-consignment-address-select-page__caption {
+  font-size: 27px;
+  line-height: 34px;
+}
+
+.app-consignment-address-select-page
+  .app-consignment-address-select-page__heading {
+  margin-bottom: 0;
+  font-size: 48px;
+  line-height: 50px;
+}
+
+.app-consignment-address-select-page
+  .app-consignment-address-select-page__search-label {
+  margin-bottom: 5px;
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.app-consignment-address-select-page
+  .app-consignment-address-select-page__search-hint {
+  margin-bottom: 10px;
+}
+
+.app-consignment-address-select-page
+  .app-consignment-address-select-page__results-heading {
+  line-height: 30px;
+}
+
+.app-consignment-address-select-page
+  .app-consignment-address-select-page__results-count {
+  margin-top: 15px;
+}
+
+@media (max-width: 40.0625em) {
+  .app-consignment-address-select-page
+    .app-consignment-address-select-page__title-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 40.0625em) {
+  .app-consignment-address-select-page
+    .app-consignment-address-select-page__caption {
+    font-size: 24px;
+    line-height: 30px;
+  }
+}
+
+@media (max-width: 40.0625em) {
+  .app-consignment-address-select-page
+    .app-consignment-address-select-page__heading {
+    font-size: 32px;
+    line-height: 35px;
+  }
+}
+
+.app-consignment-address-select-page .app-consignment-address-select-form {
+  gap: 40px;
+}
+
+.app-consignment-address-select-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 30px;
+  width: 100%;
+}
+
+.app-consignment-address-select-form > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.app-consignment-address-select-table {
+  margin-bottom: 0;
+}
+
+.app-consignment-address-select-table .govuk-table__header,
+.app-consignment-address-select-table .govuk-table__cell {
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 19px;
+  line-height: 25px;
+  padding: 10px 0;
+  vertical-align: top;
+  border-bottom: 1px solid #b1b4b6;
+}
+
+.app-consignment-address-select-table .govuk-table__header {
+  font-weight: 700;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.app-consignment-address-select-table .govuk-table__cell {
+  font-weight: 300;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.app-consignment-address-select-table__header--select,
+.app-consignment-address-select-table__cell--select {
+  width: 54px;
+  padding-right: 30px;
+}
+
+.app-consignment-address-select-table__header:nth-child(2),
+.app-consignment-address-select-table__cell:nth-child(2) {
+  width: 240px;
+  padding-right: 30px;
+}
+
+.app-consignment-address-select-table__header:nth-child(3),
+.app-consignment-address-select-table__cell:nth-child(3) {
+  width: 280px;
+  padding-right: 30px;
+}
+
+.app-consignment-address-select-table__header:nth-child(4),
+.app-consignment-address-select-table__cell:nth-child(4) {
+  width: 180px;
+  padding-right: 30px;
+}
+
+.app-consignment-address-select-table__header--action,
+.app-consignment-address-select-table__cell--action {
+  width: 116px;
+  text-align: right;
+}
+
+.app-consignment-address-select-table__radio {
+  margin: 0;
+}
+
+.app-consignment-address-select-table__radio.govuk-radios {
+  margin: 0;
+  padding: 0;
+}
+
+.app-consignment-address-select-table__radio .govuk-radios__item {
+  display: grid;
+  grid-template-columns: 24px;
+  margin: 0;
+  padding: 0;
+  min-height: 24px;
+}
+
+.app-consignment-address-select-table__radio .govuk-radios__input {
+  grid-column: 1;
+  grid-row: 1;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.app-consignment-address-select-table__radio .govuk-radios__label {
+  grid-column: 1;
+  grid-row: 1;
+  max-width: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+}
+
+.app-consignment-address-select-table__radio .govuk-radios__label::before {
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+}
+
+.app-consignment-address-select-table__radio .govuk-radios__label::after {
+  top: 7px;
+  left: 7px;
+  border-width: 5px;
+}
+
+.app-address-book-add-page {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  max-width: 630px;
+}
+
+.app-address-book-add-page > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.app-address-book-add-page__header {
+  margin: 0;
+}
+
+.app-address-book-add-page__caption {
+  margin: 0 0 5px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 30px;
+  color: #505a5f;
+}
+
+.app-address-book-add-page__heading {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 40px;
+  color: #0b0c0c;
+}
+
+.app-address-book-add-page__question {
+  width: 100%;
+  margin: 0;
+}
+
+.app-address-book-add-page__question .govuk-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.app-address-book-add-page__question .govuk-fieldset__legend {
+  margin: 0;
+  float: none;
+  max-width: 100%;
+}
+
+.app-address-book-add-page__continue-button.govuk-button {
+  margin-bottom: 0;
+}
+
+.app-address-book-add-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 30px;
+  width: 100%;
+}
+
+.app-address-book-add-form > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.app-address-book-add-form .govuk-form-group {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+.app-address-book-add-radios {
+  width: 100%;
+}
+
+.app-address-book-lookup-page {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  max-width: 630px;
+}
+
+.app-address-book-lookup-page > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.app-address-book-lookup-page__header {
+  margin: 0;
+}
+
+.app-address-book-lookup-page__heading {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 40px;
+  color: #0b0c0c;
+}
+
+.app-address-book-lookup-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  align-items: center;
+}
+
+.app-address-book-lookup-page__continue-button.govuk-button,
+.app-address-book-lookup-page__cancel-button.govuk-button {
+  margin-bottom: 0;
+}
+
+.app-address-book-lookup-form {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  width: 100%;
+}
+
+.app-address-book-lookup-form > * {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.app-address-book-view-page__heading {
+  margin-bottom: 30px;
+}
+
+.app-address-book-view-page__summary-list {
+  margin-bottom: 30px;
+}
+
+.app-address-book-view-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px;
+  align-items: center;
+}
+
+.app-address-book-view-page__edit-button,
+.app-address-book-view-page__delete-button {
+  margin-bottom: 0;
+}

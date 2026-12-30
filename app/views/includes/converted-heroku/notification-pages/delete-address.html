@@ -7,7 +7,7 @@
 {% block pageBody %}
 {% set words = content.text %}
 {% set summarisesAddress = summaryRows | length %}
-<div class="app-delete-address-page">
+<div>
   <h1 class="{{ 'govuk-heading-l' if summarisesAddress else 'govuk-heading-xl' }}">{{ heading }}</h1>
 
   {% if summarisesAddress %}

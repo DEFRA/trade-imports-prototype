@@ -273,3 +273,9 @@
     grid-template-columns: 1fr;
   }
 }
+
+.app-dashboard-page--testing .app-dashboard-search__input,
+.app-dashboard-page--testing .app-dashboard-search__select {
+  width: 100%;
+  max-width: none;
+}

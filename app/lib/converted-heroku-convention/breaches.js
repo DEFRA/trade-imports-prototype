@@ -110,10 +110,17 @@ const convertedJourneyIds = (repoRoot) => {
     })
 }
 
-const scannedFilesOf = (repoRoot) => {
-  const journeyIds = convertedJourneyIds(repoRoot)
-  const codeFiles = [
-    ...journeyIds.flatMap((id) => [
+/**
+ * The absolute path of every file of code a converted Heroku journey owns
+ * (under `app/lib/<journey>` and `app/views/<journey>`), with the shared
+ * converted code, the shared includes and the layout header.
+ *
+ * @param {string} repoRoot the repo folder to look in
+ * @returns {string[]} the absolute paths of the files that exist
+ */
+function convertedCodeFiles(repoRoot) {
+  return [
+    ...convertedJourneyIds(repoRoot).flatMap((id) => [
       path.join(repoRoot, 'app/lib', id),
       path.join(repoRoot, 'app/views', id)
     ]),
@@ -121,11 +128,18 @@ const scannedFilesOf = (repoRoot) => {
   ]
     .flatMap(filesUnder)
     .concat(SHARED_FILES.map((file) => path.join(repoRoot, file)))
-  const journeyFiles = journeyIds.map((id) =>
+    .filter((absoluteFile) => fs.existsSync(absoluteFile))
+}
+
+const scannedFilesOf = (repoRoot) => {
+  const journeyFiles = convertedJourneyIds(repoRoot).map((id) =>
     path.join(repoRoot, 'content', id, 'journey.yaml')
   )
   return [
-    ...codeFiles.map((absoluteFile) => ({ absoluteFile, kind: CODE })),
+    ...convertedCodeFiles(repoRoot).map((absoluteFile) => ({
+      absoluteFile,
+      kind: CODE
+    })),
     ...journeyFiles.map((absoluteFile) => ({
       absoluteFile,
       kind: JOURNEY_FILE
@@ -160,4 +174,4 @@ function conventionBreaches({ repoRoot = REPO_ROOT } = {}) {
   })
 }
 
-module.exports = { CONVERTED_LAYOUT, conventionBreaches }
+module.exports = { CONVERTED_LAYOUT, conventionBreaches, convertedCodeFiles }

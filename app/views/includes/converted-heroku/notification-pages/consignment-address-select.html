@@ -28,7 +28,7 @@
       {% endif %}
     </div>
 
-    <div class="app-consignment-address-select-page__guidance">
+    <div>
       {% if showsAddressTypesDesign %}
         {% for paragraph in addressTypesFilter.introParagraphs %}
           <p class="govuk-body govuk-!-width-two-thirds">{{ paragraph }}</p>
@@ -123,7 +123,7 @@
             </thead>
             <tbody class="govuk-table__body" data-row-filter-results>
               {% for address in addresses %}
-                <tr class="govuk-table__row app-consignment-address-select-table__row" data-row-filter-row data-search-text="{{ address.searchText }}"{% if address.excludedByType %} data-row-filter-excluded{% endif %}{% if address.hidden %} hidden{% endif %}>
+                <tr class="govuk-table__row" data-row-filter-row data-search-text="{{ address.searchText }}"{% if address.excludedByType %} data-row-filter-excluded{% endif %}{% if address.hidden %} hidden{% endif %}>
                   <td class="govuk-table__cell app-consignment-address-select-table__cell app-consignment-address-select-table__cell--select">
                     <div class="govuk-radios app-consignment-address-select-table__radio">
                       <div class="govuk-radios__item">

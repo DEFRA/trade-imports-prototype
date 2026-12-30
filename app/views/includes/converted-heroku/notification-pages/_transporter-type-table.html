@@ -14,7 +14,7 @@
   </thead>
   <tbody class="govuk-table__body" data-row-filter-results>
     {% for transporter in transporters %}
-      <tr class="govuk-table__row app-transporter-table__row" data-row-filter-row data-search-text="{{ transporter.searchText }}">
+      <tr class="govuk-table__row" data-row-filter-row data-search-text="{{ transporter.searchText }}">
         {% include "includes/converted-heroku/notification-pages/_transporter-select-cell.html" %}
         <td class="govuk-table__cell app-transporter-table__cell">
           {{ transporter.name }}
