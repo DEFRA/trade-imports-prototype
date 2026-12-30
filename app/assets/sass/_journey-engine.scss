@@ -141,3 +141,20 @@
 .app-table-container {
   overflow-x: auto;
 }
+
+.app-inline-form {
+  display: inline;
+}
+
+.app-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: $govuk-link-colour;
+  cursor: pointer;
+
+  &:hover {
+    color: $govuk-link-hover-colour;
+  }
+}

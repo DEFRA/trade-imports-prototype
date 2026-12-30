@@ -381,6 +381,32 @@ test.describe('the add-another list', () => {
     ])
   })
 
+  test('shows a row change and remove side by side as links of one colour', async ({
+    page
+  }) => {
+    const { base: exampleBase, text } = examples
+    await page.goto(`${exampleBase}/transporters`)
+    await addTransporter(page, ...Object.values(transporterAnswers('1')))
+    await page.goto(`${exampleBase}/transporters`)
+    const name = `${summaryOf('1')}`
+    const change = page.getByRole('link', {
+      name: `${text('transporters', 'change')} ${name}`
+    })
+    const remove = page.getByRole('button', {
+      name: `${text('transporters', 'remove')} ${name}`
+    })
+
+    const [changeBox, removeBox] = [
+      await change.boundingBox(),
+      await remove.boundingBox()
+    ]
+    expect(Math.abs(changeBox.y - removeBox.y)).toBeLessThan(2)
+    expect(removeBox.x).toBeGreaterThan(changeBox.x + changeBox.width)
+    const colourOf = (locator) =>
+      locator.evaluate((element) => getComputedStyle(element).color)
+    expect(await colourOf(remove)).toBe(await colourOf(change))
+  })
+
   test('refuses no below the smallest number and stops asking at the largest', async ({
     page
   }) => {
