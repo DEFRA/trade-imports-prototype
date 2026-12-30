@@ -283,3 +283,22 @@ test.describe('the overview, and the CPH number and permanent address pages', ()
 test.describe('adding a transporter', () => {
   addedTransportersReturnToTheTransporterChosen(JOURNEY_ID)
 })
+
+test.describe('the round 1 dashboard laid out', () => {
+  test('the sort select is wide enough for its longest option', async ({
+    page
+  }) => {
+    await page.goto(
+      `${copyOf('live-animals-research-round-1').base}/dashboard?preview=1`
+    )
+    const sort = page.locator('.app-dashboard-results__sort-select')
+    await sort.selectOption({ index: 1 })
+
+    const widths = await sort.evaluate((select) => {
+      const shown = select.getBoundingClientRect().width
+      select.style.width = 'max-content'
+      return { shown, needed: select.getBoundingClientRect().width }
+    })
+    expect(widths.shown).toBeGreaterThanOrEqual(widths.needed)
+  })
+})
