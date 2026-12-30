@@ -447,7 +447,7 @@ function resolveHeader(journey) {
   const menu = header.menu || {}
   return {
     organisation: header.organisation,
-    homePage: header.homePage ? toPath(header.homePage, journey) : null,
+    homePage: toPath(header.homePage || journey.start, journey),
     account: (header.account || []).map(resolve),
     menu: {
       heading: menu.heading,

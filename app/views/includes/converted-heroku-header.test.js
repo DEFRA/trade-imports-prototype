@@ -77,3 +77,15 @@ describe('the converted Heroku header', () => {
     ])
   })
 })
+
+describe('the converted Heroku header service name', () => {
+  it('links to the journey home page', () => {
+    const html = renderHeader({
+      journey: { ...journey, header: { homePage: '/journey/home' } }
+    })
+
+    expect(
+      load(html)('.govuk-service-navigation__service-name a').attr('href')
+    ).toBe('/journey/home')
+  })
+})

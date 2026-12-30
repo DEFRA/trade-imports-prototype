@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test')
 const { addressToOpen, hasJourney } = require('./journey')
+const { expectServiceNameOpensAPage } = require('./header')
 const { loadJourney } = require('../../../app/lib/journey-engine')
 
 async function expectConvertedLayout(page, path) {
@@ -18,6 +19,17 @@ function everyPageIsOnTheConvertedLayout(journeyIds) {
   for (const journeyId of journeyIds) {
     test.describe(`every page of ${journeyId}`, () => {
       test.skip(!hasJourney(journeyId), `${journeyId} is not present`)
+
+      test(`the header's service name on ${journeyId} opens a page`, async ({
+        page
+      }) => {
+        const journey = loadJourney(journeyId)
+
+        await expectServiceNameOpensAPage(
+          page,
+          addressToOpen(journey.byId.get(journey.start))
+        )
+      })
 
       const pages = hasJourney(journeyId) ? loadJourney(journeyId).pages : []
       for (const item of pages) {

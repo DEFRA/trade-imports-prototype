@@ -13,6 +13,7 @@ const { runWalk } = require('../../scripts/walkthrough/steps')
 const { walkContentStory } = require('../../scripts/walkthrough/drive-content')
 const { createFastWalk, STORY_TIMEOUT_MS } = require('../walkthrough-support')
 const { copyOf } = require('./helpers/journey')
+const { expectServiceNameOpensAPage } = require('./helpers/header')
 
 const defaultedFieldOf = (note) => note.split(':')[0]
 
@@ -115,6 +116,17 @@ test.describe('snapshot journeys', () => {
 
         expect(response.status()).toBe(200)
         await expect(page.locator('#no-real-changes')).toBeVisible()
+      })
+
+      test(`the header's service name on ${journeyId} opens a page`, async ({
+        page
+      }) => {
+        const journey = loadJourney(journeyId)
+
+        await expectServiceNameOpensAPage(
+          page,
+          journey.byId.get(journey.start).path
+        )
       })
 
       test('every page opens at its preview address and shows a heading', async ({

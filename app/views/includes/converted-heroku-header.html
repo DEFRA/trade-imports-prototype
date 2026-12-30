@@ -20,7 +20,7 @@
 }) }}
 {{ govukServiceNavigation({
   serviceName: journey.serviceName,
-  serviceUrl: journey.header.homePage or journey.basePath,
+  serviceUrl: journey.header.homePage,
   navigation: navigationItems,
   slots: { navigationEnd: accountItemsHtml }
 }) }}
