@@ -132,7 +132,8 @@ function notificationPageHooksOf({
       addAddressThrough: 'section-pages',
       addButtonBesideHeading: true,
       offersSaveAndReturn: true,
-      offersAddressDesigns
+      offersAddressDesigns,
+      largeType: true
     }),
     'consignment-add-address': consignmentAddAddressPageOf({
       offersAddressDesigns

@@ -2626,6 +2626,10 @@ $commodity-search-stripe-colour: #f3f2f1;
     background: #f4f8fb;
   }
 
+  &__dropzone--has-file &__dropzone-status {
+    background: #bbd4ea;
+  }
+
   &__dropzone-status {
     padding: 15px 10px;
     background: #bbd4ea;
@@ -3014,6 +3018,12 @@ $commodity-search-stripe-colour: #f3f2f1;
 }
 
 .app-notification-hub-section {
+  margin-bottom: 0;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
   &__heading {
     margin: 0 0 30px;
     font-family: 'GDS Transport', arial, sans-serif;
@@ -3248,6 +3258,10 @@ $commodity-search-stripe-colour: #f3f2f1;
 }
 
 .app-dashboard-filters {
+  &__summary-text {
+    flex: 1 1 auto;
+  }
+
   &__panel {
     box-sizing: border-box;
     padding: 20px 10px;
@@ -3659,14 +3673,6 @@ $commodity-search-stripe-colour: #f3f2f1;
   color: #0b0c0c;
 }
 
-.app-notification-hub-section {
-  margin-bottom: 0;
-}
-
-.app-notification-hub-section:last-child {
-  margin-bottom: 0;
-}
-
 .app-roles-and-addresses-page__intro {
   margin: 20px 0 0;
   font-family: 'GDS Transport', arial, sans-serif;
@@ -3881,8 +3887,4 @@ $commodity-search-stripe-colour: #f3f2f1;
 
 .app-transporter-page__success-banner .govuk-notification-banner__content > * {
   max-width: none;
-}
-
-.app-dashboard-filters__summary-text {
-  flex: 1 1 auto;
 }

@@ -392,6 +392,19 @@
   line-height: 25px;
   color: govuk-colour('dark-grey');
 }
+.app-cph-number-page {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
 .app-cph-number-page__field {
   max-width: 630px;
   margin-bottom: 0;

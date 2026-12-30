@@ -7,7 +7,7 @@
 {% block content %}
 {% set words = content.text %}
 <div class="govuk-grid-row">
-  <div class="govuk-grid-column-full app-consignment-address-select-page">
+  <div class="govuk-grid-column-full app-consignment-address-select-page{% if largeType %} app-consignment-address-select-page--large-type{% if showsAddressTypesDesign %} app-consignment-address-select-page--heading-l{% endif %}{% endif %}">
     {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
 
     {% include "includes/converted-heroku/notification-pages/_address-added-banner.html" %}

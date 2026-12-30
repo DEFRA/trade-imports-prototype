@@ -260,25 +260,21 @@ describe('the success banner', () => {
       )
     )('.govuk-notification-banner')
 
-  it.each([
-    'app-view-template-page__success-banner',
-    'app-dashboard-success-banner'
-  ])(
-    'shows the message as its heading under the success title, with the %s class, dismissed after 5 seconds',
-    (classes) => {
-      const banner = bannerWith(classes)
+  it('shows the message as its heading under the success title, with the class it is given, dismissed after 5 seconds', () => {
+    const classes = 'app-view-template-page__success-banner'
 
-      expect(banner.hasClass('govuk-notification-banner--success')).toBe(true)
-      expect(banner.hasClass(classes)).toBe(true)
-      expect(
-        banner.find('.govuk-notification-banner__title').text().trim()
-      ).toBe('Success')
-      expect(banner.find('h3.govuk-notification-banner__heading').text()).toBe(
-        'Cattle is ready.'
-      )
-      expect(banner.attr('data-auto-dismiss-ms')).toBe('5000')
-    }
-  )
+    const banner = bannerWith(classes)
+
+    expect(banner.hasClass('govuk-notification-banner--success')).toBe(true)
+    expect(banner.hasClass(classes)).toBe(true)
+    expect(banner.find('.govuk-notification-banner__title').text().trim()).toBe(
+      'Success'
+    )
+    expect(banner.find('h3.govuk-notification-banner__heading').text()).toBe(
+      'Cattle is ready.'
+    )
+    expect(banner.attr('data-auto-dismiss-ms')).toBe('5000')
+  })
 })
 
 describe('the form actions of a question page', () => {
@@ -843,6 +839,58 @@ describe('the View link on each row of the address picker', () => {
     const link = viewLinkOf(words)
 
     expect(link.text()).toBe(words.table.viewDetails.text)
+  })
+})
+
+describe('the type size classes of the address picker', () => {
+  const pickerClassesWith = (context) =>
+    load(
+      renderWith(
+        '{% include "includes/converted-heroku/notification-pages/consignment-address-select.html" %}',
+        {
+          data: {},
+          answers: {},
+          page: { path: '/journey/consignment-address-select' },
+          content: {
+            heading: 'Picker heading',
+            text: journeyContext('import-notification').pageWordsOf(
+              'consignment-address-select'
+            )
+          },
+          sectionHeading: 'Place of origin',
+          addresses: [],
+          ...context
+        }
+      )
+    )('.app-consignment-address-select-page')
+      .attr('class')
+      .split(' ')
+      .filter((className) =>
+        className.startsWith('app-consignment-address-select-page--')
+      )
+
+  it.each([
+    ['in its standard type', {}, []],
+    [
+      'in its large type',
+      { largeType: true },
+      ['app-consignment-address-select-page--large-type']
+    ],
+    [
+      'in its large type with the smaller heading while following the address types design',
+      { largeType: true, showsAddressTypesDesign: true },
+      [
+        'app-consignment-address-select-page--large-type',
+        'app-consignment-address-select-page--heading-l'
+      ]
+    ],
+    [
+      'in its standard type while following the address types design without the large type',
+      { showsAddressTypesDesign: true },
+      []
+    ]
+  ])('sets the page %s', (_, context, modifiers) => {
+    expect(pickerClassesWith(context)).toEqual(modifiers)
   })
 })
 

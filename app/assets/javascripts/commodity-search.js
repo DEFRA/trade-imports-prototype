@@ -260,7 +260,7 @@ function initCommoditySearch(root) {
           <div class="govuk-checkboxes__item">
             <input class="govuk-checkboxes__input app-search__checkbox-input" id="${checkboxId}" name="commodity-selection" type="checkbox" value="${selectionValue}" data-row-type="species" data-commodity-id="${commodity.id}" ${isChecked ? 'checked' : ''}>
             <label class="govuk-checkboxes__label app-search__row-label" for="${checkboxId}">
-              <span class="app-search__row-text">${labelHtml}</span>
+              <span>${labelHtml}</span>
             </label>
           </div>
         </div>

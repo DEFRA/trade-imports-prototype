@@ -4,7 +4,11 @@ const {
   writeJourneyFiles,
   writeRepoFile
 } = require('../../../test-support/content-folder')
-const { TEST_HOOKS, unstyledClasses } = require('./unstyled-classes')
+const {
+  STATE_HOOKS,
+  TEST_HOOKS,
+  unstyledClasses
+} = require('./unstyled-classes')
 
 const { tempDir, removeAll } = trackTempDirs()
 
@@ -75,8 +79,7 @@ describe('#unstyledClasses over fixture folders', () => {
       []
     )
   })
-
-  it('accounts for a class a client script names', () => {
+  it('accounts for a class a client script looks up through a selector', () => {
     expect(
       unstyledClassesOfConvertedJourney({
         template: '<p class="app-search__status" aria-live="polite"></p>',
@@ -85,22 +88,79 @@ describe('#unstyledClasses over fixture folders', () => {
     ).toEqual([])
   })
 
-  it('accounts for each named test hook, each with its reason', () => {
-    const hooks = Object.keys(TEST_HOOKS)
+  it.each([
+    [
+      'toggles',
+      "root.classList.toggle(\n  'app-card__dropzone--has-file',\n  true\n)\n"
+    ],
+    ['adds', "root.classList.add('app-card__dropzone--has-file')\n"],
+    [
+      'renders in a class attribute',
+      'list.innerHTML = `<li class="app-card__dropzone--has-file">A</li>`\n'
+    ]
+  ])(
+    'reports a class a client script %s that no stylesheet styles, naming the script',
+    (_, script) => {
+      expect(
+        unstyledClassesOfConvertedJourney({
+          template: '<div class="app-card__dropzone"></div>',
+          stylesheet: '.app-card__dropzone { padding: 25px; }',
+          script
+        })
+      ).toEqual([
+        {
+          file: 'app/assets/javascripts/a-script.js',
+          className: 'app-card__dropzone--has-file'
+        }
+      ])
+    }
+  )
+
+  it('accounts for a class a client script adds that another stylesheet styles', () => {
+    const repoRoot = tempDir('repo')
+    writeJourneyFiles(repoRoot, 'a-journey', {
+      layout: 'converted-heroku',
+      template: '<p>A</p>'
+    })
+    writeRepoFile(repoRoot, STYLESHEET, '')
+    writeRepoFile(
+      repoRoot,
+      'app/assets/sass/_staff.scss',
+      '.app-staff-header__item--open { color: #0b0c0c; }'
+    )
+    writeRepoFile(
+      repoRoot,
+      'app/assets/javascripts/a-script.js',
+      "item.classList.toggle('app-staff-header__item--open', open)\n"
+    )
+
+    expect(unstyledClasses({ repoRoot })).toEqual([])
+  })
+
+  it('does not take a data-module value a client script looks up as a class it adds', () => {
+    expect(
+      unstyledClassesOfConvertedJourney({
+        template: '<div data-module="app-search"></div>',
+        script: 'document.querySelectorAll(\'[data-module="app-search"]\')\n'
+      })
+    ).toEqual([])
+  })
+
+  it('accounts for each named hook, each with its reason', () => {
+    const hooks = { ...TEST_HOOKS, ...STATE_HOOKS }
 
     expect(
       unstyledClassesOfConvertedJourney({
-        template: `<div class="${hooks.join(' ')}"></div>`
+        template: `<div class="${Object.keys(hooks).join(' ')}"></div>`,
+        script: `el.classList.toggle('${Object.keys(STATE_HOOKS)[0]}', true)\n`
       })
     ).toEqual([])
-    expect(Object.values(TEST_HOOKS).every((reason) => reason.length > 0)).toBe(
-      true
-    )
+    expect(Object.values(hooks).every((reason) => reason.length > 0)).toBe(true)
   })
 })
 
 describe('#unstyledClasses over the live tree', () => {
-  it('finds no app- class in a converted template that the converted stylesheet, a client script or a named test hook does not account for', () => {
+  it('finds no app- class in a converted template or added by a client script that a stylesheet, a script selector or a named hook does not account for', () => {
     expect(unstyledClasses()).toEqual([])
   })
 })

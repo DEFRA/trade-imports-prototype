@@ -881,67 +881,94 @@
   margin-bottom: 0;
 }
 
-.app-consignment-address-select-page
-  .app-consignment-address-select-page__caption {
-  font-size: 27px;
-  line-height: 34px;
-}
+.app-consignment-address-select-page {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  font-family: 'GDS Transport', arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 
-.app-consignment-address-select-page
-  .app-consignment-address-select-page__heading {
-  margin-bottom: 0;
-  font-size: 48px;
-  line-height: 50px;
-}
-
-.app-consignment-address-select-page
-  .app-consignment-address-select-page__search-label {
-  margin-bottom: 5px;
-  font-size: 24px;
-  line-height: 30px;
-}
-
-.app-consignment-address-select-page
-  .app-consignment-address-select-page__search-hint {
-  margin-bottom: 10px;
-}
-
-.app-consignment-address-select-page
-  .app-consignment-address-select-page__results-heading {
-  line-height: 30px;
-}
-
-.app-consignment-address-select-page
-  .app-consignment-address-select-page__results-count {
-  margin-top: 15px;
-}
-
-@media (max-width: 40.0625em) {
-  .app-consignment-address-select-page
-    .app-consignment-address-select-page__title-row {
-    flex-direction: column;
-    align-items: flex-start;
+  > * {
+    margin-top: 0;
+    margin-bottom: 0;
   }
 }
 
-@media (max-width: 40.0625em) {
-  .app-consignment-address-select-page
-    .app-consignment-address-select-page__caption {
+.app-consignment-address-select-page--large-type {
+  gap: 40px;
+
+  .app-consignment-address-select-page__caption {
+    font-size: 27px;
+    line-height: 34px;
+  }
+
+  .app-consignment-address-select-page__heading {
+    margin-bottom: 0;
+    font-size: 48px;
+    line-height: 50px;
+  }
+
+  .app-consignment-address-select-page__search-label {
+    margin-bottom: 5px;
     font-size: 24px;
     line-height: 30px;
   }
-}
 
-@media (max-width: 40.0625em) {
-  .app-consignment-address-select-page
+  .app-consignment-address-select-page__search-hint {
+    margin-bottom: 10px;
+  }
+
+  .app-consignment-address-select-page__results-heading {
+    line-height: 30px;
+  }
+
+  .app-consignment-address-select-page__results-count {
+    margin-top: 15px;
+  }
+
+  .app-consignment-address-select-form {
+    gap: 40px;
+  }
+
+  @media (max-width: 40.0625em) {
+    .app-consignment-address-select-page__title-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .app-consignment-address-select-page__caption {
+      font-size: 24px;
+      line-height: 30px;
+    }
+
     .app-consignment-address-select-page__heading {
-    font-size: 32px;
-    line-height: 35px;
+      font-size: 32px;
+      line-height: 35px;
+    }
   }
 }
 
-.app-consignment-address-select-page .app-consignment-address-select-form {
-  gap: 40px;
+.app-consignment-address-select-page--large-type.app-consignment-address-select-page--heading-l {
+  .app-consignment-address-select-page__caption {
+    font-size: 18px;
+    line-height: 20px;
+
+    @media (min-width: 40.0625em) {
+      font-size: 24px;
+      line-height: 30px;
+    }
+  }
+
+  .app-consignment-address-select-page__heading {
+    font-size: 27px;
+    line-height: 30px;
+
+    @media (min-width: 40.0625em) {
+      font-size: 36px;
+      line-height: 40px;
+    }
+  }
 }
 
 .app-consignment-address-select-form {

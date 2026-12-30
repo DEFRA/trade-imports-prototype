@@ -170,12 +170,14 @@ function addSectionTypeByChoice(ctx, section, address) {
  * @param {boolean} [options.addButtonBesideHeading] Puts Add a new address beside the page heading.
  * @param {boolean} [options.offersSaveAndReturn] Whether the page offers to save and return to the notification overview, or cancel to it, beside Save and continue.
  * @param {boolean} [options.offersAddressDesigns] Follows the session's address types design: with it on, the page lists the address book entries of the section's category with their types, filtered by `?type=` (the section's own type unless `all` or another type of the category is asked for), shows the page file's `addressTypesDesign` intro, and adds the section's type to a chosen address that lacks it.
+ * @param {boolean} [options.largeType] Sets the page in its large type: a larger caption, heading and search label, with more space between its parts, and a smaller heading while the page follows the address types design.
  */
 const consignmentAddressSelectPageOf = ({
   addAddressThrough = 'address-book',
   addButtonBesideHeading = false,
   offersSaveAndReturn = false,
-  offersAddressDesigns = false
+  offersAddressDesigns = false,
+  largeType = false
 } = {}) => {
   const listedAddressesOf = (ctx, section) =>
     followsAddressTypesDesign(ctx.data, { offersAddressDesigns })
@@ -210,6 +212,7 @@ const consignmentAddressSelectPageOf = ({
         sectionHintList: hintList,
         sectionWarning: pickerWords.sectionWarnings?.[section.id],
         addButtonBesideHeading,
+        largeType,
         overviewAddress: offersSaveAndReturn
           ? overviewAddressOf(ctx)
           : undefined,

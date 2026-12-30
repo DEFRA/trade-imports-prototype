@@ -454,3 +454,23 @@ describe('the picker with the address types design', () => {
     expect(data.placeOfOriginAddressId).toBe(MERGEABLE_PAIR_IDS[0])
   })
 })
+
+describe('the type size of consignment address select', () => {
+  const pickerModelWith = (options) => {
+    const ctx = journeyContext('first-notification-as-built').contextForPage(
+      'consignment-address-select',
+      { data: {}, query: { section: 'place-of-origin' } }
+    )
+    const model = {}
+    consignmentAddressSelectPageOf(options).get(ctx, model)
+    return model
+  }
+
+  it('sets the page in its large type when the page set asks for it', () => {
+    expect(pickerModelWith({ largeType: true }).largeType).toBe(true)
+  })
+
+  it('keeps the page in its standard type by default', () => {
+    expect(pickerModelWith().largeType).toBe(false)
+  })
+})
