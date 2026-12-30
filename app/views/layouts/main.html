@@ -53,6 +53,11 @@
 
 {% block bodyEnd %}
   {{ super() }}
+  <script src="/public/javascripts/radios-without-aria-expanded.js"></script>
+  {% if journey and (journey.id | snapshotStylesheet) %}
+    <script src="/vendor/accessible-autocomplete.min.js"></script>
+    <script src="/public/javascripts/accessible-autocomplete.js"></script>
+  {% endif %}
   {% if not embed %}
     {% include "includes/research-participant.html" %}
   {% endif %}

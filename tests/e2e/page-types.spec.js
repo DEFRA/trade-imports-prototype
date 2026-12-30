@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test')
 const fs = require('fs')
 const path = require('path')
 const { copyOf } = require('./helpers/journey')
+const { expectNoAxeViolations } = require('./helpers/axe')
 
 const copy = copyOf('trade-imports-example')
 const { base, heading } = copy
@@ -135,6 +136,14 @@ test.describe('options that reveal fields', () => {
     await page.goto(`${exampleBase}/import-reason`)
     return revealedFieldBox(page, 'import-reason', 'other', 'other-reason')
   }
+
+  test('the radios that reveal a field carry no ARIA attribute a radio may not have', async ({
+    page
+  }) => {
+    await openImportReason(page)
+
+    await expectNoAxeViolations(page, { rules: ['aria-allowed-attr'] })
+  })
 
   const submitOtherWithoutReason = async (page) => {
     await examples.answer(page, 'import-reason', 'other')
