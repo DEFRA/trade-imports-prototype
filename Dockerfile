@@ -12,8 +12,8 @@ USER root
 RUN apk add --no-cache git
 USER node
 
-COPY --chown=node:node package*.json ./
-RUN npm install
+COPY --chown=node:node package*.json .npmrc ./
+RUN npm ci
 COPY --chown=node:node ./app ./app
 COPY --chown=node:node ./content ./content
 COPY --chown=node:node ./snapshots ./snapshots
@@ -38,7 +38,7 @@ USER node
 ENV USE_HTTPS=false
 ENV NODE_ENV=production
 
-COPY --from=development /home/node/package*.json ./
+COPY --from=development /home/node/package*.json /home/node/.npmrc ./
 COPY --from=development /home/node/app ./app/
 COPY --from=development /home/node/content ./content/
 COPY --from=development /home/node/snapshots ./snapshots/
