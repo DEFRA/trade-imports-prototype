@@ -1,0 +1,25 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<h1 class="govuk-heading-l">{{ content.heading }}</h1>
+
+{{ govukSummaryList({ rows: summaryRows }) }}
+
+<p class="govuk-body">{{ words.confirmText }}</p>
+<p class="govuk-body">{{ content.text.deleteConfirmation.cannotBeUndone }}</p>
+
+<form method="post" action="{{ deleteAction }}">
+  <div class="govuk-button-group">
+    {{ govukButton({
+      text: content.text.deleteConfirmation.confirm,
+      classes: "govuk-button--warning"
+    }) }}
+
+    <a class="govuk-link" href="{{ backLink }}">{{ content.text.deleteConfirmation.cancel }}</a>
+  </div>
+</form>
+{% endblock %}

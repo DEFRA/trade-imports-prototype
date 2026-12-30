@@ -1,0 +1,57 @@
+{% extends "journey-engine/_page.html" %}
+
+{% block pageBody %}
+{% set list = content.addAnother %}
+{% include "journey-engine/_error-summary.html" %}
+
+<h1 class="govuk-heading-l">{% include "journey-engine/_caption.html" %}{{ content.heading }}</h1>
+{{ content.html | safe }}
+
+{% if list.rows | length %}
+<dl class="govuk-summary-list">
+  {% for row in list.rows %}
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">{{ row.summary }}</dt>
+    <dd class="govuk-summary-list__actions">
+      <ul class="govuk-summary-list__actions-list">
+        <li class="govuk-summary-list__actions-list-item">
+          <a class="govuk-link" href="{{ row.changeHref }}">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ row.summary }}</span></a>
+        </li>
+        <li class="govuk-summary-list__actions-list-item">
+          <form class="app-inline-form" action="{{ page.path }}" method="post" novalidate>
+            {% include "journey-engine/_change-inputs.html" %}
+            <input type="hidden" name="{{ list.removeKey }}" value="{{ row.position }}">
+            <button type="submit" class="govuk-link app-link-button">{{ content.text.remove }}<span class="govuk-visually-hidden"> {{ row.summary }}</span></button>
+          </form>
+        </li>
+      </ul>
+    </dd>
+  </div>
+  {% endfor %}
+</dl>
+{% endif %}
+
+<form action="{{ page.path }}" method="post" novalidate>
+  {% include "journey-engine/_change-inputs.html" %}
+
+  {% if list.asksQuestion %}
+    {{ govukRadios({
+      name: page.field,
+      idPrefix: page.field,
+      fieldset: {
+        legend: {
+          text: list.question,
+          classes: "govuk-fieldset__legend--m"
+        }
+      },
+      hint: { text: content.hint } if content.hint,
+      items: content.items,
+      errorMessage: { text: error } if error
+    }) }}
+  {% endif %}
+
+  {% include "journey-engine/_question-actions.html" %}
+
+  {{ content.htmlAfter | safe }}
+</form>
+{% endblock %}

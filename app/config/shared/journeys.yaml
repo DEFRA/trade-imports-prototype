@@ -1,8 +1,9 @@
 # Journey registry for the homepage and for mounting routes.
 #
-# `families` are the homepage tabs, in order. Versioned families show the
-# highest `version` as the main card and the rest under "Previous versions".
-# Rename them, or add one per service area your prototype covers.
+# `families` group journeys that are versions of one another. A versioned
+# family shows its highest `version` as one card and the rest under "Previous
+# versions", in the homepage section its status puts that card in. Add one per
+# service area your prototype covers.
 #
 # `journeys` lists hand-coded journeys only (a route file at
 # app/routes/<id>.js with its own views). Content-driven journeys under
@@ -15,7 +16,9 @@
 #   version       number used to order versions within a family (highest = latest)
 #   versionLabel  optional label shown on the card (defaults to "V<version>")
 #   variant       optional short caption to tell two versions apart
-#   status        tested | in-progress | spike
+#   status        in-design | in-progress | building | in-production | testing | tested | experimental | spike | earlier | example
+#   lastUpdated   optional YYYY-MM-DD shown on the card as "Last updated"
+#   order         optional number; cards with one come first in their section, lowest first
 #   name          short name for logs and test titles
 #   title         card heading
 #   description   card body
@@ -32,6 +35,9 @@ families:
     versioned: false
   - id: other
     label: Other prototypes
+    versioned: false
+  - id: heroku
+    label: Import notification prototype
     versioned: false
 
 journeys: []

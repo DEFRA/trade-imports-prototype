@@ -11,12 +11,6 @@ const {
   LABELS
 } = require('../../app/lib/journey-engine/history')
 
-/**
- * Design handoff: `handoff: <date>` on a page in journey.yaml marks it ready
- * for dev. The tools page tags the screen, the homepage card counts them,
- * and the tag turns yellow when the copy changes after the handoff.
- */
-
 const journeyId = 'apply-juggling-licence'
 const present = hasJourney(journeyId)
 const journey = present ? loadJourney(journeyId) : { pages: [] }
@@ -65,8 +59,11 @@ test.describe('design handoff', () => {
   }) => {
     await gotoTools(page, journeyId)
     await page.getByRole('tab', { name: 'Screens' }).click()
-    // The list sits inside a details component, closed by default
-    await page.locator('#handoffs summary').click()
+    const summary = page.locator('#handoffs summary')
+    await expect(summary).toHaveText(
+      `Ready for development (${stamped.length} screens)`
+    )
+    await summary.click()
     const table = page.locator('#handoffs table')
     await expect(table.locator('tbody tr')).toHaveCount(stamped.length)
     for (const item of journeyHandoffs(journey)) {
@@ -77,17 +74,25 @@ test.describe('design handoff', () => {
       })
       await expect(row).toContainText(item.on)
       await expect(row).toContainText(item.tag)
-      // Only when the repository can be browsed (see repoUrl in history.js)
       const copyLink = row.getByRole('link', { name: 'Copy at handoff' })
       if (item.fileUrl) {
         await expect(copyLink).toHaveAttribute('href', item.fileUrl)
       } else {
         await expect(copyLink).toHaveCount(0)
       }
+      if (item.datedUrl) {
+        await expect(row.locator('.govuk-tag')).toHaveText(item.label)
+        await expect(row.locator('.handoffs__picture iframe')).toHaveAttribute(
+          'src',
+          `${item.datedUrl}?preview=1&embed=1`
+        )
+      }
     }
   })
 
-  test('homepage card counts the pages ready for dev', async ({ page }) => {
+  test('homepage card counts the pages ready for development', async ({
+    page
+  }) => {
     await page.goto('/')
     const card = page
       .locator('.journey-card', {
@@ -98,7 +103,7 @@ test.describe('design handoff', () => {
     if (ready.length) {
       await expect(
         card.locator('.journey-card__handoff .govuk-tag').first()
-      ).toContainText('ready for dev')
+      ).toContainText('ready for development')
     }
   })
 
@@ -169,7 +174,7 @@ test.describe('handoff history', () => {
     expect(result.tag).toBe(`handoff/${journeyId}/${samplePage.handoff}`)
   })
 
-  test('with no manifest and no git it still says ready for dev', () => {
+  test('with no manifest and no git it still says ready for development', () => {
     const noGit = () => {
       throw new Error('git: not found')
     }
@@ -216,6 +221,17 @@ test.describe('handoff history', () => {
       if (args[0] === 'log') {
         return `\x012026-09-18T10:00:00+01:00\n${file}\n`
       }
+      if (args[0] === 'cat-file' && args.includes('--batch')) {
+        const yamlText = yamlLines.join('\n')
+        return options.input
+          .trim()
+          .split('\n')
+          .map(
+            () =>
+              `${'c'.repeat(40)} blob ${Buffer.byteLength(yamlText)}\n${yamlText}\n`
+          )
+          .join('')
+      }
       if (args[0] === 'cat-file') {
         return options.input
           .trim()
@@ -242,7 +258,7 @@ test.describe('handoff history', () => {
     expect(result.label).toBe(LABELS.changed)
   })
 
-  test('copy edited and put back is still ready for dev', () => {
+  test('copy edited and put back is still ready for development', () => {
     const exec = fakeGit('1'.repeat(40), '1'.repeat(40))
     const result = pageHandoff(journey, samplePage, { manifest: null, exec })
     expect(result.changed).toBe(false)
@@ -251,10 +267,7 @@ test.describe('handoff history', () => {
   })
 })
 
-// Marking a page from its card writes journey.yaml as text, so only the
-// one line may change: the files carry far more comments than js-yaml
-// would keep. These work on the text in memory; nothing is written
-test.describe('marking ready for dev from the wall', () => {
+test.describe('marking ready for development from the wall', () => {
   const {
     readHandoff,
     readHandoffLine,
@@ -311,7 +324,7 @@ test.describe('marking ready for dev from the wall', () => {
     const card = page.locator(`#screen-${unstamped}`)
     await card.locator('summary').click()
     await expect(
-      card.getByRole('button', { name: 'Mark ready for dev' })
+      card.getByRole('button', { name: 'Mark ready for development' })
     ).toBeVisible()
   })
 })

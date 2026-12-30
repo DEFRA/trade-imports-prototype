@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" class="govuk-template">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prototype walkthroughs - GOV.UK</title>
+  <link rel="stylesheet" href="{{ stylesheet }}">
+  <style>
+    .app-walkthrough-pictures img { width: 160px; margin: 0 8px 8px 0; border: 1px solid #b1b4b6; }
+    .app-walkthrough-video { display: block; max-width: 100%; margin-bottom: 20px; }
+  </style>
+</head>
+<body class="govuk-template__body">
+  <header class="govuk-header" data-module="govuk-header">
+    <div class="govuk-header__container govuk-width-container">
+      <span class="govuk-header__service-name">Trade imports prototype</span>
+    </div>
+  </header>
+  <div class="govuk-width-container">
+    <main class="govuk-main-wrapper" id="main-content">
+      <h1 class="govuk-heading-xl">Prototype walkthroughs</h1>
+      <p class="govuk-body">Walked at commit {{ commit }} on {{ builtOn }}.</p>
+      {% for journey in journeys %}
+      <section id="{{ journey.id }}">
+        <h2 class="govuk-heading-l">{{ journey.title }}</h2>
+        <p class="govuk-body">{{ journey.walkedCount }} of {{ journey.storyCount }} stories walked.</p>
+        {% for story in journey.stories %}
+        <div class="govuk-!-margin-bottom-6" id="{{ journey.id }}-{{ story.slug }}">
+          <hr class="govuk-section-break govuk-section-break--m govuk-section-break--visible">
+          <h3 class="govuk-heading-m">{{ story.name }}</h3>
+          <strong class="govuk-tag {{ 'govuk-tag--red' if story.outcome == 'failed' else ('govuk-tag--yellow' if story.outcome == 'capped' else 'govuk-tag--green') }}">{{ story.outcomeLabel }}</strong>
+          {% if story.outcomeNote %}<p class="govuk-body govuk-!-margin-top-3">{{ story.outcomeNote }}</p>{% endif %}
+          {% for note in story.notes %}<p class="govuk-body">{{ note }}</p>{% endfor %}
+          {% if story.video %}<video class="app-walkthrough-video govuk-!-margin-top-3" controls preload="none" src="{{ story.video }}"></video>{% endif %}
+          <div class="app-walkthrough-pictures">
+            {% for picture in story.pictures %}<a class="govuk-link" href="{{ picture }}"><img src="{{ picture }}" alt="Page {{ loop.index }} of {{ story.name }}"></a>{% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </section>
+      {% endfor %}
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+{% from "includes/converted-heroku/dashboard-pages/_dashboard-intro.html" import dashboardIntro %}
+{% from "includes/converted-heroku/dashboard-pages/_notification-list.html" import searchableNotificationList %}
+
+{% block pageBody %}
+{% set words = content.text %}
+{% set guidanceHtml %}
+<p class="govuk-body">{{ words.detailsText }}</p>
+<p class="govuk-body">{{ words.detailsGuidanceBefore }} <a class="govuk-link" href="{{ words.detailsGuidanceHref }}" rel="noreferrer noopener" target="_blank">{{ words.detailsGuidanceLink }}</a></p>
+{% endset %}
+<div class="app-notification-dashboard-page">
+  {% call dashboardIntro(words, content, "dashboard-inspection-heading") %}
+    {{ govukDetails({
+      summaryText: words.detailsSummary,
+      html: guidanceHtml
+    }) }}
+  {% endcall %}
+
+  <section class="app-notification-dashboard-notifications" aria-labelledby="dashboard-inspection-notifications-heading">
+    <h2 class="govuk-visually-hidden" id="dashboard-inspection-notifications-heading">{{ words.listHeading }}</h2>
+    {{ searchableNotificationList(list, words.dashboard, "dashboard-inspection") }}
+  </section>
+</div>
+{% endblock %}

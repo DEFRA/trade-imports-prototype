@@ -1,17 +1,4 @@
 // From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
-/**
- * Journey engine: marking pages ready for dev from the screen wall
- *
- * The ⋯ menu on a card of the wall can write the page's `handoff:` date
- * into content/<journey>/journey.yaml, so the content designer can hand a
- * page over without opening the file. Local only: the deployed prototype
- * has no git and nothing to write to, and a handoff only counts once the
- * line is committed and pushed (see history.js).
- *
- * The file is edited as text, one line at a time, so its comments and
- * layout stay as they are; loading and dumping it with js-yaml would drop
- * every comment.
- */
 
 const fs = require('fs')
 const path = require('path')
@@ -25,7 +12,6 @@ const {
 } = require('./history')
 const { skipReload } = require('./watch')
 
-// How long a read of the committed journey.yaml is reused
 const CACHE_MS = 2 * 1000
 const committedCache = new Map()
 
@@ -33,10 +19,6 @@ function yamlPath(journeyId) {
   return path.join('content', journeyId, 'journey.yaml')
 }
 
-/**
- * Whether the wall can mark pages here: in development, inside a git
- * checkout. The CDP image runs in production and ships without .git
- */
 function canMarkHandoffs() {
   const env = (process.env.NODE_ENV || 'development').toLowerCase()
   return env !== 'production' && hasGit()
@@ -44,25 +26,14 @@ function canMarkHandoffs() {
 
 const pad = (n) => String(n).padStart(2, '0')
 
-// Today in the local time zone, written YYYY-MM-DD
 function today(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
-/**
- * The comment that hands a page over again on the day it was already
- * handed over: the date cannot change, and a handoff is the commit that
- * last wrote the line, so the line needs something new on it
- */
 function againNote(now = new Date()) {
   return `handed over again at ${pad(now.getHours())}:${pad(now.getMinutes())}`
 }
 
-/**
- * The page's `handoff:` line in the text of a journey.yaml, as its date
- * and the comment after it (or null): { on, note }. Both null when the page
- * has no such line
- */
 function readHandoffLine(text, pageId) {
   const lines = text.split('\n')
   const entry = findEntry(lines, pageId)
@@ -78,18 +49,10 @@ function readHandoffLine(text, pageId) {
   }
 }
 
-/**
- * The page's `handoff:` date in the text of a journey.yaml, or null
- */
 function readHandoff(text, pageId) {
   return readHandoffLine(text, pageId).on
 }
 
-/**
- * The text of a journey.yaml with the page's `handoff:` set to `on`, or
- * taken out when `on` is null. A new line goes at the end of the entry,
- * where the hand-typed ones sit. `note` is written after it as a comment.
- */
 function writeHandoff(text, pageId, on, note = null) {
   if (on !== null && !isHandoffDate(on)) {
     throw new Error(`'${on}' is not a date written YYYY-MM-DD`)
@@ -109,12 +72,6 @@ function writeHandoff(text, pageId, on, note = null) {
   return lines.join('\n')
 }
 
-/**
- * Set (or with null, remove) a page's handoff date in its journey.yaml.
- * The write is kept from reloading the open tabs: the wall reloads itself
- * and puts back where you were. Resolves once the handoff tags have caught
- * up, so the wall reloads into the new state
- */
 function setHandoff(journeyId, pageId, on, note = null) {
   const file = path.join(REPO_ROOT, yamlPath(journeyId))
   const text = fs.readFileSync(file, 'utf8')
@@ -127,7 +84,6 @@ function setHandoff(journeyId, pageId, on, note = null) {
   return refreshHistory()
 }
 
-// The committed journey.yaml, or '' when it is new
 function committedText(journeyId) {
   const cached = committedCache.get(journeyId)
   if (cached && Date.now() - cached.at < CACHE_MS) {
@@ -139,28 +95,15 @@ function committedText(journeyId) {
   return text
 }
 
-/**
- * The page's handoff line as last committed, { on, note }, to undo a mark
- * not yet committed
- */
 function committedHandoff(journeyId, pageId) {
   return readHandoffLine(committedText(journeyId), pageId)
 }
 
-/**
- * The page's handoff line as it is on disk, { on, note }
- */
 function currentHandoff(journeyId, pageId) {
   const file = path.join(REPO_ROOT, yamlPath(journeyId))
   return readHandoffLine(fs.readFileSync(file, 'utf8'), pageId)
 }
 
-/**
- * What the card's menu needs to mark the page, or null when marking is
- * not available here. `pending` is an edit not yet committed, which Undo
- * reverts to the committed line. `again` is a mark not yet committed that
- * hands the page over again on the day it was already handed over
- */
 function handoffMark(journey, page) {
   if (!canMarkHandoffs()) {
     return null

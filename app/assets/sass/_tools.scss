@@ -1,0 +1,35 @@
+.tools-wrap {
+  padding: 0 govuk-spacing(6) govuk-spacing(9);
+}
+
+.tools-picture {
+  max-width: 100%;
+  border: 1px solid govuk-colour('mid-grey');
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: govuk-spacing(4);
+  align-items: start;
+  margin-bottom: govuk-spacing(4);
+}
+
+.check-column {
+  min-width: 0;
+}
+
+.check-column__label {
+  @include govuk-font($size: 19, $weight: bold);
+  margin-bottom: govuk-spacing(2);
+}
+
+.check-column img {
+  max-width: 100%;
+  border: 1px solid $govuk-border-colour;
+}
+
+.check-decision {
+  display: flex;
+  gap: govuk-spacing(3);
+}

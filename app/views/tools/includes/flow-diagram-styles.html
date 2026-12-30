@@ -1,5 +1,5 @@
 <style>
-  .govuk-width-container { max-width: 1600px; }
+  @media (min-width: 1020px) { .govuk-width-container { max-width: min(1600px, calc(100% - 60px)); } }
   .tools-wrap { padding: 0 30px 60px; }
   .flow-diagram { overflow-x: auto; border: 1px solid #b1b4b6; padding: 20px; margin-bottom: 40px; background: #fff; }
   .flow-diagram svg { height: auto; display: block; }

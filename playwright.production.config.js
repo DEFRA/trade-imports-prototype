@@ -17,7 +17,7 @@ module.exports = defineConfig({
   use: { baseURL: BASE_URL },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run start:kit-only',
+    command: 'npm start',
     url: `${BASE_URL}/manage-prototype/password`,
     env: productionWebServerEnv(PORT),
     reuseExistingServer: false,

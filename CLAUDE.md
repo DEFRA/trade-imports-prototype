@@ -6,22 +6,22 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 
 ## Commands
 
-| Command                        | What it does                                                                                   |
-| ------------------------------ | ---------------------------------------------------------------------------------------------- |
-| `npm run dev`                  | The prototype on http://localhost:3000 with each pinned real frontend behind it                |
-| `npm run overlay:new -- <set>` | Pins a real journey at its latest main commit, or its branch head while the set is not on main |
-| `npm run dev:kit-only`         | The prototype on http://localhost:3000 with no real frontends                                  |
-| `npm run test:base`            | The real frontends behind the prototype, on port 3057                                          |
-| `npm run test:image`           | Builds the image and opens a real journey in it, on port 3058                                  |
-| `npm test`                     | Vitest unit tests                                                                              |
-| `npm run test:fit:ci`          | Playwright specs in `tests/e2e`, on `PORT` (default 3054)                                      |
-| `npm run test:production`      | The published settings and the password challenge, on port 3056                                |
-| `npm run sync:upstream`        | Three-way merge of the content engine from DEFRA/content-driven-prototype                      |
-| `npm run format`               | Prettier                                                                                       |
+| Command                        | What it does                                                                                                                                                                                           |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run dev`                  | The prototype on http://localhost:3000                                                                                                                                                                 |
+| `npm run data:read-snapshot`   | Run by tim's take of a snapshot on the frontend's extracted tree: writes its stub data, and its own styles compiled against GOV.UK Frontend from the prototype, with its images, into an output folder |
+| `npm run test:image`           | Builds the image and opens the prototype in it, on port 3058                                                                                                                                           |
+| `npm run walkthrough`          | Walks every journey page by page and builds the demo page at /walkthroughs; `-- --handoff <tag>` walks one handoff; see docs/walkthroughs.md                                                           |
+| `npm run walkthroughs:prepare` | Fetches the published demo page into `.walkthroughs/site`, which `/walkthroughs` serves                                                                                                                |
+| `npm test`                     | Vitest unit tests                                                                                                                                                                                      |
+| `npm run test:fit:ci`          | Playwright specs in `tests/e2e`, on `PORT` (default 3054)                                                                                                                                              |
+| `npm run test:production`      | The published settings and the password challenge, on port 3056                                                                                                                                        |
+| `npm run sync:upstream`        | Three-way merge of the content engine from DEFRA/content-driven-prototype                                                                                                                              |
+| `npm run format`               | Prettier                                                                                                                                                                                               |
 
 ## Rules
 
-- Written copy is the content designer's. Do not change a `.md` file under `content/` unless the user asked for that change.
+- Written copy is the content designer's. Do not change a `.md` file under `content/` unless the user asked for that change. The pages that list the prototypes (the homepage, `content/heroku-pages/` and each journey's `homepage:` block) are engineering's: see DESIGNERS.md "Who owns which words".
 - Work goes into the latest version of a journey (the `homepage:` block's `family` and `version`).
 - Tests read copy from `content/` through `tests/e2e/helpers/journey.js`; never spell a heading or error out in a spec.
 - A change to the engine (`app/`, `scripts/`, workflows) gets unit tests. A change to `content/` only needs the content check.
@@ -30,4 +30,8 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 - Pull (`git pull --rebase origin main`) before every push.
 - If a pull shows someone else changed a page you changed, stop and ask the user before resolving it.
 - No new code outside the engine's own folders for one journey: a journey's own views go in `app/views/<journey>/` and its hooks in `app/lib/<journey>/`.
-- An overlay pin in `overlays/<set>/overlay.json` is a full 40-character commit, never a branch name. Re-pin only with `npm run overlay:new`.
+- The prototype runs no real frontend: a snapshot runs the real frontend's own tests once, outside the prototype, through tim capture. A snapshot is an ordinary content journey taken from a real frontend at a commit by `tim prototype snapshot` or the Take a snapshot page (`/tools/snapshot`), which runs it, and `snapshots/<journey>/snapshot.json` records it, and the take, the copy or a move writes it, never by hand; the take or a move writes the pictures in `snapshots/<journey>/pictures/`, never by hand. The take or a move writes `app/data/<journey>/` (the frontend's stub data at the commit) and `app/assets/<journey>/` (its own stylesheet and images), and never hand edit those. `tim prototype move` alone moves a journey onto a newer commit, in one commit, and alone writes `snapshots/<journey>/moves/` (each move's report and its kept pictures), never by hand; `tim prototype copy` does not take the original's reports. A frozen copy is the separate, handoff-dated copy of content at /handoffs. `tim prototype copy` alone writes a copy of a journey, whose record names `copiedFrom` and the same source commit, and `tim prototype not-built-yet`, `tim prototype move` and `tim prototype copy` (for the copy's own list) write `snapshots/<journey>/not-built-yet.json`; nobody edits either file by hand. `tim prototype real-changes` alone writes `snapshots/<journey>/real-changes/` (a report of what engineering changed since the recorded commit, and its pictures), never by hand; a move removes it in its own commit and a copy does not take it. A copy is never the newest snapshot of its frontend. `app/config/real-frontends.json` lists the journeys a snapshot can be taken from, the name the take writes as the journey's name and card title, and the commit each is pinned at. Prettier skips `snapshots/`. A snapshot journey's `app/lib/<journey>/hooks.js` is the take's and a move's too, and hands the journey `app/lib/snapshot-journeys/snapshot-view-hook.js`.
+- A converted Heroku journey (one whose `journey.yaml` sets `layout: converted-heroku`) reads real data only through `app/lib/converted-heroku/real-data.js`, which `app/lib/converted-heroku-convention/` checks over the journey's own code, the shared code, the shared includes and their tests: the address book, transporters, origin countries and ports of entry from the newest animals snapshot, and each set's commodity groups from the newest snapshot of that set (live animals, germinal products). `docs/converted-heroku.md` says which Heroku data stays Heroku's and why.
+- `.walkthroughs/` is never committed. Its demo page is served at `/walkthroughs`.
+- `tim prototype handoff` alone writes `app/data/handoff-state/`. Never edit a file there by hand; see docs/handoff.md.
+- Each Heroku version is a content journey on the converted layout, taken from Heroku (`defra-design/GB-notification-service`) at commit `da530d6`. The prototype's own postcode files in `app/data/postcode-addresses/` are Heroku's at that commit, and are never edited by hand. A converted Heroku journey's shared code, includes (`app/views/includes/converted-heroku/`), styles (`app/assets/sass/converted-heroku.scss`) and data (`app/data/converted-heroku/`, `app/assets/converted-heroku/`) live in the converted-heroku homes.

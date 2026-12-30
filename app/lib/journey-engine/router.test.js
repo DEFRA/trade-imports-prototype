@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+
+const { buildContext, buildModel, pagePreviewOverride } = require('./router')
+const { loadJourney } = require('./loader')
+
+describe('the preview data of a page', () => {
+  it('is the data of a structured preview', () => {
+    expect(
+      pagePreviewOverride({
+        label: 'Sample',
+        data: { section: 'consignee' },
+        variants: []
+      })
+    ).toEqual({ section: 'consignee' })
+  })
+
+  it('is empty for a structured preview with no data', () => {
+    expect(pagePreviewOverride({ label: 'Sample' })).toEqual({})
+  })
+
+  it('is the preview itself when it is flat', () => {
+    expect(pagePreviewOverride({ section: 'consignee' })).toEqual({
+      section: 'consignee'
+    })
+  })
+})
+
+describe('the header home page in a page model', () => {
+  const homePageOf = (journeyId) => {
+    const journey = loadJourney(journeyId)
+    const page = journey.byId.get(journey.start)
+    const ctx = buildContext({ query: { preview: '1' } }, {}, journey, page)
+    return buildModel(ctx).journey.header.homePage
+  }
+
+  it('is the journey start page when the header names no home page', () => {
+    expect(homePageOf('germinal-products')).toBe('/germinal-products/dashboard')
+  })
+
+  it('is the page the header names as its home page', () => {
+    expect(homePageOf('live-animals-research-round-1')).toBe(
+      '/live-animals-research-round-1/dashboard'
+    )
+  })
+
+  it.each([
+    [
+      'germinal-products-research-round-1',
+      '/germinal-products-research-round-1/germinal-products'
+    ],
+    [
+      'live-animals-research-round-2',
+      '/live-animals-research-round-2/live-animals'
+    ]
+  ])(
+    'is the dashboard in %s, whose start page asks the notification type',
+    (journeyId, dashboard) => {
+      expect(homePageOf(journeyId)).toBe(dashboard)
+    }
+  )
+})
+
+describe('the full-width flag in a page model', () => {
+  const fullWidthOf = (journeyId, pageId) => {
+    const journey = loadJourney(journeyId)
+    const page = journey.byId.get(pageId)
+    const ctx = buildContext({ query: { preview: '1' } }, {}, journey, page)
+    return buildModel(ctx).fullWidthPage
+  }
+
+  it('is set for a custom page of a snapshot journey, whose template lays out its own grid', () => {
+    expect(fullWidthOf('germinal-products', 'origin')).toBe(true)
+  })
+
+  it('is not set for an engine page of a snapshot journey', () => {
+    expect(fullWidthOf('germinal-products', 'dashboard')).toBe(false)
+  })
+
+  it('is not set for a custom page of a journey that is not a snapshot', () => {
+    expect(fullWidthOf('import-notification', 'origin-of-the-import')).toBe(
+      false
+    )
+  })
+})

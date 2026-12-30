@@ -1,0 +1,3708 @@
+{
+  "source": {
+    "frontend": "animals",
+    "cloneUrl": "https://github.com/DEFRA/trade-imports-animals-frontend.git",
+    "set": "germinal-products",
+    "commit": "81a43da1e5ed3c8d0988c8a8244d06e5b3efaf0a",
+    "branch": "feat/EUDPA-854-design-release-2-1-germinal-products",
+    "takenAt": "2026-12-16T17:07:23.560Z"
+  },
+  "capture": {
+    "commit": "81a43da1e5ed3c8d0988c8a8244d06e5b3efaf0a",
+    "folder": "workareas/prototype-snapshots/traces/germinal-products/81a43da1e5ed3c8d0988c8a8244d06e5b3efaf0a",
+    "suitePassed": true,
+    "gaps": [
+      {
+        "id": "declaration",
+        "slug": "declaration"
+      }
+    ]
+  },
+  "pages": {
+    "dashboard": {
+      "realPageId": "dashboard",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/dashboard/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "referenceNumber",
+            "part": "label"
+          },
+          "copyKey": "search.label"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": false,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "dashboard-page.jpeg",
+      "errorStates": []
+    },
+    "origin": {
+      "realPageId": "origin",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/origin/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "regionOfOriginCodeSuffix",
+            "part": "label"
+          },
+          "copyKey": "regionCode.label"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "regionOfOriginCodeSuffix",
+            "part": "hint"
+          },
+          "copyKey": "regionCode.hint"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "regionOfOriginCodeRequirement",
+            "part": "label"
+          },
+          "copyKey": "regionRequirement.legend"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "regionOfOriginCodeRequirement",
+            "part": "hint"
+          },
+          "copyKey": "regionRequirement.hint"
+        },
+        {
+          "location": {
+            "kind": "option",
+            "field": "regionOfOriginCodeRequirement",
+            "value": "yes"
+          },
+          "copyKey": "regionRequirement.yes"
+        },
+        {
+          "location": {
+            "kind": "option",
+            "field": "regionOfOriginCodeRequirement",
+            "value": "no"
+          },
+          "copyKey": "regionRequirement.no"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "internalReferenceNumber",
+            "part": "label"
+          },
+          "copyKey": "internalReference.label"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "internalReferenceNumber",
+            "part": "hint"
+          },
+          "copyKey": "internalReference.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "countryLabel"
+          },
+          "copyKey": "country.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "countrySelectText"
+          },
+          "copyKey": "country.selectText"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "regionRequirementLegend"
+          },
+          "copyKey": "regionRequirement.legend"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "regionRequirementHint"
+          },
+          "copyKey": "regionRequirement.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "regionRequirementYes"
+          },
+          "copyKey": "regionRequirement.yes"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "regionCodeLabel"
+          },
+          "copyKey": "regionCode.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "regionCodeHint"
+          },
+          "copyKey": "regionCode.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "regionRequirementNo"
+          },
+          "copyKey": "regionRequirement.no"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "internalReferenceLabel"
+          },
+          "copyKey": "internalReference.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "internalReferenceHint"
+          },
+          "copyKey": "internalReference.hint"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "listBackedFields": [
+        {
+          "pageId": "origin",
+          "field": "countryOfOrigin",
+          "answerKey": "countryOfOrigin",
+          "list": "origin-country-labels",
+          "valueProperty": "code",
+          "labelProperty": "name"
+        }
+      ],
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "countryRequired",
+          "message": "Select a country of origin"
+        },
+        {
+          "copyKey": "countryFromList",
+          "message": "Select a country from the list"
+        },
+        {
+          "copyKey": "countryNoLongerAvailable",
+          "message": "The saved country is no longer available. Select a country from the list."
+        },
+        {
+          "copyKey": "regionCodeRequired",
+          "message": "Enter the region of origin code"
+        },
+        {
+          "copyKey": "regionCodeMaxLength",
+          "message": "Region of origin code must be 5 characters or less"
+        },
+        {
+          "copyKey": "internalReferenceMaxLength",
+          "message": "Internal reference must be 58 characters or less"
+        }
+      ],
+      "picture": "origin-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select a country of origin",
+              "copyKey": "countryRequired"
+            }
+          ],
+          "picture": "origin-1.jpeg"
+        }
+      ]
+    },
+    "commodities": {
+      "realPageId": "commodities",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/commodities/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchTitle"
+          },
+          "copyKey": "search.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchInset"
+          },
+          "copyKey": "search.inset"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchSearchLabel"
+          },
+          "copyKey": "search.searchLabel"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchSearchHint"
+          },
+          "copyKey": "search.searchHint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchSearchButton"
+          },
+          "copyKey": "search.searchButton"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchHelpSummary"
+          },
+          "copyKey": "search.help.summary"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchHelpReference"
+          },
+          "copyKey": "search.help.reference"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchHelpDescribes"
+          },
+          "copyKey": "search.help.describes"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchHelpLookupPrefix"
+          },
+          "copyKey": "search.help.lookupPrefix"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchHelpLookupLink"
+          },
+          "copyKey": "search.help.lookupLink"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "searchHelpLookupNewTab"
+          },
+          "copyKey": "search.help.lookupNewTab"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label"
+          ]
+        },
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label"
+          ]
+        }
+      ],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Select a commodity"
+        }
+      ],
+      "picture": "commodities-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select a commodity",
+              "copyKey": null
+            }
+          ],
+          "picture": "commodities-1.jpeg"
+        }
+      ]
+    },
+    "import-reason": {
+      "realPageId": "import-reason",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/import-reason/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "purposeInInternalMarket",
+            "part": "label"
+          },
+          "copyKey": "purpose.legend"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "reasonForImport",
+            "part": "label"
+          },
+          "copyKey": "legend"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "legend"
+          },
+          "copyKey": "legend"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "reasonHintsInternalMarket"
+          },
+          "copyKey": "reasonHints.internalMarket"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "purposeLegend"
+          },
+          "copyKey": "purpose.legend"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsTransferOfOwnershipSaleGift"
+          },
+          "copyKey": "purpose.hints.transfer-of-ownership-sale-gift"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsBreeding"
+          },
+          "copyKey": "purpose.hints.breeding"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsResearch"
+          },
+          "copyKey": "purpose.hints.research"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "purposeHintsProduction"
+          },
+          "copyKey": "purpose.hints.production"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "reasonHintsTransit"
+          },
+          "copyKey": "reasonHints.transit"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portLabel"
+          },
+          "copyKey": "port.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "countrySelectText"
+          },
+          "copyKey": "country.selectText"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "countryLabel"
+          },
+          "copyKey": "country.label"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "listBackedFields": [
+        {
+          "pageId": "import-reason",
+          "field": "transitDestinationCountry",
+          "answerKey": "transitDestinationCountry",
+          "list": "origin-country-labels",
+          "valueProperty": "code",
+          "labelProperty": "name"
+        }
+      ],
+      "fieldsNotRead": [
+        {
+          "field": "purposeInInternalMarket",
+          "parts": [
+            "items"
+          ]
+        },
+        {
+          "field": "reasonForImport",
+          "parts": [
+            "items"
+          ]
+        }
+      ],
+      "rulesNotModelled": [
+        {
+          "copyKey": "purposeRequired",
+          "message": "Select a purpose in the internal market"
+        },
+        {
+          "copyKey": "countryRequired",
+          "message": "Select a destination country"
+        },
+        {
+          "copyKey": "countryNoLongerAvailable",
+          "message": "The saved destination country is no longer available. Select a country from the list."
+        },
+        {
+          "copyKey": "portRequired",
+          "message": "Select a port of exit"
+        },
+        {
+          "copyKey": "portNoLongerAvailable",
+          "message": "The saved port of exit is no longer available. Select a port from the list."
+        }
+      ],
+      "picture": "import-reason-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select a purpose in the internal market",
+              "copyKey": "purposeRequired"
+            }
+          ],
+          "picture": "import-reason-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select a port of exit",
+              "copyKey": "portRequired"
+            },
+            {
+              "text": "Select a destination country",
+              "copyKey": "countryRequired"
+            }
+          ],
+          "picture": "import-reason-2.jpeg"
+        }
+      ]
+    },
+    "consignmentDetails": {
+      "realPageId": "consignmentDetails",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/commodities/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTitle"
+          },
+          "copyKey": "consignmentDetails.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesCaption"
+          },
+          "copyKey": "selectedCommodities.caption"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesCommodityCode"
+          },
+          "copyKey": "selectedCommodities.commodityCode"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesSpecies"
+          },
+          "copyKey": "selectedCommodities.species"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesActionsHidden"
+          },
+          "copyKey": "selectedCommodities.actionsHidden"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTableRemove"
+          },
+          "copyKey": "consignmentDetails.table.remove"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsAddAnother"
+          },
+          "copyKey": "consignmentDetails.addAnother"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesQuantity"
+          },
+          "copyKey": "selectedCommodities.quantity"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsPackagesLabel"
+          },
+          "copyKey": "consignmentDetails.packages.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTotalGrossWeightLabel"
+          },
+          "copyKey": "consignmentDetails.totalGrossWeight.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTotalGrossWeightSuffix"
+          },
+          "copyKey": "consignmentDetails.totalGrossWeight.suffix"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTemperatureLegend"
+          },
+          "copyKey": "consignmentDetails.temperature.legend"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTemperatureHint"
+          },
+          "copyKey": "consignmentDetails.temperature.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTemperatureOptionsAmbient"
+          },
+          "copyKey": "consignmentDetails.temperature.options.ambient"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTemperatureOptionsChilled"
+          },
+          "copyKey": "consignmentDetails.temperature.options.chilled"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsTemperatureOptionsFrozen"
+          },
+          "copyKey": "consignmentDetails.temperature.options.frozen"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label"
+          ]
+        },
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label"
+          ]
+        }
+      ],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Enter the quantity"
+        },
+        {
+          "copyKey": null,
+          "message": "Number of packages must be a whole number greater than 0"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a number greater than 0"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a whole number greater than 0"
+        }
+      ],
+      "picture": "consignmentDetails-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Enter the quantity",
+              "copyKey": null
+            },
+            {
+              "text": "Number of packages must be a whole number greater than 0",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a number greater than 0",
+              "copyKey": null
+            }
+          ],
+          "picture": "consignmentDetails-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a whole number greater than 0",
+              "copyKey": null
+            },
+            {
+              "text": "Number of packages must be a whole number greater than 0",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a number greater than 0",
+              "copyKey": null
+            }
+          ],
+          "picture": "consignmentDetails-2.jpeg"
+        }
+      ]
+    },
+    "identification": {
+      "realPageId": "identification",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/commodities/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationTitle"
+          },
+          "copyKey": "identification.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationInset"
+          },
+          "copyKey": "identification.inset"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesCaption"
+          },
+          "copyKey": "selectedCommodities.caption"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesCommodityCode"
+          },
+          "copyKey": "selectedCommodities.commodityCode"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesSpecies"
+          },
+          "copyKey": "selectedCommodities.species"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesQuantity"
+          },
+          "copyKey": "selectedCommodities.quantity"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "selectedCommoditiesActionsHidden"
+          },
+          "copyKey": "selectedCommodities.actionsHidden"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationSummaryChange"
+          },
+          "copyKey": "identification.summary.change"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "consignmentDetailsAddAnother"
+          },
+          "copyKey": "consignmentDetails.addAnother"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationChangeAnimalCount"
+          },
+          "copyKey": "identification.changeAnimalCount"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationDonorNameOrIdLabel"
+          },
+          "copyKey": "identification.donorNameOrId.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationCollectionDateLabel"
+          },
+          "copyKey": "identification.collectionDate.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationDateHint"
+          },
+          "copyKey": "identification.dateHint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationProductionDateLabel"
+          },
+          "copyKey": "identification.productionDate.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationIdentificationMarkLabel"
+          },
+          "copyKey": "identification.identificationMark.label"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label"
+          ]
+        },
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label"
+          ]
+        }
+      ],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Donor name/ID must be 58 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a collection date in the format DD/MM/YYYY"
+        },
+        {
+          "copyKey": null,
+          "message": "Production date must be a real date"
+        },
+        {
+          "copyKey": null,
+          "message": "Identification number/mark must be 58 characters or less"
+        }
+      ],
+      "picture": "identification-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Donor name/ID must be 58 characters or less",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a collection date in the format DD/MM/YYYY",
+              "copyKey": null
+            },
+            {
+              "text": "Production date must be a real date",
+              "copyKey": null
+            },
+            {
+              "text": "Identification number/mark must be 58 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "identification-1.jpeg"
+        }
+      ]
+    },
+    "port-of-entry": {
+      "realPageId": "port-of-entry",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/transport/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryTitle"
+          },
+          "copyKey": "portOfEntry.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryArrivalDateLabel"
+          },
+          "copyKey": "portOfEntry.arrivalDate.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryArrivalDateHint"
+          },
+          "copyKey": "portOfEntry.arrivalDate.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryPortLabel"
+          },
+          "copyKey": "portOfEntry.port.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryPortHint"
+          },
+          "copyKey": "portOfEntry.port.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryPortSelectText"
+          },
+          "copyKey": "portOfEntry.port.selectText"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansLabel"
+          },
+          "copyKey": "portOfEntry.means.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansSelectText"
+          },
+          "copyKey": "portOfEntry.means.selectText"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansOptionsAIRPLANE"
+          },
+          "copyKey": "portOfEntry.means.options.AIRPLANE"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansOptionsRAILWAY"
+          },
+          "copyKey": "portOfEntry.means.options.RAILWAY"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansOptionsROADVEHICLE"
+          },
+          "copyKey": "portOfEntry.means.options.ROAD_VEHICLE"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryMeansOptionsVESSEL"
+          },
+          "copyKey": "portOfEntry.means.options.VESSEL"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationLabel"
+          },
+          "copyKey": "portOfEntry.identification.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintLead"
+          },
+          "copyKey": "portOfEntry.identification.hint.lead"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintItems0"
+          },
+          "copyKey": "portOfEntry.identification.hint.items.0"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintItems1"
+          },
+          "copyKey": "portOfEntry.identification.hint.items.1"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintItems2"
+          },
+          "copyKey": "portOfEntry.identification.hint.items.2"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryIdentificationHintItems3"
+          },
+          "copyKey": "portOfEntry.identification.hint.items.3"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryDocumentReferenceLabel"
+          },
+          "copyKey": "portOfEntry.documentReference.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "portOfEntryDocumentReferenceHint"
+          },
+          "copyKey": "portOfEntry.documentReference.hint"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "port-of-entry-page.jpeg",
+      "errorStates": []
+    },
+    "transit-countries": {
+      "realPageId": "transit-countries",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/transport/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesTitle"
+          },
+          "copyKey": "transitCountries.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesBetweenCountries"
+          },
+          "copyKey": "transitCountries.betweenCountries"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesExcludesUk"
+          },
+          "copyKey": "transitCountries.excludesUk"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesCountryLabel"
+          },
+          "copyKey": "transitCountries.country.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesCountryHint"
+          },
+          "copyKey": "transitCountries.country.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesCountrySelectText"
+          },
+          "copyKey": "transitCountries.country.selectText"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesAdd"
+          },
+          "copyKey": "transitCountries.add"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesTableCaption"
+          },
+          "copyKey": "transitCountries.table.caption"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesTableCountry"
+          },
+          "copyKey": "transitCountries.table.country"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesTableActionsHidden"
+          },
+          "copyKey": "transitCountries.table.actionsHidden"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transitCountriesRemove"
+          },
+          "copyKey": "transitCountries.remove"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "listBackedFields": [
+        {
+          "pageId": "transit-countries",
+          "field": "transitedCountry",
+          "answerKey": "transitedCountry",
+          "list": "origin-country-labels",
+          "valueProperty": "code",
+          "labelProperty": "name"
+        }
+      ],
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "transit-countries-page.jpeg",
+      "errorStates": []
+    },
+    "transporters": {
+      "realPageId": "transporters",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/transport/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTitle"
+          },
+          "copyKey": "transporters.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersIntro"
+          },
+          "copyKey": "transporters.intro"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceAuthorisationLead"
+          },
+          "copyKey": "transporters.guidance.authorisationLead"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceAuthorisationConditions0"
+          },
+          "copyKey": "transporters.guidance.authorisationConditions.0"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceAuthorisationConditions1"
+          },
+          "copyKey": "transporters.guidance.authorisationConditions.1"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceAuthorisationConditions2"
+          },
+          "copyKey": "transporters.guidance.authorisationConditions.2"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceLinkText"
+          },
+          "copyKey": "transporters.guidance.linkText"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceDaeraValid"
+          },
+          "copyKey": "transporters.guidance.daeraValid"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersGuidanceEuNotValid"
+          },
+          "copyKey": "transporters.guidance.euNotValid"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersResultsHeading"
+          },
+          "copyKey": "transporters.resultsHeading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersSearchLabel"
+          },
+          "copyKey": "transporters.search.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersSearchHint"
+          },
+          "copyKey": "transporters.search.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersAdd"
+          },
+          "copyKey": "transporters.add"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTableSelectHidden"
+          },
+          "copyKey": "transporters.table.selectHidden"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTableName"
+          },
+          "copyKey": "transporters.table.name"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTableAddress"
+          },
+          "copyKey": "transporters.table.address"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTableApprovalNumber"
+          },
+          "copyKey": "transporters.table.approvalNumber"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTableType"
+          },
+          "copyKey": "transporters.table.type"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTableStatus"
+          },
+          "copyKey": "transporters.table.status"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTableActionHidden"
+          },
+          "copyKey": "transporters.table.actionHidden"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTypesPrivate"
+          },
+          "copyKey": "transporters.types.Private"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersStatusesNew"
+          },
+          "copyKey": "transporters.statuses.New"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersViewDetails"
+          },
+          "copyKey": "transporters.viewDetails"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersTypesCommercial"
+          },
+          "copyKey": "transporters.types.Commercial"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersStatusesApproved"
+          },
+          "copyKey": "transporters.statuses.Approved"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportersNoMatches"
+          },
+          "copyKey": "transporters.noMatches"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Select a transporter from the list"
+        }
+      ],
+      "picture": "transporters-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select a transporter from the list",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-1.jpeg"
+        }
+      ]
+    },
+    "accompanying-documents": {
+      "realPageId": "accompanying-documents",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/documents/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "accompanyingDocumentReference",
+            "part": "label"
+          },
+          "copyKey": "reference.label"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "accompanyingDocumentType",
+            "part": "label"
+          },
+          "copyKey": "documentType.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceIntro"
+          },
+          "copyKey": "guidance.intro"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceOtherDocumentsLead"
+          },
+          "copyKey": "guidance.otherDocumentsLead"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceOtherDocuments0"
+          },
+          "copyKey": "guidance.otherDocuments.0"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceOtherDocuments1"
+          },
+          "copyKey": "guidance.otherDocuments.1"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalSummary"
+          },
+          "copyKey": "guidance.additional.summary"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalCaption"
+          },
+          "copyKey": "guidance.additional.caption"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalConsignment"
+          },
+          "copyKey": "guidance.additional.consignment"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalDocumentsNeeded"
+          },
+          "copyKey": "guidance.additional.documentsNeeded"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows0Consignment"
+          },
+          "copyKey": "guidance.additional.rows.0.consignment"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows0Documents"
+          },
+          "copyKey": "guidance.additional.rows.0.documents"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows1Consignment"
+          },
+          "copyKey": "guidance.additional.rows.1.consignment"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows1Documents"
+          },
+          "copyKey": "guidance.additional.rows.1.documents"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows2Consignment"
+          },
+          "copyKey": "guidance.additional.rows.2.consignment"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalRows2Documents"
+          },
+          "copyKey": "guidance.additional.rows.2.documents"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "guidanceAdditionalLinkText"
+          },
+          "copyKey": "guidance.additional.linkText"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "fileUploadHeading"
+          },
+          "copyKey": "fileUploadHeading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "referenceLabel"
+          },
+          "copyKey": "reference.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "documentTypeLabel"
+          },
+          "copyKey": "documentType.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "documentTypeSelectText"
+          },
+          "copyKey": "documentType.selectText"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "dateOfIssueLabel"
+          },
+          "copyKey": "dateOfIssue.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "dateOfIssueHint"
+          },
+          "copyKey": "dateOfIssue.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "fileLabel"
+          },
+          "copyKey": "file.label"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "fileMustBe"
+          },
+          "copyKey": "file.mustBe"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "fileNoZipFiles"
+          },
+          "copyKey": "file.noZipFiles"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "addAnother"
+          },
+          "copyKey": "addAnother"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "listBackedFields": [
+        {
+          "pageId": "accompanying-documents",
+          "field": "accompanyingDocumentType",
+          "answerKey": "accompanyingDocumentType",
+          "list": "document-types",
+          "valueProperty": "value",
+          "labelProperty": "label"
+        }
+      ],
+      "fieldsNotRead": [
+        {
+          "field": "accompanyingDocumentType",
+          "parts": [
+            "items"
+          ]
+        },
+        {
+          "field": null,
+          "parts": [
+            "name",
+            "label"
+          ]
+        }
+      ],
+      "rulesNotModelled": [
+        {
+          "copyKey": "hiddenPrefix",
+          "message": "Error:"
+        },
+        {
+          "copyKey": "referenceMaxLength",
+          "message": "Document reference must be {{ max }} characters or fewer"
+        },
+        {
+          "copyKey": "referenceCharacters",
+          "message": "Document reference must only include letters, numbers, spaces, hyphens, full stops and forward slashes"
+        },
+        {
+          "copyKey": "dateInvalid",
+          "message": "Enter a real date"
+        },
+        {
+          "copyKey": "referenceRequired",
+          "message": "Enter a document reference"
+        },
+        {
+          "copyKey": "typeRequired",
+          "message": "Select a document type"
+        },
+        {
+          "copyKey": "dateRequired",
+          "message": "Enter a date of issue"
+        },
+        {
+          "copyKey": "fileRequired",
+          "message": "Upload a document"
+        },
+        {
+          "copyKey": "fileEmpty",
+          "message": "The selected file is empty"
+        },
+        {
+          "copyKey": "fileVirus",
+          "message": "The selected file contains a virus"
+        },
+        {
+          "copyKey": "fileDownloadFailed",
+          "message": "The selected file could not be downloaded"
+        },
+        {
+          "copyKey": "documentNotSaved",
+          "message": "Sorry, there is a problem with the service. Your document was uploaded but has not been saved to this notification. Select ‘{{ saveAction }}’ to try again."
+        },
+        {
+          "copyKey": "documentsUnchecked",
+          "message": "Sorry, there is a problem with the service. We could not check that every document you uploaded is saved to this notification. Select ‘{{ saveAction }}’ to try again."
+        },
+        {
+          "copyKey": "uploadFailed",
+          "message": "The selected file could not be uploaded. Try again."
+        },
+        {
+          "copyKey": "uploadUnavailable",
+          "message": "Documents cannot be uploaded at the moment. Reload the page or come back later."
+        },
+        {
+          "copyKey": "maxDocuments",
+          "message": "You can upload a maximum of {{ max }} files"
+        },
+        {
+          "copyKey": "fileFallbackName",
+          "message": "The file"
+        },
+        {
+          "copyKey": "rejected",
+          "message": "{{ filename }} cannot be used. Remove it and try again with a different file."
+        },
+        {
+          "copyKey": "fileType",
+          "message": "The selected file must be a {{ allowedTypesHint }}"
+        },
+        {
+          "copyKey": "oversize",
+          "message": "The selected file must be smaller than {{ maxSizeLabel }}"
+        },
+        {
+          "copyKey": "someNoLongerValid",
+          "message": "One or more of your saved documents are no longer valid. Review the list before you continue."
+        },
+        {
+          "copyKey": "someStillScanning",
+          "message": "One or more of your documents are still being scanned. Wait a moment and try again."
+        },
+        {
+          "copyKey": "someRejected",
+          "message": "One or more of your documents were rejected. Return to Documents to remove and re-upload."
+        }
+      ],
+      "picture": "accompanying-documents-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "virus-invoice.pdf cannot be used. Remove it and try again with a different file.",
+              "copyKey": "rejected"
+            }
+          ],
+          "picture": "accompanying-documents-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a real date",
+              "copyKey": "dateInvalid"
+            }
+          ],
+          "picture": "accompanying-documents-2.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a document reference",
+              "copyKey": "referenceRequired"
+            },
+            {
+              "text": "Select a document type",
+              "copyKey": "typeRequired"
+            },
+            {
+              "text": "Enter a date of issue",
+              "copyKey": "dateRequired"
+            },
+            {
+              "text": "Upload a document",
+              "copyKey": "fileRequired"
+            }
+          ],
+          "picture": "accompanying-documents-3.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Document reference must be 58 characters or fewer",
+              "copyKey": "referenceMaxLength"
+            }
+          ],
+          "picture": "accompanying-documents-4.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Document reference must only include letters, numbers, spaces, hyphens, full stops and forward slashes",
+              "copyKey": "referenceCharacters"
+            }
+          ],
+          "picture": "accompanying-documents-5.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "You can upload a maximum of 15 files",
+              "copyKey": "maxDocuments"
+            }
+          ],
+          "picture": "accompanying-documents-6.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select a document type",
+              "copyKey": "typeRequired"
+            },
+            {
+              "text": "Enter a date of issue",
+              "copyKey": "dateRequired"
+            },
+            {
+              "text": "Upload a document",
+              "copyKey": "fileRequired"
+            }
+          ],
+          "picture": "accompanying-documents-7.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "The selected file must be a PDF, DOC, DOCX, JPEG, JPG, PNG, XLS or XLSX",
+              "copyKey": "fileType"
+            }
+          ],
+          "picture": "accompanying-documents-8.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "The selected file must be smaller than 50MB",
+              "copyKey": "oversize"
+            }
+          ],
+          "picture": "accompanying-documents-9.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "The selected file is empty",
+              "copyKey": "fileEmpty"
+            }
+          ],
+          "picture": "accompanying-documents-10.jpeg"
+        }
+      ]
+    },
+    "addresses": {
+      "realPageId": "addresses",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/addresses/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "text",
+            "name": "pageTitle"
+          },
+          "copyKey": "page.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "pageIntro"
+          },
+          "copyKey": "page.intro"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "pageWarning"
+          },
+          "copyKey": "page.warning"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfOriginTitle"
+          },
+          "copyKey": "parties.placeOfOrigin.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfOriginHint"
+          },
+          "copyKey": "parties.placeOfOrigin.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "pageChange"
+          },
+          "copyKey": "page.change"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "pageEditDetails"
+          },
+          "copyKey": "page.editDetails"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "pageRemove"
+          },
+          "copyKey": "page.remove"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesConsignorTitle"
+          },
+          "copyKey": "parties.consignor.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesConsignorHint"
+          },
+          "copyKey": "parties.consignor.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesConsigneeTitle"
+          },
+          "copyKey": "parties.consignee.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesConsigneeHint"
+          },
+          "copyKey": "parties.consignee.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesImporterTitle"
+          },
+          "copyKey": "parties.importer.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesImporterHint"
+          },
+          "copyKey": "parties.importer.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfDestinationTitle"
+          },
+          "copyKey": "parties.placeOfDestination.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfDestinationHint"
+          },
+          "copyKey": "parties.placeOfDestination.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "pageSameAsConsignee"
+          },
+          "copyKey": "page.sameAs.consignee"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "partiesPlaceOfDestinationAdd"
+          },
+          "copyKey": "parties.placeOfDestination.add"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "addresses-page.jpeg",
+      "errorStates": []
+    },
+    "notification-view": {
+      "realPageId": "notification-view",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/check-answers/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "sectionsAboutTheConsignment"
+          },
+          "copyKey": "sections.aboutTheConsignment"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "cardsOriginOfImport"
+          },
+          "copyKey": "cards.originOfImport"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "change"
+          },
+          "copyKey": "change"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsOriginOfImport"
+          },
+          "copyKey": "hidden.cards.originOfImport"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsCountryOfOrigin"
+          },
+          "copyKey": "rows.countryOfOrigin"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsRegionCode"
+          },
+          "copyKey": "rows.regionCode"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsInternalReference"
+          },
+          "copyKey": "rows.internalReference"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "cardsWhatAreYouImporting"
+          },
+          "copyKey": "cards.whatAreYouImporting"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsWhatAreYouImporting"
+          },
+          "copyKey": "hidden.cards.whatAreYouImporting"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsCommodityCode"
+          },
+          "copyKey": "rows.commodityCode"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsSpeciesCommonName"
+          },
+          "copyKey": "rows.speciesCommonName"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsSpecies"
+          },
+          "copyKey": "rows.species"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "cardsMainImportReason"
+          },
+          "copyKey": "cards.mainImportReason"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsMainImportReason"
+          },
+          "copyKey": "hidden.cards.mainImportReason"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsPurpose"
+          },
+          "copyKey": "rows.purpose"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "sectionsDescriptionOfTheGoods"
+          },
+          "copyKey": "sections.descriptionOfTheGoods"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "cardsCommodityDetails"
+          },
+          "copyKey": "cards.commodityDetails"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "hiddenTemperature"
+          },
+          "copyKey": "hidden.temperature"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "identificationDetailsHeading"
+          },
+          "copyKey": "identificationDetails.heading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "cardsAdditionalDetails"
+          },
+          "copyKey": "cards.additionalDetails"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsCertifiedFor"
+          },
+          "copyKey": "rows.certifiedFor"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "sectionsTransportAndArrival"
+          },
+          "copyKey": "sections.transportAndArrival"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "cardsArrivalDetails"
+          },
+          "copyKey": "cards.arrivalDetails"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsArrivalDetails"
+          },
+          "copyKey": "hidden.cards.arrivalDetails"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsPortOfEntry"
+          },
+          "copyKey": "rows.portOfEntry"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsArrivalDate"
+          },
+          "copyKey": "rows.arrivalDate"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsMeansOfTransport"
+          },
+          "copyKey": "rows.meansOfTransport"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsTransportIdentification"
+          },
+          "copyKey": "rows.transportIdentification"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsTransportDocumentReference"
+          },
+          "copyKey": "rows.transportDocumentReference"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "cardsTransportDetails"
+          },
+          "copyKey": "cards.transportDetails"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsTransportDetails"
+          },
+          "copyKey": "hidden.cards.transportDetails"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsName"
+          },
+          "copyKey": "rows.name"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsAddress"
+          },
+          "copyKey": "rows.address"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsCountry"
+          },
+          "copyKey": "rows.country"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsApprovalNumber"
+          },
+          "copyKey": "rows.approvalNumber"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsType"
+          },
+          "copyKey": "rows.type"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "sectionsDocuments"
+          },
+          "copyKey": "sections.documents"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsDocumentReference"
+          },
+          "copyKey": "rows.documentReference"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "sectionsAddresses"
+          },
+          "copyKey": "sections.addresses"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "cardsConsignmentAddresses"
+          },
+          "copyKey": "cards.consignmentAddresses"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "hiddenCardsConsignmentAddresses"
+          },
+          "copyKey": "hidden.cards.consignmentAddresses"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "submitButton"
+          },
+          "copyKey": "submit.button"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "prefix",
+          "message": "Error:"
+        },
+        {
+          "copyKey": "cards.originOfImport",
+          "message": "Complete origin of import"
+        },
+        {
+          "copyKey": "cards.mainImportReason",
+          "message": "Complete main import reason"
+        },
+        {
+          "copyKey": "cards.whatAreYouImporting",
+          "message": "Complete what are you importing?"
+        },
+        {
+          "copyKey": "cards.commodityDetails",
+          "message": "Complete commodity details"
+        },
+        {
+          "copyKey": "cards.arrivalDetails",
+          "message": "Complete arrival details"
+        },
+        {
+          "copyKey": "cards.transportDetails",
+          "message": "Complete transport details"
+        },
+        {
+          "copyKey": "cards.consignmentAddresses",
+          "message": "Complete consignment addresses"
+        },
+        {
+          "copyKey": "cards.documents",
+          "message": "Complete documents"
+        },
+        {
+          "copyKey": "species.noQuantity",
+          "message": "Enter the quantity for {{ species }}"
+        },
+        {
+          "copyKey": "species.noIdentifier",
+          "message": "Enter at least 1 animal identifier for {{ species }}"
+        }
+      ],
+      "picture": "notification-view-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Enter at least 1 animal identifier for bos taurus",
+              "copyKey": "species.noIdentifier"
+            },
+            {
+              "text": "Complete commodity details",
+              "copyKey": "cards.commodityDetails"
+            },
+            {
+              "text": "Complete consignment addresses",
+              "copyKey": "cards.consignmentAddresses"
+            }
+          ],
+          "picture": "notification-view-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter the quantity for bos taurus",
+              "copyKey": "species.noQuantity"
+            },
+            {
+              "text": "Complete commodity details",
+              "copyKey": "cards.commodityDetails"
+            },
+            {
+              "text": "Complete arrival details",
+              "copyKey": "cards.arrivalDetails"
+            },
+            {
+              "text": "Complete transport details",
+              "copyKey": "cards.transportDetails"
+            }
+          ],
+          "picture": "notification-view-2.jpeg"
+        }
+      ]
+    },
+    "declaration": {
+      "realPageId": "declaration",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/declaration/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "part",
+            "field": "declaration",
+            "part": "label"
+          },
+          "copyKey": "declarationLegend"
+        },
+        {
+          "location": {
+            "kind": "option",
+            "field": "declaration",
+            "value": "confirmed"
+          },
+          "copyKey": "declarationLabel"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": false,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": "declarationRequired",
+          "message": "Confirm that you have reviewed and comply with this declaration"
+        }
+      ],
+      "picture": "declaration-page.jpeg",
+      "errorStates": []
+    },
+    "confirmation": {
+      "realPageId": "confirmation",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/confirmation/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "panelReferencePrefix"
+          },
+          "copyKey": "panel.referencePrefix"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "outstandingHeading"
+          },
+          "copyKey": "outstanding.heading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "outstandingIntro"
+          },
+          "copyKey": "outstanding.intro"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "outstandingDocuments"
+          },
+          "copyKey": "outstanding.documents"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportingHeading"
+          },
+          "copyKey": "transporting.heading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportingParagraphs0"
+          },
+          "copyKey": "transporting.paragraphs.0"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "transportingParagraphs1"
+          },
+          "copyKey": "transporting.paragraphs.1"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "viewOrAmendHeading"
+          },
+          "copyKey": "viewOrAmend.heading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "viewOrAmendBody"
+          },
+          "copyKey": "viewOrAmend.body"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "viewOrAmendDashboardLink"
+          },
+          "copyKey": "viewOrAmend.dashboardLink"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "viewOrAmendCreateButton"
+          },
+          "copyKey": "viewOrAmend.createButton"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpHeading"
+          },
+          "copyKey": "help.heading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpImportsEmailPrefix"
+          },
+          "copyKey": "help.importsEmailPrefix"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpImportsEmail"
+          },
+          "copyKey": "help.importsEmail"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpTechnicalHelp"
+          },
+          "copyKey": "help.technicalHelp"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpTelephone"
+          },
+          "copyKey": "help.telephone"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpEmailPrefix"
+          },
+          "copyKey": "help.emailPrefix"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpOpeningHours"
+          },
+          "copyKey": "help.openingHours"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpCustomsPrefix"
+          },
+          "copyKey": "help.customsPrefix"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpCustomsLink"
+          },
+          "copyKey": "help.customsLink"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpOpensInNewTab"
+          },
+          "copyKey": "help.opensInNewTab"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "helpCallCharges"
+          },
+          "copyKey": "help.callCharges"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "confirmation-page.jpeg",
+      "errorStates": []
+    },
+    "place-of-origin-select": {
+      "realPageId": "place-of-origin-select",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "place-of-origin-select-page.jpeg",
+      "errorStates": []
+    },
+    "consignors-select": {
+      "realPageId": "consignors-select",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "consignors-select-page.jpeg",
+      "errorStates": []
+    },
+    "consignees-select": {
+      "realPageId": "consignees-select",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "consignees-select-page.jpeg",
+      "errorStates": []
+    },
+    "importers-select": {
+      "realPageId": "importers-select",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "importers-select-page.jpeg",
+      "errorStates": []
+    },
+    "destinations-select": {
+      "realPageId": "destinations-select",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "destinations-select-page.jpeg",
+      "errorStates": []
+    },
+    "hub": {
+      "realPageId": "hub",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/hub/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "statusesComplete"
+          },
+          "copyKey": "statuses.complete"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "statusesToDo"
+          },
+          "copyKey": "statuses.toDo"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsHeading"
+          },
+          "copyKey": "commodityTotals.heading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsQuantityLabel"
+          },
+          "copyKey": "commodityTotals.quantityLabel"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsQuantityCaption"
+          },
+          "copyKey": "commodityTotals.quantityCaption"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsPackagesLabel"
+          },
+          "copyKey": "commodityTotals.packagesLabel"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "commodityTotalsPackagesCaption"
+          },
+          "copyKey": "commodityTotals.packagesCaption"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "taskListHeading"
+          },
+          "copyKey": "taskListHeading"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "groupsAboutTheConsignment"
+          },
+          "copyKey": "groups.about-the-consignment"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsOriginTitle"
+          },
+          "copyKey": "rows.origin.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsCommoditiesTitle"
+          },
+          "copyKey": "rows.commodities.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsImportReasonTitle"
+          },
+          "copyKey": "rows.importReason.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "groupsDescriptionOfTheGoods"
+          },
+          "copyKey": "groups.description-of-the-goods"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsConsignmentDetailsTitle"
+          },
+          "copyKey": "rows.consignmentDetails.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsIdentificationTitle"
+          },
+          "copyKey": "rows.identification.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "groupsTransportAndArrival"
+          },
+          "copyKey": "groups.transport-and-arrival"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsArrivalDetailsTitle"
+          },
+          "copyKey": "rows.arrivalDetails.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsTransporterTitle"
+          },
+          "copyKey": "rows.transporter.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "groupsDocuments"
+          },
+          "copyKey": "groups.documents"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsDocumentsTitle"
+          },
+          "copyKey": "rows.documents.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "groupsConsignmentParties"
+          },
+          "copyKey": "groups.consignment-parties"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsAddressesTitle"
+          },
+          "copyKey": "rows.addresses.title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "rowsAddressesHint"
+          },
+          "copyKey": "rows.addresses.hint"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "reviewAndSubmit"
+          },
+          "copyKey": "reviewAndSubmit"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "returnToDashboard"
+          },
+          "copyKey": "returnToDashboard"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "statusCells": [
+        {
+          "name": "status1",
+          "kind": "hubRow",
+          "keys": [
+            "snapshotDone_origin"
+          ],
+          "sampleState": "complete",
+          "states": {
+            "complete": {
+              "textName": "statusesComplete",
+              "classes": "govuk-tag govuk-tag--green"
+            }
+          }
+        },
+        {
+          "name": "status2",
+          "kind": "hubRow",
+          "keys": [
+            "snapshotDone_commodities"
+          ],
+          "sampleState": "complete",
+          "states": {
+            "notStarted": {
+              "textName": "statusesToDo",
+              "classes": "govuk-tag govuk-tag--blue"
+            },
+            "complete": {
+              "textName": "statusesComplete",
+              "classes": "govuk-tag govuk-tag--green"
+            }
+          }
+        }
+      ],
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "hub-page.jpeg",
+      "errorStates": []
+    },
+    "amend": {
+      "realPageId": "amend",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/amend/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "referenceNumberLabel"
+          },
+          "copyKey": "referenceNumberLabel"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "commodityLabel"
+          },
+          "copyKey": "commodityLabel"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "numberLabel"
+          },
+          "copyKey": "numberLabel"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "originLabel"
+          },
+          "copyKey": "originLabel"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "question"
+          },
+          "copyKey": "question"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "confirmButton"
+          },
+          "copyKey": "confirmButton"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "goBackLink"
+          },
+          "copyKey": "goBackLink"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "amend-page.jpeg",
+      "errorStates": []
+    },
+    "cancel-amend": {
+      "realPageId": "cancel-amend",
+      "copyFile": "src/server/app/sets/germinal-products/journeys/linear/features/cancel-amend/copy/copy.en.js",
+      "strings": [
+        {
+          "location": {
+            "kind": "heading"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "title"
+          },
+          "copyKey": "title"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "confirmButton"
+          },
+          "copyKey": "confirmButton"
+        },
+        {
+          "location": {
+            "kind": "text",
+            "name": "goBackLink"
+          },
+          "copyKey": "goBackLink"
+        }
+      ],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "cancel-amend-page.jpeg",
+      "errorStates": []
+    },
+    "delete": {
+      "realPageId": "delete",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "delete-page.jpeg",
+      "errorStates": []
+    },
+    "accompanying-documents-delete": {
+      "realPageId": "accompanying-documents-delete",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [],
+      "picture": "accompanying-documents-delete-page.jpeg",
+      "errorStates": []
+    },
+    "transporters-add": {
+      "realPageId": "transporters-add",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Select a transporter type"
+        }
+      ],
+      "picture": "transporters-add-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Select a transporter type",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-1.jpeg"
+        }
+      ]
+    },
+    "transporters-add-commercial": {
+      "realPageId": "transporters-add-commercial",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Address line 2 must be 255 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a transporter authorisation number"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a name or organisation name"
+        },
+        {
+          "copyKey": null,
+          "message": "Address line 1 must be 255 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Phone number must be 20 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Email address must be 254 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Postcode or Zip code must be 12 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter address line 1"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a phone number"
+        },
+        {
+          "copyKey": null,
+          "message": "Transporter authorisation number must be 50 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Town or city must be 100 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter an email address"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a town or city"
+        },
+        {
+          "copyKey": null,
+          "message": "Name or organisation name must be 255 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a postcode or Zip code"
+        },
+        {
+          "copyKey": null,
+          "message": "County must be 100 characters or less"
+        }
+      ],
+      "picture": "transporters-add-commercial-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Address line 2 must be 255 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a transporter authorisation number",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-2.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a name or organisation name",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-3.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Address line 1 must be 255 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-4.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Phone number must be 20 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-5.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Email address must be 254 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-6.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Postcode or Zip code must be 12 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-7.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter address line 1",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-8.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a phone number",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-9.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Transporter authorisation number must be 50 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-10.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Town or city must be 100 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-11.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter an email address",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-12.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a town or city",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-13.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Name or organisation name must be 255 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-14.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a transporter authorisation number",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a name or organisation name",
+              "copyKey": null
+            },
+            {
+              "text": "Enter address line 1",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a town or city",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a postcode or Zip code",
+              "copyKey": null
+            },
+            {
+              "text": "Enter an email address",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a phone number",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-15.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a postcode or Zip code",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-16.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "County must be 100 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-commercial-17.jpeg"
+        }
+      ]
+    },
+    "transporters-add-private": {
+      "realPageId": "transporters-add-private",
+      "strings": [],
+      "requirements": [],
+      "seenRendered": true,
+      "laidOutFromTrace": true,
+      "listBackedFields": [
+        {
+          "pageId": "transporters-add-private",
+          "field": "country",
+          "answerKey": "country",
+          "list": "origin-countries",
+          "valueProperty": "name",
+          "labelProperty": "name"
+        }
+      ],
+      "fieldsNotRead": [],
+      "rulesNotModelled": [
+        {
+          "copyKey": null,
+          "message": "Enter a name or organisation name"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter address line 1"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a town or city"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a postcode or Zip code"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter an email address"
+        },
+        {
+          "copyKey": null,
+          "message": "Enter a phone number"
+        },
+        {
+          "copyKey": null,
+          "message": "Phone number must be 20 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Email address must be 254 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Postcode or Zip code must be 12 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "County must be 100 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Address line 2 must be 255 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Town or city must be 100 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Name or organisation name must be 255 characters or less"
+        },
+        {
+          "copyKey": null,
+          "message": "Select a country from the list"
+        },
+        {
+          "copyKey": null,
+          "message": "Address line 1 must be 255 characters or less"
+        }
+      ],
+      "picture": "transporters-add-private-page.jpeg",
+      "errorStates": [
+        {
+          "messages": [
+            {
+              "text": "Enter a name or organisation name",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-1.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a name or organisation name",
+              "copyKey": null
+            },
+            {
+              "text": "Enter address line 1",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a town or city",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a postcode or Zip code",
+              "copyKey": null
+            },
+            {
+              "text": "Enter an email address",
+              "copyKey": null
+            },
+            {
+              "text": "Enter a phone number",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-2.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a postcode or Zip code",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-3.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Phone number must be 20 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-4.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a town or city",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-5.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Email address must be 254 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-6.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Postcode or Zip code must be 12 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-7.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "County must be 100 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-8.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter address line 1",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-9.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Address line 2 must be 255 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-10.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Town or city must be 100 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-11.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Name or organisation name must be 255 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-12.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Select a country from the list",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-13.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Address line 1 must be 255 characters or less",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-14.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter an email address",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-15.jpeg"
+        },
+        {
+          "messages": [
+            {
+              "text": "Enter a phone number",
+              "copyKey": null
+            }
+          ],
+          "picture": "transporters-add-private-16.jpeg"
+        }
+      ]
+    }
+  },
+  "referenceLists": {
+    "address-book": "app/data/germinal-products/address-book.json",
+    "commodity-groups": "app/data/germinal-products/commodity-groups.json",
+    "countries": "app/data/germinal-products/countries.json",
+    "document-types": "app/data/germinal-products/document-types.json",
+    "origin-countries": "app/data/germinal-products/origin-countries.json",
+    "origin-country-labels": "app/data/germinal-products/origin-country-labels.json",
+    "ports-of-entry": "app/data/germinal-products/ports-of-entry.json",
+    "transporters": "app/data/germinal-products/transporters.json"
+  },
+  "stylesheet": "app/assets/germinal-products/application.css",
+  "images": [],
+  "files": {
+    "content/germinal-products/journey.yaml": "aa3bd61ee7cd4db38eee824cc2cb6083018767e6",
+    "content/germinal-products/pages/dashboard.md": "f1042911219bf38b717d8af2ee9d0f60a6971d09",
+    "content/germinal-products/pages/origin.md": "6021d871d4c36219cd475043311f600f90509579",
+    "app/views/germinal-products/origin.html": "ab00666f2edbcf3b4c9ebd25c697d000d64bfa40",
+    "content/germinal-products/pages/commodities.md": "5a005e719a624ad84ca7264fb6c3175eaf76d723",
+    "app/views/germinal-products/commodities.html": "5037b7a93a2cbff83c9d0caa3a793a67f795f706",
+    "content/germinal-products/pages/import-reason.md": "3864dd8c61967927269655f92447c54ff325c6eb",
+    "app/views/germinal-products/import-reason.html": "55d15b55ddd83221da30a9b4fbf2f6965378e842",
+    "content/germinal-products/pages/consignmentDetails.md": "b11f8c16957b31af2dc7ed1a422c9aa731aa9580",
+    "app/views/germinal-products/consignmentDetails.html": "59bb9bb11716313191b0152409326287f123f394",
+    "content/germinal-products/pages/identification.md": "aa3c87d5f1f5bc9e577ae1682038d455c350e0f8",
+    "app/views/germinal-products/identification.html": "fd9ecd542606d391402738e6c6d71b21e7c5edf6",
+    "content/germinal-products/pages/port-of-entry.md": "a95175d0dd9ecc4e3b740e8fc7a2c1974c3df2ce",
+    "app/views/germinal-products/port-of-entry.html": "5e0d8d221bd8f80aeacb2d998107ac3404c3c7df",
+    "content/germinal-products/pages/transit-countries.md": "38b47fe5dfe020895f47b1cfe7e82c188117f66e",
+    "app/views/germinal-products/transit-countries.html": "ae9ce4f145a3fd637da43e885a578c4ea70f6b49",
+    "content/germinal-products/pages/transporters.md": "8580265cce0599c66e7e1c19214675f4320af4a0",
+    "app/views/germinal-products/transporters.html": "0303d418b3d2262220dfa47195d8986b61e82b99",
+    "content/germinal-products/pages/accompanying-documents.md": "477049e6faa12d3dc71124c77e5ec897fc9ced48",
+    "app/views/germinal-products/accompanying-documents.html": "6f2bc67a9593ba2a0e46301d3d523ea4380e9860",
+    "content/germinal-products/pages/addresses.md": "262a1aa36104c718918ae8a3a38d5e31dfeb3b92",
+    "app/views/germinal-products/addresses.html": "47ee9f0e17f29508606c16a55f9d94b1de760c06",
+    "content/germinal-products/pages/notification-view.md": "d8d8079a64554ef8cbab15e8a12ddef638e3a67a",
+    "app/views/germinal-products/notification-view.html": "3c41d5457dbcb59f747e136d44e9c4cc9ae9f37a",
+    "content/germinal-products/pages/declaration.md": "f6db6ccee42cc5892e96707385366bbf10d28aed",
+    "content/germinal-products/pages/confirmation.md": "c63ad6f532be1b6080c76645aa8f8ec1a8f845a1",
+    "app/views/germinal-products/confirmation.html": "7c2ed0b0ecdb2fbdf09ab4cafb6ba71478a63d3c",
+    "content/germinal-products/pages/place-of-origin-select.md": "a297566c8a3573ccc601d1b807497e47291d133c",
+    "app/views/germinal-products/place-of-origin-select.html": "e9bd3415c60e4bf9c4c478cdcf46ea30b0ddc297",
+    "content/germinal-products/pages/consignors-select.md": "b841429c71470d94a6a11aa68c53a352107f6d65",
+    "app/views/germinal-products/consignors-select.html": "42c04a97c331f3e9aa09e9d0304d9b03cbdb0873",
+    "content/germinal-products/pages/consignees-select.md": "2f750fb42b70dc1dddc35e350fd2e9c65bd4da5e",
+    "app/views/germinal-products/consignees-select.html": "351efe2917b3b82281bc8960d9a4ceaad7a6163b",
+    "content/germinal-products/pages/importers-select.md": "20e6c44d2b9bfe896e8527337cf983a80f5c2997",
+    "app/views/germinal-products/importers-select.html": "976f1910198c80e92e42ed8b353a3daabb9c9682",
+    "content/germinal-products/pages/destinations-select.md": "cb793130899257a9c92de6787646d1754963ac6c",
+    "app/views/germinal-products/destinations-select.html": "4f0ce81038a85bdfc5c964c32bf51785aed9abeb",
+    "content/germinal-products/pages/hub.md": "3742e93880717b4c38424041860f92b566572eee",
+    "app/views/germinal-products/hub.html": "9d1335491a00e706c5f53091ce6dd4c420dc855d",
+    "content/germinal-products/pages/amend.md": "87f16555f9ebeb5637012d4c94005bf40ef0ffdf",
+    "app/views/germinal-products/amend.html": "ae1aabb733f78b5a2f881892174d9b8fc09f9535",
+    "content/germinal-products/pages/cancel-amend.md": "22165e219f27ab1b4e6ea3cef4ec1fb10987fdc4",
+    "app/views/germinal-products/cancel-amend.html": "2a0d6385812cfd285687524bf49ea90c07ce435e",
+    "content/germinal-products/pages/delete.md": "e55e353e39bc73cd306efc8e48a3ec9d5bc08149",
+    "app/views/germinal-products/delete.html": "cebe7eb5a7d7bea65b251cc3783dd3a31983842d",
+    "content/germinal-products/pages/accompanying-documents-delete.md": "4f007766e1a9d31421c9ccd7097f8e41aef0b4a6",
+    "app/views/germinal-products/accompanying-documents-delete.html": "c3fea71eec4221b424a6b8271bac1c694ce16b6a",
+    "content/germinal-products/pages/transporters-add.md": "9bb716e985e8e64fd8af30f7827c97939ff0e3c1",
+    "app/views/germinal-products/transporters-add.html": "281afb3b218b658ed2ab0f493e0da1b7d823e793",
+    "content/germinal-products/pages/transporters-add-commercial.md": "492f104aa73b7be9a31735555154ddcd523764a0",
+    "app/views/germinal-products/transporters-add-commercial.html": "a1516e7b309a8c51436706d568b181024f709e5d",
+    "content/germinal-products/pages/transporters-add-private.md": "69df95a4fef3308315c9370d0e7269c366658dc5",
+    "app/views/germinal-products/transporters-add-private.html": "4401531ea861a1cff13d301419757713ba30bd79",
+    "snapshots/germinal-products/pictures/dashboard-page.jpeg": "2cbce77380ee9655a292bb52c174592133c7fa9d",
+    "snapshots/germinal-products/pictures/origin-page.jpeg": "585fb59ce73aae8c1599142f6c662c3cd1a73abf",
+    "snapshots/germinal-products/pictures/origin-1.jpeg": "39bd87a1e5244ab22904b4fe77ddde322b508da6",
+    "snapshots/germinal-products/pictures/commodities-page.jpeg": "84704ad18433d726b7d5684c198f08c5639b29d0",
+    "snapshots/germinal-products/pictures/commodities-1.jpeg": "57fdce57f402ef478abb3813d630b34656a47cca",
+    "snapshots/germinal-products/pictures/import-reason-page.jpeg": "65e5984bdbda247b1e04ab00b8f7817dca7c57f5",
+    "snapshots/germinal-products/pictures/import-reason-1.jpeg": "ba689960a377a9a6b47ce54ea293122c14b7dc2f",
+    "snapshots/germinal-products/pictures/import-reason-2.jpeg": "323cef590bdc5fe1f2daa4a9eb68e510809e779a",
+    "snapshots/germinal-products/pictures/consignmentDetails-page.jpeg": "3ab62980768bcf43b91a75814f3d15386b0f8076",
+    "snapshots/germinal-products/pictures/consignmentDetails-1.jpeg": "97b86ae6cdbe64c2e79f12b0fe59d743213017b0",
+    "snapshots/germinal-products/pictures/consignmentDetails-2.jpeg": "d0ff1b8657312d860896f04b07b5f44c9333226b",
+    "snapshots/germinal-products/pictures/identification-page.jpeg": "e54618ad4c0ca0bfb4b87a55691e92b7b949dc19",
+    "snapshots/germinal-products/pictures/identification-1.jpeg": "396e9e7d0fc1e6739d6bd33f4a499c200f8e11f5",
+    "snapshots/germinal-products/pictures/port-of-entry-page.jpeg": "f03d9554be22b0063fe16fb8b72af0fa78a2e99b",
+    "snapshots/germinal-products/pictures/transit-countries-page.jpeg": "34005717f3bea4362358ce2f52d167bc20cd5ac3",
+    "snapshots/germinal-products/pictures/transporters-page.jpeg": "ff4fab32c0a3bed6e34fe7b7df268b18adab7857",
+    "snapshots/germinal-products/pictures/transporters-1.jpeg": "f2e01e85373caf6b05cd92a5c15b3bbd1d7d64ec",
+    "snapshots/germinal-products/pictures/accompanying-documents-page.jpeg": "56c8a687b166f72f811e4c0f90122b5727d9cdd7",
+    "snapshots/germinal-products/pictures/accompanying-documents-1.jpeg": "7a8097f3af2610a9962b88527a029c9cc299cd83",
+    "snapshots/germinal-products/pictures/accompanying-documents-2.jpeg": "3f45b7cf431957ce65827ae0adb6310b389aa6ad",
+    "snapshots/germinal-products/pictures/accompanying-documents-3.jpeg": "83bf76104858e04c79882a937aa4e0ae376f2b39",
+    "snapshots/germinal-products/pictures/accompanying-documents-4.jpeg": "0ee4696293fe10a054a5b3fefa2e3369a36a83f8",
+    "snapshots/germinal-products/pictures/accompanying-documents-5.jpeg": "4f81ab9875ef87f280334035e4f3ede93bed6dd9",
+    "snapshots/germinal-products/pictures/accompanying-documents-6.jpeg": "e6d8adeca9bb024716b35762158413b08a44316e",
+    "snapshots/germinal-products/pictures/accompanying-documents-7.jpeg": "d756c8581b5bbfd39e0c8cbca9d505ed1dd1e603",
+    "snapshots/germinal-products/pictures/accompanying-documents-8.jpeg": "a5f478f084b453d4b19eadb98589ae306644c4db",
+    "snapshots/germinal-products/pictures/accompanying-documents-9.jpeg": "6048031bfe450cb6830143c410a27a3f34a048d0",
+    "snapshots/germinal-products/pictures/accompanying-documents-10.jpeg": "52107041fb5fbd230f97f95f0f3835ca9104ed07",
+    "snapshots/germinal-products/pictures/addresses-page.jpeg": "b50dc314fd3dab458ffd8735155186d87b4c3148",
+    "snapshots/germinal-products/pictures/notification-view-page.jpeg": "a370f9a6eff31e50b39b7781d8e265094a75f7e6",
+    "snapshots/germinal-products/pictures/notification-view-1.jpeg": "8503c10fc3ae79cb81fda9f1b71a83a81eb6944b",
+    "snapshots/germinal-products/pictures/notification-view-2.jpeg": "d264a3bb4e10039c9fc92f040b882e7154940ae4",
+    "snapshots/germinal-products/pictures/declaration-page.jpeg": "06b5db836aa09fcdd2edb6e43bb720267d33af88",
+    "snapshots/germinal-products/pictures/confirmation-page.jpeg": "df757297aa0f0757ff7c8a93f679b3921a2ca254",
+    "snapshots/germinal-products/pictures/place-of-origin-select-page.jpeg": "c94c9f9c908e97f12864ada9e56f0f85876f34f4",
+    "snapshots/germinal-products/pictures/consignors-select-page.jpeg": "81f9fb4eff5f9b622570babdfe4fb18dffbd04a0",
+    "snapshots/germinal-products/pictures/consignees-select-page.jpeg": "93bd130da3dc08b94f129dc305b46053c323e89d",
+    "snapshots/germinal-products/pictures/importers-select-page.jpeg": "d0643b6547fb97545aee3a24bd9dfb3f436aa2f1",
+    "snapshots/germinal-products/pictures/destinations-select-page.jpeg": "fd787fe8b05de31af7e600ec0f0be1bea0669a3d",
+    "snapshots/germinal-products/pictures/hub-page.jpeg": "4eaab4cdafcd7c770ca6f1a4476201e5f6567cc5",
+    "snapshots/germinal-products/pictures/amend-page.jpeg": "2ff2b03481da84b74a90254513172fdca04017e1",
+    "snapshots/germinal-products/pictures/cancel-amend-page.jpeg": "37af4e7684d6a7f699ce44de5d2cf30b7934dece",
+    "snapshots/germinal-products/pictures/delete-page.jpeg": "39a3c6164d1ae63600369c7427e238bf6887c1f3",
+    "snapshots/germinal-products/pictures/accompanying-documents-delete-page.jpeg": "bf54e29f7d2504f2f9ae70c655e26818f804bade",
+    "snapshots/germinal-products/pictures/transporters-add-page.jpeg": "2619713bec7b6e8363d1b04677d47e7369152511",
+    "snapshots/germinal-products/pictures/transporters-add-1.jpeg": "2138becf8f5faaadb5e5ad229a569d529b66b9de",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-page.jpeg": "7a61790c3c38ee4e62d45442b26dcef6dc80e746",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-1.jpeg": "aa65590fc70268b156dcfcb6efae8a2887dd7109",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-2.jpeg": "23180de7bb9ae726d608449e84e21f12a2af4188",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-3.jpeg": "1b761c62a3d76fc0fd8859d2031ec13699bda1ec",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-4.jpeg": "2a23139b882cced008ea9aaf1d8dc5b93ec5f4de",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-5.jpeg": "dc00138865c4e2307f969e632164e54f2dafa943",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-6.jpeg": "faaaa917d30f8a31f137b3702a8d6a771040bb4a",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-7.jpeg": "6ded090bac67102c12534321c0f4157bc04d9ba8",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-8.jpeg": "0dfcd0f9517ae75f25a57fd2c74272503d7c46cb",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-9.jpeg": "067b9ed88879b3bade5d350e79167618f02731f6",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-10.jpeg": "f0f66128145ae23d0aedd8f6d00330d3b1703d13",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-11.jpeg": "93f721f3d000dc1c6d57ae0600ab938c94642ac0",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-12.jpeg": "1d1d59168b3a15fdf89758f68b9675f48291ceed",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-13.jpeg": "a59d057a222d008c768da73fd9c026ce44b2015f",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-14.jpeg": "e924a9e0caea65f60119e1b8cdcd06e35146113d",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-15.jpeg": "c517a6e1e1f65c551db6127eb7df95eb8e0b4d4e",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-16.jpeg": "ad311089d5424308485fbb4bf935a8ab84a407cf",
+    "snapshots/germinal-products/pictures/transporters-add-commercial-17.jpeg": "03e36208c2c1ec3b2bf0d3de44f68d604bbd9d4a",
+    "snapshots/germinal-products/pictures/transporters-add-private-page.jpeg": "f6dc66ddd22a118c21d4eed1c9744d4f39406ae8",
+    "snapshots/germinal-products/pictures/transporters-add-private-1.jpeg": "6ef3da3e445ce895319038c9b64f8adbceedf5da",
+    "snapshots/germinal-products/pictures/transporters-add-private-2.jpeg": "70c08bc8625af86d8e1692b6e412bc8569ade468",
+    "snapshots/germinal-products/pictures/transporters-add-private-3.jpeg": "1ac4ce8d77f14231099bd0a7e809ffd52f7eef97",
+    "snapshots/germinal-products/pictures/transporters-add-private-4.jpeg": "38331b6263d6d528a1b42fce1b252588dc97b775",
+    "snapshots/germinal-products/pictures/transporters-add-private-5.jpeg": "97c9916bfb7699ef32d70c77e8af7b7d1addf4e5",
+    "snapshots/germinal-products/pictures/transporters-add-private-6.jpeg": "3010d923aa2f7aa321caa9ee17e6212fcf6faeb5",
+    "snapshots/germinal-products/pictures/transporters-add-private-7.jpeg": "ced0d5c14b2b9e394d5c84bb55c4ae7ad66a1dbe",
+    "snapshots/germinal-products/pictures/transporters-add-private-8.jpeg": "d4c8fbd30996b2aeb62deeb18d867d6304b83cd6",
+    "snapshots/germinal-products/pictures/transporters-add-private-9.jpeg": "366e3b656c327ad04e77fdbfb1c5faae37f9f7a0",
+    "snapshots/germinal-products/pictures/transporters-add-private-10.jpeg": "ac4e91face9ec4d106ff09a7e9a1ee9e76d4e07c",
+    "snapshots/germinal-products/pictures/transporters-add-private-11.jpeg": "596146e55433154acee55deb5925c7cbd289a367",
+    "snapshots/germinal-products/pictures/transporters-add-private-12.jpeg": "ec86918cf9f06a0e34be263ebe00882124fac901",
+    "snapshots/germinal-products/pictures/transporters-add-private-13.jpeg": "c372cf8a162180f4869fff5c3512a5d7cd32b85d",
+    "snapshots/germinal-products/pictures/transporters-add-private-14.jpeg": "5f92d189b8985901483017d268fce94fef21d57f",
+    "snapshots/germinal-products/pictures/transporters-add-private-15.jpeg": "d90563241b7af5db09519debac4c16b24ecd43cc",
+    "snapshots/germinal-products/pictures/transporters-add-private-16.jpeg": "1e2fd23c03f7631ff359eddefb8c9638b468ef28",
+    "app/lib/germinal-products/hooks.js": "c495fe25ceb0b40d65e22001fb4c19e2afc8f360",
+    "app/data/germinal-products/address-book.json": "4622de0e66c3399c566df7e7e8e15ad00945eb87",
+    "app/data/germinal-products/commodity-groups.json": "51665c70d22db3981bc3593b7ee9be9bba2ddf48",
+    "app/data/germinal-products/countries.json": "c7c8be63fae3d693bae17aeeee5bd53ee5265f9d",
+    "app/data/germinal-products/document-types.json": "3605eca082c034ded5d3b40f3dd2b6fce5b75f9c",
+    "app/data/germinal-products/origin-countries.json": "4688df9111c5423c6cf2fc427ee4a4d5b6f3a849",
+    "app/data/germinal-products/origin-country-labels.json": "a6dbb8747ac4661c4d4ddc1080e839ce0f31043d",
+    "app/data/germinal-products/ports-of-entry.json": "50b81a7ebb4217ef7a873e62f1647563191d2f18",
+    "app/data/germinal-products/transporters.json": "cc6760ce71ac55f61147b4b6eb3fe7d11b76d9b2",
+    "app/assets/germinal-products/application.css": "7ef8f0bc1605b2d9cbc427d7347767e86e41fe8c"
+  }
+}

@@ -1,35 +1,19 @@
 // From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
-/**
- * Journey engine: handoff history
- *
- * A page entry in journey.yaml can carry `handoff: YYYY-MM-DD`, the date its
- * design was handed to development. This module answers whether the page's
- * copy has moved since, so the tools page and the homepage card can say
- * "Ready for dev" or "Changed since handoff" without anyone keeping a list.
- *
- * The answer comes from git: a page has changed when its markdown differs
- * from the markdown at the commit that wrote the `handoff:` line, or has
- * uncommitted edits. The deployed prototype ships without a
- * .git folder, so scripts/content-history.js asks the same questions at
- * build time and writes app/data/content-history.json, which is read here
- * in preference to git when it exists.
- */
 
 const fs = require('fs')
 const path = require('path')
 const { execFile, execFileSync } = require('child_process')
+const { pageChangedSinceHandoff, stampYamlKey } = require('./handoff-changes')
 
 const REPO_ROOT = path.join(__dirname, '../../..')
 const CONTENT_DIR = path.join(REPO_ROOT, 'content')
 const MANIFEST_FILE = path.join(REPO_ROOT, 'app/data/content-history.json')
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const LABELS = {
-  ready: 'Ready for dev',
+  ready: 'Ready for development',
   changed: 'Changed since handoff'
 }
-// How old the snapshot may get before a page asks for a fresh one in the
-// background (catches commits and pulls, which the content watcher misses)
-const SNAPSHOT_MS = 10 * 1000
+const GIT_READ_MS = 10 * 1000
 const GIT_OPTIONS = {
   cwd: REPO_ROOT,
   encoding: 'utf8',
@@ -48,10 +32,6 @@ function tagFor(journeyId, on) {
   return `handoff/${journeyId}/${on}`
 }
 
-// The frozen copies of a page, served by app/routes/handoffs.js from a
-// snapshot of the handoff commit. `latest` is the one to share: each page
-// under it shows its own most recent handoff, so the link stays put when
-// the page is handed over again. The dated form pins one handoff for good.
 const LATEST = 'latest'
 
 function frozenUrlFor(journeyId, pageId) {
@@ -75,9 +55,7 @@ function git(args, options = {}) {
   }
 }
 
-// `git@github.com:org/repo.git` or `https://github.com/org/repo.git` as
-// `https://github.com/org/repo`; anything else is left alone
-function webUrl(remote) {
+function httpsUrlOfRemote(remote) {
   if (!remote) {
     return null
   }
@@ -90,19 +68,12 @@ function webUrl(remote) {
 
 let repoUrlCache
 
-/**
- * Where the repository can be browsed, for the "Copy at handoff" and commit
- * links: REPO_URL in the environment, else the git remote `origin`, else
- * the one scripts/content-history.js baked into the manifest (the deployed
- * image has no .git folder). Null when none is known, and the links are
- * left out.
- */
 function repoUrl() {
   if (process.env.REPO_URL) {
     return process.env.REPO_URL.replace(/\/$/, '')
   }
   if (repoUrlCache === undefined) {
-    repoUrlCache = webUrl(git(['remote', 'get-url', 'origin']))
+    repoUrlCache = httpsUrlOfRemote(git(['remote', 'get-url', 'origin']))
   }
   if (repoUrlCache) {
     return repoUrlCache
@@ -124,13 +95,20 @@ function hasGit(options = {}) {
 const indentOf = (line) => line.match(/^\s*/)[0].length
 const isBlank = (line) => !line.trim()
 
-/**
- * Where a page's entry sits in the lines of journey.yaml: the index of its
- * `- id:` line, the index after its last line, the column its keys start
- * at and the index of its own `handoff:` line (or -1). Only entries in the
- * top-level `pages:` list count, so a preview variant's `- id:` is never
- * mistaken for a page. Null when the page has no entry.
- */
+function endOfEntry(lines, start, dashIndent) {
+  let end = start + 1
+  while (
+    end < lines.length &&
+    (isBlank(lines[end]) || indentOf(lines[end]) > dashIndent)
+  ) {
+    end++
+  }
+  while (end > start + 1 && isBlank(lines[end - 1])) {
+    end--
+  }
+  return end
+}
+
 function findEntry(lines, pageId) {
   const pagesAt = lines.findIndex((line) => /^pages:\s*(#.*)?$/.test(line))
   if (pagesAt === -1) {
@@ -154,18 +132,7 @@ function findEntry(lines, pageId) {
       continue
     }
     const keyColumn = match[1].length
-    // The entry runs until a line no deeper than its dash: the next entry,
-    // a comment above it or the next top-level key
-    let end = i + 1
-    while (
-      end < lines.length &&
-      (isBlank(lines[end]) || indentOf(lines[end]) > dashIndent)
-    ) {
-      end++
-    }
-    while (end > i + 1 && isBlank(lines[end - 1])) {
-      end--
-    }
+    const end = endOfEntry(lines, i, dashIndent)
     const keyPattern = new RegExp(`^ {${keyColumn}}handoff:`)
     let handoffAt = -1
     for (let j = i + 1; j < end; j++) {
@@ -178,52 +145,126 @@ function findEntry(lines, pageId) {
   return null
 }
 
-/**
- * The 1-based line number of the `handoff:` key inside a page's entry in
- * journey.yaml, or null when the page has none. Works on the raw text so
- * the line can be blamed.
- */
 function handoffLine(yamlText, pageId) {
   const entry = findEntry(yamlText.split('\n'), pageId)
   return entry && entry.handoffAt !== -1 ? entry.handoffAt + 1 : null
 }
 
-/*
- * The answers come from a snapshot of git. Asking per page took four git
- * processes a page, run while the server waited: 276 for the homepage and
- * 146 for one screen wall, every ten seconds and after every save. The
- * snapshot answers every page of every journey from a fixed handful of
- * calls (status, one log of content/, a blame per journey.yaml that hands
- * pages over and one cat-file), and the running app takes it in the
- * background so a page never waits on git.
- *
- * A page has changed when its copy now (committed or not) differs from
- * its copy at the commit that wrote its `handoff:` line. Comparing the
- * files themselves means an edit later put back, such as on a branch
- * merged since, leaves the page ready for dev.
- */
-
-let snapshot = null
+let cachedGitState = null
 let refreshing = null
 let refreshAgain = false
 
-// Git paths use forward slashes; contentFile uses the platform's
 const gitPath = (file) => file.split(path.sep).join('/')
 const isZeroCommit = (commit) => !commit || /^0+$/.test(commit)
 
-/**
- * The questions a snapshot needs, as a generator that yields git argument
- * lists (or { args, input }) and is sent back each answer, null on
- * failure, so the same steps run synchronously or in the background
- */
-function* readSnapshot() {
+const BATCH_HEADER = /^[0-9a-f]{40} blob (\d+)\n/
+
+function textsOfBatch(output, keys) {
+  const texts = new Map()
+  let rest = Buffer.from(output || '', 'utf8')
+  for (const key of keys) {
+    const header = BATCH_HEADER.exec(rest.toString('latin1', 0, 64))
+    if (!header) {
+      rest = rest.subarray(rest.indexOf('\n') + 1)
+      continue
+    }
+    const start = header[0].length
+    const end = start + Number(header[1])
+    texts.set(key, rest.toString('utf8', start, end))
+    rest = rest.subarray(end + 1)
+  }
+  return texts
+}
+
+const JOURNEY_FOLDERS = ['content', 'app/views', 'app/lib']
+const JOURNEY_FOLDER = new RegExp(`^(?:${JOURNEY_FOLDERS.join('|')})/([^/]+)/`)
+
+function journeyFolderOwner(file) {
+  const match = file.match(JOURNEY_FOLDER)
+  return match ? match[1] : null
+}
+
+function* readBlameOf(journeyId) {
+  let text
+  try {
+    text = fs.readFileSync(
+      path.join(CONTENT_DIR, journeyId, 'journey.yaml'),
+      'utf8'
+    )
+  } catch (error) {
+    return null
+  }
+  if (!/^\s*handoff:/m.test(text)) {
+    return null
+  }
+  const blame = yield [
+    'blame',
+    '--porcelain',
+    '--',
+    `content/${journeyId}/journey.yaml`
+  ]
+  const lines = []
+  const times = new Map()
+  let commit = null
+  let lineNo = 0
+  for (const line of (blame || '').split('\n')) {
+    const header = line.match(/^([0-9a-f]{40}) \d+ (\d+)(?: \d+)?$/)
+    if (header) {
+      commit = header[1]
+      lineNo = Number(header[2])
+    } else if (line.startsWith('committer-time ')) {
+      times.set(commit, Number(line.slice('committer-time '.length)))
+    } else if (line.startsWith('\t')) {
+      lines[lineNo - 1] = { commit, text: line.slice(1) }
+    }
+  }
+  for (const line of lines) {
+    if (line) {
+      const time = times.get(line.commit)
+      line.at = time ? new Date(time * 1000).toISOString() : null
+    }
+  }
+  return lines
+}
+
+function* readBlobsAt(commits, files) {
+  const asked = commits.flatMap((commit) =>
+    files.map((file) => `${commit}:${file}`)
+  )
+  const objects = yield {
+    args: ['cat-file', '--batch-check=%(objectname)'],
+    input: asked.length ? `${asked.join('\n')}\n` : ''
+  }
+  const blobs = new Map()
+  const answers = (objects || '').split('\n')
+  asked.forEach((key, i) => {
+    if (/^[0-9a-f]{40}$/.test(answers[i] || '')) {
+      blobs.set(key, answers[i])
+    }
+  })
+  return blobs
+}
+
+function* readGitState() {
+  let ids = []
+  try {
+    ids = fs.readdirSync(CONTENT_DIR).sort()
+  } catch (err) {
+    console.warn('Could not read content folder %s', CONTENT_DIR, err)
+  }
+  const [contentFolder, ...codeFolders] = JOURNEY_FOLDERS
+  const journeyFolders = [
+    contentFolder,
+    ...ids.flatMap((id) => codeFolders.map((folder) => `${folder}/${id}`))
+  ]
+
   const status = yield [
     'status',
     '--porcelain',
     '-z',
     '--untracked-files=all',
     '--',
-    'content'
+    ...journeyFolders
   ]
   const uncommitted = new Set()
   const entries = (status || '').split('\0')
@@ -237,97 +278,94 @@ function* readSnapshot() {
     }
   }
 
-  // When each file under content/ was last committed, newest first
-  const log = yield ['log', '--format=%x01%cI', '--name-only', '--', 'content']
+  const newestFirstLog = yield [
+    'log',
+    '--format=%x01%cI',
+    '--name-only',
+    '--',
+    ...journeyFolders
+  ]
   const lastChanged = new Map()
+  const journeyUpdated = new Map()
   let date = null
-  for (const line of (log || '').split('\n')) {
+  for (const line of (newestFirstLog || '').split('\n')) {
     if (line.startsWith('\x01')) {
       date = line.slice(1)
     } else if (line && !lastChanged.has(line)) {
       lastChanged.set(line, date)
+      const owner = journeyFolderOwner(line)
+      if (owner && !journeyUpdated.has(owner)) {
+        journeyUpdated.set(owner, date)
+      }
     }
   }
 
-  // Who wrote each line of every journey.yaml that hands pages over
   const blamed = new Map()
   const stampCommits = new Set()
-  let ids = []
-  try {
-    ids = fs.readdirSync(CONTENT_DIR).sort()
-  } catch (err) {
-    console.warn('Could not read content folder %s', CONTENT_DIR, err)
-  }
   for (const id of ids) {
-    let text
-    try {
-      text = fs.readFileSync(path.join(CONTENT_DIR, id, 'journey.yaml'), 'utf8')
-    } catch (error) {
+    const lines = yield* readBlameOf(id)
+    if (!lines) {
       continue
-    }
-    if (!/^\s*handoff:/m.test(text)) {
-      continue
-    }
-    const blame = yield [
-      'blame',
-      '--porcelain',
-      '--',
-      `content/${id}/journey.yaml`
-    ]
-    const lines = []
-    const times = new Map()
-    let commit = null
-    let lineNo = 0
-    for (const line of (blame || '').split('\n')) {
-      const header = line.match(/^([0-9a-f]{40}) \d+ (\d+)(?: \d+)?$/)
-      if (header) {
-        commit = header[1]
-        lineNo = Number(header[2])
-      } else if (line.startsWith('committer-time ')) {
-        times.set(commit, Number(line.slice('committer-time '.length)))
-      } else if (line.startsWith('\t')) {
-        lines[lineNo - 1] = { commit, text: line.slice(1) }
-      }
     }
     for (const line of lines) {
-      if (!line) {
-        continue
-      }
-      const time = times.get(line.commit)
-      line.at = time ? new Date(time * 1000).toISOString() : null
-      if (/^\s*handoff:/.test(line.text) && !isZeroCommit(line.commit)) {
+      if (
+        line &&
+        /^\s*handoff:/.test(line.text) &&
+        !isZeroCommit(line.commit)
+      ) {
         stampCommits.add(line.commit)
       }
     }
     blamed.set(id, lines)
   }
 
-  // Which version of every file each handoff commit and HEAD hold
-  const files = [...lastChanged.keys()].sort()
-  const asked = []
-  for (const commit of ['HEAD', ...[...stampCommits].sort()]) {
-    for (const file of files) {
-      asked.push(`${commit}:${file}`)
-    }
+  const files = [...new Set([...lastChanged.keys(), ...uncommitted])]
+    .filter((file) => file.startsWith('content/'))
+    .sort()
+  const blobs = yield* readBlobsAt(['HEAD', ...[...stampCommits].sort()], files)
+
+  const workingFiles = files.filter(
+    (file) => uncommitted.has(file) && fs.existsSync(path.join(REPO_ROOT, file))
+  )
+  const workingHashes = yield {
+    args: ['hash-object', '--stdin-paths'],
+    input: workingFiles.length ? `${workingFiles.join('\n')}\n` : ''
   }
-  const objects = yield {
-    args: ['cat-file', '--batch-check=%(objectname)'],
-    input: asked.length ? `${asked.join('\n')}\n` : ''
-  }
-  const blobs = new Map()
-  const answers = (objects || '').split('\n')
-  asked.forEach((key, i) => {
-    if (/^[0-9a-f]{40}$/.test(answers[i] || '')) {
-      blobs.set(key, answers[i])
+  const workingBlobs = new Map()
+  const hashes = (workingHashes || '').split('\n')
+  workingFiles.forEach((file, i) => {
+    if (/^[0-9a-f]{40}$/.test(hashes[i] || '')) {
+      workingBlobs.set(file, hashes[i])
     }
   })
+
+  const yamlRequests = [...blamed.keys()].flatMap((id) =>
+    [...stampCommits].sort().map((commit) => ({
+      key: stampYamlKey(commit, id),
+      object: `${commit}:content/${id}/journey.yaml`
+    }))
+  )
+  const yamlObjects = yield {
+    args: ['cat-file', '--batch'],
+    input: yamlRequests.length
+      ? `${yamlRequests.map(({ object }) => object).join('\n')}\n`
+      : ''
+  }
+  const stampYaml = textsOfBatch(
+    yamlObjects,
+    yamlRequests.map(({ key }) => key)
+  )
 
   return {
     at: Date.now(),
     uncommitted,
     lastChanged,
+    journeyUpdated,
     blamed,
-    blobs
+    blobs,
+    files,
+    workingBlobs,
+    stampYaml
   }
 }
 
@@ -359,10 +397,15 @@ async function runAsync(steps) {
       ? { args: step.value }
       : step.value
     const out = await new Promise((resolve) => {
-      const child = execFile('git', args, GIT_OPTIONS, (error, stdout) =>
+      const child = execFile('git', args, GIT_OPTIONS, (error, stdout) => {
+        if (error) {
+          console.warn('git %s failed', args.join(' '), error)
+        }
         resolve(error ? null : stdout)
-      )
-      child.stdin.on('error', () => {})
+      })
+      child.stdin.on('error', (error) => {
+        console.warn('git %s could not read its input', args.join(' '), error)
+      })
       child.stdin.end(input || '')
     })
     step = steps.next(out)
@@ -370,11 +413,6 @@ async function runAsync(steps) {
   return step.value
 }
 
-/**
- * Take a fresh snapshot in the background, resolving when it is in use. A
- * call while one is running asks for one more run after it and shares its
- * promise
- */
 function refreshHistory() {
   if (!hasGit()) {
     return Promise.resolve()
@@ -387,9 +425,9 @@ function refreshHistory() {
     do {
       refreshAgain = false
       try {
-        snapshot = await runAsync(readSnapshot())
+        cachedGitState = await runAsync(readGitState())
       } catch (error) {
-        console.warn(`handoff history: git snapshot failed (${error.message})`)
+        console.warn('Handoff history: git read failed', error)
       }
     } while (refreshAgain)
     refreshing = null
@@ -397,41 +435,37 @@ function refreshHistory() {
   return refreshing
 }
 
-// The snapshot to answer from now: taken while the page waits only the
-// first time, then refreshed in the background when old while the last
-// one keeps answering
-function currentSnapshot() {
-  if (!snapshot) {
-    snapshot = runSync(readSnapshot())
-  } else if (!refreshing && Date.now() - snapshot.at > SNAPSHOT_MS) {
+function currentGitState() {
+  if (!cachedGitState) {
+    cachedGitState = runSync(readGitState())
+  } else if (!refreshing && Date.now() - cachedGitState.at > GIT_READ_MS) {
     refreshHistory()
   }
-  return snapshot
+  return cachedGitState
 }
 
-/**
- * Whether a page's copy has moved since its handoff, read from a snapshot
- */
-function snapshotHistory(journey, page, snap) {
+function historyFromGitState(journey, page, gitState) {
   const file = gitPath(page.contentFile)
-  const lines = snap.blamed.get(journey.id) || []
+  const lines = gitState.blamed.get(journey.id) || []
   const yamlText = lines.map((line) => (line ? line.text : '')).join('\n')
   const line = handoffLine(yamlText, page.id)
   const stamp = line ? lines[line - 1] : null
   const stampCommit = stamp && !isZeroCommit(stamp.commit) ? stamp.commit : null
-  const uncommitted = snap.uncommitted.has(file)
-  let changed = false
-  if (stampCommit) {
-    // Edits after a committed stamp count, committed or not. Edits
-    // alongside an uncommitted stamp are part of the same handoff
-    const then = snap.blobs.get(`${stampCommit}:${file}`)
-    const now = snap.blobs.get(`HEAD:${file}`)
-    changed = then !== now || uncommitted
-  }
+  const uncommitted = gitState.uncommitted.has(file)
+  const changed =
+    stampCommit !== null &&
+    pageChangedSinceHandoff({
+      gitState,
+      stampCommit,
+      pageFile: file,
+      pageId: page.id,
+      journeyId: journey.id,
+      yamlText
+    })
   return {
     stampedAt: stampCommit ? stamp.at : null,
     stampCommit,
-    lastChanged: snap.lastChanged.get(file) || null,
+    lastChanged: gitState.lastChanged.get(file) || null,
     changed,
     uncommitted,
     source: 'git'
@@ -460,11 +494,6 @@ function readManifest(options = {}) {
   }
 }
 
-/**
- * The commit the tag handoff/<journey>/<date> points at, or null when there
- * is no such tag (not pushed yet, or the date was never handed over). The
- * deployed manifest carries the tags; locally git is asked.
- */
 function tagCommit(journeyId, on, options = {}) {
   const tag = tagFor(journeyId, on)
   const manifest = readManifest(options)
@@ -482,10 +511,6 @@ function tagCommit(journeyId, on, options = {}) {
   )
 }
 
-/**
- * Every handoff tag in the repository: { 'handoff/<journey>/<date>': sha }.
- * An annotated tag resolves to the commit it points at.
- */
 function collectTags() {
   const out = git([
     'for-each-ref',
@@ -509,10 +534,14 @@ function history(journey, page, options) {
     return { ...manifest.pages[key], source: 'manifest' }
   }
   if (options.exec) {
-    return snapshotHistory(journey, page, runSync(readSnapshot(), options.exec))
+    return historyFromGitState(
+      journey,
+      page,
+      runSync(readGitState(), options.exec)
+    )
   }
   if (hasGit()) {
-    return snapshotHistory(journey, page, currentSnapshot())
+    return historyFromGitState(journey, page, currentGitState())
   }
   return {
     stampedAt: null,
@@ -524,11 +553,6 @@ function history(journey, page, options) {
   }
 }
 
-/**
- * Everything the UI needs about one page's handoff, or null when the page
- * carries no `handoff:`. `options.exec` and `options.manifest` are for
- * tests; leave them out in the app.
- */
 function pageHandoff(journey, page, options = {}) {
   if (!isHandoffDate(page.handoff)) {
     return null
@@ -544,8 +568,6 @@ function pageHandoff(journey, page, options = {}) {
     tag,
     tagUrl: repo ? `${repo}/tree/${tag}` : null,
     fileUrl: repo ? `${repo}/blob/${tag}/${page.contentFile}` : null,
-    // The page rendered from the copy at the handoff commit; nothing to
-    // freeze until the date is committed
     frozenUrl: detail.stampCommit ? frozenUrlFor(journey.id, page.id) : null,
     datedUrl: detail.stampCommit
       ? datedUrlFor(journey.id, page.handoff, page.id)
@@ -556,9 +578,6 @@ function pageHandoff(journey, page, options = {}) {
   }
 }
 
-/**
- * The handoffs of a whole journey, newest first.
- */
 function journeyHandoffs(journey, options = {}) {
   return journey.pages
     .map((page) => pageHandoff(journey, page, options))
@@ -566,21 +585,103 @@ function journeyHandoffs(journey, options = {}) {
     .sort((a, b) => (a.on < b.on ? 1 : a.on > b.on ? -1 : 0))
 }
 
-/**
- * The manifest scripts/content-history.js writes: every handoff of every
- * journey, answered from git now so the deployed prototype can answer
- * without it.
- */
+function localDate(date) {
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function journeyFolderFiles(journeyId) {
+  return JOURNEY_FOLDERS.flatMap((folder) => {
+    const dir = path.join(REPO_ROOT, folder, journeyId)
+    try {
+      return fs
+        .readdirSync(dir, { recursive: true })
+        .map((file) => gitPath(path.join(folder, journeyId, String(file))))
+    } catch (err) {
+      if (err.code !== 'ENOENT') {
+        console.warn('Could not list journey folder %s', dir, err)
+      }
+      return []
+    }
+  })
+}
+
+function newestModifiedOn(files) {
+  let newest = null
+  for (const file of files) {
+    let stats
+    try {
+      stats = fs.statSync(path.join(REPO_ROOT, file))
+    } catch (err) {
+      if (err.code !== 'ENOENT') {
+        console.warn('Could not read when %s was modified', file, err)
+      }
+      continue
+    }
+    if (stats.isFile() && (!newest || stats.mtimeMs > newest)) {
+      newest = stats.mtimeMs
+    }
+  }
+  return newest ? localDate(new Date(newest)) : null
+}
+
+function uncommittedJourneyDate(journeyId, gitState) {
+  const uncommitted = [...gitState.uncommitted].filter(
+    (file) => journeyFolderOwner(file) === journeyId
+  )
+  if (uncommitted.length) {
+    return newestModifiedOn(uncommitted)
+  }
+  if (!gitState.journeyUpdated.has(journeyId)) {
+    return newestModifiedOn(journeyFolderFiles(journeyId))
+  }
+  return null
+}
+
+function committedJourneyDate(journeyId, gitState) {
+  const date = gitState.journeyUpdated.get(journeyId)
+  return date ? date.slice(0, 10) : null
+}
+
+function journeyUpdatedOn(journeyId, options = {}) {
+  let gitState = null
+  if (options.exec) {
+    gitState = runSync(readGitState(), options.exec)
+  } else if (hasGit()) {
+    gitState = currentGitState()
+  }
+  const uncommittedDate =
+    gitState && uncommittedJourneyDate(journeyId, gitState)
+  if (uncommittedDate) {
+    return uncommittedDate
+  }
+  const manifest = readManifest(options)
+  const recorded = manifest && manifest.journeys && manifest.journeys[journeyId]
+  if (recorded) {
+    return recorded.updatedOn
+  }
+  return gitState && committedJourneyDate(journeyId, gitState)
+}
+
 function collectHistory(journeys) {
-  const snap = runSync(readSnapshot())
+  const gitState = runSync(readGitState())
   const pages = {}
+  const journeyDates = {}
+  for (const journey of journeys) {
+    const date =
+      uncommittedJourneyDate(journey.id, gitState) ||
+      committedJourneyDate(journey.id, gitState)
+    if (date) {
+      journeyDates[journey.id] = { updatedOn: date }
+    }
+  }
   for (const journey of journeys) {
     for (const page of journey.pages) {
       if (!isHandoffDate(page.handoff)) {
         continue
       }
       const { stampedAt, stampCommit, lastChanged, changed, uncommitted } =
-        snapshotHistory(journey, page, snap)
+        historyFromGitState(journey, page, gitState)
       pages[`${journey.id}/${page.id}`] = {
         on: page.handoff,
         stampedAt,
@@ -595,6 +696,7 @@ function collectHistory(journeys) {
     generatedAt: new Date().toISOString(),
     repoUrl: repoUrl(),
     pages,
+    journeys: journeyDates,
     tags: collectTags()
   }
 }
@@ -616,6 +718,7 @@ module.exports = {
   tagCommit,
   pageHandoff,
   journeyHandoffs,
+  journeyUpdatedOn,
   collectHistory,
   refreshHistory
 }

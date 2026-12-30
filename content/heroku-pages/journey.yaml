@@ -1,0 +1,58 @@
+id: heroku-pages
+name: All versions of the import notification prototype
+serviceName: Import notification service
+basePath: /heroku-pages
+start: index
+layout: converted-heroku
+
+header:
+  homePage: index
+
+homepage:
+  family: heroku
+  status: in-design
+  order: 2
+  title: All versions of the import notification prototype
+  description: >-
+    Every version of the import notification design on one page, from the
+    current design to earlier rounds of research, with what each one includes.
+    Open it to compare versions or to find an older one.
+  changesTitle: More about this page
+  changes:
+    - heading: What it covers
+      items:
+        - The list of versions, in the same groups as the homepage
+        - Find an address by postcode, on the prototype's own postcode files
+    - heading: In this prototype
+      items:
+        - These versions came from the earlier prototype site
+
+pages:
+  - id: index
+    type: custom
+    template: heroku-pages/index
+    handler: custom
+    links:
+      - { goto: /import-notification, text: Design release 2 }
+      - { goto: /import-notification/home, text: Address types added as you use them }
+      - { goto: /heroku-first-notification/start, text: Design release 1 (as designed) }
+      - { goto: /first-notification-as-built/start, text: Design release 1 (as built) }
+      - { goto: /live-animals-research-round-2/live-animals, text: Round 2 (Live animals) }
+      - { goto: /germinal-products-research-round-1/germinal-products, text: Round 1 (Germinals) }
+      - { goto: /live-animals-research-round-1/dashboard, text: Round 1 (Live animals) }
+      - { goto: /sign-in-to-dashboard/start, text: Sign-in to dashboard }
+      - { goto: /sign-in-to-dashboard/choose, text: 'Choose import type: cards, stacked, code on the right' }
+      - { goto: /sign-in-to-dashboard/choose-2, text: 'Choose import type: list, short names' }
+      - { goto: /sign-in-to-dashboard/choose-3, text: 'Choose import type: list, origin in the link' }
+      - { goto: /sign-in-to-dashboard/choose-4, text: 'Choose import type: list, origin in the description' }
+      - { goto: /sign-in-to-dashboard/choose-5, text: 'Choose import type: cards, two by two' }
+      - { goto: /sign-in-to-dashboard/choose-6, text: 'Choose import type: cards, stacked' }
+      - { goto: /sign-in-to-dashboard/service-updates-demo, text: Service updates on the dashboard }
+      - { goto: /import-notification/address-book, text: Address book }
+      - { goto: /cross-journey-dashboard/home, text: Cross-journey dashboard }
+      - { goto: /import-notification/transporter-shortcut, text: Commercial transporter redesign }
+      - { goto: /heroku-intro/index, text: 'Guidance, checker and start pages' }
+
+  - id: postcode-lookup
+    type: custom
+    template: includes/converted-heroku/notification-pages/postcode-lookup

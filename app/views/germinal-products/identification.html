@@ -1,0 +1,145 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+
+      <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+      <h1 class="govuk-heading-l">{{ content.text.identificationTitle }}</h1>
+
+      <div class="govuk-inset-text">
+  {{ content.text.identificationInset }}
+</div>
+
+    </div>
+  </div>
+
+    <table class="govuk-table">
+  <caption class="govuk-table__caption govuk-table__caption--m">{{ content.text.selectedCommoditiesCaption }}</caption>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header app-table__cell--break-anywhere">{{ content.text.selectedCommoditiesCommodityCode }}</th>
+      <th scope="col" class="govuk-table__header app-table__cell--break-anywhere">{{ content.text.selectedCommoditiesSpecies }}</th>
+      <th scope="col" class="govuk-table__header">{{ content.text.selectedCommoditiesQuantity }}</th>
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ content.text.selectedCommoditiesActionsHidden }}</span></th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell app-table__cell--break-anywhere">{{ data.snapshotView.value4 }}</td>
+      <td class="govuk-table__cell app-table__cell--break-anywhere">{{ data.snapshotView.value5 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value6 }}</td>
+      <td class="govuk-table__cell govuk-!-text-align-right"><a class="govuk-link" href="{{ journey.basePath }}/commodities">{{ content.text.identificationSummaryChange }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value7 }}</span></a></td>
+    </tr>
+  </tbody>
+</table>
+
+
+
+  <p class="govuk-body">
+    <a class="govuk-link" href="{{ journey.basePath }}/commodities">{{ content.text.consignmentDetailsAddAnother }}</a>
+  </p>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="5">
+
+      <button type="submit" class="govuk-visually-hidden" aria-hidden="true" tabindex="-1">{{ data.snapshotView.value8 }}</button>
+
+
+      <h2 class="govuk-heading-l">{{ data.snapshotView.value4 }}</h2>
+  <section id="identification-panel-0" class="govuk-summary-card" aria-labelledby="identification-panel-0-title">
+    <div class="govuk-summary-card__title-wrapper">
+      <h3 class="govuk-summary-card__title" id="identification-panel-0-title">{{ data.snapshotView.value5 }}</h3>
+      <ul class="govuk-summary-card__actions">
+        <li class="govuk-summary-card__action">
+          <a class="govuk-link" href="{{ journey.basePath }}/consignmentDetails">{{ content.text.identificationChangeAnimalCount }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value5 }}</span></a>
+        </li>
+      </ul>
+    </div>
+    <div class="govuk-summary-card__content">
+                <div class="govuk-grid-row">
+            <div class="govuk-grid-column-two-thirds">
+              <h4 class="govuk-heading-s">{{ data.snapshotView.value9 }}</h4>
+
+                  <div class="govuk-form-group">
+  <label class="govuk-label" for="donorNameOrId-0">
+    {{ content.text.identificationDonorNameOrIdLabel }}
+  </label>
+  <input class="govuk-input govuk-input--width-20" id="donorNameOrId-0" name="donorNameOrId-0" type="text" value="">
+</div>
+
+                  
+
+
+
+<div class="moj-datepicker" data-module="moj-date-picker">
+    <div class="govuk-form-group app-date-picker">
+  <label class="govuk-label govuk-label--s" for="collectionDate-0">
+    {{ content.text.identificationCollectionDateLabel }}
+  </label>
+  <div id="collectionDate-0-hint" class="govuk-hint">
+    {{ content.text.identificationDateHint }}
+  </div>
+  <input class="govuk-input moj-js-datepicker-input  govuk-input--width-10" id="collectionDate-0" name="collectionDate-0" type="text" value="" aria-describedby="collectionDate-0-hint" autocomplete="off">
+</div>
+
+</div>
+
+                  
+
+
+
+<div class="moj-datepicker" data-module="moj-date-picker">
+    <div class="govuk-form-group app-date-picker">
+  <label class="govuk-label govuk-label--s" for="productionDate-0">
+    {{ content.text.identificationProductionDateLabel }}
+  </label>
+  <div id="productionDate-0-hint" class="govuk-hint">
+    {{ content.text.identificationDateHint }}
+  </div>
+  <input class="govuk-input moj-js-datepicker-input  govuk-input--width-10" id="productionDate-0" name="productionDate-0" type="text" value="" aria-describedby="productionDate-0-hint" autocomplete="off">
+</div>
+
+</div>
+
+                  <div class="govuk-form-group">
+  <label class="govuk-label" for="identificationMark-0">
+    {{ content.text.identificationIdentificationMarkLabel }}
+  </label>
+  <input class="govuk-input govuk-input--width-20" id="identificationMark-0" name="identificationMark-0" type="text" value="">
+</div>
+
+            </div>
+          </div>
+
+    </div>
+  </section>
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value8 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value10 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value11 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

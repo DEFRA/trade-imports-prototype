@@ -1,0 +1,15 @@
+{% macro snapshotSourceText(source) -%}
+{% if source.copiedFrom %}Copy of <code>{{ source.copiedFrom }}</code>. {% endif %}Source: <code>{{ source.frontend }}</code> frontend at commit <code>{{ source.shortCommit }}</code>.
+{%- endmacro %}
+
+{% macro behindCountText(realChanges) -%}
+{% if realChanges.behind == 0 %}Up to date with the <code>{{ realChanges.branch }}</code> branch{% else %}{{ realChanges.behind }} {{ "commit" if realChanges.behind == 1 else "commits" }} behind the <code>{{ realChanges.branch }}</code> branch{% endif %}
+{%- endmacro %}
+
+{% macro realChangesBehindText(realChanges, notWorkedOutBehind) -%}
+{% if not realChanges -%}
+{{ notWorkedOutBehind }}
+{%- else -%}
+{{ behindCountText(realChanges) }}, worked out {{ realChanges.workedOutAt }} against commit <code>{{ realChanges.shortTipCommit }}</code>.
+{%- endif %}
+{%- endmacro %}

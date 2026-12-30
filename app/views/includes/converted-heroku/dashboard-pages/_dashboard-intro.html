@@ -1,0 +1,12 @@
+{% macro dashboardIntro(words, content, id) %}
+  <section class="app-notification-dashboard-intro" aria-labelledby="{{ id }}">
+    <div class="app-notification-dashboard-intro__header">
+      <p class="app-notification-dashboard-intro__caption">{{ words.caption }}</p>
+      <h1 class="app-notification-dashboard-intro__heading" id="{{ id }}">{{ content.heading }}</h1>
+      <p class="app-notification-dashboard-intro__description">{{ words.description }}</p>
+    </div>
+    {% if caller %}
+      {{ caller() }}
+    {% endif %}
+  </section>
+{% endmacro %}

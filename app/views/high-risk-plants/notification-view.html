@@ -1,0 +1,337 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+
+  
+    <h1 class="govuk-heading-l govuk-!-display-inline-block govuk-!-margin-right-3">{{ data.snapshotView.value1 }}</h1>
+    <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value2 }}
+</strong>
+
+
+    <form id="view-header-copy" method="post" action="{{ page.path }}" novalidate="">
+      
+      <input type="hidden" name="concurrencyToken" value="0">
+    </form>
+
+    <div class="govuk-button-group">
+      <button type="submit" class="govuk-button" data-module="govuk-button" form="view-header-copy">
+  {{ data.snapshotView.value3 }}
+</button>
+      <a href="{{ journey.basePath }}/delete" role="button" draggable="false" class="govuk-button govuk-button--warning" data-module="govuk-button">
+  {{ content.text.delete }}
+</a>
+    </div>
+
+      <p class="govuk-body">{{ data.snapshotView.value4 }}</p>
+
+    <section aria-labelledby="import-reference-numbers-heading">
+      <h2 class="govuk-heading-m" id="import-reference-numbers-heading">{{ content.text.importReferencesHeading }}</h2>
+      <div class="govuk-warning-text">
+  <span class="govuk-warning-text__icon" aria-hidden="true">{{ data.snapshotView.value5 }}</span>
+  <strong class="govuk-warning-text__text">
+    <span class="govuk-visually-hidden">{{ content.text.lateIcon }}</span>
+    {{ content.text.importReferencesWarning }}
+  </strong>
+</div>
+
+      <dl class="govuk-summary-list">
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ content.text.importReferencesNotificationReference }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value1 }}
+    </dd>
+  </div>
+  <div class="govuk-summary-list__row">
+    <dt class="govuk-summary-list__key">
+      {{ content.text.importReferencesCustomsDocumentCode }}
+    </dt>
+    <dd class="govuk-summary-list__value">
+      {{ data.snapshotView.value6 }}
+    </dd>
+  </div>
+</dl>
+    </section>
+    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
+    <h2 class="govuk-heading-m" id="about-the-consignment" tabindex="-1">{{ content.text.sectionsConsignment }}</h2>
+        <div class="govuk-summary-card" id="import-details" tabindex="-1">
+  <div class="govuk-summary-card__title-wrapper">
+    <h3 class="govuk-summary-card__title">
+      {{ content.text.cardsImport }}
+    </h3>
+  </div>
+
+  <div class="govuk-summary-card__content">
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsCommodityType }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ content.text.typeLabelsWoodAndCutTrees }}
+        </dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="{{ journey.basePath }}/commodity-type">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value7 }}</span></a>
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsCountryOfOrigin }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value8 }}
+        </dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="{{ journey.basePath }}/origin">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value9 }}</span></a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+        <div class="govuk-summary-card">
+  <div class="govuk-summary-card__title-wrapper">
+    <h3 class="govuk-summary-card__title">
+      {{ data.snapshotView.value10 }}
+    </h3>
+    <div class="govuk-summary-card__actions">
+      <a class="govuk-link" href="{{ journey.basePath }}/commodity-details">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value11 }}</span></a>
+    </div>
+  </div>
+
+  <div class="govuk-summary-card__content">
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsCategory }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ content.text.categoryLabelsConiferWoodWithoutBark }}
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsCommodityCode }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value12 }}
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsQuantity }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value13 }}
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsPhytosanitaryTreatments }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value14 }}
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+    <h2 class="govuk-heading-m">{{ content.text.sectionsArrival }}</h2>
+        <div class="govuk-summary-card" id="arrival-details" tabindex="-1">
+  <div class="govuk-summary-card__title-wrapper">
+    <h3 class="govuk-summary-card__title">
+      {{ content.text.cardsArrival }}
+    </h3>
+  </div>
+
+  <div class="govuk-summary-card__content">
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsArrivalStatus }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ content.text.statusLabelsNotYetArrived }}
+        </dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="{{ journey.basePath }}/arrival-status">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value15 }}</span></a>
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ data.snapshotView.value16 }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value17 }}
+        </dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="{{ journey.basePath }}/arrival-details">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value18 }}</span></a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+        <div class="govuk-summary-card" id="place-of-destination" tabindex="-1">
+  <div class="govuk-summary-card__title-wrapper">
+    <h3 class="govuk-summary-card__title">
+      {{ data.snapshotView.value19 }}
+    </h3>
+    <ul class="govuk-summary-card__actions">
+      <li class="govuk-summary-card__action">
+        <a class="govuk-link" href="{{ journey.basePath }}/place-of-destination">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value20 }}</span></a>
+      </li>
+      <li class="govuk-summary-card__action">
+        <a class="govuk-link" href="#">{{ content.text.editDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value20 }}</span></a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="govuk-summary-card__content">
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsName }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value21 }}
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsAddress }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value22 }}<br>{{ data.snapshotView.value23 }}<br>{{ data.snapshotView.value24 }}<br>{{ data.snapshotView.value25 }}
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+    <h2 class="govuk-heading-m">{{ content.text.sectionsAddresses }}</h2>
+        <div class="govuk-summary-card" id="consignor" tabindex="-1">
+  <div class="govuk-summary-card__title-wrapper">
+    <h3 class="govuk-summary-card__title">
+      {{ content.text.cardsConsignor }}
+    </h3>
+    <ul class="govuk-summary-card__actions">
+      <li class="govuk-summary-card__action">
+        <a class="govuk-link" href="{{ journey.basePath }}/consignor-select">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value26 }}</span></a>
+      </li>
+      <li class="govuk-summary-card__action">
+        <a class="govuk-link" href="#">{{ content.text.editDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value26 }}</span></a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="govuk-summary-card__content">
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsName }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value27 }}
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsAddress }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value28 }}<br>{{ data.snapshotView.value29 }}<br>{{ data.snapshotView.value30 }}<br>{{ data.snapshotView.value31 }}
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+        <div class="govuk-summary-card" id="identification-numbers" tabindex="-1">
+  <div class="govuk-summary-card__title-wrapper">
+    <h3 class="govuk-summary-card__title">
+      {{ content.text.cardsIdentification }}
+    </h3>
+  </div>
+
+  <div class="govuk-summary-card__content">
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsConsignmentNumber }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value32 }}
+        </dd>
+        <dd class="govuk-summary-list__actions">
+          <a class="govuk-link" href="{{ journey.basePath }}/identification-numbers">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value33 }}</span></a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+        <div class="govuk-summary-card" id="contact" tabindex="-1">
+  <div class="govuk-summary-card__title-wrapper">
+    <h3 class="govuk-summary-card__title">
+      {{ content.text.cardsContact }}
+    </h3>
+    <ul class="govuk-summary-card__actions">
+      <li class="govuk-summary-card__action">
+        <a class="govuk-link" href="{{ journey.basePath }}/consignment-contact-select">{{ content.text.change }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value34 }}</span></a>
+      </li>
+      <li class="govuk-summary-card__action">
+        <a class="govuk-link" href="{{ journey.basePath }}/consignment-contact-edit">{{ content.text.editDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value34 }}</span></a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="govuk-summary-card__content">
+    <dl class="govuk-summary-list">
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsName }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value21 }}
+        </dd>
+      </div>
+      <div class="govuk-summary-list__row">
+        <dt class="govuk-summary-list__key">
+          {{ content.text.labelsAddress }}
+        </dt>
+        <dd class="govuk-summary-list__value">
+          {{ data.snapshotView.value22 }}<br>{{ data.snapshotView.value23 }}<br>{{ data.snapshotView.value24 }}<br>{{ data.snapshotView.value25 }}
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>
+
+    <h2 class="govuk-heading-m">{{ content.text.submitHeading }}</h2>
+    <p class="govuk-body">{{ content.text.submitBody }}</p>
+    <form method="post" novalidate="" action="{{ page.path }}">
+      
+      <input type="hidden" name="concurrencyToken" value="0">
+        <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ content.text.continue }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value35 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value36 }}</a>
+    </p>
+
+    </form>
+    </div>
+  </div>
+        
+{% endblock %}

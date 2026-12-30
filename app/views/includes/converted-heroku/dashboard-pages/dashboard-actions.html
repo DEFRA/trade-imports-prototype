@@ -1,0 +1,16 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "includes/converted-heroku/dashboard-pages/_dashboard-intro.html" import dashboardIntro %}
+{% from "includes/converted-heroku/dashboard-pages/_notification-list.html" import searchableNotificationList %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-notification-dashboard-page">
+  {{ dashboardIntro(words, content, "dashboard-actions-heading") }}
+
+  <section class="app-notification-dashboard-notifications" aria-labelledby="dashboard-actions-notifications-heading">
+    <h2 class="govuk-visually-hidden" id="dashboard-actions-notifications-heading">{{ words.listHeading }}</h2>
+    {{ searchableNotificationList(list, words.dashboard, "dashboard-actions") }}
+  </section>
+</div>
+{% endblock %}

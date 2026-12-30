@@ -1,0 +1,56 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% block pageBody %}
+    {% set rulesChangedHtml %}
+      <h3 class="govuk-notification-banner__heading">{{ content.text.rulesChangedHeading }}</h3>
+      <p class="govuk-body">{{ content.text.rulesChangedBody }}</p>
+      <p class="govuk-body">{{ content.text.rulesChangedReadBefore }}<a class="govuk-notification-banner__link" href="#">{{ content.text.rulesChangedReadLink }}</a>.</p>
+    {% endset %}
+
+    {{ govukNotificationBanner({
+      html: rulesChangedHtml
+    }) }}
+
+    <span class="govuk-caption-l">{{ content.text.caption }}</span>
+    <h1 class="govuk-heading-l">{{ content.heading }}</h1>
+
+    <p class="govuk-body">{{ content.text.intro }}</p>
+
+    {{ govukInsetText({
+      text: content.text.inset
+    }) }}
+
+    <h2 class="govuk-heading-m">{{ content.text.whichGoodsHeading }}</h2>
+
+    <p class="govuk-body">{{ content.text.fromEu }}</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>{{ content.text.liveAnimals }}</li>
+      <li>{{ content.text.germinalProducts }}</li>
+      <li>{{ content.text.highRiskPlants }}</li>
+    </ul>
+
+    <p class="govuk-body">{{ content.text.plantsNorway }}</p>
+
+    <p class="govuk-body">{{ content.text.fromAnyCountry }}</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>{{ content.text.wildMarineFish }}</li>
+    </ul>
+
+    <p class="govuk-body">{{ content.text.otherGoodsBefore }}<a class="govuk-link" href="#">{{ content.text.otherGoodsLink }}</a>{{ content.text.otherGoodsAfter }}</p>
+
+    <p class="govuk-body">{{ content.text.notSureBefore }}<a class="govuk-link" href="#">{{ content.text.notSureLink }}</a>{{ content.text.notSureAfter }}</p>
+
+    <h2 class="govuk-heading-m">{{ content.text.beforeYouStartHeading }}</h2>
+
+    <p class="govuk-body">{{ content.text.signInAdvice }}</p>
+
+    {{ govukButton({
+      text: content.text.startNow,
+      href: journey.basePath + "/sign-in-method",
+      isStartButton: true
+    }) }}
+{% endblock %}

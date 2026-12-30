@@ -1,0 +1,367 @@
+{
+  "fieldSets": {
+    "horse": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "passport", "label": "Passport", "group": "identifier" },
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" },
+        { "id": "horse-name", "label": "Equine name", "group": "identifier" }
+      ]
+    },
+    "donkey": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "passport", "label": "Passport", "group": "identifier" },
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" }
+      ]
+    },
+    "cattle": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "passport", "label": "Passport", "group": "identifier" },
+        { "id": "ear-tag", "label": "Ear tag", "group": "identifier" },
+        { "id": "identification-number", "label": "Identification number", "group": "identifier" }
+      ]
+    },
+    "pigOrSheep": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "ear-tag", "label": "Ear tag", "group": "identifier" },
+        { "id": "identification-number", "label": "Identification number", "group": "identifier" }
+      ]
+    },
+    "goat": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" },
+        { "id": "ear-tag", "label": "Ear tag", "group": "identifier" },
+        { "id": "identification-number", "label": "Identification number", "group": "identifier" }
+      ]
+    },
+    "poultry": {
+      "perAnimal": false,
+      "fields": [
+        { "id": "flock-id", "label": "Flock ID", "group": "identifier" },
+        {
+          "id": "classification",
+          "label": "Classification",
+          "group": "classification",
+          "type": "select",
+          "options": ["Broilers", "Grandparent", "Laying pullets", "Parents", "Pure line", "Others"]
+        },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" },
+        {
+          "id": "hatching-date",
+          "label": "Hatching date",
+          "group": "date",
+          "type": "date",
+          "hint": "Day-old chicks only. For example, 27/03/2026"
+        }
+      ]
+    },
+    "poultryChicks": {
+      "perAnimal": false,
+      "fields": [
+        { "id": "flock-id", "label": "Flock ID", "group": "identifier" },
+        {
+          "id": "classification",
+          "label": "Classification",
+          "group": "classification",
+          "type": "select",
+          "options": ["Broilers", "Grandparent", "Laying pullets", "Parents", "Pure line", "Others"]
+        },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" },
+        {
+          "id": "hatching-date",
+          "label": "Hatching date",
+          "group": "date",
+          "type": "date",
+          "hint": "For example, 27/03/2026"
+        }
+      ]
+    },
+    "poultryAdults": {
+      "perAnimal": false,
+      "fields": [
+        { "id": "flock-id", "label": "Flock ID", "group": "identifier" },
+        {
+          "id": "classification",
+          "label": "Classification",
+          "group": "classification",
+          "type": "select",
+          "options": ["Broilers", "Grandparent", "Laying pullets", "Parents", "Pure line", "Others"]
+        },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    },
+    "gameBirds": {
+      "perAnimal": false,
+      "fields": [
+        { "id": "flock-id", "label": "Flock ID", "group": "identifier" },
+        {
+          "id": "classification",
+          "label": "Classification",
+          "group": "classification",
+          "type": "select",
+          "options": [
+            "Broilers",
+            "Class A",
+            "Class B",
+            "Cross breed",
+            "Farmed stock fertilized eggs",
+            "Farmed stock unfertilized eggs",
+            "Farmed stocks",
+            "Farmed stocks gametes",
+            "Fertilized eggs",
+            "Gametes",
+            "Grandparent",
+            "Laying pullets",
+            "Others",
+            "Parents",
+            "Pure breed",
+            "Pure line",
+            "Unfertilized eggs",
+            "Wild stocks",
+            "Wild stocks gamete"
+          ]
+        },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" },
+        {
+          "id": "hatching-date",
+          "label": "Hatching date",
+          "group": "date",
+          "type": "date",
+          "hint": "For example, 27/03/2026"
+        }
+      ]
+    },
+    "hatchingEggs": {
+      "perAnimal": false,
+      "fields": [
+        {
+          "id": "classification",
+          "label": "Classification",
+          "group": "classification",
+          "type": "select",
+          "options": [
+            "Broilers",
+            "Class A",
+            "Class B",
+            "Cross breed",
+            "Farmed stock fertilized eggs",
+            "Farmed stock unfertilized eggs",
+            "Farmed stocks",
+            "Farmed stocks gametes",
+            "Fertilized eggs",
+            "Gametes",
+            "Grandparent",
+            "Laying pullets",
+            "Others",
+            "Parents",
+            "Pure breed",
+            "Pure line",
+            "Unfertilized eggs",
+            "Wild stocks",
+            "Wild stocks gamete"
+          ]
+        },
+        { "id": "egg-mark", "label": "Egg mark", "group": "additional" },
+        { "id": "identification-mark", "label": "Identification mark", "group": "additional" },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "batch-number", "label": "Batch number", "group": "additional" },
+        {
+          "id": "collection-date",
+          "label": "Collection date",
+          "group": "date",
+          "type": "date",
+          "hint": "For example, 27/03/2026"
+        },
+        {
+          "id": "production-date",
+          "label": "Production date",
+          "group": "date",
+          "type": "date",
+          "hint": "For example, 27/03/2026"
+        },
+        {
+          "id": "hatching-date",
+          "label": "Hatching date",
+          "group": "date",
+          "type": "date",
+          "hint": "For example, 27/03/2026"
+        }
+      ]
+    },
+    "catOrDog": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "passport", "label": "Passport", "group": "identifier" },
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" },
+        { "id": "tattoo", "label": "Tattoo", "group": "identifier" }
+      ]
+    },
+    "ferret": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "passport", "label": "Passport", "group": "identifier" },
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" },
+        { "id": "tattoo", "label": "Tattoo", "group": "identifier" },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    },
+    "rabbit": {
+      "perAnimal": true,
+      "fields": [{ "id": "microchip", "label": "Microchip/transponder", "group": "identifier" }]
+    },
+    "otherRabbits": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    },
+    "reptile": {
+      "perAnimal": false,
+      "fields": [
+        { "id": "breed-category", "label": "Breed/category", "group": "classification" },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    },
+    "birdsOfPrey": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" },
+        { "id": "leg-ring", "label": "Leg ring/band", "group": "identifier" }
+      ]
+    },
+    "parrot": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" },
+        { "id": "leg-ring", "label": "Leg ring/band", "group": "identifier" },
+        { "id": "bird-breed", "label": "Bird breed", "group": "classification" },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    },
+    "ostrich": {
+      "perAnimal": true,
+      "fields": [
+        { "id": "microchip", "label": "Microchip/transponder", "group": "identifier" },
+        { "id": "leg-ring", "label": "Leg ring/band", "group": "identifier" },
+        { "id": "mark-clip", "label": "Mark/clip", "group": "identifier" },
+        { "id": "unique-code", "label": "Unique code", "group": "identifier" },
+        {
+          "id": "classification",
+          "label": "Classification",
+          "group": "classification",
+          "type": "select",
+          "options": ["Broilers", "Grandparent", "Laying pullets", "Parents", "Pure line", "Others"]
+        },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    },
+    "pigeons": {
+      "perAnimal": false,
+      "fields": [
+        {
+          "id": "classification",
+          "label": "Classification",
+          "group": "classification",
+          "type": "select",
+          "options": ["Broilers", "Grandparent", "Laying pullets", "Parents", "Pure line", "Others"]
+        },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    },
+    "bees": {
+      "perAnimal": false,
+      "fields": [
+        {
+          "id": "classification",
+          "label": "Classification",
+          "group": "classification",
+          "type": "select",
+          "options": [
+            "Honeybees or bumblebees queens with max. 20 attendants",
+            "Honeybees or bumblebees with brood",
+            "Other honeybees or bumblebees"
+          ]
+        },
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    },
+    "default": {
+      "perAnimal": false,
+      "fields": [
+        { "id": "description", "label": "Description", "group": "additional" },
+        { "id": "identification-details", "label": "Identification details", "group": "additional" }
+      ]
+    }
+  },
+  "fieldSetOfCommodityId": {
+    "horse": "horse",
+    "cattle": "cattle",
+    "pig": "pigOrSheep",
+    "sheep": "pigOrSheep",
+    "goat": "goat",
+    "chicken": "poultry",
+    "turkey": "poultry",
+    "duck": "poultry",
+    "goose": "poultry",
+    "guinea-fowl": "poultry",
+    "rabbit": "rabbit",
+    "cat": "catOrDog",
+    "dog": "catOrDog",
+    "other-live-mammals": "catOrDog",
+    "ferret": "ferret",
+    "reptile": "reptile",
+    "birds-of-prey": "birdsOfPrey",
+    "parrot": "parrot",
+    "ostrich": "ostrich",
+    "pigeons": "pigeons",
+    "other-birds": "default",
+    "game-birds-day-old-chicks": "gameBirds",
+    "game-birds-adult-birds": "gameBirds",
+    "poultry-day-old-chicks": "poultryChicks",
+    "poultry-adult-birds": "poultryAdults",
+    "bees": "bees",
+    "other-insects": "default",
+    "hatching-eggs-chicken": "hatchingEggs",
+    "hatching-eggs-turkey-goose": "hatchingEggs",
+    "hatching-eggs-other-poultry": "hatchingEggs",
+    "camel": "default",
+    "primates": "default",
+    "whales-dolphins-seals": "default",
+    "other-live-animals": "default",
+    "circus-animals": "default",
+    "hatching-eggs-other-birds": "default"
+  },
+  "fieldSetOfSpeciesId": {
+    "horse-equus-asinus": "donkey",
+    "rabbit-other-lagomorpha": "otherRabbits",
+    "other-birds-alectoris-spp": "gameBirds",
+    "other-birds-amnoperdix-spp": "gameBirds",
+    "other-birds-dendrortyx-spp": "gameBirds",
+    "other-birds-margaroperdix-spp": "gameBirds",
+    "other-birds-melanoperdix-spp": "gameBirds",
+    "other-birds-perdix-spp": "gameBirds",
+    "other-birds-rhizothera-spp": "gameBirds",
+    "other-birds-catreus-spp": "gameBirds",
+    "other-birds-chrysolohus-spp": "gameBirds",
+    "other-birds-lophura-spp": "gameBirds",
+    "other-birds-phasianus-spp": "gameBirds",
+    "other-birds-syrmaticus-spp": "gameBirds",
+    "other-birds-galliformes": "gameBirds"
+  }
+}

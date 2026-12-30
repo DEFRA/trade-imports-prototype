@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
+const { MOBILE_VIEWPORT, expectNoSidewaysScroll } = require('./helpers/layout')
 
 /**
  * The example staff service: the `staff` layout's header (service name,
@@ -56,5 +57,19 @@ test.describe('review juggling licence applications', () => {
     await expect(
       header(page).getByRole('link', { name: menu.text, exact: true })
     ).toHaveAttribute('href', `${base}/${menu.href}`)
+  })
+})
+
+test.describe('the applications table on a mobile', () => {
+  test.skip(!present, `the ${journeyId} journey has been removed`)
+  test.use({ viewport: MOBILE_VIEWPORT })
+
+  test('scrolls inside its container, so the page does not scroll sideways', async ({
+    page
+  }) => {
+    await page.goto(`${base}/applications?preview=1`)
+
+    await expect(page.locator('.app-table-container table')).toHaveCount(1)
+    await expectNoSidewaysScroll(page)
   })
 })

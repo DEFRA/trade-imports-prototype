@@ -1,0 +1,10 @@
+{% set dialogWords = text.cancelAmendDialog %}
+<dialog id="cancel-amend-dialog" aria-labelledby="cancel-amend-dialog-title">
+  <div class="govuk-!-padding-4">
+    <h2 class="govuk-heading-m" id="cancel-amend-dialog-title">{{ dialogWords.heading }}</h2>
+    <div class="govuk-button-group">
+      <a class="govuk-button" href="{{ statusModel.cancelAmendHref }}">{{ dialogWords.confirm }}</a>
+      <button class="govuk-link app-cancel-amend-dialog__back" type="button" data-dialog-close>{{ dialogWords.back }}</button>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,59 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+
+{% macro transporterField(field, label, classes = "", hint = "") %}
+  {{ govukInput({
+    label: { text: label },
+    hint: { text: hint } if hint,
+    id: field.id,
+    name: field.name,
+    value: field.value,
+    classes: classes,
+    errorMessage: field.errorMessage
+  }) }}
+{% endmacro %}
+
+{% block content %}
+{% set words = content.text %}
+{% set labels = words.labels %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+
+    {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+    <span class="govuk-caption-l">{{ typeWords.caption }}</span>
+    <h1 class="govuk-heading-l">{{ typeWords.heading }}</h1>
+
+    <form method="post" action="{{ formAction }}" novalidate>
+      {% if not isPrivate %}
+        {{ transporterField(fields.authorisationNumber, labels.authorisationNumber, "govuk-!-width-two-thirds") }}
+      {% endif %}
+      {{ transporterField(fields.name, typeWords.nameLabel) }}
+
+      <h2 class="govuk-heading-m">{{ words.addressHeading }}</h2>
+      {{ transporterField(fields.addressLine1, labels.addressLine1) }}
+      {{ transporterField(fields.addressLine2, labels.addressLine2) }}
+      {{ transporterField(fields.townOrCity, labels.townOrCity, "govuk-!-width-two-thirds") }}
+      {{ transporterField(fields.county, labels.county, "govuk-!-width-two-thirds") }}
+      {{ transporterField(fields.postcode, labels.postcode, "govuk-input--width-10", typeWords.postcodeHint) }}
+
+      <h2 class="govuk-heading-m">{{ words.contactHeading }}</h2>
+      {{ transporterField(fields.email, labels.email) }}
+      {{ transporterField(fields.phone, labels.phone, "govuk-!-width-two-thirds") }}
+
+      <div class="govuk-button-group">
+        {{ govukButton({ text: words.save }) }}
+        <a class="govuk-link" href="{{ backLink }}">{{ words.cancel }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% endblock %}

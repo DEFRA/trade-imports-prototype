@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { expandEach, interpolate } from './markdown'
+import { createMarkdown, expandEach, interpolate } from './markdown'
 
 describe('markdown copy', () => {
   describe(':::each', () => {
@@ -41,5 +41,15 @@ describe('markdown copy', () => {
         'Access'
       )
     })
+  })
+})
+
+describe('a markdown table', () => {
+  it('sits in a container that scrolls sideways, so a wide table stays inside the page', () => {
+    const html = createMarkdown().render('| A | B |\n| - | - |\n| 1 | 2 |\n')
+
+    expect(html).toMatch(
+      /^<div class="app-table-container" tabindex="0">\n<table class="govuk-table">[\s\S]*<\/table>\n<\/div>\n$/
+    )
   })
 })

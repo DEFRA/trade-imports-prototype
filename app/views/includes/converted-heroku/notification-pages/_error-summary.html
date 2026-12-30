@@ -1,0 +1,7 @@
+{% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
+{% if errorList.length %}
+  {{ govukErrorSummary({
+    titleText: content.text.errorSummaryTitle,
+    errorList: errorList
+  }) }}
+{% endif %}

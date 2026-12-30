@@ -1,0 +1,147 @@
+[
+  {
+    "id": "limfjord-pig-genetics",
+    "categoryLabel": "Germinal products",
+    "title": "Limfjord Pig Genetics",
+    "commodityLabel": "Pig, Semen",
+    "origin": "Denmark",
+    "consignee": "Limfjord Pig Genetics",
+    "consignor": "Limfjord Pig Genetics",
+    "dateCreated": "20 November 2026",
+    "review": {
+      "countryOfOrigin": "Denmark",
+      "regionOfOriginCode": "",
+      "internalReferenceNumber": "N/A",
+      "commodityCode": "05119985",
+      "commonName": "Pig, Semen",
+      "species": "Sus scrofa domesticus",
+      "selectedSpecies": [
+        "pig-semen-sus-scrofa"
+      ],
+      "commoditySelections": [
+        {
+          "type": "species",
+          "commodityId": "pig-semen",
+          "commodityCode": "05119985",
+          "speciesId": "pig-semen-sus-scrofa"
+        }
+      ],
+      "numberOfPackages": "24",
+      "numberOfPackagesBySpecies": {
+        "pig-semen-sus-scrofa": "24"
+      },
+      "grossWeight": "3.5",
+      "storageTemperature": "Chilled",
+      "reasonForImport": "Internal market",
+      "purposeInTheMarket": "Breeding",
+      "certifiedFor": "Breeding and/or production",
+      "placeOfOrigin": {
+        "name": "Limfjord Pig Genetics",
+        "lines": [
+          "Fjordvej 21",
+          "Skive",
+          "7800",
+          "Denmark"
+        ]
+      },
+      "useSameAddressForParties": true
+    }
+  },
+  {
+    "id": "slaney-valley-ovine-embryos",
+    "categoryLabel": "Germinal products",
+    "title": "Slaney Valley Ovine Embryos",
+    "commodityLabel": "Sheep, Embryos/Ova",
+    "origin": "Republic of Ireland",
+    "consignee": "Slaney Valley Ovine Embryos",
+    "consignor": "Slaney Valley Ovine Embryos",
+    "dateCreated": "20 November 2026",
+    "review": {
+      "countryOfOrigin": "Republic of Ireland",
+      "regionOfOriginCode": "",
+      "internalReferenceNumber": "N/A",
+      "commodityCode": "05119985",
+      "commonName": "Sheep, Embryos/Ova",
+      "species": "Ovis aries",
+      "selectedSpecies": [
+        "sheep-embryos-ova-ovis-aries"
+      ],
+      "commoditySelections": [
+        {
+          "type": "species",
+          "commodityId": "sheep-embryos-ova",
+          "commodityCode": "05119985",
+          "speciesId": "sheep-embryos-ova-ovis-aries"
+        }
+      ],
+      "numberOfPackages": "4",
+      "numberOfPackagesBySpecies": {
+        "sheep-embryos-ova-ovis-aries": "4"
+      },
+      "grossWeight": "0.6",
+      "storageTemperature": "Frozen",
+      "reasonForImport": "Internal market",
+      "purposeInTheMarket": "Breeding",
+      "certifiedFor": "Breeding and/or production",
+      "placeOfOrigin": {
+        "name": "Slaney Valley Ovine Embryos",
+        "lines": [
+          "Slaney Road",
+          "Enniscorthy",
+          "Co. Wexford",
+          "Y21 X0X0",
+          "Republic of Ireland"
+        ]
+      },
+      "useSameAddressForParties": true
+    }
+  },
+  {
+    "id": "veluwe-canine-reproduction",
+    "categoryLabel": "Germinal products",
+    "title": "Veluwe Canine Reproduction",
+    "commodityLabel": "Dog, Semen",
+    "origin": "Netherlands",
+    "consignee": "Veluwe Canine Reproduction",
+    "consignor": "Veluwe Canine Reproduction",
+    "dateCreated": "20 November 2026",
+    "review": {
+      "countryOfOrigin": "Netherlands",
+      "regionOfOriginCode": "",
+      "internalReferenceNumber": "N/A",
+      "commodityCode": "05119985",
+      "commonName": "Dog, Semen",
+      "species": "Canis familiaris",
+      "selectedSpecies": [
+        "dog-semen-canis-familiaris"
+      ],
+      "commoditySelections": [
+        {
+          "type": "species",
+          "commodityId": "dog-semen",
+          "commodityCode": "05119985",
+          "speciesId": "dog-semen-canis-familiaris"
+        }
+      ],
+      "numberOfPackages": "2",
+      "numberOfPackagesBySpecies": {
+        "dog-semen-canis-familiaris": "2"
+      },
+      "grossWeight": "0.4",
+      "storageTemperature": "Frozen",
+      "reasonForImport": "Internal market",
+      "purposeInTheMarket": "Breeding",
+      "certifiedFor": "Breeding and/or production",
+      "placeOfOrigin": {
+        "name": "Veluwe Canine Reproduction",
+        "lines": [
+          "Heideweg 7",
+          "Apeldoorn",
+          "7311 XX",
+          "Netherlands"
+        ]
+      },
+      "useSameAddressForParties": true
+    }
+  }
+]

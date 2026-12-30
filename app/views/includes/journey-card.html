@@ -1,11 +1,11 @@
 {# From DEFRA/content-driven-prototype (MIT/OGL, see LICENSES/) #}
 {#
   One journey card on the homepage.
-  Expects: card (see app/config/shared/journeys.js), compact (boolean),
-  statusTags (set in index.html). Included, not imported, so the kit's global
-  macros and these variables are all in scope.
+  Expects: card (see app/config/shared/journeys.js, which gives it its tag and
+  its last updated date) and compact (boolean). Included, not imported, so
+  the kit's global macros and these variables are all in scope.
 #}
-{% set tag = statusTags[card.status] or statusTags["in-progress"] %}
+{% set tag = card.tag %}
 {% set headingClass = "govuk-heading-s" if compact else "govuk-heading-m" %}
 {% set captionClass = "govuk-caption-s" if compact else "govuk-caption-m" %}
 
@@ -17,7 +17,7 @@
   {% if card.handoff %}
     {% set readyCount = card.handoff.count - card.handoff.changed %}
     {% if readyCount %}
-    <a class="govuk-link govuk-link--no-visited-state journey-card__handoff" href="{{ card.toolsUrl }}#handoffs">{{ govukTag({ text: readyCount ~ (" page" if readyCount == 1 else " pages") ~ " ready for dev", classes: "govuk-tag--turquoise" }) }}</a>
+    <a class="govuk-link govuk-link--no-visited-state journey-card__handoff" href="{{ card.toolsUrl }}#handoffs">{{ govukTag({ text: readyCount ~ (" page" if readyCount == 1 else " pages") ~ " ready for development", classes: "govuk-tag--turquoise" }) }}</a>
     {% endif %}
     {% if card.handoff.changed %}
     <a class="govuk-link govuk-link--no-visited-state journey-card__handoff" href="{{ card.toolsUrl }}#handoffs">{{ govukTag({ text: card.handoff.changed ~ (" page" if card.handoff.changed == 1 else " pages") ~ " changed since handoff", classes: "govuk-tag--yellow" }) }}</a>
@@ -37,15 +37,18 @@
   {% if compact %}</h3>{% else %}</h2>{% endif %}
 
   {% if card.error %}
-    {% if card.source == "overlay" %}
-    <p class="govuk-body">This real journey could not start. Fix the problem in <code>overlays/{{ card.id }}/</code> and restart.</p>
-    {% else %}
     <p class="govuk-body">This journey could not be loaded. Fix the problem in <code>content/{{ card.id }}/</code> and refresh.</p>
-    {% endif %}
     <pre class="govuk-body-s" style="white-space: pre-wrap">{{ card.error }}</pre>
   {% else %}
     {% if card.description %}
     <p class="govuk-body">{{ card.description }}</p>
+    {% endif %}
+    {% if card.snapshotSource %}
+    {% from "tools/includes/snapshot-source.html" import snapshotSourceText %}
+    <p class="govuk-body-s govuk-!-margin-bottom-2">{{ snapshotSourceText(card.snapshotSource) }}</p>
+    {% endif %}
+    {% if card.lastUpdated %}
+    <p class="govuk-body-s govuk-!-margin-bottom-2">Last updated: {{ card.lastUpdated }}</p>
     {% endif %}
 
     {% if card.changes | length %}
@@ -77,9 +80,9 @@
       <span class="govuk-!-margin-left-3"><a href="{{ card.toolsUrl }}#scenarios" class="govuk-link">Scenarios<span class="govuk-visually-hidden">: {{ card.title }}</span></a></span>
       {% endif %}
     </p>
-    {% if card.handoff and card.handoff.url %}
+    {% if card.handoff and card.handoff.latestHandoffUrl %}
     <p class="govuk-body">
-      <a href="{{ card.handoff.url }}" class="govuk-link journey-card__ready">Ready for dev journey<span class="govuk-visually-hidden">: {{ card.title }}</span></a>
+      <a href="{{ card.handoff.latestHandoffUrl }}" class="govuk-link journey-card__ready">Ready for development journey<span class="govuk-visually-hidden">: {{ card.title }}</span></a>
     </p>
     {% endif %}
   {% endif %}

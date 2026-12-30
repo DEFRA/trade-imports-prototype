@@ -1,0 +1,238 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+
+  <div class="govuk-warning-text">
+  <span class="govuk-warning-text__icon" aria-hidden="true">{{ data.snapshotView.value4 }}</span>
+  <strong class="govuk-warning-text__text">
+    <span class="govuk-visually-hidden">{{ data.snapshotView.value5 }}</span>
+    {{ content.text.warning }}
+  </strong>
+</div>
+
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="7">
+
+        <section id="0-0" class="govuk-summary-card" aria-labelledby="0-0-title">
+          <div class="govuk-summary-card__title-wrapper">
+            <h2 class="govuk-summary-card__title" id="0-0-title">{{ data.snapshotView.value6 }}</h2>
+          </div>
+          <div class="govuk-summary-card__content">
+<div class="govuk-inset-text">
+  {{ data.snapshotView.value7 }}
+</div>
+
+
+
+            <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+    {{ content.text.legend }}
+  </legend>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="option-0-0" name="option-0-0" type="radio" value="placeOfDestination">
+      <label class="govuk-label govuk-radios__label" for="option-0-0">
+        {{ content.text.optionsPlaceOfDestination }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="option-0-0-2" name="option-0-0" type="radio" value="newAddress" data-aria-controls="conditional-option-0-0-2" aria-describedby="option-0-0-2-item-hint">
+      <label class="govuk-label govuk-radios__label" for="option-0-0-2">
+        {{ content.text.optionsNewAddress }}
+      </label>
+      <div id="option-0-0-2-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.optionsNewAddressHint }}
+      </div>
+    </div>
+    <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-option-0-0-2">
+      <div class="govuk-form-group">
+  <label class="govuk-label" for="nameOrOrganisationName-0-0">
+    {{ content.text.addressNameOrOrganisationName }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="nameOrOrganisationName-0-0" name="nameOrOrganisationName-0-0" type="text" value="" autocomplete="organization">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine1-0-0">
+    {{ content.text.addressAddressLine1 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="addressLine1-0-0" name="addressLine1-0-0" type="text" value="" autocomplete="address-line1">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine2-0-0">
+    {{ content.text.addressAddressLine2 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="addressLine2-0-0" name="addressLine2-0-0" type="text" value="" autocomplete="address-line2">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="townOrCity-0-0">
+    {{ content.text.addressTownOrCity }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="townOrCity-0-0" name="townOrCity-0-0" type="text" value="" autocomplete="address-level2">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="county-0-0">
+    {{ content.text.addressCounty }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="county-0-0" name="county-0-0" type="text" value="">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="postcode-0-0">
+    {{ content.text.addressPostcode }}
+  </label>
+  <input class="govuk-input govuk-input--width-10" id="postcode-0-0" name="postcode-0-0" type="text" value="" autocomplete="postal-code">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="email-0-0">
+    {{ content.text.addressEmail }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="email-0-0" name="email-0-0" type="email" value="" autocomplete="email">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="phone-0-0">
+    {{ content.text.addressPhone }}
+  </label>
+  <div id="phone-0-0-hint" class="govuk-hint">
+    {{ content.text.addressHintsPhone }}
+  </div>
+  <input class="govuk-input govuk-!-width-two-thirds" id="phone-0-0" name="phone-0-0" type="tel" value="" aria-describedby="phone-0-0-hint" autocomplete="tel">
+</div>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+          </div>
+        </section>
+        <section id="1-0" class="govuk-summary-card" aria-labelledby="1-0-title">
+          <div class="govuk-summary-card__title-wrapper">
+            <h2 class="govuk-summary-card__title" id="1-0-title">{{ data.snapshotView.value8 }}</h2>
+          </div>
+          <div class="govuk-summary-card__content">
+<div class="govuk-inset-text">
+  {{ data.snapshotView.value9 }}
+</div>
+
+
+
+            <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+    {{ content.text.legend }}
+  </legend>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="option-1-0" name="option-1-0" type="radio" value="placeOfDestination">
+      <label class="govuk-label govuk-radios__label" for="option-1-0">
+        {{ content.text.optionsPlaceOfDestination }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="option-1-0-2" name="option-1-0" type="radio" value="newAddress" data-aria-controls="conditional-option-1-0-2" aria-describedby="option-1-0-2-item-hint">
+      <label class="govuk-label govuk-radios__label" for="option-1-0-2">
+        {{ content.text.optionsNewAddress }}
+      </label>
+      <div id="option-1-0-2-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.optionsNewAddressHint }}
+      </div>
+    </div>
+    <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-option-1-0-2">
+      <div class="govuk-form-group">
+  <label class="govuk-label" for="nameOrOrganisationName-1-0">
+    {{ content.text.addressNameOrOrganisationName }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="nameOrOrganisationName-1-0" name="nameOrOrganisationName-1-0" type="text" value="" autocomplete="organization">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine1-1-0">
+    {{ content.text.addressAddressLine1 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="addressLine1-1-0" name="addressLine1-1-0" type="text" value="" autocomplete="address-line1">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine2-1-0">
+    {{ content.text.addressAddressLine2 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="addressLine2-1-0" name="addressLine2-1-0" type="text" value="" autocomplete="address-line2">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="townOrCity-1-0">
+    {{ content.text.addressTownOrCity }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="townOrCity-1-0" name="townOrCity-1-0" type="text" value="" autocomplete="address-level2">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="county-1-0">
+    {{ content.text.addressCounty }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="county-1-0" name="county-1-0" type="text" value="">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="postcode-1-0">
+    {{ content.text.addressPostcode }}
+  </label>
+  <input class="govuk-input govuk-input--width-10" id="postcode-1-0" name="postcode-1-0" type="text" value="" autocomplete="postal-code">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="email-1-0">
+    {{ content.text.addressEmail }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="email-1-0" name="email-1-0" type="email" value="" autocomplete="email">
+</div>
+
+                <div class="govuk-form-group">
+  <label class="govuk-label" for="phone-1-0">
+    {{ content.text.addressPhone }}
+  </label>
+  <div id="phone-1-0-hint" class="govuk-hint">
+    {{ content.text.addressHintsPhone }}
+  </div>
+  <input class="govuk-input govuk-!-width-two-thirds" id="phone-1-0" name="phone-1-0" type="tel" value="" aria-describedby="phone-1-0-hint" autocomplete="tel">
+</div>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+          </div>
+        </section>
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value10 }}
+</button>
+  </div>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

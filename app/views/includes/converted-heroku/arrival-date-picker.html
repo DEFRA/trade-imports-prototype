@@ -1,0 +1,27 @@
+{#
+  Model: arrivalDate, arrivalDateMinDate, arrivalDateMaxDate, error,
+  text { label, hint }
+#}
+{% from "moj/components/date-picker/macro.njk" import mojDatePicker %}
+
+<div class="app-arrival-details-page__date">
+  {{ mojDatePicker({
+    id: "arrival-date-at-port",
+    name: "arrivalDateAtPort",
+    value: arrivalDate or "",
+    label: {
+      text: text.label,
+      classes: "app-eu-heading-m app-arrival-details-page__field-label"
+    },
+    hint: {
+      text: text.hint,
+      classes: "app-arrival-details-page__field-hint"
+    },
+    minDate: arrivalDateMinDate,
+    maxDate: arrivalDateMaxDate,
+    errorMessage: error,
+    formGroup: {
+      classes: "govuk-form-group" + (" govuk-form-group--error" if error else "")
+    }
+  }) }}
+</div>

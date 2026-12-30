@@ -1,0 +1,37 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-address-book-view-page">
+  <h1 class="govuk-heading-l app-address-book-view-page__heading">{{ heading }}</h1>
+
+  {% if not canManage %}
+    {{ govukInsetText({ text: words.addressBookOnlyNotice }) }}
+  {% endif %}
+
+  {{ govukSummaryList({
+    classes: "app-address-book-view-page__summary-list",
+    rows: summaryRows
+  }) }}
+
+  {% if canManage %}
+    <div class="app-address-book-view-page__actions">
+      {{ govukButton({
+        text: words.edit,
+        href: editHref,
+        classes: "govuk-button--secondary app-address-book-view-page__edit-button"
+      }) }}
+
+      {{ govukButton({
+        text: words.delete,
+        href: deleteHref,
+        classes: "govuk-button--warning app-address-book-view-page__delete-button"
+      }) }}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

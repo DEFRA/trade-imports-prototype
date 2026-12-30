@@ -1,0 +1,29 @@
+{% from "govuk/components/tag/macro.njk" import govukTag %}
+
+{% set statusText = statusModel.text %}
+{% set isAmendStatus = statusModel.kind == "amend" %}
+{% set standardTagClasses = { template: "govuk-tag--grey", draft: "govuk-tag--blue" } %}
+
+{% set cancelAmendControl %}
+  {% if isAmendStatus %}
+    <a class="govuk-link app-notification-status__cancel-link" href="{{ statusModel.cancelAmendHref }}"{% if not cancelAmendOpensPage %} data-dialog-open="cancel-amend-dialog"{% endif %}>{{ text.cancelAmend }}</a>
+  {% endif %}
+{% endset %}
+
+{% if statusStyle == "compact" %}
+  {% set statusModifier = statusTagModifier or (statusText | lower | replace(" ", "-")) %}
+  <div class="app-notification-status app-notification-status--compact{% if isAmendStatus %} app-notification-status--amend{% endif %}">
+    <strong class="govuk-tag app-status-tag app-status-tag--{{ statusModifier }}">{{ statusText }}</strong>
+    <span class="app-notification-status__reference">{{ statusModel.reference }}</span>
+    {{ cancelAmendControl | safe }}
+  </div>
+{% else %}
+  <div class="app-notification-status{% if isAmendStatus %} app-notification-status--amend{% endif %}">
+    {{ govukTag({
+      text: statusText,
+      classes: standardTagClasses[statusModel.kind] or "govuk-tag--purple"
+    }) }}
+    <span class="app-notification-status__reference">{{ statusModel.reference }}</span>
+    {{ cancelAmendControl | safe }}
+  </div>
+{% endif %}

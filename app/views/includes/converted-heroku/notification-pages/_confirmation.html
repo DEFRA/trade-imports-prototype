@@ -1,0 +1,18 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% macro notificationConfirmation(confirmation) %}
+<h1 class="govuk-heading-l">{{ confirmation.heading }}</h1>
+
+{{ govukSummaryList({ rows: confirmation.summaryRows }) }}
+
+<p class="govuk-body">{{ confirmation.confirmText }}</p>
+
+<form method="post" action="{{ confirmation.action }}">
+  <div class="govuk-button-group">
+    {{ govukButton({ text: confirmation.confirm, classes: confirmation.confirmClasses }) }}
+
+    <a class="govuk-link" href="{{ confirmation.cancelHref }}">{{ confirmation.cancel }}</a>
+  </div>
+</form>
+{% endmacro %}

@@ -1,0 +1,60 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value1 }}</span>
+  <h1 class="govuk-heading-l">{{ data.snapshotView.value2 }}</h1>
+
+  <div class="govuk-warning-text">
+  <span class="govuk-warning-text__icon" aria-hidden="true">{{ data.snapshotView.value3 }}</span>
+  <strong class="govuk-warning-text__text">
+    <span class="govuk-visually-hidden">{{ data.snapshotView.value4 }}</span>
+    {{ data.snapshotView.value5 }}
+  </strong>
+</div>
+
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="7">
+
+    <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-visually-hidden">
+    {{ data.snapshotView.value2 }}
+  </legend>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="transporterType" name="transporterType" type="radio" value="Private" checked="">
+      <label class="govuk-label govuk-radios__label" for="transporterType">
+        {{ data.snapshotView.value6 }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="transporterType-2" name="transporterType" type="radio" value="Commercial" aria-describedby="transporterType-2-item-hint">
+      <label class="govuk-label govuk-radios__label" for="transporterType-2">
+        {{ data.snapshotView.value7 }}
+      </label>
+      <div id="transporterType-2-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ data.snapshotView.value8 }}
+      </div>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value9 }}
+</button>
+  </div>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

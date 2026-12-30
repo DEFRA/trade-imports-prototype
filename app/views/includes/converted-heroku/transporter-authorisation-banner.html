@@ -1,0 +1,25 @@
+{#
+  Model: authorisationBanner { title, heading, intro, conditions[], guidanceLinkText,
+  daeraDocuments, euDocuments }
+#}
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+{% set conditionItems %}
+{% for condition in authorisationBanner.conditions %}<li>{{ condition }}</li>{% endfor %}
+{% endset %}
+{% set bannerHtml %}
+<h2 class="govuk-notification-banner__heading">{{ authorisationBanner.heading }}</h2>
+<p class="govuk-body">{{ authorisationBanner.intro }}</p>
+<ul class="govuk-list govuk-list--bullet app-transporter-authorisation-banner__list">{{ conditionItems | safe }}</ul>
+<p class="govuk-body">
+  <a class="govuk-link" href="https://www.gov.uk/guidance/animal-welfare-in-transport?_gl=1*7jtiw*_ga*OTk4MzczMjM2LjE3ODI3Mzg0NDQ.*_ga_YM5VR1KENG*czE3ODM2ODgyNTkkbzI4JGcxJHQxNzgzNjkyMjE3JGoyMyRsMCRoMA..#transporting-animals-in-connection-with-an-economic-activity" rel="noreferrer noopener" target="_blank">{{ authorisationBanner.guidanceLinkText }}</a>
+</p>
+<p class="govuk-body">{{ authorisationBanner.daeraDocuments }}</p>
+<p class="govuk-body">{{ authorisationBanner.euDocuments }}</p>
+{% endset %}
+
+{{ govukNotificationBanner({
+  titleText: authorisationBanner.title,
+  classes: "app-transporter-authorisation-banner",
+  html: bannerHtml | safe
+}) }}

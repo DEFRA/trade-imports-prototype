@@ -1,0 +1,63 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+{% from "govuk/components/table/macro.njk" import govukTable %}
+
+{% block pageBody %}
+{% set text = content.text %}
+{% include "heroku-intro/page-header.html" %}
+
+<div class="govuk-button-group">
+  {{ govukButton({ text: text.continueText, href: "#", classes: "govuk-button--secondary" }) }}
+  <button type="button" class="govuk-button govuk-button--warning" data-dialog-open="delete-dialog" data-module="govuk-button">{{ text.deleteText }}</button>
+</div>
+
+<dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-body">
+  <div class="govuk-!-padding-4">
+    <h2 class="govuk-heading-m" id="delete-title">{{ text.deleteDialog.heading }}</h2>
+    <p class="govuk-body" id="delete-body">{{ text.deleteDialog.body }}</p>
+    <div class="govuk-button-group">
+      <button type="button" class="govuk-button govuk-button--warning" data-module="govuk-button">{{ text.deleteDialog.confirmText }}</button>
+      <button type="button" class="govuk-button govuk-button--secondary" data-dialog-close data-module="govuk-button">{{ text.deleteDialog.cancelText }}</button>
+    </div>
+  </div>
+</dialog>
+
+<p class="govuk-body govuk-!-margin-bottom-4"><span class="govuk-!-font-weight-bold">{{ text.dateCreatedLabel }}</span> {{ text.dateCreated }}</p>
+
+{% for section in text.summarySections %}
+{% set rows = [] %}
+{% for row in section.rows %}
+  {% set rows = (rows.push({ key: { text: row.key }, value: { text: row.value } }), rows) %}
+{% endfor %}
+{{ govukSummaryList({ card: { title: { text: section.title } }, rows: rows }) }}
+{% endfor %}
+
+{% for card in text.tableCards %}
+<div class="govuk-summary-card">
+  <div class="govuk-summary-card__title-wrapper">
+    <h2 class="govuk-summary-card__title">{{ card.title }}</h2>
+  </div>
+  <div class="govuk-summary-card__content">
+    {% set head = [] %}
+    {% for heading in card.headings %}
+      {% set head = (head.push({ text: heading }), head) %}
+    {% endfor %}
+    {% set tableRows = [] %}
+    {% for row in card.rows %}
+      {% set cells = [] %}
+      {% for cell in row %}
+        {% set cells = (cells.push({ text: cell }), cells) %}
+      {% endfor %}
+      {% set tableRows = (tableRows.push(cells), tableRows) %}
+    {% endfor %}
+    {{ govukTable({ head: head, rows: tableRows }) }}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}
+
+{% block pageScripts %}
+<script src="/public/javascripts/confirmation-dialog.js"></script>
+{% endblock %}

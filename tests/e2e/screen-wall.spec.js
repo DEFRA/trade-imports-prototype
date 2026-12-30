@@ -1,5 +1,7 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf } = require('./helpers/journey')
+const { expectNoAxeViolations } = require('./helpers/axe')
+const { boxOf } = require('./helpers/layout')
 
 const lazyJourneyId = 'renew-juggling-licence'
 const linkingJourneyId = 'trade-imports-example'
@@ -67,5 +69,30 @@ test.describe('screen wall', () => {
       ).toHaveCount(1)
       await expect(page.locator(`#screen-${link.goto}`)).toHaveCount(1)
     }
+  })
+})
+
+test.describe('a journey tools page', () => {
+  test('keeps its screen wall out of the tab order without an axe frame failure', async ({
+    page
+  }) => {
+    await page.goto(`/tools/journeys/${lazyJourneyId}`)
+    await page.locator('iframe').first().scrollIntoViewIfNeeded()
+
+    await expectNoAxeViolations(page, { rules: ['frame-focusable-content'] })
+  })
+
+  test('lines the header up with the page content on a wide window', async ({
+    page
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto(`/tools/journeys/${lazyJourneyId}`)
+
+    const header = await boxOf(
+      page.locator('.govuk-header .govuk-width-container')
+    )
+    const main = await boxOf(page.locator('main').locator('xpath=..'))
+    expect(header.x).toBeGreaterThanOrEqual(30)
+    expect(header.x).toBe(main.x)
   })
 })

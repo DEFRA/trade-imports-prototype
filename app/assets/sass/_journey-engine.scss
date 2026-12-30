@@ -47,6 +47,17 @@
   justify-content: space-between;
 }
 
+// Mock Defra ID bars: Sign out alone on the right (defra-id), or "Your Defra
+// account" on the left with the user's links on the right (defra-account).
+// The nav wrapper grows to fill the bar and its list is a flex row from
+// tablet up, so the items are pushed to the end of the list.
+@include govuk-media-query($from: tablet) {
+  .app-defra-id-navigation .govuk-service-navigation__list,
+  .app-defra-account-navigation .govuk-service-navigation__list {
+    justify-content: flex-end;
+  }
+}
+
 // The `:::map` block: a bordered frame holding the SVG of the boundary
 .app-boundary-map {
   position: relative;
@@ -126,3 +137,24 @@
 
 // Strip above a frozen copy of a handoff (/handoffs/<journey>/<date>/...),
 // see journey-engine/_frozen-banner.html
+
+.app-table-container {
+  overflow-x: auto;
+}
+
+.app-inline-form {
+  display: inline;
+}
+
+.app-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: $govuk-link-colour;
+  cursor: pointer;
+
+  &:hover {
+    color: $govuk-link-hover-colour;
+  }
+}

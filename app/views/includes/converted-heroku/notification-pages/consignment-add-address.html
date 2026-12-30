@@ -1,0 +1,42 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "includes/converted-heroku/notification-pages/_section-address-add-macros.njk" import sectionAddressAddActions %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-address-book-lookup-page">
+  {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+
+  {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+  <div class="app-address-book-lookup-page__header">
+    <h1 class="app-address-book-lookup-page__heading">{{ heading }}</h1>
+  </div>
+
+  <form method="post" action="{{ formAction }}" novalidate class="app-address-book-lookup-form">
+    <div class="app-address-book-lookup-page__manual" id="address-book-manual-address">
+      {% set text = addressFieldWords %}
+      {% include "includes/converted-heroku/address-book-manual-address-fields.html" %}
+    </div>
+
+    {% if savedAsText %}
+      <div class="app-consignment-add-address-page__usage">
+        <h2 class="govuk-heading-m app-consignment-add-address-page__usage-heading">{{ words.uses.legend }}</h2>
+        <p class="govuk-body">{{ savedAsText }}</p>
+      </div>
+    {% endif %}
+
+    {{ sectionAddressAddActions({
+      words: words,
+      useItems: useItems,
+      usesHint: usesHint,
+      cancelHref: cancelHref
+    }) }}
+  </form>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% endblock %}

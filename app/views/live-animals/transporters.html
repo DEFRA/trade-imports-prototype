@@ -1,0 +1,267 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.transportersTitle }}</h1>
+
+  <p class="govuk-body">{{ content.text.transportersIntro }}</p>
+
+  <p class="govuk-body">{{ content.text.transportersGuidanceAuthorisationLead }}</p>
+  <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+      <li>{{ content.text.transportersGuidanceAuthorisationConditions0 }}</li>
+      <li>{{ content.text.transportersGuidanceAuthorisationConditions1 }}</li>
+      <li>{{ content.text.transportersGuidanceAuthorisationConditions2 }}</li>
+  </ul>
+  <p class="govuk-body">
+    <a href="#" class="govuk-link" rel="noreferrer noopener" target="_blank">{{ content.text.transportersGuidanceLinkText }}</a>
+  </p>
+  <p class="govuk-body">{{ content.text.transportersGuidanceDaeraValid }}</p>
+  <p class="govuk-body">{{ content.text.transportersGuidanceEuNotValid }}</p>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="5">
+
+
+    <div data-module="app-transporter-filter">
+      <h2 class="govuk-heading-m">{{ content.text.transportersResultsHeading }}</h2>
+
+      <div class="govuk-grid-row">
+        <div class="govuk-grid-column-one-half">
+            <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="search">
+    {{ content.text.transportersSearchLabel }}
+  </label>
+  <div id="search-hint" class="govuk-hint">
+    {{ content.text.transportersSearchHint }}
+  </div>
+  <div class="govuk-input__wrapper moj-search__input-wrapper ">
+    <input class="govuk-input" id="search" name="search" type="text" value="" aria-describedby="search-hint">
+    <button type="submit" value="search" name="action" class="govuk-button moj-search__button moj-search__button--icon app-submitted-search__button" data-module="govuk-button">
+      <span class="govuk-visually-hidden">{{ content.text.transportersSearchLabel }}</span>
+    </button>
+  </div>
+</div>
+
+
+        </div>
+        <div class="govuk-grid-column-one-half govuk-!-text-align-right">
+          <a href="{{ journey.basePath }}/transporters-add" role="button" draggable="false" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ content.text.transportersAdd }}
+</a>
+        </div>
+      </div>
+
+      <div class="govuk-visually-hidden" role="status" data-transporter-shown=""></div>
+
+      <div data-transporter-results="" data-announcement="Showing 6 out of 6 results" tabindex="-1">
+        <input type="hidden" name="page" value="1">
+
+        <div class="govuk-form-group">
+          <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-visually-hidden">
+    {{ content.text.transportersResultsHeading }}
+  </legend>
+  
+        <table class="govuk-table">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ content.text.transportersTableSelectHidden }}</span></th>
+      <th scope="col" class="govuk-table__header">{{ content.text.transportersTableName }}</th>
+      <th scope="col" class="govuk-table__header">{{ content.text.transportersTableAddress }}</th>
+      <th scope="col" class="govuk-table__header">{{ content.text.transportersTableApprovalNumber }}</th>
+      <th scope="col" class="govuk-table__header">{{ content.text.transportersTableType }}</th>
+      <th scope="col" class="govuk-table__header">{{ content.text.transportersTableStatus }}</th>
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ content.text.transportersTableActionHidden }}</span></th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="transporter" name="transporter" type="radio" value="garcia-livestock-transport">
+      <label class="govuk-label govuk-radios__label" for="transporter">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value4 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value5 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value6 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value7 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ content.text.transportersTypesCommercial }}</td>
+      <td class="govuk-table__cell" data-search-words="">  <strong class="govuk-tag govuk-tag--green">
+  {{ content.text.transportersStatusesApproved }}
+</strong>
+
+</td>
+      <td class="govuk-table__cell">  <a class="govuk-link" href="#">{{ content.text.transportersViewDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value5 }}</span></a>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="transporter-2" name="transporter" type="radio" value="j-and-g-campbell">
+      <label class="govuk-label govuk-radios__label" for="transporter-2">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value8 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value9 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value10 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value11 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ content.text.transportersTypesCommercial }}</td>
+      <td class="govuk-table__cell" data-search-words="">  <strong class="govuk-tag govuk-tag--green">
+  {{ content.text.transportersStatusesApproved }}
+</strong>
+
+</td>
+      <td class="govuk-table__cell">  <a class="govuk-link" href="#">{{ content.text.transportersViewDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value9 }}</span></a>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="transporter-3" name="transporter" type="radio" value="aberdeen-livestock">
+      <label class="govuk-label govuk-radios__label" for="transporter-3">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value12 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value13 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value14 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value15 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ content.text.transportersTypesPrivate }}</td>
+      <td class="govuk-table__cell" data-search-words="">  <strong class="govuk-tag govuk-tag--green">
+  {{ content.text.transportersStatusesApproved }}
+</strong>
+
+</td>
+      <td class="govuk-table__cell">  <a class="govuk-link" href="#">{{ content.text.transportersViewDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value13 }}</span></a>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="transporter-4" name="transporter" type="radio" value="romanian-agri-exports">
+      <label class="govuk-label govuk-radios__label" for="transporter-4">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value16 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value17 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value18 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value15 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ content.text.transportersTypesPrivate }}</td>
+      <td class="govuk-table__cell" data-search-words="">  <strong class="govuk-tag govuk-tag--magenta">
+  {{ content.text.transportersStatusesNew }}
+</strong>
+
+</td>
+      <td class="govuk-table__cell">  <a class="govuk-link" href="#">{{ content.text.transportersViewDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value17 }}</span></a>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="transporter-5" name="transporter" type="radio" value="slovak-farm-export">
+      <label class="govuk-label govuk-radios__label" for="transporter-5">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value19 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value20 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value21 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value15 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ content.text.transportersTypesPrivate }}</td>
+      <td class="govuk-table__cell" data-search-words="">  <strong class="govuk-tag govuk-tag--green">
+  {{ content.text.transportersStatusesApproved }}
+</strong>
+
+</td>
+      <td class="govuk-table__cell">  <a class="govuk-link" href="#">{{ content.text.transportersViewDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value20 }}</span></a>
+</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="transporter-6" name="transporter" type="radio" value="finnish-livestock-oy">
+      <label class="govuk-label govuk-radios__label" for="transporter-6">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value22 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value23 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value24 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ data.snapshotView.value15 }}</td>
+      <td class="govuk-table__cell" data-search-words="">{{ content.text.transportersTypesPrivate }}</td>
+      <td class="govuk-table__cell" data-search-words="">  <strong class="govuk-tag govuk-tag--magenta">
+  {{ content.text.transportersStatusesNew }}
+</strong>
+
+</td>
+      <td class="govuk-table__cell">  <a class="govuk-link" href="#">{{ content.text.transportersViewDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value23 }}</span></a>
+</td>
+    </tr>
+  </tbody>
+</table>
+
+
+</fieldset>
+
+        </div>
+
+      </div>
+    </div>
+
+      <div class="govuk-button-group">
+    <button type="submit" value="save" name="action" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value25 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value26 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value27 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

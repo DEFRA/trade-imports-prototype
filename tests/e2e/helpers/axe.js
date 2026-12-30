@@ -3,10 +3,14 @@ const AxeBuilder = require('@axe-core/playwright').default
 
 /**
  * Fails when axe finds an accessibility violation on the open page, naming
- * the page and each rule that failed.
+ * the page and each rule that failed. `rules`, when given, limits the check
+ * to those axe rule ids.
  */
-async function expectNoAxeViolations(page) {
-  const { violations } = await new AxeBuilder({ page }).analyze()
+async function expectNoAxeViolations(page, { rules } = {}) {
+  const builder = new AxeBuilder({ page })
+  const { violations } = await (
+    rules ? builder.withRules(rules) : builder
+  ).analyze()
   const failures = violations.map(
     (violation) =>
       `${violation.id}: ${violation.nodes

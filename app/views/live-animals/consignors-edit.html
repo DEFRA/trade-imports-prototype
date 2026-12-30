@@ -1,0 +1,363 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ data.snapshotView.value4 }}</h1>
+
+  <p class="govuk-body">{{ data.snapshotView.value5 }}</p>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="5">
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="name">
+    {{ data.snapshotView.value6 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="name" name="name" type="text" value="Astra Rosales" autocomplete="organization">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine1">
+    {{ data.snapshotView.value7 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="addressLine1" name="addressLine1" type="text" value="43 East Hague Extension" autocomplete="address-line1">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine2">
+    {{ data.snapshotView.value8 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="addressLine2" name="addressLine2" type="text" value="" autocomplete="address-line2">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="townOrCity">
+    {{ data.snapshotView.value9 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="townOrCity" name="townOrCity" type="text" value="Bern" autocomplete="address-level2">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="county">
+    {{ data.snapshotView.value10 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="county" name="county" type="text" value="">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="postcode">
+    {{ data.snapshotView.value11 }}
+  </label>
+  <input class="govuk-input govuk-input--width-10" id="postcode" name="postcode" type="text" value="30055" autocomplete="postal-code">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="countryCode">
+    {{ data.snapshotView.value12 }}
+  </label>
+  <select class="govuk-select" id="countryCode" name="countryCode">
+    <option value="">{{ data.snapshotView.value13 }}</option>
+    <option value="GB">{{ data.snapshotView.value14 }}</option>
+    <option value="AF">{{ data.snapshotView.value15 }}</option>
+    <option value="AX">{{ data.snapshotView.value16 }}</option>
+    <option value="AL">{{ data.snapshotView.value17 }}</option>
+    <option value="DZ">{{ data.snapshotView.value18 }}</option>
+    <option value="AS">{{ data.snapshotView.value19 }}</option>
+    <option value="AD">{{ data.snapshotView.value20 }}</option>
+    <option value="AO">{{ data.snapshotView.value21 }}</option>
+    <option value="AI">{{ data.snapshotView.value22 }}</option>
+    <option value="AQ">{{ data.snapshotView.value23 }}</option>
+    <option value="AG">{{ data.snapshotView.value24 }}</option>
+    <option value="AR">{{ data.snapshotView.value25 }}</option>
+    <option value="AM">{{ data.snapshotView.value26 }}</option>
+    <option value="AW">{{ data.snapshotView.value27 }}</option>
+    <option value="AU">{{ data.snapshotView.value28 }}</option>
+    <option value="AT">{{ data.snapshotView.value29 }}</option>
+    <option value="AZ">{{ data.snapshotView.value30 }}</option>
+    <option value="BS">{{ data.snapshotView.value31 }}</option>
+    <option value="BH">{{ data.snapshotView.value32 }}</option>
+    <option value="BD">{{ data.snapshotView.value33 }}</option>
+    <option value="BB">{{ data.snapshotView.value34 }}</option>
+    <option value="BY">{{ data.snapshotView.value35 }}</option>
+    <option value="BE">{{ data.snapshotView.value36 }}</option>
+    <option value="BZ">{{ data.snapshotView.value37 }}</option>
+    <option value="BJ">{{ data.snapshotView.value38 }}</option>
+    <option value="BM">{{ data.snapshotView.value39 }}</option>
+    <option value="BT">{{ data.snapshotView.value40 }}</option>
+    <option value="BO">{{ data.snapshotView.value41 }}</option>
+    <option value="BQ">{{ data.snapshotView.value42 }}</option>
+    <option value="BA">{{ data.snapshotView.value43 }}</option>
+    <option value="BW">{{ data.snapshotView.value44 }}</option>
+    <option value="BV">{{ data.snapshotView.value45 }}</option>
+    <option value="BR">{{ data.snapshotView.value46 }}</option>
+    <option value="IO">{{ data.snapshotView.value47 }}</option>
+    <option value="BN">{{ data.snapshotView.value48 }}</option>
+    <option value="BG">{{ data.snapshotView.value49 }}</option>
+    <option value="BF">{{ data.snapshotView.value50 }}</option>
+    <option value="BI">{{ data.snapshotView.value51 }}</option>
+    <option value="CV">{{ data.snapshotView.value52 }}</option>
+    <option value="KH">{{ data.snapshotView.value53 }}</option>
+    <option value="CM">{{ data.snapshotView.value54 }}</option>
+    <option value="CA">{{ data.snapshotView.value55 }}</option>
+    <option value="IC">{{ data.snapshotView.value56 }}</option>
+    <option value="KY">{{ data.snapshotView.value57 }}</option>
+    <option value="CF">{{ data.snapshotView.value58 }}</option>
+    <option value="TD">{{ data.snapshotView.value59 }}</option>
+    <option value="CL">{{ data.snapshotView.value60 }}</option>
+    <option value="CN">{{ data.snapshotView.value61 }}</option>
+    <option value="CX">{{ data.snapshotView.value62 }}</option>
+    <option value="CC">{{ data.snapshotView.value63 }}</option>
+    <option value="CO">{{ data.snapshotView.value64 }}</option>
+    <option value="KM">{{ data.snapshotView.value65 }}</option>
+    <option value="CD">{{ data.snapshotView.value66 }}</option>
+    <option value="CG">{{ data.snapshotView.value67 }}</option>
+    <option value="CK">{{ data.snapshotView.value68 }}</option>
+    <option value="CR">{{ data.snapshotView.value69 }}</option>
+    <option value="CI">{{ data.snapshotView.value70 }}</option>
+    <option value="HR">{{ data.snapshotView.value71 }}</option>
+    <option value="CU">{{ data.snapshotView.value72 }}</option>
+    <option value="CW">{{ data.snapshotView.value73 }}</option>
+    <option value="CY">{{ data.snapshotView.value74 }}</option>
+    <option value="CZ">{{ data.snapshotView.value75 }}</option>
+    <option value="DK">{{ data.snapshotView.value76 }}</option>
+    <option value="DJ">{{ data.snapshotView.value77 }}</option>
+    <option value="DM">{{ data.snapshotView.value78 }}</option>
+    <option value="DO">{{ data.snapshotView.value79 }}</option>
+    <option value="EC">{{ data.snapshotView.value80 }}</option>
+    <option value="EG">{{ data.snapshotView.value81 }}</option>
+    <option value="SV">{{ data.snapshotView.value82 }}</option>
+    <option value="GQ">{{ data.snapshotView.value83 }}</option>
+    <option value="ER">{{ data.snapshotView.value84 }}</option>
+    <option value="EE">{{ data.snapshotView.value85 }}</option>
+    <option value="SZ">{{ data.snapshotView.value86 }}</option>
+    <option value="ET">{{ data.snapshotView.value87 }}</option>
+    <option value="FK">{{ data.snapshotView.value88 }}</option>
+    <option value="FO">{{ data.snapshotView.value89 }}</option>
+    <option value="FJ">{{ data.snapshotView.value90 }}</option>
+    <option value="FI">{{ data.snapshotView.value91 }}</option>
+    <option value="FR">{{ data.snapshotView.answers.countryOfOrigin }}</option>
+    <option value="GF">{{ data.snapshotView.value92 }}</option>
+    <option value="PF">{{ data.snapshotView.value93 }}</option>
+    <option value="TF">{{ data.snapshotView.value94 }}</option>
+    <option value="GA">{{ data.snapshotView.value95 }}</option>
+    <option value="GM">{{ data.snapshotView.value96 }}</option>
+    <option value="GE">{{ data.snapshotView.value97 }}</option>
+    <option value="DE">{{ data.snapshotView.value98 }}</option>
+    <option value="GH">{{ data.snapshotView.value99 }}</option>
+    <option value="GI">{{ data.snapshotView.value100 }}</option>
+    <option value="GR">{{ data.snapshotView.value101 }}</option>
+    <option value="GL">{{ data.snapshotView.value102 }}</option>
+    <option value="GD">{{ data.snapshotView.value103 }}</option>
+    <option value="GP">{{ data.snapshotView.value104 }}</option>
+    <option value="GU">{{ data.snapshotView.value105 }}</option>
+    <option value="GT">{{ data.snapshotView.value106 }}</option>
+    <option value="GG">{{ data.snapshotView.value107 }}</option>
+    <option value="GN">{{ data.snapshotView.value108 }}</option>
+    <option value="GW">{{ data.snapshotView.value109 }}</option>
+    <option value="GY">{{ data.snapshotView.value110 }}</option>
+    <option value="HT">{{ data.snapshotView.value111 }}</option>
+    <option value="HM">{{ data.snapshotView.value112 }}</option>
+    <option value="VA">{{ data.snapshotView.value113 }}</option>
+    <option value="HN">{{ data.snapshotView.value114 }}</option>
+    <option value="HK">{{ data.snapshotView.value115 }}</option>
+    <option value="HU">{{ data.snapshotView.value116 }}</option>
+    <option value="IS">{{ data.snapshotView.value117 }}</option>
+    <option value="IN">{{ data.snapshotView.value118 }}</option>
+    <option value="ID">{{ data.snapshotView.value119 }}</option>
+    <option value="IR">{{ data.snapshotView.value120 }}</option>
+    <option value="IQ">{{ data.snapshotView.value121 }}</option>
+    <option value="IE">{{ data.snapshotView.value122 }}</option>
+    <option value="IM">{{ data.snapshotView.value123 }}</option>
+    <option value="IL">{{ data.snapshotView.value124 }}</option>
+    <option value="IT">{{ data.snapshotView.value125 }}</option>
+    <option value="JM">{{ data.snapshotView.value126 }}</option>
+    <option value="JP">{{ data.snapshotView.value127 }}</option>
+    <option value="JE">{{ data.snapshotView.value128 }}</option>
+    <option value="JO">{{ data.snapshotView.value129 }}</option>
+    <option value="KZ">{{ data.snapshotView.value130 }}</option>
+    <option value="KE">{{ data.snapshotView.value131 }}</option>
+    <option value="KI">{{ data.snapshotView.value132 }}</option>
+    <option value="KP">{{ data.snapshotView.value133 }}</option>
+    <option value="KR">{{ data.snapshotView.value134 }}</option>
+    <option value="KW">{{ data.snapshotView.value135 }}</option>
+    <option value="KG">{{ data.snapshotView.value136 }}</option>
+    <option value="LA">{{ data.snapshotView.value137 }}</option>
+    <option value="LV">{{ data.snapshotView.value138 }}</option>
+    <option value="LB">{{ data.snapshotView.value139 }}</option>
+    <option value="LS">{{ data.snapshotView.value140 }}</option>
+    <option value="LR">{{ data.snapshotView.value141 }}</option>
+    <option value="LY">{{ data.snapshotView.value142 }}</option>
+    <option value="LI">{{ data.snapshotView.value143 }}</option>
+    <option value="LT">{{ data.snapshotView.value144 }}</option>
+    <option value="LU">{{ data.snapshotView.value145 }}</option>
+    <option value="MO">{{ data.snapshotView.value146 }}</option>
+    <option value="MG">{{ data.snapshotView.value147 }}</option>
+    <option value="MW">{{ data.snapshotView.value148 }}</option>
+    <option value="MY">{{ data.snapshotView.value149 }}</option>
+    <option value="MV">{{ data.snapshotView.value150 }}</option>
+    <option value="ML">{{ data.snapshotView.value151 }}</option>
+    <option value="MT">{{ data.snapshotView.value152 }}</option>
+    <option value="MH">{{ data.snapshotView.value153 }}</option>
+    <option value="MQ">{{ data.snapshotView.value154 }}</option>
+    <option value="MR">{{ data.snapshotView.value155 }}</option>
+    <option value="MU">{{ data.snapshotView.value156 }}</option>
+    <option value="YT">{{ data.snapshotView.value157 }}</option>
+    <option value="MX">{{ data.snapshotView.value158 }}</option>
+    <option value="FM">{{ data.snapshotView.value159 }}</option>
+    <option value="MD">{{ data.snapshotView.value160 }}</option>
+    <option value="MC">{{ data.snapshotView.value161 }}</option>
+    <option value="MN">{{ data.snapshotView.value162 }}</option>
+    <option value="ME">{{ data.snapshotView.value163 }}</option>
+    <option value="MS">{{ data.snapshotView.value164 }}</option>
+    <option value="MA">{{ data.snapshotView.value165 }}</option>
+    <option value="MZ">{{ data.snapshotView.value166 }}</option>
+    <option value="MM">{{ data.snapshotView.value167 }}</option>
+    <option value="NA">{{ data.snapshotView.value168 }}</option>
+    <option value="NR">{{ data.snapshotView.value169 }}</option>
+    <option value="NP">{{ data.snapshotView.value170 }}</option>
+    <option value="NL">{{ data.snapshotView.value171 }}</option>
+    <option value="NC">{{ data.snapshotView.value172 }}</option>
+    <option value="NZ">{{ data.snapshotView.value173 }}</option>
+    <option value="NI">{{ data.snapshotView.value174 }}</option>
+    <option value="NE">{{ data.snapshotView.value175 }}</option>
+    <option value="NG">{{ data.snapshotView.value176 }}</option>
+    <option value="NU">{{ data.snapshotView.value177 }}</option>
+    <option value="NF">{{ data.snapshotView.value178 }}</option>
+    <option value="MK">{{ data.snapshotView.value179 }}</option>
+    <option value="MP">{{ data.snapshotView.value180 }}</option>
+    <option value="NO">{{ data.snapshotView.value181 }}</option>
+    <option value="OM">{{ data.snapshotView.value182 }}</option>
+    <option value="PK">{{ data.snapshotView.value183 }}</option>
+    <option value="PW">{{ data.snapshotView.value184 }}</option>
+    <option value="PS">{{ data.snapshotView.value185 }}</option>
+    <option value="PA">{{ data.snapshotView.value186 }}</option>
+    <option value="PG">{{ data.snapshotView.value187 }}</option>
+    <option value="PY">{{ data.snapshotView.value188 }}</option>
+    <option value="PE">{{ data.snapshotView.value189 }}</option>
+    <option value="PH">{{ data.snapshotView.value190 }}</option>
+    <option value="PN">{{ data.snapshotView.value191 }}</option>
+    <option value="PL">{{ data.snapshotView.value192 }}</option>
+    <option value="PT">{{ data.snapshotView.value193 }}</option>
+    <option value="PR">{{ data.snapshotView.value194 }}</option>
+    <option value="QA">{{ data.snapshotView.value195 }}</option>
+    <option value="RE">{{ data.snapshotView.value196 }}</option>
+    <option value="RO">{{ data.snapshotView.value197 }}</option>
+    <option value="RU">{{ data.snapshotView.value198 }}</option>
+    <option value="RW">{{ data.snapshotView.value199 }}</option>
+    <option value="BL">{{ data.snapshotView.value200 }}</option>
+    <option value="SH">{{ data.snapshotView.value201 }}</option>
+    <option value="KN">{{ data.snapshotView.value202 }}</option>
+    <option value="LC">{{ data.snapshotView.value203 }}</option>
+    <option value="MF">{{ data.snapshotView.value204 }}</option>
+    <option value="PM">{{ data.snapshotView.value205 }}</option>
+    <option value="VC">{{ data.snapshotView.value206 }}</option>
+    <option value="WS">{{ data.snapshotView.value207 }}</option>
+    <option value="SM">{{ data.snapshotView.value208 }}</option>
+    <option value="ST">{{ data.snapshotView.value209 }}</option>
+    <option value="SA">{{ data.snapshotView.value210 }}</option>
+    <option value="SN">{{ data.snapshotView.value211 }}</option>
+    <option value="RS">{{ data.snapshotView.value212 }}</option>
+    <option value="SC">{{ data.snapshotView.value213 }}</option>
+    <option value="SL">{{ data.snapshotView.value214 }}</option>
+    <option value="SG">{{ data.snapshotView.value215 }}</option>
+    <option value="SX">{{ data.snapshotView.value216 }}</option>
+    <option value="SK">{{ data.snapshotView.value217 }}</option>
+    <option value="SI">{{ data.snapshotView.value218 }}</option>
+    <option value="SB">{{ data.snapshotView.value219 }}</option>
+    <option value="SO">{{ data.snapshotView.value220 }}</option>
+    <option value="ZA">{{ data.snapshotView.value221 }}</option>
+    <option value="GS">{{ data.snapshotView.value222 }}</option>
+    <option value="SS">{{ data.snapshotView.value223 }}</option>
+    <option value="ES">{{ data.snapshotView.value224 }}</option>
+    <option value="LK">{{ data.snapshotView.value225 }}</option>
+    <option value="SD">{{ data.snapshotView.value226 }}</option>
+    <option value="SR">{{ data.snapshotView.value227 }}</option>
+    <option value="SJ">{{ data.snapshotView.value228 }}</option>
+    <option value="SE">{{ data.snapshotView.value229 }}</option>
+    <option value="CH" selected="">{{ data.snapshotView.value230 }}</option>
+    <option value="SY">{{ data.snapshotView.value231 }}</option>
+    <option value="TW">{{ data.snapshotView.value232 }}</option>
+    <option value="TJ">{{ data.snapshotView.value233 }}</option>
+    <option value="TZ">{{ data.snapshotView.value234 }}</option>
+    <option value="TH">{{ data.snapshotView.value235 }}</option>
+    <option value="TL">{{ data.snapshotView.value236 }}</option>
+    <option value="TG">{{ data.snapshotView.value237 }}</option>
+    <option value="TK">{{ data.snapshotView.value238 }}</option>
+    <option value="TO">{{ data.snapshotView.value239 }}</option>
+    <option value="TT">{{ data.snapshotView.value240 }}</option>
+    <option value="TN">{{ data.snapshotView.value241 }}</option>
+    <option value="TR">{{ data.snapshotView.value242 }}</option>
+    <option value="TM">{{ data.snapshotView.value243 }}</option>
+    <option value="TC">{{ data.snapshotView.value244 }}</option>
+    <option value="TV">{{ data.snapshotView.value245 }}</option>
+    <option value="UG">{{ data.snapshotView.value246 }}</option>
+    <option value="UA">{{ data.snapshotView.value247 }}</option>
+    <option value="AE">{{ data.snapshotView.value248 }}</option>
+    <option value="UM">{{ data.snapshotView.value249 }}</option>
+    <option value="US">{{ data.snapshotView.value250 }}</option>
+    <option value="UY">{{ data.snapshotView.value251 }}</option>
+    <option value="UZ">{{ data.snapshotView.value252 }}</option>
+    <option value="VU">{{ data.snapshotView.value253 }}</option>
+    <option value="VE">{{ data.snapshotView.value254 }}</option>
+    <option value="VN">{{ data.snapshotView.value255 }}</option>
+    <option value="VG">{{ data.snapshotView.value256 }}</option>
+    <option value="VI">{{ data.snapshotView.value257 }}</option>
+    <option value="WF">{{ data.snapshotView.value258 }}</option>
+    <option value="EH">{{ data.snapshotView.value259 }}</option>
+    <option value="YE">{{ data.snapshotView.value260 }}</option>
+    <option value="ZM">{{ data.snapshotView.value261 }}</option>
+    <option value="ZW">{{ data.snapshotView.value262 }}</option>
+  </select>
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="phone">
+    {{ data.snapshotView.value263 }}
+  </label>
+  <div id="phone-hint" class="govuk-hint">
+    {{ data.snapshotView.value264 }}
+  </div>
+  <input class="govuk-input govuk-!-width-two-thirds" id="phone" name="phone" type="tel" value="01632 960000" aria-describedby="phone-hint" autocomplete="tel">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="email">
+    {{ data.snapshotView.value265 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="email" name="email" type="email" spellcheck="false" value="astra-rosales@example.com" autocomplete="email">
+</div>
+
+
+    <div class="govuk-button-group">
+      <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value266 }}
+</button>
+      <button type="submit" value="true" name="cancel" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value267 }}
+</button>
+    </div>
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}
