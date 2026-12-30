@@ -118,3 +118,25 @@ describe('the demo page', () => {
     expect(html).not.toMatch(/https?:\/\//)
   })
 })
+
+describe('the demo page styles', () => {
+  it('draws the page with the GOV.UK Frontend stylesheet it copies into the site', () => {
+    const { siteDir, html } = siteFrom(
+      reportWith(
+        specOf({
+          title: 'Story',
+          annotations: walkedAnnotations('story'),
+          attachments: []
+        })
+      )
+    )
+
+    expect(html).toContain(
+      '<link rel="stylesheet" href="govuk-frontend.min.css">'
+    )
+    expect(html).toContain('<body class="govuk-template__body">')
+    expect(
+      fs.readFileSync(path.join(siteDir, 'govuk-frontend.min.css'), 'utf8')
+    ).toContain('.govuk-header')
+  })
+})
