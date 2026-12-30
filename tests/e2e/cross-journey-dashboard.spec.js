@@ -1,4 +1,9 @@
 const { test, expect } = require('@playwright/test')
+const {
+  MOBILE_VIEWPORT,
+  boxOf,
+  expectNoSidewaysScroll
+} = require('./helpers/layout')
 const { expectNoAxeViolations } = require('./helpers/axe')
 const { copyOf, hasJourney } = require('./helpers/journey')
 const {
@@ -282,4 +287,54 @@ test.describe('cross-journey dashboard cards', () => {
       })
     })
   }
+})
+
+test.describe('cross-journey dashboard layout', () => {
+  test.skip(!present, `the ${journeyId} journey has been removed`)
+
+  test('the summary heading sits above the summary cards with space below it', async ({
+    page
+  }) => {
+    await page.goto(`${base}/live-animals?preview=1`)
+
+    const heading = await boxOf(page.locator('#dashboard-summary-heading'))
+    const firstCardTitle = await boxOf(
+      page.locator('.app-notification-dashboard-glance-card__title')
+    )
+    expect(firstCardTitle.y - (heading.y + heading.height)).toBeGreaterThan(20)
+  })
+
+  test.describe('on a mobile', () => {
+    test.use({ viewport: MOBILE_VIEWPORT })
+
+    test('the search button sits beside the end of the search box', async ({
+      page
+    }) => {
+      await page.goto(`${base}/live-animals?preview=1`)
+
+      const input = await boxOf(
+        page.locator('.app-notification-dashboard-search__input')
+      )
+      const button = await boxOf(
+        page.locator('.app-notification-dashboard-search__button')
+      )
+      expect(
+        Math.abs(button.y + button.height - (input.y + input.height))
+      ).toBeLessThan(5)
+    })
+
+    test('the home summary cards stack in one column', async ({ page }) => {
+      await page.goto(`${base}/home?preview=1`)
+
+      const lefts = await page
+        .locator(
+          '.app-overall-dashboard-section__cards .app-notification-dashboard-glance-card__title'
+        )
+        .evaluateAll((titles) =>
+          titles.map((title) => title.getBoundingClientRect().left)
+        )
+      expect(new Set(lefts).size).toBe(1)
+      await expectNoSidewaysScroll(page)
+    })
+  })
 })

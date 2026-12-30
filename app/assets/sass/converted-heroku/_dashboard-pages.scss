@@ -1325,6 +1325,11 @@
   }
 
   .app-notification-dashboard-search__field {
+    flex-basis: auto;
     max-width: none;
+  }
+
+  .app-overall-dashboard-section__cards {
+    grid-template-columns: 1fr;
   }
 }
