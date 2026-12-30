@@ -329,3 +329,25 @@ describe('the review as built', () => {
     )
   })
 })
+
+describe('the transport details card', () => {
+  const countryShownFor = (approvalNumber) =>
+    cardWithId(
+      reviewWith({
+        transporter: { name: 'Haulier', approvalNumber, type: 'Commercial' }
+      }),
+      'review-transport-details'
+    ).rows.find((row) => row.key === words.transporter.country).value
+
+  it.each([
+    ['slashes', 'IE/GALWAY/T1/00092015'],
+    ['dashes', 'IE-T1-00092015']
+  ])(
+    'names the country of an approval number written with %s',
+    (_, approvalNumber) => {
+      expect(countryShownFor(approvalNumber)).toBe(
+        words.transporter.countries.IE
+      )
+    }
+  )
+})
