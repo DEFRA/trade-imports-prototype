@@ -1173,6 +1173,10 @@ $commodity-search-stripe-colour: #f3f2f1;
       max-width: 100%;
     }
 
+    .govuk-fieldset__legend.govuk-visually-hidden {
+      display: block;
+    }
+
     .govuk-radios__item {
       margin-bottom: 0;
     }
@@ -1220,6 +1224,7 @@ $commodity-search-stripe-colour: #f3f2f1;
     padding-left: 18px;
     border-left: none;
     width: 100%;
+    box-sizing: border-box;
 
     &::before {
       content: '';
