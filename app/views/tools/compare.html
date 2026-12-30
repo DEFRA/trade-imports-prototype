@@ -78,7 +78,7 @@
         <span class="compare-column__file">{{ copy.file }} · <a class="govuk-link" href="{{ page.path }}?preview=1{{ copy.query }}" data-compare-open="{{ page.path }}?preview=1{{ copy.query }}" target="_blank" rel="noopener">Open in new tab</a></span>
       </div>
       <div class="compare-column__frame">
-        <iframe data-src="{{ page.path }}?preview=1&embed=1{{ copy.query }}" src="{{ page.path }}?preview=1&embed=1{{ copy.query }}" title="{{ page.heading }} ({{ copy.label }})" tabindex="-1"></iframe>
+        <iframe data-src="{{ page.path }}?preview=1&embed=1{{ copy.query }}" src="{{ page.path }}?preview=1&embed=1{{ copy.query }}" title="{{ page.heading }} ({{ copy.label }})" inert></iframe>
       </div>
     </div>
     {% endfor %}
