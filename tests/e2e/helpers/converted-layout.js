@@ -101,7 +101,9 @@ async function expectListsEveryJourneyPageItLinksTo(page, journey, item) {
 }
 
 async function expectListsEveryOutsideAddressItLinksTo(page, journey, item) {
+  const prototypeHomepage = '/'
   const outsideAddresses = (await hrefsIn(page, 'main a[href^="/"]'))
+    .filter((href) => href !== prototypeHomepage)
     .filter((href) => !href.startsWith(`${journey.basePath}/`))
     .map((href) => href.split(/[?#]/)[0])
   const listed = item.links.map((link) => link.goto)
