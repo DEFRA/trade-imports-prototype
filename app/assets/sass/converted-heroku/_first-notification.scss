@@ -3685,6 +3685,17 @@ $commodity-search-stripe-colour: #f3f2f1;
   color: #0b0c0c;
 }
 
+.app-permanent-address-animals-page {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+
+  > * {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}
+
 .app-permanent-address-animals-page__caption {
   margin: 0 0 5px;
   font-family: 'GDS Transport', arial, sans-serif;
