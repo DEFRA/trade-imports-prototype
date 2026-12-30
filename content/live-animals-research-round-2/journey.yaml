@@ -820,6 +820,33 @@ pages:
   - id: templates
     template: includes/converted-heroku/dashboard-pages/dashboard-templates
     handler: custom
+    preview:
+      data:
+        savedTemplates: &preview-saved-templates
+          - id: saved-1-GB.2026.7123456 - CHEDA
+            reference: GB.2026.7123456 - CHEDA
+            title: Cattle from France
+            dateCreated: 17 December 2026
+            notificationType: live-animals
+            categoryLabel: Live animals
+            commodityLabel: Cattle
+            origin: France
+            consignee: Not added
+            consignor: Not added
+            answers:
+              notificationType: live-animals
+              countryOfOrigin: France
+              regionOfOriginRequired: 'No'
+              selectedSpecies:
+                - cattle-bos-taurus
+              numberOfAnimals:
+                cattle-bos-taurus: '2'
+              importReason: Internal market
+              internalMarketPurpose: Breeding
+              portOfEntry: Aberdeen Airport - GB DYC
+              meansOfTransport: Road
+              transportIdentification: AB12 CDE
+              transportDocumentReference: CMR-4471
     links:
       - { goto: view-template, text: Review template }
       - &create-template-link { goto: create-template, text: Create new template }
@@ -859,27 +886,7 @@ pages:
     preview:
       data:
         template: saved-1-GB.2026.7123456 - CHEDA
-        savedTemplates: &preview-saved-templates
-          - id: saved-1-GB.2026.7123456 - CHEDA
-            reference: GB.2026.7123456 - CHEDA
-            title: Cattle from France
-            dateCreated: 17 December 2026
-            notificationType: live-animals
-            categoryLabel: Live animals
-            commodityLabel: Cattle
-            origin: France
-            consignee: Not added
-            consignor: Not added
-            answers:
-              notificationType: live-animals
-              countryOfOrigin: France
-              regionOfOriginRequired: 'No'
-              importReason: Internal market
-              internalMarketPurpose: Breeding
-              portOfEntry: Aberdeen Airport - GB DYC
-              meansOfTransport: Road
-              transportIdentification: AB12 CDE
-              transportDocumentReference: CMR-4471
+        savedTemplates: *preview-saved-templates
     links:
       - { goto: templates, text: Back }
       - { goto: delete-template, text: Delete }

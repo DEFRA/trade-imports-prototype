@@ -816,6 +816,37 @@ pages:
   - id: templates
     template: includes/converted-heroku/dashboard-pages/dashboard-templates
     handler: custom
+    preview:
+      data:
+        savedTemplates: &preview-saved-templates
+          - id: saved-1-GB.2026.7123457 - CHEDP
+            reference: GB.2026.7123457 - CHEDP
+            title: Cattle embryos from France
+            dateCreated: 17 December 2026
+            notificationType: germinal-products
+            categoryLabel: Germinal products
+            commodityLabel: Cattle, Embryos/Ova
+            origin: France
+            consignee: Not added
+            consignor: Not added
+            answers:
+              notificationType: germinal-products
+              germinalProductsOnly: true
+              countryOfOrigin: France
+              regionOfOriginRequired: 'No'
+              selectedSpecies:
+                - cattle-embryos-ova-bos-taurus
+              germinalQuantity:
+                cattle-embryos-ova-bos-taurus: '12'
+              germinalPackages:
+                cattle-embryos-ova-bos-taurus: '3'
+              storageTemperature: Chilled
+              importReason: Internal market
+              internalMarketPurpose: Breeding
+              portOfEntry: Aberdeen Airport - GB DYC
+              meansOfTransport: Road
+              transportIdentification: AB12 CDE
+              transportDocumentReference: CMR-4471
     links:
       - { goto: view-template, text: Review template }
       - &create-template-link { goto: create-template, text: Create new template }
@@ -855,28 +886,7 @@ pages:
     preview:
       data:
         template: saved-1-GB.2026.7123457 - CHEDP
-        savedTemplates: &preview-saved-templates
-          - id: saved-1-GB.2026.7123457 - CHEDP
-            reference: GB.2026.7123457 - CHEDP
-            title: Cattle embryos from France
-            dateCreated: 17 December 2026
-            notificationType: germinal-products
-            categoryLabel: Germinal products
-            commodityLabel: Cattle, Embryos/Ova
-            origin: France
-            consignee: Not added
-            consignor: Not added
-            answers:
-              notificationType: germinal-products
-              germinalProductsOnly: true
-              countryOfOrigin: France
-              regionOfOriginRequired: 'No'
-              importReason: Internal market
-              internalMarketPurpose: Breeding
-              portOfEntry: Aberdeen Airport - GB DYC
-              meansOfTransport: Road
-              transportIdentification: AB12 CDE
-              transportDocumentReference: CMR-4471
+        savedTemplates: *preview-saved-templates
     links:
       - { goto: templates, text: Back }
       - { goto: delete-template, text: Delete }

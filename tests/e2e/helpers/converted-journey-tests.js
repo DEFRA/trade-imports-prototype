@@ -1021,6 +1021,39 @@ function addedTransportersReturnToTheTransporterChosen(journeyId) {
   })
 }
 
+/**
+ * Registers a test that the templates and view-template previews show one
+ * saved template, and that its review names a commodity and a species.
+ */
+function templatePreviewsShowTheSavedTemplate(journeyId) {
+  const { base, pageOf } = copyOf(journeyId)
+  const reviewWords = pageOf('review-notification').content.text
+  const rowValue = (page, key) =>
+    page
+      .locator('.app-review-card__row')
+      .filter({ has: page.locator('dt', { hasText: key }) })
+      .first()
+      .locator('dd')
+      .first()
+
+  test('the template previews list one saved template and review its commodity', async ({
+    page
+  }) => {
+    await page.goto(`${base}/templates?preview=1`)
+    await expect(page.getByRole('main').getByRole('article')).toHaveCount(1)
+
+    await page.goto(`${base}/view-template?preview=1`)
+    for (const key of [
+      reviewWords.animalDetails.commodityCode,
+      reviewWords.animalDetails.species
+    ]) {
+      await expect(rowValue(page, key)).not.toHaveText(
+        reviewWords.notApplicable
+      )
+    }
+  })
+}
+
 module.exports = {
   addedTransportersReturnToTheTransporterChosen,
   cattleNotificationFromTheOriginToTheTransporter,
@@ -1037,5 +1070,6 @@ module.exports = {
   permanentAddressOpenedFromItsSectionGoesBack,
   reviewActionsDeleteAmendAndCopyAsNew,
   startOpensTheOriginAsADraftWithItsReference,
-  templatesAndAddressBookOpenSaveUseAndDelete
+  templatesAndAddressBookOpenSaveUseAndDelete,
+  templatePreviewsShowTheSavedTemplate
 }
