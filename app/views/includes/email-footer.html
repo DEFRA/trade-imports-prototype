@@ -8,7 +8,7 @@
 {% set emailResearchHidden = embed or (data and (data.research == 'false' or data.research == false)) %}
 <footer class="app-email-footer" role="contentinfo">
   <div class="govuk-width-container">
-    {% if page and page.research and not emailResearchHidden %}
+    {% if page and page.research | length and not emailResearchHidden %}
     <div class="app-footer--research">
       <div class="govuk-footer__navigation">
         <div class="govuk-footer__section">
