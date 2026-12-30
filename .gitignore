@@ -17,3 +17,6 @@ test-results/
 
 # Real frontends fetched at their pins
 .real-frontends/
+
+# Walkthrough reports, traces and the demo page
+.walkthroughs/

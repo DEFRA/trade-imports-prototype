@@ -5,6 +5,7 @@ const {
   copyVariants
 } = require('../../app/lib/journey-engine')
 const { copyOf, gotoTools, hasJourney } = require('./helpers/journey')
+const { signInOf } = require('./helpers/sign-in')
 
 /**
  * The example journey with sign in: the shared mock GOV.UK One Login and
@@ -35,11 +36,7 @@ function signOut(page) {
     .getByRole('link', { name: 'Sign out' })
 }
 
-async function chooseSignIn(page, method) {
-  await page.goto(`${base}/sign-in-method`)
-  await answer(page, 'sign-in-method', method)
-  await submit(page, 'sign-in-method')
-}
+const { chooseSignIn } = present ? signInOf(journeyId) : {}
 
 test.describe('renew a juggling licence', () => {
   test.skip(!present, `the ${journeyId} example has been removed`)

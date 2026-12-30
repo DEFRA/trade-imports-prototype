@@ -1,0 +1,56 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+
+{% block pageBody %}
+{% set words = content.text %}
+<div class="app-declaration-page">
+  {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+  <h1 class="app-declaration-page__title">{{ content.heading }}</h1>
+
+  <form method="post" action="{{ page.path }}" novalidate class="app-declaration-form">
+    {% for section in words.sections %}
+      <section class="app-declaration-page__section" aria-labelledby="declaration-section-{{ loop.index }}">
+        <h2 class="app-declaration-page__section-heading" id="declaration-section-{{ loop.index }}">{{ section.heading }}</h2>
+        {% if section.intro %}
+          <p class="app-declaration-page__section-text">{{ section.intro }}</p>
+        {% endif %}
+        {% if section.items %}
+          <ul class="govuk-list govuk-list--bullet app-declaration-page__list">
+            {% for item in section.items %}
+              <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% for text in section.paragraphs %}
+          <p class="app-declaration-page__section-text">{{ text }}</p>
+        {% endfor %}
+      </section>
+    {% endfor %}
+
+    <div class="app-declaration-page__checkbox">
+      {{ govukCheckboxes({
+        name: "declarationConfirmed",
+        classes: "govuk-checkboxes--small",
+        fieldset: {
+          legend: { text: words.confirmationLegend, classes: "govuk-visually-hidden" }
+        },
+        errorMessage: errors.declarationConfirmed,
+        items: [{
+          value: "yes",
+          text: words.confirmation,
+          id: "declaration-confirmed"
+        }]
+      }) }}
+    </div>
+
+    <p class="app-declaration-page__date">
+      {{ words.dateOfDeclaration }} <strong class="app-declaration-page__date-value">{{ declarationDate }}</strong>
+    </p>
+
+    {{ govukButton({ text: words.continue, name: "action", value: "continue" }) }}
+  </form>
+</div>
+{% endblock %}

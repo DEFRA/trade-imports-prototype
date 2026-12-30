@@ -38,7 +38,9 @@ async function signInIfGuarded(page, copy, question) {
 }
 
 test.describe('blank submit', () => {
-  for (const { id: journeyId } of getJourneys().filter((item) => !item.error)) {
+  for (const { id: journeyId } of getJourneys().filter(
+    (item) => item.source === 'content' && !item.error
+  )) {
     const question = questionToLeaveBlank(journeyId)
 
     test.describe(journeyId, () => {

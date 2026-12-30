@@ -1,0 +1,5068 @@
+{
+  "countries": [
+    "United Kingdom",
+    "Austria",
+    "Belgium",
+    "Bulgaria",
+    "Croatia",
+    "Cyprus",
+    "Czech Republic",
+    "Denmark",
+    "Estonia",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hungary",
+    "Italy",
+    "Latvia",
+    "Lithuania",
+    "Luxembourg",
+    "Malta",
+    "Netherlands",
+    "Poland",
+    "Portugal",
+    "Republic of Ireland",
+    "Romania",
+    "Slovakia",
+    "Slovenia",
+    "Spain",
+    "Sweden"
+  ],
+  "phonePrefixes": {
+    "United Kingdom": "+44",
+    "Austria": "+43",
+    "Belgium": "+32",
+    "Bulgaria": "+359",
+    "Croatia": "+385",
+    "Cyprus": "+357",
+    "Czech Republic": "+420",
+    "Denmark": "+45",
+    "Estonia": "+372",
+    "Finland": "+358",
+    "France": "+33",
+    "Germany": "+49",
+    "Greece": "+30",
+    "Hungary": "+36",
+    "Italy": "+39",
+    "Latvia": "+371",
+    "Lithuania": "+370",
+    "Luxembourg": "+352",
+    "Malta": "+356",
+    "Netherlands": "+31",
+    "Poland": "+48",
+    "Portugal": "+351",
+    "Republic of Ireland": "+353",
+    "Romania": "+40",
+    "Slovakia": "+421",
+    "Slovenia": "+386",
+    "Spain": "+34",
+    "Sweden": "+46"
+  },
+  "addresses": [
+    {
+      "id": "acorn-farm-kirkby",
+      "name": "Acorn Farm",
+      "addressLines": [
+        "Urban Farm, Acorn Venture",
+        "Depot road",
+        "Kirkby, Liverpool",
+        "L33 3AR"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 0
+    },
+    {
+      "id": "lookup-address-austria-309",
+      "name": "Alpine Agri GmbH",
+      "addressLines": [
+        "130 Castle Street",
+        "Vienna, 1010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 309
+    },
+    {
+      "id": "lookup-address-germany-459",
+      "name": "Alpine Animal BV",
+      "addressLines": [
+        "Weg Market 100",
+        "Berlin, 10115"
+      ],
+      "country": "Germany",
+      "phoneIndex": 459
+    },
+    {
+      "id": "lookup-address-germany-39",
+      "name": "Alpine Animal GmbH",
+      "addressLines": [
+        "Weg Mill 40",
+        "Berlin, 10115"
+      ],
+      "country": "Germany",
+      "phoneIndex": 39
+    },
+    {
+      "id": "lookup-address-latvia-99",
+      "name": "Alpine Breeding GmbH",
+      "addressLines": [
+        "100 Market Road",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 99
+    },
+    {
+      "id": "lookup-address-portugal-189",
+      "name": "Alpine Exports GmbH",
+      "addressLines": [
+        "10 Castle Road",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 189
+    },
+    {
+      "id": "lookup-address-hungary-69",
+      "name": "Alpine Farm GmbH",
+      "addressLines": [
+        "70 Castle Avenue",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 69
+    },
+    {
+      "id": "lookup-address-slovenia-249",
+      "name": "Alpine Holding GmbH",
+      "addressLines": [
+        "70 Trade Road",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 249
+    },
+    {
+      "id": "lookup-address-cyprus-369",
+      "name": "Alpine Husbandry GmbH",
+      "addressLines": [
+        "10 Trade Street",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 369
+    },
+    {
+      "id": "lookup-address-netherlands-159",
+      "name": "Alpine Imports GmbH",
+      "addressLines": [
+        "Straat Mill 160",
+        "Amsterdam, 1012 AB"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 159
+    },
+    {
+      "id": "lookup-address-finland-429",
+      "name": "Alpine Livestock BV",
+      "addressLines": [
+        "70 Castle Avenue",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 429
+    },
+    {
+      "id": "lookup-address-finland-9",
+      "name": "Alpine Livestock GmbH",
+      "addressLines": [
+        "10 Trade Street",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 9
+    },
+    {
+      "id": "lookup-address-romania-219",
+      "name": "Alpine Logistics GmbH",
+      "addressLines": [
+        "40 Market Street",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 219
+    },
+    {
+      "id": "lookup-address-bulgaria-339",
+      "name": "Alpine Pastoral GmbH",
+      "addressLines": [
+        "160 Market Avenue",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 339
+    },
+    {
+      "id": "lookup-address-sweden-279",
+      "name": "Alpine Quarantine GmbH",
+      "addressLines": [
+        "100 Mill Avenue",
+        "Stockholm, 11120"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 279
+    },
+    {
+      "id": "lookup-address-denmark-399",
+      "name": "Alpine Stock GmbH",
+      "addressLines": [
+        "40 Mill Road",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 399
+    },
+    {
+      "id": "lookup-address-luxembourg-129",
+      "name": "Alpine Trading GmbH",
+      "addressLines": [
+        "130 Trade Avenue",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 129
+    },
+    {
+      "id": "lookup-address-cyprus-313",
+      "name": "Atlantic Agri GmbH",
+      "addressLines": [
+        "134 Harbour Road",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 313
+    },
+    {
+      "id": "lookup-address-latvia-463",
+      "name": "Atlantic Animal BV",
+      "addressLines": [
+        "104 Riverside Road",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 463
+    },
+    {
+      "id": "lookup-address-latvia-43",
+      "name": "Atlantic Animal GmbH",
+      "addressLines": [
+        "44 Hill Road",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 43
+    },
+    {
+      "id": "lookup-address-netherlands-103",
+      "name": "Atlantic Breeding GmbH",
+      "addressLines": [
+        "Laan Riverside 104",
+        "Rotterdam, 3011 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 103
+    },
+    {
+      "id": "lookup-address-slovenia-193",
+      "name": "Atlantic Exports GmbH",
+      "addressLines": [
+        "14 Harbour Avenue",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 193
+    },
+    {
+      "id": "lookup-address-luxembourg-73",
+      "name": "Atlantic Farm GmbH",
+      "addressLines": [
+        "74 Harbour Street",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 73
+    },
+    {
+      "id": "lookup-address-austria-253",
+      "name": "Atlantic Holding GmbH",
+      "addressLines": [
+        "74 Victoria Road",
+        "Salzburg, 5020"
+      ],
+      "country": "Austria",
+      "phoneIndex": 253
+    },
+    {
+      "id": "lookup-address-finland-373",
+      "name": "Atlantic Husbandry GmbH",
+      "addressLines": [
+        "14 Victoria Street",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 373
+    },
+    {
+      "id": "lookup-address-romania-163",
+      "name": "Atlantic Imports GmbH",
+      "addressLines": [
+        "164 Hill Street",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 163
+    },
+    {
+      "id": "lookup-address-hungary-433",
+      "name": "Atlantic Livestock BV",
+      "addressLines": [
+        "74 Harbour Street",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 433
+    },
+    {
+      "id": "lookup-address-hungary-13",
+      "name": "Atlantic Livestock GmbH",
+      "addressLines": [
+        "14 Victoria Street",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 13
+    },
+    {
+      "id": "lookup-address-sweden-223",
+      "name": "Atlantic Logistics GmbH",
+      "addressLines": [
+        "44 Riverside Street",
+        "Gothenburg, 41117"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 223
+    },
+    {
+      "id": "lookup-address-denmark-343",
+      "name": "Atlantic Pastoral GmbH",
+      "addressLines": [
+        "164 Riverside Avenue",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 343
+    },
+    {
+      "id": "lookup-address-bulgaria-283",
+      "name": "Atlantic Quarantine GmbH",
+      "addressLines": [
+        "104 Hill Avenue",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 283
+    },
+    {
+      "id": "lookup-address-germany-403",
+      "name": "Atlantic Stock GmbH",
+      "addressLines": [
+        "Weg Hill 44",
+        "Hamburg, 20457"
+      ],
+      "country": "Germany",
+      "phoneIndex": 403
+    },
+    {
+      "id": "lookup-address-portugal-133",
+      "name": "Atlantic Trading GmbH",
+      "addressLines": [
+        "134 Victoria Avenue",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 133
+    },
+    {
+      "id": "lookup-address-belgium-310",
+      "name": "Baltic Agri GmbH",
+      "addressLines": [
+        "131 Oak Street",
+        "Antwerp, 2000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 310
+    },
+    {
+      "id": "lookup-address-greece-460",
+      "name": "Baltic Animal BV",
+      "addressLines": [
+        "101 Commerce Road",
+        "Unit 5",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 460
+    },
+    {
+      "id": "lookup-address-greece-40",
+      "name": "Baltic Animal GmbH",
+      "addressLines": [
+        "41 Park Road",
+        "Unit 5",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 40
+    },
+    {
+      "id": "lookup-address-lithuania-100",
+      "name": "Baltic Breeding GmbH",
+      "addressLines": [
+        "101 Commerce Road",
+        "Unit 5",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 100
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-190",
+      "name": "Baltic Exports GmbH",
+      "addressLines": [
+        "11 Oak Street",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 190
+    },
+    {
+      "id": "lookup-address-italy-70",
+      "name": "Baltic Farm GmbH",
+      "addressLines": [
+        "Corso Oak 71",
+        "Milan, 20121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 70
+    },
+    {
+      "id": "lookup-address-spain-250",
+      "name": "Baltic Holding GmbH",
+      "addressLines": [
+        "Avenida Union 71",
+        "Barcelona, 08002"
+      ],
+      "country": "Spain",
+      "phoneIndex": 250
+    },
+    {
+      "id": "lookup-address-czech-republic-370",
+      "name": "Baltic Husbandry GmbH",
+      "addressLines": [
+        "11 Union Street",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 370
+    },
+    {
+      "id": "lookup-address-poland-160",
+      "name": "Baltic Imports GmbH",
+      "addressLines": [
+        "161 Park Street",
+        "Unit 5",
+        "Gdańsk, 80-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 160
+    },
+    {
+      "id": "lookup-address-france-430",
+      "name": "Baltic Livestock BV",
+      "addressLines": [
+        "Boulevard Oak 71",
+        "Lyon, 69002"
+      ],
+      "country": "France",
+      "phoneIndex": 430
+    },
+    {
+      "id": "lookup-address-france-10",
+      "name": "Baltic Livestock GmbH",
+      "addressLines": [
+        "Rue Union 11",
+        "Lyon, 69002"
+      ],
+      "country": "France",
+      "phoneIndex": 10
+    },
+    {
+      "id": "lookup-address-slovakia-220",
+      "name": "Baltic Logistics GmbH",
+      "addressLines": [
+        "41 Commerce Street",
+        "Unit 5",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 220
+    },
+    {
+      "id": "lookup-address-croatia-340",
+      "name": "Baltic Pastoral GmbH",
+      "addressLines": [
+        "161 Commerce Avenue",
+        "Unit 5",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 340
+    },
+    {
+      "id": "lookup-address-united-kingdom-280",
+      "name": "Baltic Quarantine Ltd",
+      "addressLines": [
+        "101 Park Avenue",
+        "Unit 5",
+        "Aberdeen, AB10 380UK"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 280
+    },
+    {
+      "id": "lookup-address-estonia-400",
+      "name": "Baltic Stock GmbH",
+      "addressLines": [
+        "41 Park Road",
+        "Unit 5",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 400
+    },
+    {
+      "id": "lookup-address-malta-130",
+      "name": "Baltic Trading GmbH",
+      "addressLines": [
+        "131 Union Avenue",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 130
+    },
+    {
+      "id": "lookup-address-slovenia-305",
+      "name": "Blue Agri GmbH",
+      "addressLines": [
+        "126 Garden Street",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 305
+    },
+    {
+      "id": "lookup-address-denmark-455",
+      "name": "Blue Animal BV",
+      "addressLines": [
+        "96 Elm Street",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 455
+    },
+    {
+      "id": "lookup-address-denmark-35",
+      "name": "Blue Animal GmbH",
+      "addressLines": [
+        "36 King Road",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 35
+    },
+    {
+      "id": "lookup-address-germany-95",
+      "name": "Blue Breeding GmbH",
+      "addressLines": [
+        "Strasse Elm 96",
+        "Munich, 80331"
+      ],
+      "country": "Germany",
+      "phoneIndex": 95
+    },
+    {
+      "id": "lookup-address-luxembourg-185",
+      "name": "Blue Exports GmbH",
+      "addressLines": [
+        "6 Garden Road",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 185
+    },
+    {
+      "id": "lookup-address-finland-485",
+      "name": "Blue Farm BV",
+      "addressLines": [
+        "126 Industrial Avenue",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 485
+    },
+    {
+      "id": "lookup-address-finland-65",
+      "name": "Blue Farm GmbH",
+      "addressLines": [
+        "66 Garden Avenue",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 65
+    },
+    {
+      "id": "lookup-address-portugal-245",
+      "name": "Blue Holding GmbH",
+      "addressLines": [
+        "66 Industrial Road",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 245
+    },
+    {
+      "id": "lookup-address-austria-365",
+      "name": "Blue Husbandry GmbH",
+      "addressLines": [
+        "6 Industrial Street",
+        "Graz, 8010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 365
+    },
+    {
+      "id": "lookup-address-latvia-155",
+      "name": "Blue Imports GmbH",
+      "addressLines": [
+        "156 King Street",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 155
+    },
+    {
+      "id": "lookup-address-cyprus-425",
+      "name": "Blue Livestock BV",
+      "addressLines": [
+        "66 Garden Avenue",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 425
+    },
+    {
+      "id": "lookup-address-cyprus-5",
+      "name": "Blue Livestock GmbH",
+      "addressLines": [
+        "6 Industrial Street",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 5
+    },
+    {
+      "id": "lookup-address-netherlands-215",
+      "name": "Blue Logistics GmbH",
+      "addressLines": [
+        "Weg Elm 36",
+        "Utrecht, 3511 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 215
+    },
+    {
+      "id": "lookup-address-sweden-335",
+      "name": "Blue Pastoral GmbH",
+      "addressLines": [
+        "156 Elm Road",
+        "Malmö, 21122"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 335
+    },
+    {
+      "id": "lookup-address-romania-275",
+      "name": "Blue Quarantine GmbH",
+      "addressLines": [
+        "96 King Avenue",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 275
+    },
+    {
+      "id": "lookup-address-bulgaria-395",
+      "name": "Blue Stock GmbH",
+      "addressLines": [
+        "36 King Road",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 395
+    },
+    {
+      "id": "lookup-address-hungary-125",
+      "name": "Blue Trading GmbH",
+      "addressLines": [
+        "126 Industrial Avenue",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 125
+    },
+    {
+      "id": "lookup-address-netherlands-327",
+      "name": "Britannia Agri GmbH",
+      "addressLines": [
+        "Laan Mill 148",
+        "Amsterdam, 1012 AB"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 327
+    },
+    {
+      "id": "lookup-address-austria-477",
+      "name": "Britannia Animal BV",
+      "addressLines": [
+        "118 Castle Road",
+        "Vienna, 1010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 477
+    },
+    {
+      "id": "lookup-address-austria-57",
+      "name": "Britannia Animal GmbH",
+      "addressLines": [
+        "58 Trade Avenue",
+        "Vienna, 1010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 57
+    },
+    {
+      "id": "lookup-address-cyprus-117",
+      "name": "Britannia Breeding GmbH",
+      "addressLines": [
+        "118 Castle Road",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 117
+    },
+    {
+      "id": "lookup-address-germany-207",
+      "name": "Britannia Exports GmbH",
+      "addressLines": [
+        "Platz Mill 28",
+        "Berlin, 10115"
+      ],
+      "country": "Germany",
+      "phoneIndex": 207
+    },
+    {
+      "id": "lookup-address-bulgaria-87",
+      "name": "Britannia Farm GmbH",
+      "addressLines": [
+        "88 Mill Street",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 87
+    },
+    {
+      "id": "lookup-address-latvia-267",
+      "name": "Britannia Holding GmbH",
+      "addressLines": [
+        "88 Market Avenue",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 267
+    },
+    {
+      "id": "lookup-address-romania-387",
+      "name": "Britannia Husbandry GmbH",
+      "addressLines": [
+        "28 Market Road",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 387
+    },
+    {
+      "id": "lookup-address-finland-177",
+      "name": "Britannia Imports GmbH",
+      "addressLines": [
+        "178 Trade Road",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 177
+    },
+    {
+      "id": "lookup-address-sweden-447",
+      "name": "Britannia Livestock BV",
+      "addressLines": [
+        "88 Mill Street",
+        "Stockholm, 11120"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 447
+    },
+    {
+      "id": "lookup-address-sweden-27",
+      "name": "Britannia Livestock GmbH",
+      "addressLines": [
+        "28 Market Road",
+        "Stockholm, 11120"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 27
+    },
+    {
+      "id": "lookup-address-hungary-237",
+      "name": "Britannia Logistics GmbH",
+      "addressLines": [
+        "58 Castle Street",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 237
+    },
+    {
+      "id": "lookup-address-portugal-357",
+      "name": "Britannia Pastoral GmbH",
+      "addressLines": [
+        "178 Castle Avenue",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 357
+    },
+    {
+      "id": "lookup-address-luxembourg-297",
+      "name": "Britannia Quarantine GmbH",
+      "addressLines": [
+        "118 Trade Street",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 297
+    },
+    {
+      "id": "lookup-address-slovenia-417",
+      "name": "Britannia Stock GmbH",
+      "addressLines": [
+        "58 Trade Avenue",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 417
+    },
+    {
+      "id": "lookup-address-denmark-147",
+      "name": "Britannia Trading GmbH",
+      "addressLines": [
+        "148 Market Street",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 147
+    },
+    {
+      "id": "lookup-address-malta-326",
+      "name": "Celtic Agri GmbH",
+      "addressLines": [
+        "147 Church Road",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 326
+    },
+    {
+      "id": "lookup-address-united-kingdom-476",
+      "name": "Celtic Animal Limited",
+      "addressLines": [
+        "117 Bridge Close",
+        "Unit 9",
+        "Nottingham, NG1 576IE"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 476
+    },
+    {
+      "id": "lookup-address-united-kingdom-56",
+      "name": "Celtic Animal Ltd",
+      "addressLines": [
+        "57 Dock Lane",
+        "Unit 9",
+        "Birmingham, B5 156EC"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 56
+    },
+    {
+      "id": "lookup-address-croatia-116",
+      "name": "Celtic Breeding GmbH",
+      "addressLines": [
+        "117 Bridge Road",
+        "Unit 9",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 116
+    },
+    {
+      "id": "lookup-address-france-206",
+      "name": "Celtic Exports GmbH",
+      "addressLines": [
+        "Boulevard Church 27",
+        "Marseille, 13001"
+      ],
+      "country": "France",
+      "phoneIndex": 206
+    },
+    {
+      "id": "lookup-address-belgium-86",
+      "name": "Celtic Farm GmbH",
+      "addressLines": [
+        "87 Church Street",
+        "Ghent, 9000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 86
+    },
+    {
+      "id": "lookup-address-italy-266",
+      "name": "Celtic Holding GmbH",
+      "addressLines": [
+        "Corso Station 87",
+        "Naples, 80121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 266
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-386",
+      "name": "Celtic Husbandry GmbH",
+      "addressLines": [
+        "27 Station Street",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 386
+    },
+    {
+      "id": "lookup-address-estonia-176",
+      "name": "Celtic Imports GmbH",
+      "addressLines": [
+        "177 Dock Road",
+        "Unit 9",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 176
+    },
+    {
+      "id": "lookup-address-spain-446",
+      "name": "Celtic Livestock BV",
+      "addressLines": [
+        "Calle Church 87",
+        "Valencia, 46001"
+      ],
+      "country": "Spain",
+      "phoneIndex": 446
+    },
+    {
+      "id": "lookup-address-spain-26",
+      "name": "Celtic Livestock GmbH",
+      "addressLines": [
+        "Avenida Station 27",
+        "Valencia, 46001"
+      ],
+      "country": "Spain",
+      "phoneIndex": 26
+    },
+    {
+      "id": "lookup-address-greece-236",
+      "name": "Celtic Logistics GmbH",
+      "addressLines": [
+        "57 Bridge Street",
+        "Unit 9",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 236
+    },
+    {
+      "id": "lookup-address-poland-356",
+      "name": "Celtic Pastoral GmbH",
+      "addressLines": [
+        "177 Bridge Avenue",
+        "Unit 9",
+        "Kraków, 31-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 356
+    },
+    {
+      "id": "lookup-address-lithuania-296",
+      "name": "Celtic Quarantine GmbH",
+      "addressLines": [
+        "117 Dock Street",
+        "Unit 9",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 296
+    },
+    {
+      "id": "lookup-address-slovakia-416",
+      "name": "Celtic Stock GmbH",
+      "addressLines": [
+        "57 Dock Avenue",
+        "Unit 9",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 416
+    },
+    {
+      "id": "lookup-address-czech-republic-146",
+      "name": "Celtic Trading GmbH",
+      "addressLines": [
+        "147 Station Street",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 146
+    },
+    {
+      "id": "lookup-address-hungary-321",
+      "name": "Central Agri GmbH",
+      "addressLines": [
+        "142 Trade Road",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 321
+    },
+    {
+      "id": "lookup-address-romania-471",
+      "name": "Central Animal BV",
+      "addressLines": [
+        "112 Mill Road",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 471
+    },
+    {
+      "id": "lookup-address-romania-51",
+      "name": "Central Animal GmbH",
+      "addressLines": [
+        "52 Market Avenue",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 51
+    },
+    {
+      "id": "lookup-address-sweden-111",
+      "name": "Central Breeding GmbH",
+      "addressLines": [
+        "112 Mill Road",
+        "Stockholm, 11120"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 111
+    },
+    {
+      "id": "lookup-address-cyprus-201",
+      "name": "Central Exports GmbH",
+      "addressLines": [
+        "22 Trade Avenue",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 201
+    },
+    {
+      "id": "lookup-address-slovenia-81",
+      "name": "Central Farm GmbH",
+      "addressLines": [
+        "82 Trade Street",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 81
+    },
+    {
+      "id": "lookup-address-finland-261",
+      "name": "Central Holding GmbH",
+      "addressLines": [
+        "82 Castle Road",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 261
+    },
+    {
+      "id": "lookup-address-luxembourg-381",
+      "name": "Central Husbandry GmbH",
+      "addressLines": [
+        "22 Castle Street",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 381
+    },
+    {
+      "id": "lookup-address-bulgaria-171",
+      "name": "Central Imports GmbH",
+      "addressLines": [
+        "172 Market Road",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 171
+    },
+    {
+      "id": "lookup-address-portugal-441",
+      "name": "Central Livestock BV",
+      "addressLines": [
+        "82 Trade Street",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 441
+    },
+    {
+      "id": "lookup-address-portugal-21",
+      "name": "Central Livestock GmbH",
+      "addressLines": [
+        "22 Castle Street",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 21
+    },
+    {
+      "id": "lookup-address-denmark-231",
+      "name": "Central Logistics GmbH",
+      "addressLines": [
+        "52 Mill Street",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 231
+    },
+    {
+      "id": "lookup-address-latvia-351",
+      "name": "Central Pastoral GmbH",
+      "addressLines": [
+        "172 Mill Avenue",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 351
+    },
+    {
+      "id": "lookup-address-germany-291",
+      "name": "Central Quarantine GmbH",
+      "addressLines": [
+        "Strasse Market 112",
+        "Berlin, 10115"
+      ],
+      "country": "Germany",
+      "phoneIndex": 291
+    },
+    {
+      "id": "lookup-address-netherlands-411",
+      "name": "Central Stock GmbH",
+      "addressLines": [
+        "Weg Market 52",
+        "Amsterdam, 1012 AB"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 411
+    },
+    {
+      "id": "lookup-address-austria-141",
+      "name": "Central Trading GmbH",
+      "addressLines": [
+        "142 Castle Avenue",
+        "Vienna, 1010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 141
+    },
+    {
+      "id": "lookup-address-croatia-312",
+      "name": "Continental Agri GmbH",
+      "addressLines": [
+        "133 Meadow Road",
+        "Unit 1",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 312
+    },
+    {
+      "id": "lookup-address-italy-462",
+      "name": "Continental Animal BV",
+      "addressLines": [
+        "Viale Farm 103",
+        "Rome, 00183"
+      ],
+      "country": "Italy",
+      "phoneIndex": 462
+    },
+    {
+      "id": "lookup-address-italy-42",
+      "name": "Continental Animal GmbH",
+      "addressLines": [
+        "Viale Field 43",
+        "Rome, 00183"
+      ],
+      "country": "Italy",
+      "phoneIndex": 42
+    },
+    {
+      "id": "lookup-address-malta-102",
+      "name": "Continental Breeding GmbH",
+      "addressLines": [
+        "103 Farm Road",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 102
+    },
+    {
+      "id": "lookup-address-slovakia-192",
+      "name": "Continental Exports GmbH",
+      "addressLines": [
+        "13 Meadow Avenue",
+        "Unit 1",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 192
+    },
+    {
+      "id": "lookup-address-lithuania-72",
+      "name": "Continental Farm GmbH",
+      "addressLines": [
+        "73 Meadow Street",
+        "Unit 1",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 72
+    },
+    {
+      "id": "lookup-address-united-kingdom-252",
+      "name": "Continental Holding Ltd",
+      "addressLines": [
+        "73 Queen Way",
+        "Unit 1",
+        "London, SW1A 352SW"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 252
+    },
+    {
+      "id": "lookup-address-estonia-372",
+      "name": "Continental Husbandry GmbH",
+      "addressLines": [
+        "13 Queen Street",
+        "Unit 1",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 372
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-162",
+      "name": "Continental Imports GmbH",
+      "addressLines": [
+        "163 Field Road",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 162
+    },
+    {
+      "id": "lookup-address-greece-432",
+      "name": "Continental Livestock BV",
+      "addressLines": [
+        "73 Meadow Street",
+        "Unit 1",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 432
+    },
+    {
+      "id": "lookup-address-greece-12",
+      "name": "Continental Livestock GmbH",
+      "addressLines": [
+        "13 Queen Street",
+        "Unit 1",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 12
+    },
+    {
+      "id": "lookup-address-spain-222",
+      "name": "Continental Logistics GmbH",
+      "addressLines": [
+        "Calle Farm 43",
+        "Madrid, 28013"
+      ],
+      "country": "Spain",
+      "phoneIndex": 222
+    },
+    {
+      "id": "lookup-address-czech-republic-342",
+      "name": "Continental Pastoral GmbH",
+      "addressLines": [
+        "163 Farm Avenue",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 342
+    },
+    {
+      "id": "lookup-address-belgium-282",
+      "name": "Continental Quarantine GmbH",
+      "addressLines": [
+        "103 Field Avenue",
+        "Brussels, 1000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 282
+    },
+    {
+      "id": "lookup-address-france-402",
+      "name": "Continental Stock GmbH",
+      "addressLines": [
+        "Avenue Field 43",
+        "Paris, 75001"
+      ],
+      "country": "France",
+      "phoneIndex": 402
+    },
+    {
+      "id": "lookup-address-poland-132",
+      "name": "Continental Trading GmbH",
+      "addressLines": [
+        "133 Queen Avenue",
+        "Unit 1",
+        "Warsaw, 00-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 132
+    },
+    {
+      "id": "lookup-address-france-318",
+      "name": "Dockside Agri GmbH",
+      "addressLines": [
+        "Avenue Farm 139",
+        "Paris, 75001"
+      ],
+      "country": "France",
+      "phoneIndex": 318
+    },
+    {
+      "id": "lookup-address-poland-468",
+      "name": "Dockside Animal BV",
+      "addressLines": [
+        "109 Queen Road",
+        "Unit 1",
+        "Warsaw, 00-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 468
+    },
+    {
+      "id": "lookup-address-poland-48",
+      "name": "Dockside Animal GmbH",
+      "addressLines": [
+        "49 Meadow Avenue",
+        "Unit 1",
+        "Warsaw, 00-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 48
+    },
+    {
+      "id": "lookup-address-slovakia-108",
+      "name": "Dockside Breeding GmbH",
+      "addressLines": [
+        "109 Queen Road",
+        "Unit 1",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 108
+    },
+    {
+      "id": "lookup-address-belgium-198",
+      "name": "Dockside Exports GmbH",
+      "addressLines": [
+        "19 Farm Avenue",
+        "Brussels, 1000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 198
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-78",
+      "name": "Dockside Farm GmbH",
+      "addressLines": [
+        "79 Farm Road",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 78
+    },
+    {
+      "id": "lookup-address-czech-republic-258",
+      "name": "Dockside Holding GmbH",
+      "addressLines": [
+        "79 Field Road",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 258
+    },
+    {
+      "id": "lookup-address-italy-378",
+      "name": "Dockside Husbandry GmbH",
+      "addressLines": [
+        "Via Field 19",
+        "Rome, 00183"
+      ],
+      "country": "Italy",
+      "phoneIndex": 378
+    },
+    {
+      "id": "lookup-address-united-kingdom-168",
+      "name": "Dockside Imports Ltd",
+      "addressLines": [
+        "169 Meadow Road",
+        "Unit 1",
+        "Sheffield, S1 268MG"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 168
+    },
+    {
+      "id": "lookup-address-malta-438",
+      "name": "Dockside Livestock BV",
+      "addressLines": [
+        "79 Farm Street",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 438
+    },
+    {
+      "id": "lookup-address-malta-18",
+      "name": "Dockside Livestock GmbH",
+      "addressLines": [
+        "19 Field Street",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 18
+    },
+    {
+      "id": "lookup-address-croatia-228",
+      "name": "Dockside Logistics GmbH",
+      "addressLines": [
+        "49 Queen Street",
+        "Unit 1",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 228
+    },
+    {
+      "id": "lookup-address-greece-348",
+      "name": "Dockside Pastoral GmbH",
+      "addressLines": [
+        "169 Queen Avenue",
+        "Unit 1",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 348
+    },
+    {
+      "id": "lookup-address-estonia-288",
+      "name": "Dockside Quarantine GmbH",
+      "addressLines": [
+        "109 Meadow Street",
+        "Unit 1",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 288
+    },
+    {
+      "id": "lookup-address-lithuania-408",
+      "name": "Dockside Stock GmbH",
+      "addressLines": [
+        "49 Meadow Avenue",
+        "Unit 1",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 408
+    },
+    {
+      "id": "lookup-address-spain-138",
+      "name": "Dockside Trading GmbH",
+      "addressLines": [
+        "Paseo Field 139",
+        "Madrid, 28013"
+      ],
+      "country": "Spain",
+      "phoneIndex": 138
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-302",
+      "name": "Eastern Agri GmbH",
+      "addressLines": [
+        "123 Church Road",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 302
+    },
+    {
+      "id": "lookup-address-croatia-452",
+      "name": "Eastern Animal BV",
+      "addressLines": [
+        "93 Bridge Street",
+        "Unit 9",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 452
+    },
+    {
+      "id": "lookup-address-croatia-32",
+      "name": "Eastern Animal GmbH",
+      "addressLines": [
+        "33 Dock Road",
+        "Unit 9",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 32
+    },
+    {
+      "id": "lookup-address-estonia-92",
+      "name": "Eastern Breeding GmbH",
+      "addressLines": [
+        "93 Bridge Street",
+        "Unit 9",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 92
+    },
+    {
+      "id": "lookup-address-italy-182",
+      "name": "Eastern Exports GmbH",
+      "addressLines": [
+        "Viale Church 3",
+        "Naples, 80121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 182
+    },
+    {
+      "id": "lookup-address-czech-republic-482",
+      "name": "Eastern Farm BV",
+      "addressLines": [
+        "123 Station Avenue",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 482
+    },
+    {
+      "id": "lookup-address-czech-republic-62",
+      "name": "Eastern Farm GmbH",
+      "addressLines": [
+        "63 Church Avenue",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 62
+    },
+    {
+      "id": "lookup-address-malta-242",
+      "name": "Eastern Holding GmbH",
+      "addressLines": [
+        "63 Station Road",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 242
+    },
+    {
+      "id": "lookup-address-spain-362",
+      "name": "Eastern Husbandry GmbH",
+      "addressLines": [
+        "Calle Station 3",
+        "Valencia, 46001"
+      ],
+      "country": "Spain",
+      "phoneIndex": 362
+    },
+    {
+      "id": "lookup-address-greece-152",
+      "name": "Eastern Imports GmbH",
+      "addressLines": [
+        "153 Dock Street",
+        "Unit 9",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 152
+    },
+    {
+      "id": "lookup-address-belgium-422",
+      "name": "Eastern Livestock BV",
+      "addressLines": [
+        "63 Church Avenue",
+        "Ghent, 9000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 422
+    },
+    {
+      "id": "lookup-address-belgium-2",
+      "name": "Eastern Livestock GmbH",
+      "addressLines": [
+        "3 Station Street",
+        "Ghent, 9000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 2
+    },
+    {
+      "id": "lookup-address-lithuania-212",
+      "name": "Eastern Logistics GmbH",
+      "addressLines": [
+        "33 Bridge Avenue",
+        "Unit 9",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 212
+    },
+    {
+      "id": "lookup-address-slovakia-332",
+      "name": "Eastern Pastoral GmbH",
+      "addressLines": [
+        "153 Bridge Road",
+        "Unit 9",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 332
+    },
+    {
+      "id": "lookup-address-poland-272",
+      "name": "Eastern Quarantine GmbH",
+      "addressLines": [
+        "93 Dock Avenue",
+        "Unit 9",
+        "Kraków, 31-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 272
+    },
+    {
+      "id": "lookup-address-united-kingdom-392",
+      "name": "Eastern Stock Ltd",
+      "addressLines": [
+        "33 Dock Lane",
+        "Unit 9",
+        "Belfast, BT1 492CO"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 392
+    },
+    {
+      "id": "lookup-address-france-122",
+      "name": "Eastern Trading GmbH",
+      "addressLines": [
+        "Boulevard Station 123",
+        "Marseille, 13001"
+      ],
+      "country": "France",
+      "phoneIndex": 122
+    },
+    {
+      "id": "lookup-address-luxembourg-325",
+      "name": "Euro Agri GmbH",
+      "addressLines": [
+        "146 Victoria Road",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 325
+    },
+    {
+      "id": "lookup-address-sweden-475",
+      "name": "Euro Animal BV",
+      "addressLines": [
+        "116 Hill Road",
+        "Gothenburg, 41117"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 475
+    },
+    {
+      "id": "lookup-address-sweden-55",
+      "name": "Euro Animal GmbH",
+      "addressLines": [
+        "56 Riverside Avenue",
+        "Gothenburg, 41117"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 55
+    },
+    {
+      "id": "lookup-address-bulgaria-115",
+      "name": "Euro Breeding GmbH",
+      "addressLines": [
+        "116 Hill Road",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 115
+    },
+    {
+      "id": "lookup-address-finland-205",
+      "name": "Euro Exports GmbH",
+      "addressLines": [
+        "26 Victoria Avenue",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 205
+    },
+    {
+      "id": "lookup-address-austria-85",
+      "name": "Euro Farm GmbH",
+      "addressLines": [
+        "86 Victoria Street",
+        "Salzburg, 5020"
+      ],
+      "country": "Austria",
+      "phoneIndex": 85
+    },
+    {
+      "id": "lookup-address-hungary-265",
+      "name": "Euro Holding GmbH",
+      "addressLines": [
+        "86 Harbour Avenue",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 265
+    },
+    {
+      "id": "lookup-address-portugal-385",
+      "name": "Euro Husbandry GmbH",
+      "addressLines": [
+        "26 Harbour Road",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 385
+    },
+    {
+      "id": "lookup-address-denmark-175",
+      "name": "Euro Imports GmbH",
+      "addressLines": [
+        "176 Riverside Road",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 175
+    },
+    {
+      "id": "lookup-address-slovenia-445",
+      "name": "Euro Livestock BV",
+      "addressLines": [
+        "86 Victoria Street",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 445
+    },
+    {
+      "id": "lookup-address-slovenia-25",
+      "name": "Euro Livestock GmbH",
+      "addressLines": [
+        "26 Harbour Road",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 25
+    },
+    {
+      "id": "lookup-address-germany-235",
+      "name": "Euro Logistics GmbH",
+      "addressLines": [
+        "Strasse Hill 56",
+        "Hamburg, 20457"
+      ],
+      "country": "Germany",
+      "phoneIndex": 235
+    },
+    {
+      "id": "lookup-address-netherlands-355",
+      "name": "Euro Pastoral GmbH",
+      "addressLines": [
+        "Weg Hill 176",
+        "Rotterdam, 3011 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 355
+    },
+    {
+      "id": "lookup-address-latvia-295",
+      "name": "Euro Quarantine GmbH",
+      "addressLines": [
+        "116 Riverside Street",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 295
+    },
+    {
+      "id": "lookup-address-romania-415",
+      "name": "Euro Stock GmbH",
+      "addressLines": [
+        "56 Riverside Avenue",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 415
+    },
+    {
+      "id": "lookup-address-cyprus-145",
+      "name": "Euro Trading GmbH",
+      "addressLines": [
+        "146 Harbour Street",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 145
+    },
+    {
+      "id": "lookup-address-sweden-307",
+      "name": "Golden Agri GmbH",
+      "addressLines": [
+        "128 Hill Street",
+        "Gothenburg, 41117"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 307
+    },
+    {
+      "id": "lookup-address-finland-457",
+      "name": "Golden Animal BV",
+      "addressLines": [
+        "98 Harbour Road",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 457
+    },
+    {
+      "id": "lookup-address-finland-37",
+      "name": "Golden Animal GmbH",
+      "addressLines": [
+        "38 Victoria Road",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 37
+    },
+    {
+      "id": "lookup-address-hungary-97",
+      "name": "Golden Breeding GmbH",
+      "addressLines": [
+        "98 Harbour Road",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 97
+    },
+    {
+      "id": "lookup-address-netherlands-187",
+      "name": "Golden Exports GmbH",
+      "addressLines": [
+        "Laan Hill 8",
+        "Rotterdam, 3011 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 187
+    },
+    {
+      "id": "lookup-address-germany-67",
+      "name": "Golden Farm GmbH",
+      "addressLines": [
+        "Platz Hill 68",
+        "Hamburg, 20457"
+      ],
+      "country": "Germany",
+      "phoneIndex": 67
+    },
+    {
+      "id": "lookup-address-romania-247",
+      "name": "Golden Holding GmbH",
+      "addressLines": [
+        "68 Riverside Road",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 247
+    },
+    {
+      "id": "lookup-address-bulgaria-367",
+      "name": "Golden Husbandry GmbH",
+      "addressLines": [
+        "8 Riverside Street",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 367
+    },
+    {
+      "id": "lookup-address-luxembourg-157",
+      "name": "Golden Imports GmbH",
+      "addressLines": [
+        "158 Victoria Street",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 157
+    },
+    {
+      "id": "lookup-address-denmark-427",
+      "name": "Golden Livestock BV",
+      "addressLines": [
+        "68 Hill Avenue",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 427
+    },
+    {
+      "id": "lookup-address-denmark-7",
+      "name": "Golden Livestock GmbH",
+      "addressLines": [
+        "8 Riverside Street",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 7
+    },
+    {
+      "id": "lookup-address-portugal-217",
+      "name": "Golden Logistics GmbH",
+      "addressLines": [
+        "38 Harbour Street",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 217
+    },
+    {
+      "id": "lookup-address-austria-337",
+      "name": "Golden Pastoral GmbH",
+      "addressLines": [
+        "158 Harbour Avenue",
+        "Salzburg, 5020"
+      ],
+      "country": "Austria",
+      "phoneIndex": 337
+    },
+    {
+      "id": "lookup-address-slovenia-277",
+      "name": "Golden Quarantine GmbH",
+      "addressLines": [
+        "98 Victoria Avenue",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 277
+    },
+    {
+      "id": "lookup-address-cyprus-397",
+      "name": "Golden Stock GmbH",
+      "addressLines": [
+        "38 Victoria Road",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 397
+    },
+    {
+      "id": "lookup-address-latvia-127",
+      "name": "Golden Trading GmbH",
+      "addressLines": [
+        "128 Riverside Avenue",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 127
+    },
+    {
+      "id": "lookup-address-slovakia-304",
+      "name": "Green Agri GmbH",
+      "addressLines": [
+        "125 Park Street",
+        "Unit 5",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 304
+    },
+    {
+      "id": "lookup-address-czech-republic-454",
+      "name": "Green Animal BV",
+      "addressLines": [
+        "95 Oak Street",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 454
+    },
+    {
+      "id": "lookup-address-czech-republic-34",
+      "name": "Green Animal GmbH",
+      "addressLines": [
+        "35 Union Road",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 34
+    },
+    {
+      "id": "lookup-address-france-94",
+      "name": "Green Breeding GmbH",
+      "addressLines": [
+        "Rue Oak 95",
+        "Lyon, 69002"
+      ],
+      "country": "France",
+      "phoneIndex": 94
+    },
+    {
+      "id": "lookup-address-lithuania-184",
+      "name": "Green Exports GmbH",
+      "addressLines": [
+        "5 Park Road",
+        "Unit 5",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 184
+    },
+    {
+      "id": "lookup-address-estonia-484",
+      "name": "Green Farm BV",
+      "addressLines": [
+        "125 Commerce Avenue",
+        "Unit 5",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 484
+    },
+    {
+      "id": "lookup-address-estonia-64",
+      "name": "Green Farm GmbH",
+      "addressLines": [
+        "65 Park Avenue",
+        "Unit 5",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 64
+    },
+    {
+      "id": "lookup-address-poland-244",
+      "name": "Green Holding GmbH",
+      "addressLines": [
+        "65 Commerce Road",
+        "Unit 5",
+        "Gdańsk, 80-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 244
+    },
+    {
+      "id": "lookup-address-united-kingdom-364",
+      "name": "Green Husbandry Ltd",
+      "addressLines": [
+        "5 Commerce Street",
+        "Unit 5",
+        "Liverpool, L1 464AA"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 364
+    },
+    {
+      "id": "lookup-address-italy-154",
+      "name": "Green Imports GmbH",
+      "addressLines": [
+        "Via Union 155",
+        "Milan, 20121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 154
+    },
+    {
+      "id": "lookup-address-croatia-424",
+      "name": "Green Livestock BV",
+      "addressLines": [
+        "65 Park Avenue",
+        "Unit 5",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 424
+    },
+    {
+      "id": "lookup-address-croatia-4",
+      "name": "Green Livestock GmbH",
+      "addressLines": [
+        "5 Commerce Street",
+        "Unit 5",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 4
+    },
+    {
+      "id": "lookup-address-malta-214",
+      "name": "Green Logistics GmbH",
+      "addressLines": [
+        "35 Oak Avenue",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 214
+    },
+    {
+      "id": "lookup-address-spain-334",
+      "name": "Green Pastoral GmbH",
+      "addressLines": [
+        "Avenida Oak 155",
+        "Barcelona, 08002"
+      ],
+      "country": "Spain",
+      "phoneIndex": 334
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-274",
+      "name": "Green Quarantine GmbH",
+      "addressLines": [
+        "95 Union Lane",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 274
+    },
+    {
+      "id": "lookup-address-belgium-394",
+      "name": "Green Stock GmbH",
+      "addressLines": [
+        "35 Union Road",
+        "Antwerp, 2000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 394
+    },
+    {
+      "id": "lookup-address-greece-124",
+      "name": "Green Trading GmbH",
+      "addressLines": [
+        "125 Commerce Avenue",
+        "Unit 5",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 124
+    },
+    {
+      "id": "lookup-address-finland-317",
+      "name": "Harbour Agri GmbH",
+      "addressLines": [
+        "138 Industrial Road",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 317
+    },
+    {
+      "id": "lookup-address-netherlands-467",
+      "name": "Harbour Animal BV",
+      "addressLines": [
+        "Laan King 108",
+        "Utrecht, 3511 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 467
+    },
+    {
+      "id": "lookup-address-netherlands-47",
+      "name": "Harbour Animal GmbH",
+      "addressLines": [
+        "Laan Elm 48",
+        "Utrecht, 3511 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 47
+    },
+    {
+      "id": "lookup-address-romania-107",
+      "name": "Harbour Breeding GmbH",
+      "addressLines": [
+        "108 King Road",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 107
+    },
+    {
+      "id": "lookup-address-austria-197",
+      "name": "Harbour Exports GmbH",
+      "addressLines": [
+        "18 Industrial Avenue",
+        "Graz, 8010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 197
+    },
+    {
+      "id": "lookup-address-portugal-77",
+      "name": "Harbour Farm GmbH",
+      "addressLines": [
+        "78 Industrial Street",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 77
+    },
+    {
+      "id": "lookup-address-cyprus-257",
+      "name": "Harbour Holding GmbH",
+      "addressLines": [
+        "78 Garden Road",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 257
+    },
+    {
+      "id": "lookup-address-hungary-377",
+      "name": "Harbour Husbandry GmbH",
+      "addressLines": [
+        "18 Garden Street",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 377
+    },
+    {
+      "id": "lookup-address-sweden-167",
+      "name": "Harbour Imports GmbH",
+      "addressLines": [
+        "168 Elm Street",
+        "Malmö, 21122"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 167
+    },
+    {
+      "id": "lookup-address-luxembourg-437",
+      "name": "Harbour Livestock BV",
+      "addressLines": [
+        "78 Industrial Street",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 437
+    },
+    {
+      "id": "lookup-address-luxembourg-17",
+      "name": "Harbour Livestock GmbH",
+      "addressLines": [
+        "18 Garden Street",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 17
+    },
+    {
+      "id": "lookup-address-bulgaria-227",
+      "name": "Harbour Logistics GmbH",
+      "addressLines": [
+        "48 King Street",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 227
+    },
+    {
+      "id": "lookup-address-germany-347",
+      "name": "Harbour Pastoral GmbH",
+      "addressLines": [
+        "Platz King 168",
+        "Munich, 80331"
+      ],
+      "country": "Germany",
+      "phoneIndex": 347
+    },
+    {
+      "id": "lookup-address-denmark-287",
+      "name": "Harbour Quarantine GmbH",
+      "addressLines": [
+        "108 Elm Avenue",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 287
+    },
+    {
+      "id": "lookup-address-latvia-407",
+      "name": "Harbour Stock GmbH",
+      "addressLines": [
+        "48 Elm Road",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 407
+    },
+    {
+      "id": "lookup-address-slovenia-137",
+      "name": "Harbour Trading GmbH",
+      "addressLines": [
+        "138 Garden Avenue",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 137
+    },
+    {
+      "id": "lookup-address-germany-319",
+      "name": "Highland Agri GmbH",
+      "addressLines": [
+        "Weg Riverside 140",
+        "Hamburg, 20457"
+      ],
+      "country": "Germany",
+      "phoneIndex": 319
+    },
+    {
+      "id": "lookup-address-portugal-469",
+      "name": "Highland Animal BV",
+      "addressLines": [
+        "110 Victoria Road",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 469
+    },
+    {
+      "id": "lookup-address-portugal-49",
+      "name": "Highland Animal GmbH",
+      "addressLines": [
+        "50 Harbour Avenue",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 49
+    },
+    {
+      "id": "lookup-address-slovenia-109",
+      "name": "Highland Breeding GmbH",
+      "addressLines": [
+        "110 Victoria Road",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 109
+    },
+    {
+      "id": "lookup-address-bulgaria-199",
+      "name": "Highland Exports GmbH",
+      "addressLines": [
+        "20 Riverside Avenue",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 199
+    },
+    {
+      "id": "lookup-address-romania-79",
+      "name": "Highland Farm GmbH",
+      "addressLines": [
+        "80 Riverside Street",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 79
+    },
+    {
+      "id": "lookup-address-denmark-259",
+      "name": "Highland Holding GmbH",
+      "addressLines": [
+        "80 Hill Road",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 259
+    },
+    {
+      "id": "lookup-address-latvia-379",
+      "name": "Highland Husbandry GmbH",
+      "addressLines": [
+        "20 Hill Street",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 379
+    },
+    {
+      "id": "lookup-address-austria-169",
+      "name": "Highland Imports GmbH",
+      "addressLines": [
+        "170 Harbour Road",
+        "Salzburg, 5020"
+      ],
+      "country": "Austria",
+      "phoneIndex": 169
+    },
+    {
+      "id": "lookup-address-netherlands-439",
+      "name": "Highland Livestock BV",
+      "addressLines": [
+        "Straat Riverside 80",
+        "Rotterdam, 3011 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 439
+    },
+    {
+      "id": "lookup-address-netherlands-19",
+      "name": "Highland Livestock GmbH",
+      "addressLines": [
+        "Straat Hill 20",
+        "Rotterdam, 3011 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 19
+    },
+    {
+      "id": "lookup-address-cyprus-229",
+      "name": "Highland Logistics GmbH",
+      "addressLines": [
+        "50 Victoria Street",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 229
+    },
+    {
+      "id": "lookup-address-hungary-349",
+      "name": "Highland Pastoral GmbH",
+      "addressLines": [
+        "170 Victoria Avenue",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 349
+    },
+    {
+      "id": "lookup-address-finland-289",
+      "name": "Highland Quarantine GmbH",
+      "addressLines": [
+        "110 Harbour Street",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 289
+    },
+    {
+      "id": "lookup-address-luxembourg-409",
+      "name": "Highland Stock GmbH",
+      "addressLines": [
+        "50 Harbour Avenue",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 409
+    },
+    {
+      "id": "lookup-address-sweden-139",
+      "name": "Highland Trading GmbH",
+      "addressLines": [
+        "140 Hill Avenue",
+        "Gothenburg, 41117"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 139
+    },
+    {
+      "id": "lookup-address-greece-320",
+      "name": "Lowland Agri GmbH",
+      "addressLines": [
+        "141 Dock Road",
+        "Unit 9",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 320
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-470",
+      "name": "Lowland Animal BV",
+      "addressLines": [
+        "111 Church Street",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 470
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-50",
+      "name": "Lowland Animal GmbH",
+      "addressLines": [
+        "51 Station Lane",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 50
+    },
+    {
+      "id": "lookup-address-spain-110",
+      "name": "Lowland Breeding GmbH",
+      "addressLines": [
+        "Avenida Church 111",
+        "Valencia, 46001"
+      ],
+      "country": "Spain",
+      "phoneIndex": 110
+    },
+    {
+      "id": "lookup-address-croatia-200",
+      "name": "Lowland Exports GmbH",
+      "addressLines": [
+        "21 Dock Avenue",
+        "Unit 9",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 200
+    },
+    {
+      "id": "lookup-address-slovakia-80",
+      "name": "Lowland Farm GmbH",
+      "addressLines": [
+        "81 Dock Street",
+        "Unit 9",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 80
+    },
+    {
+      "id": "lookup-address-estonia-260",
+      "name": "Lowland Holding GmbH",
+      "addressLines": [
+        "81 Bridge Road",
+        "Unit 9",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 260
+    },
+    {
+      "id": "lookup-address-lithuania-380",
+      "name": "Lowland Husbandry GmbH",
+      "addressLines": [
+        "21 Bridge Street",
+        "Unit 9",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 380
+    },
+    {
+      "id": "lookup-address-belgium-170",
+      "name": "Lowland Imports GmbH",
+      "addressLines": [
+        "171 Station Road",
+        "Ghent, 9000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 170
+    },
+    {
+      "id": "lookup-address-poland-440",
+      "name": "Lowland Livestock BV",
+      "addressLines": [
+        "81 Dock Street",
+        "Unit 9",
+        "Kraków, 31-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 440
+    },
+    {
+      "id": "lookup-address-poland-20",
+      "name": "Lowland Livestock GmbH",
+      "addressLines": [
+        "21 Bridge Street",
+        "Unit 9",
+        "Kraków, 31-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 20
+    },
+    {
+      "id": "lookup-address-czech-republic-230",
+      "name": "Lowland Logistics GmbH",
+      "addressLines": [
+        "51 Church Street",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 230
+    },
+    {
+      "id": "lookup-address-italy-350",
+      "name": "Lowland Pastoral GmbH",
+      "addressLines": [
+        "Corso Church 171",
+        "Naples, 80121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 350
+    },
+    {
+      "id": "lookup-address-france-290",
+      "name": "Lowland Quarantine GmbH",
+      "addressLines": [
+        "Rue Station 111",
+        "Marseille, 13001"
+      ],
+      "country": "France",
+      "phoneIndex": 290
+    },
+    {
+      "id": "lookup-address-malta-410",
+      "name": "Lowland Stock GmbH",
+      "addressLines": [
+        "51 Station Avenue",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 410
+    },
+    {
+      "id": "lookup-address-united-kingdom-140",
+      "name": "Lowland Trading Ltd",
+      "addressLines": [
+        "141 Bridge Close",
+        "Unit 9",
+        "Belfast, BT1 240KS"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 140
+    },
+    {
+      "id": "lookup-address-denmark-315",
+      "name": "Meadow Agri GmbH",
+      "addressLines": [
+        "136 Market Road",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 315
+    },
+    {
+      "id": "lookup-address-luxembourg-465",
+      "name": "Meadow Animal BV",
+      "addressLines": [
+        "106 Trade Road",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 465
+    },
+    {
+      "id": "lookup-address-luxembourg-45",
+      "name": "Meadow Animal GmbH",
+      "addressLines": [
+        "46 Castle Road",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 45
+    },
+    {
+      "id": "lookup-address-portugal-105",
+      "name": "Meadow Breeding GmbH",
+      "addressLines": [
+        "106 Trade Road",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 105
+    },
+    {
+      "id": "lookup-address-sweden-195",
+      "name": "Meadow Exports GmbH",
+      "addressLines": [
+        "16 Market Avenue",
+        "Stockholm, 11120"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 195
+    },
+    {
+      "id": "lookup-address-netherlands-75",
+      "name": "Meadow Farm GmbH",
+      "addressLines": [
+        "Straat Market 76",
+        "Amsterdam, 1012 AB"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 75
+    },
+    {
+      "id": "lookup-address-bulgaria-255",
+      "name": "Meadow Holding GmbH",
+      "addressLines": [
+        "76 Mill Road",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 255
+    },
+    {
+      "id": "lookup-address-germany-375",
+      "name": "Meadow Husbandry GmbH",
+      "addressLines": [
+        "Strasse Mill 16",
+        "Berlin, 10115"
+      ],
+      "country": "Germany",
+      "phoneIndex": 375
+    },
+    {
+      "id": "lookup-address-slovenia-165",
+      "name": "Meadow Imports GmbH",
+      "addressLines": [
+        "166 Castle Street",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 165
+    },
+    {
+      "id": "lookup-address-latvia-435",
+      "name": "Meadow Livestock BV",
+      "addressLines": [
+        "76 Market Street",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 435
+    },
+    {
+      "id": "lookup-address-latvia-15",
+      "name": "Meadow Livestock GmbH",
+      "addressLines": [
+        "16 Mill Street",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 15
+    },
+    {
+      "id": "lookup-address-austria-225",
+      "name": "Meadow Logistics GmbH",
+      "addressLines": [
+        "46 Trade Street",
+        "Vienna, 1010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 225
+    },
+    {
+      "id": "lookup-address-finland-345",
+      "name": "Meadow Pastoral GmbH",
+      "addressLines": [
+        "166 Trade Avenue",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 345
+    },
+    {
+      "id": "lookup-address-cyprus-285",
+      "name": "Meadow Quarantine GmbH",
+      "addressLines": [
+        "106 Castle Avenue",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 285
+    },
+    {
+      "id": "lookup-address-hungary-405",
+      "name": "Meadow Stock GmbH",
+      "addressLines": [
+        "46 Castle Road",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 405
+    },
+    {
+      "id": "lookup-address-romania-135",
+      "name": "Meadow Trading GmbH",
+      "addressLines": [
+        "136 Mill Avenue",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 135
+    },
+    {
+      "id": "lookup-address-italy-322",
+      "name": "Metro Agri GmbH",
+      "addressLines": [
+        "Viale Union 143",
+        "Milan, 20121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 322
+    },
+    {
+      "id": "lookup-address-slovakia-472",
+      "name": "Metro Animal BV",
+      "addressLines": [
+        "113 Park Road",
+        "Unit 5",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 472
+    },
+    {
+      "id": "lookup-address-slovakia-52",
+      "name": "Metro Animal GmbH",
+      "addressLines": [
+        "53 Commerce Avenue",
+        "Unit 5",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 52
+    },
+    {
+      "id": "lookup-address-united-kingdom-112",
+      "name": "Metro Breeding Ltd",
+      "addressLines": [
+        "113 Park Avenue",
+        "Unit 5",
+        "Liverpool, L1 212IE"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 112
+    },
+    {
+      "id": "lookup-address-czech-republic-202",
+      "name": "Metro Exports GmbH",
+      "addressLines": [
+        "23 Union Avenue",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 202
+    },
+    {
+      "id": "lookup-address-spain-82",
+      "name": "Metro Farm GmbH",
+      "addressLines": [
+        "Calle Union 83",
+        "Barcelona, 08002"
+      ],
+      "country": "Spain",
+      "phoneIndex": 82
+    },
+    {
+      "id": "lookup-address-france-262",
+      "name": "Metro Holding GmbH",
+      "addressLines": [
+        "Avenue Oak 83",
+        "Lyon, 69002"
+      ],
+      "country": "France",
+      "phoneIndex": 262
+    },
+    {
+      "id": "lookup-address-malta-382",
+      "name": "Metro Husbandry GmbH",
+      "addressLines": [
+        "23 Oak Street",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 382
+    },
+    {
+      "id": "lookup-address-croatia-172",
+      "name": "Metro Imports GmbH",
+      "addressLines": [
+        "173 Commerce Road",
+        "Unit 5",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 172
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-442",
+      "name": "Metro Livestock BV",
+      "addressLines": [
+        "83 Union Road",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 442
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-22",
+      "name": "Metro Livestock GmbH",
+      "addressLines": [
+        "23 Oak Road",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 22
+    },
+    {
+      "id": "lookup-address-estonia-232",
+      "name": "Metro Logistics GmbH",
+      "addressLines": [
+        "53 Park Street",
+        "Unit 5",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 232
+    },
+    {
+      "id": "lookup-address-lithuania-352",
+      "name": "Metro Pastoral GmbH",
+      "addressLines": [
+        "173 Park Avenue",
+        "Unit 5",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 352
+    },
+    {
+      "id": "lookup-address-greece-292",
+      "name": "Metro Quarantine GmbH",
+      "addressLines": [
+        "113 Commerce Street",
+        "Unit 5",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 292
+    },
+    {
+      "id": "lookup-address-poland-412",
+      "name": "Metro Stock GmbH",
+      "addressLines": [
+        "53 Commerce Avenue",
+        "Unit 5",
+        "Gdańsk, 80-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 412
+    },
+    {
+      "id": "lookup-address-belgium-142",
+      "name": "Metro Trading GmbH",
+      "addressLines": [
+        "143 Oak Avenue",
+        "Antwerp, 2000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 142
+    },
+    {
+      "id": "lookup-address-bulgaria-311",
+      "name": "Nordic Agri GmbH",
+      "addressLines": [
+        "132 Elm Street",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 311
+    },
+    {
+      "id": "lookup-address-hungary-461",
+      "name": "Nordic Animal BV",
+      "addressLines": [
+        "102 Industrial Road",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 461
+    },
+    {
+      "id": "lookup-address-hungary-41",
+      "name": "Nordic Animal GmbH",
+      "addressLines": [
+        "42 Garden Road",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 41
+    },
+    {
+      "id": "lookup-address-luxembourg-101",
+      "name": "Nordic Breeding GmbH",
+      "addressLines": [
+        "102 Industrial Road",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 101
+    },
+    {
+      "id": "lookup-address-romania-191",
+      "name": "Nordic Exports GmbH",
+      "addressLines": [
+        "12 Elm Road",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 191
+    },
+    {
+      "id": "lookup-address-latvia-71",
+      "name": "Nordic Farm GmbH",
+      "addressLines": [
+        "72 Elm Avenue",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 71
+    },
+    {
+      "id": "lookup-address-sweden-251",
+      "name": "Nordic Holding GmbH",
+      "addressLines": [
+        "72 King Road",
+        "Malmö, 21122"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 251
+    },
+    {
+      "id": "lookup-address-denmark-371",
+      "name": "Nordic Husbandry GmbH",
+      "addressLines": [
+        "12 King Street",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 371
+    },
+    {
+      "id": "lookup-address-portugal-161",
+      "name": "Nordic Imports GmbH",
+      "addressLines": [
+        "162 Garden Street",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 161
+    },
+    {
+      "id": "lookup-address-germany-431",
+      "name": "Nordic Livestock BV",
+      "addressLines": [
+        "Platz Elm 72",
+        "Munich, 80331"
+      ],
+      "country": "Germany",
+      "phoneIndex": 431
+    },
+    {
+      "id": "lookup-address-germany-11",
+      "name": "Nordic Livestock GmbH",
+      "addressLines": [
+        "Strasse King 12",
+        "Munich, 80331"
+      ],
+      "country": "Germany",
+      "phoneIndex": 11
+    },
+    {
+      "id": "lookup-address-slovenia-221",
+      "name": "Nordic Logistics GmbH",
+      "addressLines": [
+        "42 Industrial Street",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 221
+    },
+    {
+      "id": "lookup-address-cyprus-341",
+      "name": "Nordic Pastoral GmbH",
+      "addressLines": [
+        "162 Industrial Avenue",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 341
+    },
+    {
+      "id": "lookup-address-austria-281",
+      "name": "Nordic Quarantine GmbH",
+      "addressLines": [
+        "102 Garden Avenue",
+        "Graz, 8010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 281
+    },
+    {
+      "id": "lookup-address-finland-401",
+      "name": "Nordic Stock GmbH",
+      "addressLines": [
+        "42 Garden Road",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 401
+    },
+    {
+      "id": "lookup-address-netherlands-131",
+      "name": "Nordic Trading GmbH",
+      "addressLines": [
+        "Weg King 132",
+        "Utrecht, 3511 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 131
+    },
+    {
+      "id": "lookup-address-poland-300",
+      "name": "Northern Agri GmbH",
+      "addressLines": [
+        "121 Queen Street",
+        "Unit 1",
+        "Warsaw, 00-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 300
+    },
+    {
+      "id": "lookup-address-belgium-450",
+      "name": "Northern Animal BV",
+      "addressLines": [
+        "91 Field Street",
+        "Brussels, 1000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 450
+    },
+    {
+      "id": "lookup-address-belgium-30",
+      "name": "Northern Animal GmbH",
+      "addressLines": [
+        "31 Farm Road",
+        "Brussels, 1000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 30
+    },
+    {
+      "id": "lookup-address-czech-republic-90",
+      "name": "Northern Breeding GmbH",
+      "addressLines": [
+        "91 Field Street",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 90
+    },
+    {
+      "id": "lookup-address-greece-180",
+      "name": "Northern Exports GmbH",
+      "addressLines": [
+        "1 Queen Road",
+        "Unit 1",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 180
+    },
+    {
+      "id": "lookup-address-croatia-480",
+      "name": "Northern Farm BV",
+      "addressLines": [
+        "121 Meadow Avenue",
+        "Unit 1",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 480
+    },
+    {
+      "id": "lookup-address-croatia-60",
+      "name": "Northern Farm GmbH",
+      "addressLines": [
+        "61 Queen Avenue",
+        "Unit 1",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 60
+    },
+    {
+      "id": "lookup-address-lithuania-240",
+      "name": "Northern Holding GmbH",
+      "addressLines": [
+        "61 Meadow Road",
+        "Unit 1",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 240
+    },
+    {
+      "id": "lookup-address-slovakia-360",
+      "name": "Northern Husbandry GmbH",
+      "addressLines": [
+        "1 Meadow Street",
+        "Unit 1",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 360
+    },
+    {
+      "id": "lookup-address-france-150",
+      "name": "Northern Imports GmbH",
+      "addressLines": [
+        "Rue Farm 151",
+        "Paris, 75001"
+      ],
+      "country": "France",
+      "phoneIndex": 150
+    },
+    {
+      "id": "lookup-address-united-kingdom-420",
+      "name": "Northern Livestock Limited",
+      "addressLines": [
+        "61 Queen Way",
+        "Unit 1",
+        "Sheffield, S1 520EC"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 420
+    },
+    {
+      "id": "lookup-address-united-kingdom-0",
+      "name": "Northern Livestock Ltd",
+      "addressLines": [
+        "1 Meadow Road",
+        "Unit 1",
+        "London, SW1A 100AA"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 0
+    },
+    {
+      "id": "lookup-address-italy-210",
+      "name": "Northern Logistics GmbH",
+      "addressLines": [
+        "Corso Field 31",
+        "Rome, 00183"
+      ],
+      "country": "Italy",
+      "phoneIndex": 210
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-330",
+      "name": "Northern Pastoral GmbH",
+      "addressLines": [
+        "151 Field Street",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 330
+    },
+    {
+      "id": "lookup-address-malta-270",
+      "name": "Northern Quarantine GmbH",
+      "addressLines": [
+        "91 Farm Avenue",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 270
+    },
+    {
+      "id": "lookup-address-spain-390",
+      "name": "Northern Stock GmbH",
+      "addressLines": [
+        "Avenida Farm 31",
+        "Madrid, 28013"
+      ],
+      "country": "Spain",
+      "phoneIndex": 390
+    },
+    {
+      "id": "lookup-address-estonia-120",
+      "name": "Northern Trading GmbH",
+      "addressLines": [
+        "121 Meadow Avenue",
+        "Unit 1",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 120
+    },
+    {
+      "id": "lookup-address-portugal-329",
+      "name": "Oakwood Agri GmbH",
+      "addressLines": [
+        "150 Garden Road",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 329
+    },
+    {
+      "id": "lookup-address-bulgaria-479",
+      "name": "Oakwood Animal BV",
+      "addressLines": [
+        "120 Elm Road",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 479
+    },
+    {
+      "id": "lookup-address-bulgaria-59",
+      "name": "Oakwood Animal GmbH",
+      "addressLines": [
+        "60 King Avenue",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 59
+    },
+    {
+      "id": "lookup-address-denmark-119",
+      "name": "Oakwood Breeding GmbH",
+      "addressLines": [
+        "120 Elm Road",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 119
+    },
+    {
+      "id": "lookup-address-hungary-209",
+      "name": "Oakwood Exports GmbH",
+      "addressLines": [
+        "30 Garden Avenue",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 209
+    },
+    {
+      "id": "lookup-address-cyprus-89",
+      "name": "Oakwood Farm GmbH",
+      "addressLines": [
+        "90 Garden Street",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 89
+    },
+    {
+      "id": "lookup-address-luxembourg-269",
+      "name": "Oakwood Holding GmbH",
+      "addressLines": [
+        "90 Industrial Avenue",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 269
+    },
+    {
+      "id": "lookup-address-slovenia-389",
+      "name": "Oakwood Husbandry GmbH",
+      "addressLines": [
+        "30 Industrial Road",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 389
+    },
+    {
+      "id": "lookup-address-germany-179",
+      "name": "Oakwood Imports GmbH",
+      "addressLines": [
+        "Weg King 180",
+        "Munich, 80331"
+      ],
+      "country": "Germany",
+      "phoneIndex": 179
+    },
+    {
+      "id": "lookup-address-austria-449",
+      "name": "Oakwood Livestock BV",
+      "addressLines": [
+        "90 Garden Street",
+        "Graz, 8010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 449
+    },
+    {
+      "id": "lookup-address-austria-29",
+      "name": "Oakwood Livestock GmbH",
+      "addressLines": [
+        "30 Industrial Road",
+        "Graz, 8010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 29
+    },
+    {
+      "id": "lookup-address-latvia-239",
+      "name": "Oakwood Logistics GmbH",
+      "addressLines": [
+        "60 Elm Street",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 239
+    },
+    {
+      "id": "lookup-address-romania-359",
+      "name": "Oakwood Pastoral GmbH",
+      "addressLines": [
+        "180 Elm Avenue",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 359
+    },
+    {
+      "id": "lookup-address-netherlands-299",
+      "name": "Oakwood Quarantine GmbH",
+      "addressLines": [
+        "Straat King 120",
+        "Utrecht, 3511 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 299
+    },
+    {
+      "id": "lookup-address-sweden-419",
+      "name": "Oakwood Stock GmbH",
+      "addressLines": [
+        "60 King Avenue",
+        "Malmö, 21122"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 419
+    },
+    {
+      "id": "lookup-address-finland-149",
+      "name": "Oakwood Trading GmbH",
+      "addressLines": [
+        "150 Industrial Street",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 149
+    },
+    {
+      "id": "lookup-address-latvia-323",
+      "name": "Prime Agri GmbH",
+      "addressLines": [
+        "144 King Road",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 323
+    },
+    {
+      "id": "lookup-address-slovenia-473",
+      "name": "Prime Animal BV",
+      "addressLines": [
+        "114 Garden Road",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 473
+    },
+    {
+      "id": "lookup-address-slovenia-53",
+      "name": "Prime Animal GmbH",
+      "addressLines": [
+        "54 Industrial Avenue",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 53
+    },
+    {
+      "id": "lookup-address-austria-113",
+      "name": "Prime Breeding GmbH",
+      "addressLines": [
+        "114 Garden Road",
+        "Graz, 8010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 113
+    },
+    {
+      "id": "lookup-address-denmark-203",
+      "name": "Prime Exports GmbH",
+      "addressLines": [
+        "24 King Avenue",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 203
+    },
+    {
+      "id": "lookup-address-sweden-83",
+      "name": "Prime Farm GmbH",
+      "addressLines": [
+        "84 King Street",
+        "Malmö, 21122"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 83
+    },
+    {
+      "id": "lookup-address-germany-263",
+      "name": "Prime Holding GmbH",
+      "addressLines": [
+        "Weg Elm 84",
+        "Munich, 80331"
+      ],
+      "country": "Germany",
+      "phoneIndex": 263
+    },
+    {
+      "id": "lookup-address-netherlands-383",
+      "name": "Prime Husbandry GmbH",
+      "addressLines": [
+        "Straat Elm 24",
+        "Utrecht, 3511 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 383
+    },
+    {
+      "id": "lookup-address-cyprus-173",
+      "name": "Prime Imports GmbH",
+      "addressLines": [
+        "174 Industrial Road",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 173
+    },
+    {
+      "id": "lookup-address-romania-443",
+      "name": "Prime Livestock BV",
+      "addressLines": [
+        "84 King Street",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 443
+    },
+    {
+      "id": "lookup-address-romania-23",
+      "name": "Prime Livestock GmbH",
+      "addressLines": [
+        "24 Elm Street",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 23
+    },
+    {
+      "id": "lookup-address-finland-233",
+      "name": "Prime Logistics GmbH",
+      "addressLines": [
+        "54 Garden Street",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 233
+    },
+    {
+      "id": "lookup-address-luxembourg-353",
+      "name": "Prime Pastoral GmbH",
+      "addressLines": [
+        "174 Garden Avenue",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 353
+    },
+    {
+      "id": "lookup-address-hungary-293",
+      "name": "Prime Quarantine GmbH",
+      "addressLines": [
+        "114 Industrial Street",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 293
+    },
+    {
+      "id": "lookup-address-portugal-413",
+      "name": "Prime Stock GmbH",
+      "addressLines": [
+        "54 Industrial Avenue",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 413
+    },
+    {
+      "id": "lookup-address-bulgaria-143",
+      "name": "Prime Trading GmbH",
+      "addressLines": [
+        "144 Elm Avenue",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 143
+    },
+    {
+      "id": "lookup-address-spain-306",
+      "name": "Red Agri GmbH",
+      "addressLines": [
+        "Calle Field 127",
+        "Madrid, 28013"
+      ],
+      "country": "Spain",
+      "phoneIndex": 306
+    },
+    {
+      "id": "lookup-address-estonia-456",
+      "name": "Red Animal BV",
+      "addressLines": [
+        "97 Meadow Road",
+        "Unit 1",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 456
+    },
+    {
+      "id": "lookup-address-estonia-36",
+      "name": "Red Animal GmbH",
+      "addressLines": [
+        "37 Queen Road",
+        "Unit 1",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 36
+    },
+    {
+      "id": "lookup-address-greece-96",
+      "name": "Red Breeding GmbH",
+      "addressLines": [
+        "97 Meadow Road",
+        "Unit 1",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 96
+    },
+    {
+      "id": "lookup-address-malta-186",
+      "name": "Red Exports GmbH",
+      "addressLines": [
+        "7 Field Road",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 186
+    },
+    {
+      "id": "lookup-address-france-486",
+      "name": "Red Farm BV",
+      "addressLines": [
+        "Boulevard Farm 127",
+        "Paris, 75001"
+      ],
+      "country": "France",
+      "phoneIndex": 486
+    },
+    {
+      "id": "lookup-address-france-66",
+      "name": "Red Farm GmbH",
+      "addressLines": [
+        "Boulevard Field 67",
+        "Paris, 75001"
+      ],
+      "country": "France",
+      "phoneIndex": 66
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-246",
+      "name": "Red Holding GmbH",
+      "addressLines": [
+        "67 Farm Street",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 246
+    },
+    {
+      "id": "lookup-address-belgium-366",
+      "name": "Red Husbandry GmbH",
+      "addressLines": [
+        "7 Farm Street",
+        "Brussels, 1000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 366
+    },
+    {
+      "id": "lookup-address-lithuania-156",
+      "name": "Red Imports GmbH",
+      "addressLines": [
+        "157 Queen Street",
+        "Unit 1",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 156
+    },
+    {
+      "id": "lookup-address-czech-republic-426",
+      "name": "Red Livestock BV",
+      "addressLines": [
+        "67 Field Avenue",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 426
+    },
+    {
+      "id": "lookup-address-czech-republic-6",
+      "name": "Red Livestock GmbH",
+      "addressLines": [
+        "7 Farm Street",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 6
+    },
+    {
+      "id": "lookup-address-poland-216",
+      "name": "Red Logistics GmbH",
+      "addressLines": [
+        "37 Meadow Street",
+        "Unit 1",
+        "Warsaw, 00-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 216
+    },
+    {
+      "id": "lookup-address-united-kingdom-336",
+      "name": "Red Pastoral Ltd",
+      "addressLines": [
+        "157 Meadow Road",
+        "Unit 1",
+        "Edinburgh, EH1 436YM"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 336
+    },
+    {
+      "id": "lookup-address-slovakia-276",
+      "name": "Red Quarantine GmbH",
+      "addressLines": [
+        "97 Queen Avenue",
+        "Unit 1",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 276
+    },
+    {
+      "id": "lookup-address-croatia-396",
+      "name": "Red Stock GmbH",
+      "addressLines": [
+        "37 Queen Road",
+        "Unit 1",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 396
+    },
+    {
+      "id": "lookup-address-italy-126",
+      "name": "Red Trading GmbH",
+      "addressLines": [
+        "Corso Farm 127",
+        "Rome, 00183"
+      ],
+      "country": "Italy",
+      "phoneIndex": 126
+    },
+    {
+      "id": "lookup-address-czech-republic-314",
+      "name": "Riverside Agri GmbH",
+      "addressLines": [
+        "135 Station Road",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 314
+    },
+    {
+      "id": "lookup-address-lithuania-464",
+      "name": "Riverside Animal BV",
+      "addressLines": [
+        "105 Dock Road",
+        "Unit 9",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 464
+    },
+    {
+      "id": "lookup-address-lithuania-44",
+      "name": "Riverside Animal GmbH",
+      "addressLines": [
+        "45 Bridge Road",
+        "Unit 9",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 44
+    },
+    {
+      "id": "lookup-address-poland-104",
+      "name": "Riverside Breeding GmbH",
+      "addressLines": [
+        "105 Dock Road",
+        "Unit 9",
+        "Kraków, 31-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 104
+    },
+    {
+      "id": "lookup-address-spain-194",
+      "name": "Riverside Exports GmbH",
+      "addressLines": [
+        "Paseo Station 15",
+        "Valencia, 46001"
+      ],
+      "country": "Spain",
+      "phoneIndex": 194
+    },
+    {
+      "id": "lookup-address-malta-74",
+      "name": "Riverside Farm GmbH",
+      "addressLines": [
+        "75 Station Street",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 74
+    },
+    {
+      "id": "lookup-address-belgium-254",
+      "name": "Riverside Holding GmbH",
+      "addressLines": [
+        "75 Church Road",
+        "Ghent, 9000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 254
+    },
+    {
+      "id": "lookup-address-france-374",
+      "name": "Riverside Husbandry GmbH",
+      "addressLines": [
+        "Rue Church 15",
+        "Marseille, 13001"
+      ],
+      "country": "France",
+      "phoneIndex": 374
+    },
+    {
+      "id": "lookup-address-slovakia-164",
+      "name": "Riverside Imports GmbH",
+      "addressLines": [
+        "165 Bridge Street",
+        "Unit 9",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 164
+    },
+    {
+      "id": "lookup-address-italy-434",
+      "name": "Riverside Livestock BV",
+      "addressLines": [
+        "Via Station 75",
+        "Naples, 80121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 434
+    },
+    {
+      "id": "lookup-address-italy-14",
+      "name": "Riverside Livestock GmbH",
+      "addressLines": [
+        "Via Church 15",
+        "Naples, 80121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 14
+    },
+    {
+      "id": "lookup-address-united-kingdom-224",
+      "name": "Riverside Logistics Ltd",
+      "addressLines": [
+        "45 Dock Lane",
+        "Unit 9",
+        "Nottingham, NG1 324QI"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 224
+    },
+    {
+      "id": "lookup-address-estonia-344",
+      "name": "Riverside Pastoral GmbH",
+      "addressLines": [
+        "165 Dock Avenue",
+        "Unit 9",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 344
+    },
+    {
+      "id": "lookup-address-croatia-284",
+      "name": "Riverside Quarantine GmbH",
+      "addressLines": [
+        "105 Bridge Avenue",
+        "Unit 9",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 284
+    },
+    {
+      "id": "lookup-address-greece-404",
+      "name": "Riverside Stock GmbH",
+      "addressLines": [
+        "45 Bridge Road",
+        "Unit 9",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 404
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-134",
+      "name": "Riverside Trading GmbH",
+      "addressLines": [
+        "135 Church Lane",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 134
+    },
+    {
+      "id": "lookup-address-united-kingdom-308",
+      "name": "Silver Agri Ltd",
+      "addressLines": [
+        "129 Bridge Close",
+        "Unit 9",
+        "Birmingham, B5 408WY"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 308
+    },
+    {
+      "id": "lookup-address-france-458",
+      "name": "Silver Animal BV",
+      "addressLines": [
+        "Avenue Station 99",
+        "Marseille, 13001"
+      ],
+      "country": "France",
+      "phoneIndex": 458
+    },
+    {
+      "id": "lookup-address-france-38",
+      "name": "Silver Animal GmbH",
+      "addressLines": [
+        "Avenue Church 39",
+        "Marseille, 13001"
+      ],
+      "country": "France",
+      "phoneIndex": 38
+    },
+    {
+      "id": "lookup-address-italy-98",
+      "name": "Silver Breeding GmbH",
+      "addressLines": [
+        "Viale Station 99",
+        "Naples, 80121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 98
+    },
+    {
+      "id": "lookup-address-poland-188",
+      "name": "Silver Exports GmbH",
+      "addressLines": [
+        "9 Bridge Road",
+        "Unit 9",
+        "Kraków, 31-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 188
+    },
+    {
+      "id": "lookup-address-greece-68",
+      "name": "Silver Farm GmbH",
+      "addressLines": [
+        "69 Bridge Avenue",
+        "Unit 9",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 68
+    },
+    {
+      "id": "lookup-address-slovakia-248",
+      "name": "Silver Holding GmbH",
+      "addressLines": [
+        "69 Dock Road",
+        "Unit 9",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 248
+    },
+    {
+      "id": "lookup-address-croatia-368",
+      "name": "Silver Husbandry GmbH",
+      "addressLines": [
+        "9 Dock Street",
+        "Unit 9",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 368
+    },
+    {
+      "id": "lookup-address-malta-158",
+      "name": "Silver Imports GmbH",
+      "addressLines": [
+        "159 Church Street",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 158
+    },
+    {
+      "id": "lookup-address-estonia-428",
+      "name": "Silver Livestock BV",
+      "addressLines": [
+        "69 Bridge Avenue",
+        "Unit 9",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 428
+    },
+    {
+      "id": "lookup-address-estonia-8",
+      "name": "Silver Livestock GmbH",
+      "addressLines": [
+        "9 Dock Street",
+        "Unit 9",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 8
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-218",
+      "name": "Silver Logistics GmbH",
+      "addressLines": [
+        "39 Station Road",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 218
+    },
+    {
+      "id": "lookup-address-belgium-338",
+      "name": "Silver Pastoral GmbH",
+      "addressLines": [
+        "159 Station Avenue",
+        "Ghent, 9000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 338
+    },
+    {
+      "id": "lookup-address-spain-278",
+      "name": "Silver Quarantine GmbH",
+      "addressLines": [
+        "Paseo Church 99",
+        "Valencia, 46001"
+      ],
+      "country": "Spain",
+      "phoneIndex": 278
+    },
+    {
+      "id": "lookup-address-czech-republic-398",
+      "name": "Silver Stock GmbH",
+      "addressLines": [
+        "39 Church Road",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 398
+    },
+    {
+      "id": "lookup-address-lithuania-128",
+      "name": "Silver Trading GmbH",
+      "addressLines": [
+        "129 Dock Avenue",
+        "Unit 9",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 128
+    },
+    {
+      "id": "lookup-address-portugal-301",
+      "name": "Southern Agri GmbH",
+      "addressLines": [
+        "122 Victoria Street",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 301
+    },
+    {
+      "id": "lookup-address-bulgaria-451",
+      "name": "Southern Animal BV",
+      "addressLines": [
+        "92 Hill Street",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 451
+    },
+    {
+      "id": "lookup-address-bulgaria-31",
+      "name": "Southern Animal GmbH",
+      "addressLines": [
+        "32 Riverside Road",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 31
+    },
+    {
+      "id": "lookup-address-denmark-91",
+      "name": "Southern Breeding GmbH",
+      "addressLines": [
+        "92 Hill Street",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 91
+    },
+    {
+      "id": "lookup-address-hungary-181",
+      "name": "Southern Exports GmbH",
+      "addressLines": [
+        "2 Victoria Road",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 181
+    },
+    {
+      "id": "lookup-address-cyprus-481",
+      "name": "Southern Farm BV",
+      "addressLines": [
+        "122 Harbour Avenue",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 481
+    },
+    {
+      "id": "lookup-address-cyprus-61",
+      "name": "Southern Farm GmbH",
+      "addressLines": [
+        "62 Victoria Avenue",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 61
+    },
+    {
+      "id": "lookup-address-luxembourg-241",
+      "name": "Southern Holding GmbH",
+      "addressLines": [
+        "62 Harbour Road",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 241
+    },
+    {
+      "id": "lookup-address-slovenia-361",
+      "name": "Southern Husbandry GmbH",
+      "addressLines": [
+        "2 Harbour Street",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 361
+    },
+    {
+      "id": "lookup-address-germany-151",
+      "name": "Southern Imports GmbH",
+      "addressLines": [
+        "Strasse Riverside 152",
+        "Hamburg, 20457"
+      ],
+      "country": "Germany",
+      "phoneIndex": 151
+    },
+    {
+      "id": "lookup-address-austria-421",
+      "name": "Southern Livestock BV",
+      "addressLines": [
+        "62 Victoria Avenue",
+        "Salzburg, 5020"
+      ],
+      "country": "Austria",
+      "phoneIndex": 421
+    },
+    {
+      "id": "lookup-address-austria-1",
+      "name": "Southern Livestock GmbH",
+      "addressLines": [
+        "2 Harbour Street",
+        "Salzburg, 5020"
+      ],
+      "country": "Austria",
+      "phoneIndex": 1
+    },
+    {
+      "id": "lookup-address-latvia-211",
+      "name": "Southern Logistics GmbH",
+      "addressLines": [
+        "32 Hill Avenue",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 211
+    },
+    {
+      "id": "lookup-address-romania-331",
+      "name": "Southern Pastoral GmbH",
+      "addressLines": [
+        "152 Hill Road",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 331
+    },
+    {
+      "id": "lookup-address-netherlands-271",
+      "name": "Southern Quarantine GmbH",
+      "addressLines": [
+        "Weg Riverside 92",
+        "Rotterdam, 3011 AA"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 271
+    },
+    {
+      "id": "lookup-address-sweden-391",
+      "name": "Southern Stock GmbH",
+      "addressLines": [
+        "32 Riverside Road",
+        "Gothenburg, 41117"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 391
+    },
+    {
+      "id": "lookup-address-finland-121",
+      "name": "Southern Trading GmbH",
+      "addressLines": [
+        "122 Harbour Avenue",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 121
+    },
+    {
+      "id": "lookup-address-poland-328",
+      "name": "Summit Agri GmbH",
+      "addressLines": [
+        "149 Park Road",
+        "Unit 5",
+        "Gdańsk, 80-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 328
+    },
+    {
+      "id": "lookup-address-belgium-478",
+      "name": "Summit Animal BV",
+      "addressLines": [
+        "119 Oak Road",
+        "Antwerp, 2000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 478
+    },
+    {
+      "id": "lookup-address-belgium-58",
+      "name": "Summit Animal GmbH",
+      "addressLines": [
+        "59 Union Avenue",
+        "Antwerp, 2000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 58
+    },
+    {
+      "id": "lookup-address-czech-republic-118",
+      "name": "Summit Breeding GmbH",
+      "addressLines": [
+        "119 Oak Road",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 118
+    },
+    {
+      "id": "lookup-address-greece-208",
+      "name": "Summit Exports GmbH",
+      "addressLines": [
+        "29 Park Avenue",
+        "Unit 5",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 208
+    },
+    {
+      "id": "lookup-address-croatia-88",
+      "name": "Summit Farm GmbH",
+      "addressLines": [
+        "89 Park Street",
+        "Unit 5",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 88
+    },
+    {
+      "id": "lookup-address-lithuania-268",
+      "name": "Summit Holding GmbH",
+      "addressLines": [
+        "89 Commerce Avenue",
+        "Unit 5",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 268
+    },
+    {
+      "id": "lookup-address-slovakia-388",
+      "name": "Summit Husbandry GmbH",
+      "addressLines": [
+        "29 Commerce Road",
+        "Unit 5",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 388
+    },
+    {
+      "id": "lookup-address-france-178",
+      "name": "Summit Imports GmbH",
+      "addressLines": [
+        "Avenue Union 179",
+        "Lyon, 69002"
+      ],
+      "country": "France",
+      "phoneIndex": 178
+    },
+    {
+      "id": "lookup-address-united-kingdom-448",
+      "name": "Summit Livestock Limited",
+      "addressLines": [
+        "89 Park Avenue",
+        "Unit 5",
+        "Newark, NG24 548GQ"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 448
+    },
+    {
+      "id": "lookup-address-united-kingdom-28",
+      "name": "Summit Livestock Ltd",
+      "addressLines": [
+        "29 Commerce Street",
+        "Unit 5",
+        "Aberdeen, AB10 128CO"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 28
+    },
+    {
+      "id": "lookup-address-italy-238",
+      "name": "Summit Logistics GmbH",
+      "addressLines": [
+        "Via Oak 59",
+        "Milan, 20121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 238
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-358",
+      "name": "Summit Pastoral GmbH",
+      "addressLines": [
+        "179 Oak Lane",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 358
+    },
+    {
+      "id": "lookup-address-malta-298",
+      "name": "Summit Quarantine GmbH",
+      "addressLines": [
+        "119 Union Street",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 298
+    },
+    {
+      "id": "lookup-address-spain-418",
+      "name": "Summit Stock GmbH",
+      "addressLines": [
+        "Paseo Union 59",
+        "Barcelona, 08002"
+      ],
+      "country": "Spain",
+      "phoneIndex": 418
+    },
+    {
+      "id": "lookup-address-estonia-148",
+      "name": "Summit Trading GmbH",
+      "addressLines": [
+        "149 Commerce Street",
+        "Unit 5",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 148
+    },
+    {
+      "id": "lookup-address-lithuania-324",
+      "name": "United Agri GmbH",
+      "addressLines": [
+        "145 Queen Road",
+        "Unit 1",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 324
+    },
+    {
+      "id": "lookup-address-spain-474",
+      "name": "United Animal BV",
+      "addressLines": [
+        "Avenida Field 115",
+        "Madrid, 28013"
+      ],
+      "country": "Spain",
+      "phoneIndex": 474
+    },
+    {
+      "id": "lookup-address-spain-54",
+      "name": "United Animal GmbH",
+      "addressLines": [
+        "Paseo Farm 55",
+        "Madrid, 28013"
+      ],
+      "country": "Spain",
+      "phoneIndex": 54
+    },
+    {
+      "id": "lookup-address-belgium-114",
+      "name": "United Breeding GmbH",
+      "addressLines": [
+        "115 Field Road",
+        "Brussels, 1000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 114
+    },
+    {
+      "id": "lookup-address-estonia-204",
+      "name": "United Exports GmbH",
+      "addressLines": [
+        "25 Queen Avenue",
+        "Unit 1",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 204
+    },
+    {
+      "id": "lookup-address-united-kingdom-84",
+      "name": "United Farm Ltd",
+      "addressLines": [
+        "85 Queen Way",
+        "Unit 1",
+        "Edinburgh, EH1 184GQ"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 84
+    },
+    {
+      "id": "lookup-address-greece-264",
+      "name": "United Holding GmbH",
+      "addressLines": [
+        "85 Meadow Avenue",
+        "Unit 1",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 264
+    },
+    {
+      "id": "lookup-address-poland-384",
+      "name": "United Husbandry GmbH",
+      "addressLines": [
+        "25 Meadow Road",
+        "Unit 1",
+        "Warsaw, 00-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 384
+    },
+    {
+      "id": "lookup-address-czech-republic-174",
+      "name": "United Imports GmbH",
+      "addressLines": [
+        "175 Farm Road",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 174
+    },
+    {
+      "id": "lookup-address-slovakia-444",
+      "name": "United Livestock BV",
+      "addressLines": [
+        "85 Queen Street",
+        "Unit 1",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 444
+    },
+    {
+      "id": "lookup-address-slovakia-24",
+      "name": "United Livestock GmbH",
+      "addressLines": [
+        "25 Meadow Road",
+        "Unit 1",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 24
+    },
+    {
+      "id": "lookup-address-france-234",
+      "name": "United Logistics GmbH",
+      "addressLines": [
+        "Rue Field 55",
+        "Paris, 75001"
+      ],
+      "country": "France",
+      "phoneIndex": 234
+    },
+    {
+      "id": "lookup-address-malta-354",
+      "name": "United Pastoral GmbH",
+      "addressLines": [
+        "175 Field Avenue",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 354
+    },
+    {
+      "id": "lookup-address-italy-294",
+      "name": "United Quarantine GmbH",
+      "addressLines": [
+        "Via Farm 115",
+        "Rome, 00183"
+      ],
+      "country": "Italy",
+      "phoneIndex": 294
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-414",
+      "name": "United Stock GmbH",
+      "addressLines": [
+        "55 Farm Lane",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 414
+    },
+    {
+      "id": "lookup-address-croatia-144",
+      "name": "United Trading GmbH",
+      "addressLines": [
+        "145 Meadow Street",
+        "Unit 1",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 144
+    },
+    {
+      "id": "lookup-address-estonia-316",
+      "name": "Valley Agri GmbH",
+      "addressLines": [
+        "137 Commerce Road",
+        "Unit 5",
+        "Tallinn, 10111"
+      ],
+      "country": "Estonia",
+      "phoneIndex": 316
+    },
+    {
+      "id": "lookup-address-malta-466",
+      "name": "Valley Animal BV",
+      "addressLines": [
+        "107 Union Road",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 466
+    },
+    {
+      "id": "lookup-address-malta-46",
+      "name": "Valley Animal GmbH",
+      "addressLines": [
+        "47 Oak Road",
+        "Valletta, VLT 1117"
+      ],
+      "country": "Malta",
+      "phoneIndex": 46
+    },
+    {
+      "id": "lookup-address-republic-of-ireland-106",
+      "name": "Valley Breeding GmbH",
+      "addressLines": [
+        "107 Union Street",
+        "Dublin, D01 F5P2"
+      ],
+      "country": "Republic of Ireland",
+      "phoneIndex": 106
+    },
+    {
+      "id": "lookup-address-united-kingdom-196",
+      "name": "Valley Exports Ltd",
+      "addressLines": [
+        "17 Commerce Street",
+        "Unit 5",
+        "Newark, NG24 296OU"
+      ],
+      "country": "United Kingdom",
+      "phoneIndex": 196
+    },
+    {
+      "id": "lookup-address-poland-76",
+      "name": "Valley Farm GmbH",
+      "addressLines": [
+        "77 Commerce Street",
+        "Unit 5",
+        "Gdańsk, 80-001"
+      ],
+      "country": "Poland",
+      "phoneIndex": 76
+    },
+    {
+      "id": "lookup-address-croatia-256",
+      "name": "Valley Holding GmbH",
+      "addressLines": [
+        "77 Park Road",
+        "Unit 5",
+        "Zagreb, 10000"
+      ],
+      "country": "Croatia",
+      "phoneIndex": 256
+    },
+    {
+      "id": "lookup-address-greece-376",
+      "name": "Valley Husbandry GmbH",
+      "addressLines": [
+        "17 Park Street",
+        "Unit 5",
+        "Athens, 10558"
+      ],
+      "country": "Greece",
+      "phoneIndex": 376
+    },
+    {
+      "id": "lookup-address-spain-166",
+      "name": "Valley Imports GmbH",
+      "addressLines": [
+        "Calle Oak 167",
+        "Barcelona, 08002"
+      ],
+      "country": "Spain",
+      "phoneIndex": 166
+    },
+    {
+      "id": "lookup-address-lithuania-436",
+      "name": "Valley Livestock BV",
+      "addressLines": [
+        "77 Commerce Street",
+        "Unit 5",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 436
+    },
+    {
+      "id": "lookup-address-lithuania-16",
+      "name": "Valley Livestock GmbH",
+      "addressLines": [
+        "17 Park Street",
+        "Unit 5",
+        "Vilnius, 01100"
+      ],
+      "country": "Lithuania",
+      "phoneIndex": 16
+    },
+    {
+      "id": "lookup-address-belgium-226",
+      "name": "Valley Logistics GmbH",
+      "addressLines": [
+        "47 Union Street",
+        "Antwerp, 2000"
+      ],
+      "country": "Belgium",
+      "phoneIndex": 226
+    },
+    {
+      "id": "lookup-address-france-346",
+      "name": "Valley Pastoral GmbH",
+      "addressLines": [
+        "Boulevard Union 167",
+        "Lyon, 69002"
+      ],
+      "country": "France",
+      "phoneIndex": 346
+    },
+    {
+      "id": "lookup-address-czech-republic-286",
+      "name": "Valley Quarantine GmbH",
+      "addressLines": [
+        "107 Oak Avenue",
+        "Prague, 11000"
+      ],
+      "country": "Czech Republic",
+      "phoneIndex": 286
+    },
+    {
+      "id": "lookup-address-italy-406",
+      "name": "Valley Stock GmbH",
+      "addressLines": [
+        "Viale Oak 47",
+        "Milan, 20121"
+      ],
+      "country": "Italy",
+      "phoneIndex": 406
+    },
+    {
+      "id": "lookup-address-slovakia-136",
+      "name": "Valley Trading GmbH",
+      "addressLines": [
+        "137 Park Avenue",
+        "Unit 5",
+        "Bratislava, 81101"
+      ],
+      "country": "Slovakia",
+      "phoneIndex": 136
+    },
+    {
+      "id": "lookup-address-romania-303",
+      "name": "Western Agri GmbH",
+      "addressLines": [
+        "124 Mill Street",
+        "Cluj-Napoca, 400001"
+      ],
+      "country": "Romania",
+      "phoneIndex": 303
+    },
+    {
+      "id": "lookup-address-cyprus-453",
+      "name": "Western Animal BV",
+      "addressLines": [
+        "94 Castle Street",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 453
+    },
+    {
+      "id": "lookup-address-cyprus-33",
+      "name": "Western Animal GmbH",
+      "addressLines": [
+        "34 Trade Road",
+        "Limassol, 3010"
+      ],
+      "country": "Cyprus",
+      "phoneIndex": 33
+    },
+    {
+      "id": "lookup-address-finland-93",
+      "name": "Western Breeding GmbH",
+      "addressLines": [
+        "94 Castle Street",
+        "Tampere, 33100"
+      ],
+      "country": "Finland",
+      "phoneIndex": 93
+    },
+    {
+      "id": "lookup-address-latvia-183",
+      "name": "Western Exports GmbH",
+      "addressLines": [
+        "4 Mill Road",
+        "Daugavpils, LV-5401"
+      ],
+      "country": "Latvia",
+      "phoneIndex": 183
+    },
+    {
+      "id": "lookup-address-denmark-483",
+      "name": "Western Farm BV",
+      "addressLines": [
+        "124 Market Avenue",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 483
+    },
+    {
+      "id": "lookup-address-denmark-63",
+      "name": "Western Farm GmbH",
+      "addressLines": [
+        "64 Mill Avenue",
+        "Aarhus, 8000"
+      ],
+      "country": "Denmark",
+      "phoneIndex": 63
+    },
+    {
+      "id": "lookup-address-netherlands-243",
+      "name": "Western Holding GmbH",
+      "addressLines": [
+        "Laan Market 64",
+        "Amsterdam, 1012 AB"
+      ],
+      "country": "Netherlands",
+      "phoneIndex": 243
+    },
+    {
+      "id": "lookup-address-sweden-363",
+      "name": "Western Husbandry GmbH",
+      "addressLines": [
+        "4 Market Street",
+        "Stockholm, 11120"
+      ],
+      "country": "Sweden",
+      "phoneIndex": 363
+    },
+    {
+      "id": "lookup-address-hungary-153",
+      "name": "Western Imports GmbH",
+      "addressLines": [
+        "154 Trade Street",
+        "Debrecen, 4024"
+      ],
+      "country": "Hungary",
+      "phoneIndex": 153
+    },
+    {
+      "id": "lookup-address-bulgaria-423",
+      "name": "Western Livestock BV",
+      "addressLines": [
+        "64 Mill Avenue",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 423
+    },
+    {
+      "id": "lookup-address-bulgaria-3",
+      "name": "Western Livestock GmbH",
+      "addressLines": [
+        "4 Market Street",
+        "Plovdiv, 4000"
+      ],
+      "country": "Bulgaria",
+      "phoneIndex": 3
+    },
+    {
+      "id": "lookup-address-luxembourg-213",
+      "name": "Western Logistics GmbH",
+      "addressLines": [
+        "34 Castle Avenue",
+        "Luxembourg City, L-2453"
+      ],
+      "country": "Luxembourg",
+      "phoneIndex": 213
+    },
+    {
+      "id": "lookup-address-slovenia-333",
+      "name": "Western Pastoral GmbH",
+      "addressLines": [
+        "154 Castle Road",
+        "Maribor, 2000"
+      ],
+      "country": "Slovenia",
+      "phoneIndex": 333
+    },
+    {
+      "id": "lookup-address-portugal-273",
+      "name": "Western Quarantine GmbH",
+      "addressLines": [
+        "94 Trade Avenue",
+        "Porto, 4050-279"
+      ],
+      "country": "Portugal",
+      "phoneIndex": 273
+    },
+    {
+      "id": "lookup-address-austria-393",
+      "name": "Western Stock GmbH",
+      "addressLines": [
+        "34 Trade Road",
+        "Vienna, 1010"
+      ],
+      "country": "Austria",
+      "phoneIndex": 393
+    },
+    {
+      "id": "lookup-address-germany-123",
+      "name": "Western Trading GmbH",
+      "addressLines": [
+        "Platz Market 124",
+        "Berlin, 10115"
+      ],
+      "country": "Germany",
+      "phoneIndex": 123
+    }
+  ]
+}

@@ -1,0 +1,281 @@
+.app-dashboard-page--testing
+  .app-dashboard-search__row--keywords
+  .app-dashboard-search__field--keywords {
+  grid-column: 1 / span 2;
+}
+.app-dashboard-page--testing
+  .app-dashboard-search__row--keywords
+  .app-dashboard-search__field--commodity {
+  grid-column: 3;
+}
+.app-dashboard-page--testing .app-dashboard-search__field.govuk-form-group {
+  width: 100%;
+  max-width: none;
+  margin-bottom: 0;
+}
+.app-dashboard-page--testing .app-dashboard-search__field .govuk-label,
+.app-dashboard-page--testing
+  .app-dashboard-search__field
+  .govuk-fieldset__legend {
+  max-width: none;
+}
+.app-dashboard-page--testing .app-dashboard-search__field .govuk-hint {
+  max-width: none;
+}
+.app-dashboard-page--testing .app-dashboard-search__field .govuk-select,
+.app-dashboard-page--testing .app-dashboard-search__field .govuk-input {
+  width: 100%;
+  max-width: none;
+}
+.app-dashboard-page--testing
+  .app-dashboard-search__field--date
+  .govuk-fieldset__legend {
+  margin-bottom: 15px;
+}
+.app-dashboard-page--testing .app-dashboard-date-input {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 20px;
+  align-items: flex-end;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__item {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__label {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+  white-space: nowrap;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__input {
+  box-sizing: border-box;
+  height: 40px;
+  margin: 0;
+  border: 2px solid govuk-colour('black');
+  border-radius: 0;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__input--day,
+.app-dashboard-page--testing .app-dashboard-date-input__input--month {
+  width: 51px;
+  max-width: 51px;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__input--year {
+  width: 85px;
+  max-width: 85px;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__calendar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 39px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.app-dashboard-page--testing .app-dashboard-date-input__calendar:focus {
+  outline: 3px solid govuk-colour('yellow');
+  outline-offset: 0;
+  box-shadow: inset 0 0 0 2px govuk-colour('black');
+}
+.app-dashboard-page--testing .app-dashboard-date-input__calendar-icon {
+  display: block;
+  width: 38px;
+  height: 39px;
+}
+
+.app-dashboard-page--testing {
+  max-width: 960px;
+}
+.app-dashboard-page--testing .app-dashboard-intro__heading {
+  margin: 0;
+}
+.app-dashboard-page--testing .app-dashboard-intro__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.app-dashboard-page--testing .app-dashboard-search {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  margin: 0 0 30px;
+  padding: 16px;
+  background: #f8f8f8;
+}
+.app-dashboard-page--testing .app-dashboard-search__heading {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 30px;
+  color: govuk-colour('black');
+}
+.app-dashboard-page--testing .app-dashboard-search__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 26px;
+  row-gap: 0;
+  align-items: end;
+}
+.app-dashboard-page--testing .app-dashboard-search__row--dates {
+  align-items: start;
+}
+.app-dashboard-page--testing .app-dashboard-search__date-presets-heading {
+  margin: 0 0 16px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-dashboard-page--testing .app-dashboard-search__date-presets-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-dashboard-page--testing .app-dashboard-search__date-presets-list li {
+  margin: 0;
+}
+.app-dashboard-page--testing .app-dashboard-search__date-presets-list a {
+  font-size: 19px;
+  line-height: 25px;
+}
+.app-dashboard-page--testing .app-dashboard-search__actions {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.app-dashboard-page--testing .app-dashboard-search__search-button.govuk-button {
+  margin: 0;
+}
+.app-dashboard-page--testing .app-dashboard-search__clear {
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+}
+.app-dashboard-page--testing .app-dashboard-archive {
+  margin: 0 0 30px;
+  font-size: 19px;
+  line-height: 25px;
+}
+.app-dashboard-page--testing .app-dashboard-results {
+  width: 100%;
+  max-width: none;
+}
+.app-dashboard-page--testing .app-dashboard-results__toolbar {
+  gap: 8px;
+  margin-bottom: 0;
+}
+.app-dashboard-page--testing .app-dashboard-results__count {
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 25px;
+}
+.app-dashboard-page--testing .app-dashboard-results__sort-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.app-dashboard-page--testing .app-dashboard-results__sort.govuk-form-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: auto;
+  margin: 0;
+}
+.app-dashboard-page--testing .app-dashboard-results__sort-label {
+  margin: 0;
+  white-space: nowrap;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-dashboard-page--testing .app-dashboard-results__sort-select {
+  width: 244px;
+  min-width: 244px;
+}
+.app-dashboard-page--testing .app-dashboard-results__update-sort.govuk-button {
+  margin: 0;
+}
+.app-dashboard-page--testing .app-dashboard-notification-list {
+  gap: 0;
+}
+.app-dashboard-page--testing .app-dashboard-notification-row {
+  padding: 24px 0;
+  border-top: 1px solid #b1b4b6;
+  border-bottom: 1px solid #b1b4b6;
+}
+.app-dashboard-page--testing
+  .app-dashboard-notification-row
+  + .app-dashboard-notification-row {
+  border-top: 0;
+}
+.app-dashboard-page--testing .app-dashboard-notification-row__grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 242px) minmax(0, 192px) minmax(0, 192px)
+    minmax(0, 155px);
+  column-gap: 60px;
+  row-gap: 16px;
+  margin: 0 0 16px;
+}
+.app-dashboard-page--testing .app-dashboard-notification-row__pair {
+  margin: 0;
+}
+.app-dashboard-page--testing .app-dashboard-notification-row__key {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-dashboard-page--testing .app-dashboard-notification-row__value {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+  color: govuk-colour('black');
+}
+.app-dashboard-page--testing .app-dashboard-notification-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.app-dashboard-page--testing
+  .app-dashboard-notification-row__actions
+  .govuk-link {
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 25px;
+}
+
+@media (max-width: 40.0625em) {
+  .app-dashboard-page--testing
+    .app-dashboard-search__row--keywords
+    .app-dashboard-search__field--keywords,
+  .app-dashboard-page--testing
+    .app-dashboard-search__row--keywords
+    .app-dashboard-search__field--commodity {
+    grid-column: auto;
+  }
+  .app-dashboard-page--testing .app-dashboard-search__row,
+  .app-dashboard-page--testing .app-dashboard-notification-row__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app-dashboard-page--testing .app-dashboard-search__input,
+.app-dashboard-page--testing .app-dashboard-search__select {
+  width: 100%;
+  max-width: none;
+}

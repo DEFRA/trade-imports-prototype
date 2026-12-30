@@ -1,0 +1,4 @@
+{% for field in item.revealedFields %}
+  {% set fieldValue = field.value %}
+  {% include "journey-engine/_field.html" %}
+{% endfor %}

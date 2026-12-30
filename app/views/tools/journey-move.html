@@ -1,0 +1,96 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+Moves - {{ journey.name }} - GOV.UK
+{% endblock %}
+
+{% block head %}
+{{ super() }}
+<style>
+  .tools-wrap { padding: 0 30px 60px; }
+  .move-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; margin-bottom: 30px; }
+  .move-column { min-width: 0; }
+  .move-column__label { font-family: "GDS Transport", arial, sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .move-column img { max-width: 100%; border: 1px solid #b1b4b6; }
+  .move-column__frame { --move-scale: 0.3; --move-width: 1000px; --move-height: 1100px; position: relative; width: calc(var(--move-width) * var(--move-scale)); height: calc(var(--move-height) * var(--move-scale)); overflow: hidden; border: 1px solid #b1b4b6; background: #fff; }
+  .move-column__frame iframe { width: var(--move-width); height: var(--move-height); border: 0; transform: scale(var(--move-scale)); transform-origin: 0 0; }
+</style>
+{% endblock %}
+
+{% block main %}
+{% macro clashList(clashes, listId) %}
+<ul class="govuk-list govuk-list--bullet"{% if listId %} id="{{ listId }}"{% endif %}>
+  {% for clash in clashes %}
+  <li>{{ clash.words }}{% if clash.takeTheirsCommand %} <br>Take theirs: <code>{{ clash.takeTheirsCommand }}</code>{% endif %}</li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+<main class="govuk-main-wrapper tools-wrap" id="main-content">
+  {{ govukBackLink({ text: journey.name, href: "/tools/journeys/" + journey.id }) }}
+  <span class="govuk-caption-l">{{ journey.name }}</span>
+
+  {% if not report %}
+  <h1 class="govuk-heading-l">Moves</h1>
+  <p class="govuk-body" id="no-move">{{ journey.name }} has not been moved onto a newer commit of its real frontend.</p>
+  {% else %}
+  <h1 class="govuk-heading-l" id="move-title">Move from {{ report.shortFrom }} to {{ report.shortTo }}</h1>
+  <p class="govuk-body" id="move-summary">Moved {{ report.movedAt }}. {{ report.pagesSummary }} Not built yet: {{ report.notBuiltYetSummary }}</p>
+  <p class="govuk-body">Your page is shown as it is now, not as it was when the move was made.</p>
+
+  {% if report.journeyClashes | length %}
+  <h2 class="govuk-heading-m">Clashes on journey.yaml</h2>
+  {{ clashList(report.journeyClashes, "journey-clashes") }}
+  {% endif %}
+
+  {% for entry in report.pageEntries %}
+  <section id="page-{{ entry.pageId }}">
+    <h2 class="govuk-heading-m">{{ entry.pageId }}</h2>
+    <p class="govuk-body">{{ entry.outcomeWords }}.{% if entry.followedPageId %} It now follows {{ entry.followedPageId }}.{% endif %}</p>
+    {% if entry.clashes | length %}
+    {{ clashList(entry.clashes) }}
+    {% endif %}
+    <div class="move-grid">
+      <div class="move-column">
+        <p class="move-column__label">Old, at {{ report.shortFrom }}</p>
+        {% if entry.oldPictureUrl %}
+        <img class="move-picture-old" src="{{ entry.oldPictureUrl }}" alt="{{ entry.pageId }} at {{ report.shortFrom }}">
+        {% else %}
+        <p class="govuk-body">No picture of this page at {{ report.shortFrom }}.</p>
+        {% endif %}
+      </div>
+      <div class="move-column">
+        <p class="move-column__label">New, at {{ report.shortTo }}</p>
+        {% if entry.newPictureUrl %}
+        <img class="move-picture-new" src="{{ entry.newPictureUrl }}" alt="{{ entry.pageId }} at {{ report.shortTo }}">
+        {% else %}
+        <p class="govuk-body">No picture of this page at {{ report.shortTo }}.</p>
+        {% endif %}
+      </div>
+      <div class="move-column">
+        <p class="move-column__label">Your page</p>
+        {% if designerPageAddresses[entry.pageId] %}
+        <div class="move-column__frame">
+          <iframe class="move-designer-page" src="{{ designerPageAddresses[entry.pageId] }}" title="{{ entry.pageId }}, your page" tabindex="-1"></iframe>
+        </div>
+        {% else %}
+        <p class="govuk-body">{{ journey.name }} has no page {{ entry.pageId }}.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+  {% endif %}
+
+  {% if otherReports | length %}
+  <h2 class="govuk-heading-m">Other moves</h2>
+  <ul class="govuk-list" id="other-moves">
+    {% for other in otherReports %}
+    <li><a class="govuk-link" href="/tools/journeys/{{ journey.id }}/move/{{ other.id }}">{{ other.shortFrom }} to {{ other.shortTo }}, {{ other.movedAt }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block footer %}{% endblock %}

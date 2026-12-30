@@ -1,0 +1,127 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.consignmentDetailsTitle }}</h1>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="4">
+
+      <button type="submit" class="govuk-visually-hidden" aria-hidden="true" tabindex="-1">{{ data.snapshotView.value4 }}</button>
+
+
+      <table class="govuk-table">
+  <caption class="govuk-table__caption govuk-table__caption--m">{{ content.text.selectedCommoditiesCaption }}</caption>
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header app-table__cell--break-anywhere">{{ content.text.selectedCommoditiesCommodityCode }}</th>
+      <th scope="col" class="govuk-table__header app-table__cell--break-anywhere">{{ content.text.selectedCommoditiesSpecies }}</th>
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ content.text.selectedCommoditiesActionsHidden }}</span></th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell app-table__cell--break-anywhere">{{ data.snapshotView.value5 }}</td>
+      <td class="govuk-table__cell app-table__cell--break-anywhere">{{ data.snapshotView.value6 }}</td>
+      <td class="govuk-table__cell govuk-!-text-align-right"><button type="submit" class="govuk-link app-link-button" name="action" value="remove:05111000">{{ content.text.consignmentDetailsTableRemove }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value7 }}</span></button></td>
+    </tr>
+  </tbody>
+</table>
+
+
+
+    <p class="govuk-body govuk-!-margin-bottom-7">
+      <a class="govuk-link" href="{{ journey.basePath }}/commodities">{{ content.text.consignmentDetailsAddAnother }}</a>
+    </p>
+
+        <h2 class="govuk-heading-l">{{ data.snapshotView.value5 }}</h2>
+    <h3 class="govuk-heading-m">{{ data.snapshotView.value6 }}</h3>
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="quantity-0">
+    {{ content.text.selectedCommoditiesQuantity }}
+  </label>
+  <input class="govuk-input govuk-input--width-5" id="quantity-0" name="quantity-0" type="text" value="" inputmode="numeric">
+</div>
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="numberOfPackages-0">
+    {{ content.text.consignmentDetailsPackagesLabel }}
+  </label>
+  <input class="govuk-input govuk-input--width-5" id="numberOfPackages-0" name="numberOfPackages-0" type="text" value="" inputmode="numeric">
+</div>
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="totalGrossWeight-0">
+    {{ content.text.consignmentDetailsTotalGrossWeightLabel }}
+  </label>
+  <div class="govuk-input__wrapper">
+    <input class="govuk-input govuk-input--width-5" id="totalGrossWeight-0" name="totalGrossWeight-0" type="text" value="" inputmode="decimal">
+    <div class="govuk-input__suffix" aria-hidden="true">{{ content.text.consignmentDetailsTotalGrossWeightSuffix }}</div>
+  </div>
+</div>
+
+
+
+    <hr class="govuk-section-break govuk-section-break--visible govuk-!-margin-top-7 govuk-!-margin-bottom-7">
+    <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset" aria-describedby="temperature-hint">
+  <legend class="govuk-fieldset__legend govuk-label">
+    {{ content.text.consignmentDetailsTemperatureLegend }}
+  </legend>
+  <div id="temperature-hint" class="govuk-hint">
+    {{ content.text.consignmentDetailsTemperatureHint }}
+  </div>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="temperature" name="temperature" type="radio" value="ambient">
+      <label class="govuk-label govuk-radios__label" for="temperature">
+        {{ content.text.consignmentDetailsTemperatureOptionsAmbient }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="temperature-2" name="temperature" type="radio" value="chilled">
+      <label class="govuk-label govuk-radios__label" for="temperature-2">
+        {{ content.text.consignmentDetailsTemperatureOptionsChilled }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="temperature-3" name="temperature" type="radio" value="frozen">
+      <label class="govuk-label govuk-radios__label" for="temperature-3">
+        {{ content.text.consignmentDetailsTemperatureOptionsFrozen }}
+      </label>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value4 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value8 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value9 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

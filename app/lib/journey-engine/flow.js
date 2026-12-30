@@ -9,6 +9,13 @@
 
 const { describeCondition } = require('./expressions')
 const { isQuestionType, SUMMARY_TARGET } = require('./loader')
+const {
+  PREVIEW_PARAM,
+  VARIANT_PARAM,
+  SCENARIO_PARAM,
+  COPY_PARAM,
+  PREVIEW_COPY_PARAM
+} = require('./preview-params')
 
 /**
  * Pages a `goto: $summary` rule can return to: every summary page whose
@@ -63,6 +70,16 @@ function isExitTarget(target, journey) {
   )
 }
 
+/**
+ * Whether a journey page is an exit: it has no next rule to continue to.
+ *
+ * @param {{next?: object[]}} page - A journey page
+ * @returns {boolean}
+ */
+function isExitPage(page) {
+  return !(page.next && page.next.length)
+}
+
 // A rule's edge label: its condition, or the label a collapsed group gave it
 function ruleLabel(rule) {
   if (rule.label !== undefined && rule.label !== '') {
@@ -76,7 +93,8 @@ const EXTERNAL_HEADING = 'Continues in another journey'
 // Default titles for the groups made from the shared provider folders
 const GROUP_TITLES = {
   'one-login': 'GOV.UK One Login',
-  'government-gateway': 'Government Gateway'
+  'government-gateway': 'Government Gateway',
+  'defra-id': 'Defra ID'
 }
 
 function groupId(name) {
@@ -698,11 +716,9 @@ function toMermaid(journey, options = {}) {
       `  click ${externalId.get(node.id)} "${node.path}${suffix}" _blank`
     )
   }
-  const exits = journey.pages
-    .filter((p) => !(p.next && p.next.length))
-    .map((p) => p.id)
+  const exits = journey.pages.filter(isExitPage).map((p) => p.id)
   const mains = journey.pages
-    .filter((p) => p.next && p.next.length && p.id !== journey.start)
+    .filter((p) => !isExitPage(p) && p.id !== journey.start)
     .map((p) => p.id)
   lines.push('  classDef exit fill:#f3f2f1,stroke:#505a5f,color:#0b0c0c')
   lines.push('  classDef start fill:#00703c,stroke:#00703c,color:#ffffff')
@@ -760,7 +776,6 @@ function toFlowGraph(journey) {
   const chain = mainChain(journey)
   const position = new Map(chain.map((id, index) => [id, index]))
   const nodeOf = (page) => {
-    const isExit = !(page.next && page.next.length)
     let kind = 'main'
     if (page.type === 'group') {
       kind = 'group'
@@ -768,7 +783,7 @@ function toFlowGraph(journey) {
       kind = 'start'
     } else if (page.type === 'confirmation') {
       kind = 'confirmation'
-    } else if (isExit) {
+    } else if (isExitPage(page)) {
       kind = 'exit'
     }
     return {
@@ -902,6 +917,19 @@ function pageTitle(page) {
   return words.charAt(0).toUpperCase() + words.slice(1)
 }
 
+const previewAddressOf = (page, { embed = false } = {}) =>
+  `${page.path}?${PREVIEW_PARAM}=1${embed ? '&embed=1' : ''}`
+
+const sampleAddressOf = (page, sample) =>
+  sample.live
+    ? `${page.path}?${SCENARIO_PARAM}=${sample.id}`
+    : `${previewAddressOf(page)}&${VARIANT_PARAM}=${sample.id}`
+
+const copyAddressesOf = (page, copy, startAddress) => ({
+  address: `${previewAddressOf(page)}&${PREVIEW_COPY_PARAM}=${copy.id}`,
+  shareAddress: `${startAddress}?${COPY_PARAM}=${copy.id}`
+})
+
 /**
  * Every scenario baked into a journey, page by page in journey.yaml order:
  * the page's standard state (its usual sample answers, named by
@@ -910,8 +938,13 @@ function pageTitle(page) {
  * just added) and its copy variants (other wording). Pages with no
  * variants of either kind are left out. The Scenarios tab on the tools
  * page lists them and the homepage card links there when there are any.
+ *
+ * Each scenario carries the `address` that opens it: a live sample starts for
+ * real, the others open as a preview. A copy variant also carries its
+ * `shareAddress`, which starts the journey with that copy for the session.
  */
 function journeyScenarios(journey) {
+  const startAddress = `${journey.basePath}/${journey.start}`
   return journey.pages
     .map((page) => {
       const preview = page.preview || {}
@@ -921,10 +954,17 @@ function journeyScenarios(journey) {
         title: pageTitle(page),
         standard: {
           label: preview.label ? String(preview.label) : 'Standard',
-          description: preview.description ? String(preview.description) : null
+          description: preview.description ? String(preview.description) : null,
+          address: previewAddressOf(page)
         },
-        samples: previewVariants(page),
-        copies: copyVariants(page)
+        samples: previewVariants(page).map((sample) => ({
+          ...sample,
+          address: sampleAddressOf(page, sample)
+        })),
+        copies: copyVariants(page).map((copy) => ({
+          ...copy,
+          ...copyAddressesOf(page, copy, startAddress)
+        }))
       }
     })
     .filter((page) => page.samples.length || page.copies.length)
@@ -1077,7 +1117,7 @@ function exportScreens(journey, options = {}) {
         }
         for (const variant of previewVariants(page)) {
           screens.push(
-            entry(`--${variant.id}`, `&variant=${variant.id}`, {
+            entry(`--${variant.id}`, `&${VARIANT_PARAM}=${variant.id}`, {
               variant: variant.id
             })
           )
@@ -1086,7 +1126,9 @@ function exportScreens(journey, options = {}) {
         // starts with `_`, so the capture leaves the session's choice alone
         for (const copy of copyVariants(page)) {
           screens.push(
-            entry(`~${copy.id}`, `&_copy=${copy.id}`, { copy: copy.id })
+            entry(`~${copy.id}`, `&${PREVIEW_COPY_PARAM}=${copy.id}`, {
+              copy: copy.id
+            })
           )
         }
       }
@@ -1128,6 +1170,9 @@ module.exports = {
   previewVariants,
   copyVariants,
   journeyScenarios,
+  previewAddressOf,
+  sampleAddressOf,
+  copyAddressesOf,
   previewErrorKey,
   previewErrorStates,
   DEFAULT_ERROR,
@@ -1141,6 +1186,7 @@ module.exports = {
   externalNodes,
   layoutLevels,
   mainChain,
+  isExitPage,
   exportScreens,
   toMermaid,
   toFlowJson,

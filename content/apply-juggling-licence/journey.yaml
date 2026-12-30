@@ -72,10 +72,6 @@ scenarios:
       pages: [years-juggling, check-your-answers]
 
 pages:
-  # `handoff:` is the date a page's design was handed to development. Commit
-  # it and the tools page tags the screen "Ready for dev", and the page gets
-  # a frozen copy at /handoffs/apply-juggling-licence/latest/<page>. See
-  # content/README.md, "Handing pages to development".
   - id: start
     handoff: 2026-10-23
     next: how-many-balls

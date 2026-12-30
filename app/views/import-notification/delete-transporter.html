@@ -1,0 +1,35 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/summary-list/macro.njk" import govukSummaryList %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+
+    <span class="govuk-caption-l">{{ typeWords.caption }}</span>
+    <h1 class="govuk-heading-l">{{ content.heading }}</h1>
+
+    {{ govukSummaryList({ rows: summaryRows }) }}
+
+    <p class="govuk-body">{{ words.keptOnNotifications }}</p>
+
+    <form method="post" action="{{ formAction }}" novalidate>
+      <div class="govuk-button-group">
+        {{ govukButton({
+          text: words.delete,
+          classes: "govuk-button--warning"
+        }) }}
+        <a class="govuk-link" href="{{ backLink }}">{{ words.cancel }}</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% endblock %}

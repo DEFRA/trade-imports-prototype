@@ -1,0 +1,60 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% macro addressBookSearch(words, searchText, standalone=false) %}
+  <div class="app-address-book-page__search{% if standalone %} app-address-book-page__search--standalone{% endif %}">
+    <label class="govuk-label app-address-book-page__search-label" for="address-book-search">{{ words.searchLabel }}</label>
+    <div id="address-book-search-hint" class="govuk-hint app-address-book-page__search-hint">{{ words.searchHint }}</div>
+    <div class="app-address-book-page__search-field">
+      <input
+        class="govuk-input app-address-book-page__search-input"
+        id="address-book-search"
+        name="search"
+        type="search"
+        autocomplete="off"
+        aria-describedby="address-book-search-hint"
+        value="{{ searchText }}"
+      >
+      <button class="app-address-book-page__search-button" type="submit" aria-label="{{ words.searchButton }}">
+        <span class="app-address-book-page__search-button-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro addressBookLinkTabs(tabs, marksTabIds=false) %}
+  <ul class="govuk-tabs__list" role="tablist">
+    {% for tab in tabs %}
+      <li class="govuk-tabs__list-item{% if tab.selected %} govuk-tabs__list-item--selected{% endif %}" role="presentation">
+        <a
+          class="govuk-tabs__tab"
+          href="{{ tab.href }}"
+          role="tab"
+          aria-selected="{{ 'true' if tab.selected else 'false' }}"
+          {% if marksTabIds %}data-address-book-tab="{{ tab.id }}"{% endif %}
+        >{{ tab.label }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
+{% macro addressBookPanelTypeFilter(words, typeItems, formId) %}
+  {% set formAttributes = { form: formId } if formId else {} %}
+  <div class="app-address-book-page__panel-filter app-address-book-combined__panel-filter">
+    {{ govukSelect({
+      id: "address-book-type",
+      name: "type",
+      label: { text: words.typeLabel, classes: "app-address-book-page__type-label" },
+      classes: "app-address-book-page__type-select",
+      formGroup: { classes: "app-address-book-page__type-form-group" },
+      attributes: formAttributes,
+      items: typeItems
+    }) }}
+    {{ govukButton({
+      text: words.applyFilter,
+      classes: "govuk-button--secondary govuk-!-margin-bottom-0",
+      preventDoubleClick: true,
+      attributes: formAttributes
+    }) }}
+  </div>
+{% endmacro %}

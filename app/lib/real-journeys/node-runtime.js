@@ -78,22 +78,12 @@ const refuseWrongVersion = (runtimeDir, version) => {
   }
 }
 
-const refuseVersionOtherThanImage = (version) => {
-  const imageVersion = process.env.IMAGE_FRONTEND_NODE_VERSION
-  if (imageVersion && imageVersion !== version) {
-    throw new Error(
-      `.nvmrc names Node ${version}, but the image carries Node ${imageVersion}: change the Dockerfile's FRONTEND_NODE_VERSION ARG`
-    )
-  }
-}
-
 const resolveNodeRuntime = async ({
   cacheDir,
   nvmrcText,
   distUrl = NODE_DIST_URL
 }) => {
   const version = versionNamedBy(nvmrcText)
-  refuseVersionOtherThanImage(version)
   const runtimeDir = runtimeDirOf(cacheDir, version)
   if (!fs.existsSync(path.join(runtimeDir, 'bin', 'node'))) {
     try {

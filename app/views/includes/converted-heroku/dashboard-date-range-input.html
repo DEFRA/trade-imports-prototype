@@ -1,0 +1,47 @@
+{#
+  Model: idPrefix, namePrefix, legend, text { day, month, year, chooseDateFor }
+#}
+{% set dateParts = [
+  { key: "day", maxlength: "2", autocomplete: "bday-day" },
+  { key: "month", maxlength: "2", autocomplete: "bday-month" },
+  { key: "year", maxlength: "4", autocomplete: "bday-year" }
+] %}
+
+<div class="govuk-form-group app-dashboard-search__field app-dashboard-search__field--date">
+  <fieldset class="govuk-fieldset" role="group">
+    <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+      {{ legend }}
+    </legend>
+
+    <div class="app-dashboard-date-input">
+      {% for part in dateParts %}
+      <div class="app-dashboard-date-input__item">
+        <label class="govuk-label app-dashboard-date-input__label" for="{{ idPrefix }}-{{ part.key }}">{{ text[part.key] }}</label>
+        <input
+          class="govuk-input app-dashboard-date-input__input app-dashboard-date-input__input--{{ part.key }}"
+          id="{{ idPrefix }}-{{ part.key }}"
+          name="{{ namePrefix }}-{{ part.key }}"
+          type="text"
+          inputmode="numeric"
+          maxlength="{{ part.maxlength }}"
+          autocomplete="{{ part.autocomplete }}"
+        >
+      </div>
+      {% endfor %}
+
+      <button
+        class="app-dashboard-date-input__calendar"
+        type="button"
+        aria-label="{{ text.chooseDateFor }} {{ legend | lower }}"
+      >
+        <img
+          class="app-dashboard-date-input__calendar-icon"
+          src="/public/images/dashboard/icon-calendar.svg"
+          width="38"
+          height="39"
+          alt=""
+        >
+      </button>
+    </div>
+  </fieldset>
+</div>

@@ -1,0 +1,75 @@
+{#
+  Macros: reviewRow(row, text) with text { missing, change } and an optional row.change { href, hiddenText }; reviewAnimalTable(table, heading, headingLevel, text) with table { headers, rows, change { href, hiddenText, belowHeading } }
+#}
+{% macro reviewValue(value) %}
+  {% if value.isAddress %}
+    {% if value.name %}
+      <p class="app-review-card__address-name">{{ value.name }}</p>
+    {% endif %}
+    {% for line in value.lines %}
+      <p class="app-review-card__address-line">{{ line }}</p>
+    {% endfor %}
+  {% else %}
+    {{ value }}
+  {% endif %}
+{% endmacro %}
+
+{% macro changeLink(change, text) %}
+  <a class="govuk-link" href="{{ change.href }}">{{ text.change }}{% if change.hiddenText %}<span class="govuk-visually-hidden"> {{ change.hiddenText }}</span>{% endif %}</a>
+{% endmacro %}
+
+{% macro reviewRow(row, text) %}
+  <div class="app-review-card__row{% if row.change %} app-review-card__row--with-action{% endif %}{% if row.isMissing %} app-review-card__row--missing{% endif %}">
+    <dt class="app-review-card__key">{{ row.key }}</dt>
+    <dd class="app-review-card__value{% if row.isMissing %} app-review-card__value--missing{% endif %}">
+      {% if row.isMissing %}
+        <span class="govuk-visually-hidden">{{ text.missing }}</span>
+      {% else %}
+        {{ reviewValue(row.value) }}
+      {% endif %}
+    </dd>
+    {% if row.change %}
+      <dd class="app-review-card__action">
+        {{ changeLink(row.change, text) }}
+      </dd>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro reviewAnimalTable(table, heading, headingLevel, text) %}
+  <div class="app-review-card__animal-details">
+    <h{{ headingLevel }} class="app-review-card__animal-details-heading">{{ heading }}</h{{ headingLevel }}>
+    {% if table.change and table.change.belowHeading %}
+      <p class="govuk-body govuk-!-margin-bottom-2">
+        {{ changeLink(table.change, text) }}
+      </p>
+    {% endif %}
+    {% if caller %}{{ caller() }}{% endif %}
+    {% if table.rows | length %}
+      <table class="govuk-table app-review-card__animal-table">
+        <thead class="govuk-table__head">
+          <tr class="govuk-table__row">
+            {% for header in table.headers %}
+              <th scope="col" class="govuk-table__header">{{ header }}</th>
+            {% endfor %}
+            {% if table.change and not table.change.belowHeading %}
+              <td class="govuk-table__cell govuk-table__cell--numeric">
+                {{ changeLink(table.change, text) }}
+              </td>
+            {% endif %}
+          </tr>
+        </thead>
+        <tbody class="govuk-table__body">
+          {% for animal in table.rows %}
+            <tr class="govuk-table__row">
+              <td class="govuk-table__cell">{{ animal.label }}</td>
+              {% for value in animal.values %}
+                <td class="govuk-table__cell">{{ value }}</td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+{% endmacro %}

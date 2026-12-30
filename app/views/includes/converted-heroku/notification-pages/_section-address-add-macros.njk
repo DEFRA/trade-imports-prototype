@@ -1,0 +1,38 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+
+{% macro sectionAddressAddActions(params) %}
+{% if params.useItems | length %}
+  {{ govukCheckboxes({
+    idPrefix: "address-use",
+    name: "addressUses",
+    fieldset: {
+      legend: {
+        text: params.words.uses.legend,
+        classes: "govuk-fieldset__legend--m"
+      }
+    },
+    hint: { text: params.usesHint },
+    items: params.useItems
+  }) }}
+{% endif %}
+
+<div class="app-address-book-lookup-page__actions">
+  {{ govukButton({
+    text: params.words.save.select,
+    name: "action",
+    value: "select"
+  }) }}
+
+  {{ govukButton({
+    text: params.words.save.return,
+    name: "action",
+    value: "return",
+    classes: "govuk-button--secondary"
+  }) }}
+</div>
+
+<p class="govuk-body">
+  <a class="govuk-link" href="{{ params.cancelHref }}">{{ params.words.cancel }}</a>
+</p>
+{% endmacro %}

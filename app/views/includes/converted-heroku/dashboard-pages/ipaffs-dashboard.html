@@ -1,0 +1,231 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% block content %}
+{% set words = content.text %}
+{% set search = words.search %}
+{% set row = words.row %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-dashboard-page app-dashboard-page--testing">
+
+    <section class="app-dashboard-intro" aria-labelledby="dashboard-page-heading">
+      <h1 class="app-dashboard-intro__heading" id="dashboard-page-heading">{{ content.heading }}</h1>
+
+      <div class="app-dashboard-intro__actions">
+        {{ govukButton({
+          text: words.createNotification,
+          href: routes.START_NOTIFICATION,
+          classes: "app-dashboard-intro__create-button"
+        }) }}
+
+        {{ govukButton({
+          text: words.cloneCertificate,
+          href: "#",
+          classes: "app-dashboard-intro__create-button"
+        }) }}
+      </div>
+    </section>
+
+    <form method="get" action="{{ page.path }}" class="app-dashboard-search" aria-labelledby="dashboard-search-heading">
+      <h2 class="app-dashboard-search__heading" id="dashboard-search-heading">{{ search.heading }}</h2>
+
+      <div class="app-dashboard-search__row app-dashboard-search__row--keywords">
+        {{ govukInput({
+          id: "dashboard-search-keyword",
+          name: "keyword",
+          label: { text: search.keyword.label, classes: "govuk-label--s" },
+          hint: { text: search.keyword.hint },
+          classes: "app-dashboard-search__input",
+          formGroup: { classes: "app-dashboard-search__field app-dashboard-search__field--keywords" }
+        }) }}
+
+        {{ govukInput({
+          id: "dashboard-search-commodity",
+          name: "commodity",
+          label: { text: search.commodity.label, classes: "govuk-label--s" },
+          hint: { text: search.commodity.hint },
+          classes: "app-dashboard-search__input",
+          formGroup: { classes: "app-dashboard-search__field app-dashboard-search__field--commodity" }
+        }) }}
+      </div>
+
+      <div class="app-dashboard-search__row">
+        {{ govukSelect({
+          id: "dashboard-filter-bcp",
+          name: "bcpOrPoe",
+          label: { text: search.bcpOrPoe.label, classes: "govuk-label--s" },
+          classes: "app-dashboard-search__select",
+          formGroup: { classes: "app-dashboard-search__field" },
+          items: search.bcpOrPoe.options
+        }) }}
+
+        {{ govukSelect({
+          id: "dashboard-filter-status",
+          name: "status",
+          label: { text: search.status.label, classes: "govuk-label--s" },
+          classes: "app-dashboard-search__select",
+          formGroup: { classes: "app-dashboard-search__field" },
+          items: search.status.options
+        }) }}
+
+        {{ govukSelect({
+          id: "dashboard-filter-origin",
+          name: "origin",
+          label: { text: search.origin.label, classes: "govuk-label--s" },
+          classes: "app-dashboard-search__select",
+          formGroup: { classes: "app-dashboard-search__field" },
+          items: search.origin.options
+        }) }}
+      </div>
+
+      <div class="app-dashboard-search__row">
+        {{ govukInput({
+          id: "dashboard-search-consignee",
+          name: "consignee",
+          label: { text: search.consignee.label, classes: "govuk-label--s" },
+          classes: "app-dashboard-search__input",
+          formGroup: { classes: "app-dashboard-search__field" }
+        }) }}
+
+        {{ govukSelect({
+          id: "dashboard-filter-notification-type",
+          name: "notificationType",
+          label: { text: search.notificationType.label, classes: "govuk-label--s" },
+          classes: "app-dashboard-search__select",
+          formGroup: { classes: "app-dashboard-search__field" },
+          items: search.notificationType.options
+        }) }}
+
+        {{ govukSelect({
+          id: "dashboard-filter-microchip",
+          name: "microchip",
+          label: { text: search.microchip.label, classes: "govuk-label--s" },
+          classes: "app-dashboard-search__select",
+          formGroup: { classes: "app-dashboard-search__field" },
+          items: search.microchip.options
+        }) }}
+      </div>
+
+      <div class="app-dashboard-search__row app-dashboard-search__row--dates">
+        <div>
+          <p class="app-dashboard-search__date-presets-heading">{{ search.datePresets.heading }}</p>
+          <ul class="app-dashboard-search__date-presets-list">
+            {% for preset in search.datePresets.links %}
+              <li><a class="govuk-link" href="#">{{ preset }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        {% set text = search.dateParts %}
+        {% set idPrefix = "dashboard-start-date" %}
+        {% set namePrefix = "startDate" %}
+        {% set legend = search.startDate %}
+        {% include "includes/converted-heroku/dashboard-date-range-input.html" %}
+
+        {% set idPrefix = "dashboard-end-date" %}
+        {% set namePrefix = "endDate" %}
+        {% set legend = search.endDate %}
+        {% include "includes/converted-heroku/dashboard-date-range-input.html" %}
+      </div>
+
+      <div class="app-dashboard-search__actions">
+        {{ govukButton({
+          text: search.submit,
+          classes: "app-dashboard-search__search-button"
+        }) }}
+        <a class="govuk-link app-dashboard-search__clear" href="{{ page.path }}">{{ search.clear }}</a>
+      </div>
+    </form>
+
+    <p class="app-dashboard-archive">
+      <a class="govuk-link" href="#">{{ words.archive }}</a>
+    </p>
+
+    <section class="app-dashboard-results" aria-label="{{ words.resultsLabel }}">
+      <form method="get" action="{{ page.path }}" class="app-dashboard-results__toolbar">
+        {% if currentPage > 1 %}
+          <input type="hidden" name="page" value="{{ currentPage }}">
+        {% endif %}
+
+        <p class="app-dashboard-results__count">{{ resultsText }}</p>
+
+        <div class="app-dashboard-results__sort-row">
+          {{ govukSelect({
+            id: "dashboard-sort",
+            name: "sort",
+            label: { text: words.sortLabel, classes: "app-dashboard-results__sort-label" },
+            classes: "app-dashboard-results__sort-select",
+            formGroup: { classes: "app-dashboard-results__sort" },
+            items: sortItems
+          }) }}
+
+          {{ govukButton({
+            text: words.updateSort,
+            classes: "govuk-button--secondary app-dashboard-results__update-sort"
+          }) }}
+        </div>
+      </form>
+
+      <div class="app-dashboard-notification-list">
+        {% for notification in notifications %}
+          <article class="app-dashboard-notification-row" aria-label="{{ notification.label }}">
+            <dl class="app-dashboard-notification-row__grid">
+              <div class="app-dashboard-notification-row__pair">
+                <dt class="app-dashboard-notification-row__key">{{ row.reference }}</dt>
+                <dd class="app-dashboard-notification-row__value">{{ notification.reference }}</dd>
+              </div>
+              <div class="app-dashboard-notification-row__pair">
+                <dt class="app-dashboard-notification-row__key">{{ row.commodity }}</dt>
+                <dd class="app-dashboard-notification-row__value">{{ notification.commodities }}</dd>
+              </div>
+              <div class="app-dashboard-notification-row__pair">
+                <dt class="app-dashboard-notification-row__key">{{ row.arrivalDate }}</dt>
+                <dd class="app-dashboard-notification-row__value">{{ notification.arrivalDate }}</dd>
+              </div>
+              <div class="app-dashboard-notification-row__pair">
+                <dt class="app-dashboard-notification-row__key">{{ row.status }}</dt>
+                <dd class="app-dashboard-notification-row__value">
+                  <strong class="app-ipaffs-tag {{ notification.statusTagClass }}">{{ notification.statusText }}</strong>
+                </dd>
+              </div>
+              <div class="app-dashboard-notification-row__pair">
+                <dt class="app-dashboard-notification-row__key">{{ row.consignee }}</dt>
+                <dd class="app-dashboard-notification-row__value">{{ notification.consignee }}</dd>
+              </div>
+              <div class="app-dashboard-notification-row__pair">
+                <dt class="app-dashboard-notification-row__key">{{ row.consignor }}</dt>
+                <dd class="app-dashboard-notification-row__value">{{ notification.consignor }}</dd>
+              </div>
+              <div class="app-dashboard-notification-row__pair">
+                <dt class="app-dashboard-notification-row__key">{{ row.origin }}</dt>
+                <dd class="app-dashboard-notification-row__value">{{ notification.origin }}</dd>
+              </div>
+            </dl>
+
+            <div class="app-dashboard-notification-row__actions">
+              <a class="govuk-link" href="#">{{ row.copyAsNew }}</a>
+              <a class="govuk-link" href="{{ notification.viewHref }}">{{ row.viewDetails }}</a>
+              <a class="govuk-link" href="#">{{ row.amend }}</a>
+              <a class="govuk-link" href="#">{{ row.showNotification }}</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      {% if pagination.items %}
+        {{ govukPagination({
+          previous: pagination.previous,
+          next: pagination.next,
+          items: pagination.items,
+          classes: "app-dashboard-results__pagination"
+        }) }}
+      {% endif %}
+    </section>
+
+  </div>
+</div>
+{% endblock %}

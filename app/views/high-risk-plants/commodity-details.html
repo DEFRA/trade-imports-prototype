@@ -1,0 +1,90 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.detailsTitle }}</h1>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="0">
+      <input type="hidden" name="index" value="0">
+
+    <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+    {{ content.text.detailsCategoryLegend }}
+  </legend>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="category" name="category" type="radio" value="seed-potatoes" checked="">
+      <label class="govuk-label govuk-radios__label" for="category">
+        {{ content.text.categoryLabelsSeedPotatoes }}
+      </label>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="category-2" name="category" type="radio" value="ware-potatoes">
+      <label class="govuk-label govuk-radios__label" for="category-2">
+        {{ content.text.categoryLabelsWarePotatoes }}
+      </label>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+        <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="potatoVariety">
+    {{ content.text.detailsFieldsPotatoVarietyLabel }}
+  </label>
+  <div id="potatoVariety-hint" class="govuk-hint">
+    {{ content.text.detailsFieldsPotatoVarietyHint }}
+  </div>
+  <input class="govuk-input govuk-!-width-one-half" id="potatoVariety" name="potatoVariety" type="text" value="" aria-describedby="potatoVariety-hint">
+</div>
+
+        <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="quantity">
+    {{ content.text.listTableQuantity }}
+  </label>
+  <div id="quantity-hint" class="govuk-hint">
+    {{ content.text.detailsFieldsQuantityHint }}
+  </div>
+  <input class="govuk-input govuk-input--width-10" id="quantity" name="quantity" type="text" value="" aria-describedby="quantity-hint" inputmode="numeric">
+</div>
+
+        <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--s" for="potatoIntendedUse">
+    {{ content.text.detailsFieldsPotatoIntendedUseLabel }}
+  </label>
+  <div id="potatoIntendedUse-hint" class="govuk-hint">
+    {{ content.text.detailsFieldsPotatoIntendedUseHint }}
+  </div>
+  <input class="govuk-input govuk-!-width-two-thirds" id="potatoIntendedUse" name="potatoIntendedUse" type="text" value="" aria-describedby="potatoIntendedUse-hint">
+</div>
+
+
+    
+    <div class="govuk-button-group">
+        <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value4 }}
+</button>
+        <button type="submit" value="add" name="action" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ content.text.detailsSaveAndAddAnother }}
+</button>
+    </div>
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

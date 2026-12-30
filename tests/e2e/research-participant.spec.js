@@ -183,6 +183,8 @@ test.describe('participant details on a staff service', () => {
     await dialog(page)
       .getByRole('button', { name: 'Use these details' })
       .click()
+    await expect(page).toHaveURL(`${base}/applications`)
+    await expect(dialog(page)).toBeHidden()
     const header = page.locator('.app-staff-header')
     await expect(header).toContainText('Pat Lee')
     await expect(header).toContainText('Northshire Council')

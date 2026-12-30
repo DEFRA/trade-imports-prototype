@@ -1,0 +1,697 @@
+id: high-risk-plants
+name: High-risk plants
+start: dashboard
+homepage:
+  family: other
+  version: 1
+  status: in-design
+  title: High-risk plants
+  description: Taken from plants at 5d83352.
+preview:
+  data:
+    declaration:
+      - confirmed
+pages:
+  - id: dashboard
+    type: custom
+    template: high-risk-plants/dashboard
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Dashboard
+    next: commodity-type
+  - id: commodity-type
+    type: custom
+    set:
+      snapshotDone_commodity_type: true
+    template: high-risk-plants/commodity-type
+    links:
+      - goto: dashboard
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-EYZRM7
+          value3: About the consignment
+          value4: You must notify at least 2 days before the expected date of arrival.
+          value5: >-
+            You must notify before arrival, or no later than 4 days after the
+            date of arrival.
+          value6: Save and continue
+          value7: Save and return to overview
+          value8: Cancel and return to overview
+    next: commodities
+  - id: commodities
+    type: custom
+    set:
+      snapshotDone_commodities: true
+    template: high-risk-plants/commodities
+    links:
+      - goto: commodity-details
+        text: Change commodity 1
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-EYZRM7
+          value3: About the consignment
+          value4: Maris Piper
+          value5: '250'
+          value6: commodity 1
+          value7: Save and continue
+    next: commodity-details
+  - id: commodity-details
+    type: custom
+    set:
+      snapshotDone_commodity_details: true
+    template: high-risk-plants/commodity-details
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-EYZRM7
+          value3: About the consignment
+          value4: Save and continue
+    next: origin
+  - id: origin
+    type: custom
+    set:
+      snapshotDone_origin: true
+    template: high-risk-plants/origin
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-EYZRM7
+          value3: About the consignment
+          value4: Austria
+          value5: Azores
+          value6: Belgium
+          value7: Bulgaria
+          value8: Canary Islands
+          value9: Croatia
+          value10: Cyprus
+          value11: Czechia
+          value12: Denmark
+          value13: Estonia
+          value14: Finland
+          value15: France
+          value16: Germany
+          value17: Greece
+          value18: Hungary
+          value19: Iceland
+          value20: Ireland
+          value21: Italy
+          value22: Latvia
+          value23: Liechtenstein
+          value24: Lithuania
+          value25: Luxembourg
+          value26: Madeira
+          value27: Malta
+          value28: Netherlands (the)
+          value29: Norway
+          value30: Poland
+          value31: Portugal
+          value32: Romania
+          value33: Slovakia
+          value34: Slovenia
+          value35: Spain
+          value36: Sweden
+          value37: Switzerland
+          value38: Save and continue
+          value39: Save and return to overview
+          value40: Cancel and return to overview
+    next: arrival-status
+  - id: arrival-status
+    type: custom
+    template: high-risk-plants/arrival-status
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-49HH5A
+          value3: Arrival
+          value4: >-
+            You are making a post-arrival notification. It must be made no later
+            than 4 days after the date of arrival. You will give the date it
+            arrived and where it is now.
+          value5: Save and continue
+          value6: Save and return to overview
+          value7: Cancel and return to overview
+    next: arrival-details
+  - id: arrival-details
+    type: custom
+    set:
+      snapshotDone_arrival_details: true
+    template: high-risk-plants/arrival-details
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-EYZRM7
+          value3: Arrival
+          value4: Aberdeen Airport - GB DYC
+          value5: Birmingham International Airport - GB BHM
+          value6: Cambridge Airport - GB CBG
+          value7: Coventry Airport - GB CVT
+          value8: East Midlands Airport - GB EMA
+          value9: Edinburgh Airport - GB EDI
+          value10: Farnborough Airport - GB FBO
+          value11: Gatwick Airport - GB LGW
+          value12: Glasgow Airport - GB GLW
+          value13: Glasgow Prestwick Airport - GB PIK
+          value14: Heathrow Airport - GB LHR
+          value15: Humberside Airport - GB HUY
+          value16: Liverpool Airport - GB LPL
+          value17: Luton Airport - GB LUT
+          value18: Manchester Airport - GB MAN
+          value19: Northampton Airport - GB NHP
+          value20: Stansted Airport - GB STN
+          value21: Teesside International Airport - GB MME
+          value22: Aberdeen Harbour - GB ABD
+          value23: Avonmouth Docks - GB AVO
+          value24: Ayr Port - GB AYR
+          value25: Barking Port - GB BKG
+          value26: Chatham Docks - GB CTM
+          value27: Dartford, Thames Europort - GB DFD
+          value28: Dundee Port - GB DUN
+          value29: Felixstowe Port - GB FXT
+          value30: Fishguard Port - GB FIS
+          value31: Fraserburgh Harbour - GB FRB
+          value32: Grangemouth Port - GB GRG
+          value33: Greenock Port - GB GRK
+          value34: Grimsby and Immingham Port - GB IMM
+          value35: Harwich Port - GB HRW
+          value36: HES Humber Bulk Terminal - GB HMR
+          value37: Heysham Port - GB HYM
+          value38: Holyhead Port - GB HLY
+          value39: Hull Port - GB HUL
+          value40: Hythe Port - GB HTH
+          value41: Invergordon Port - GB IVG
+          value42: Killingholme Port - GB KGH
+          value43: Leith Port - GB LEI
+          value44: Liverpool Docks - GB LIV
+          value45: London Gateway Port - GB LGP
+          value46: London Thamesport - GB THP
+          value47: Methil Port - GB MTH
+          value48: Newhaven Port - GB NHV
+          value49: Nottingham Port - GB NTG
+          value50: Pembroke Port - GB PED
+          value51: Pembroke Port - GB PEM
+          value52: Perth Port - GB PER
+          value53: Peterhead Port - GB PHD
+          value54: Plymouth Port - GB PLY
+          value55: Poole Port - GB POO
+          value56: Port of Birkenhead - GB BRK
+          value57: Port of Blyth - GB BLY
+          value58: Port of Bristol - GB BRS
+          value59: Port of Cairnryan - GB CYN
+          value60: Port of Dagenham - GB DAG
+          value61: Port of Dover - GB DVR
+          value62: Port of Dover (Eastern) - GB DVRE
+          value63: Port of Dover (Western) - GB DVRW
+          value64: Port of Grimsby - GB GSY
+          value65: Port of Isle of Grain - GB IOG
+          value66: Port of Manchester - GB MNC
+          value67: Port of Middlesbrough - GB MID
+          value68: Port of Sheerness - GB SHS
+          value69: Port of Sheerness - GBSHS
+          value70: Port of Tyne - GB TYN
+          value71: Portsmouth Port - GB PME
+          value72: Purfleet Port - GB PFT
+          value73: Royal Portbury Dock - GB PRU
+          value74: Silloth Port - GB SIL
+          value75: Southampton Port - GB SOU
+          value76: Stranraer Harbour - GB STR
+          value77: Teestort - GB TEE
+          value78: TILBURY - GB TIL
+          value79: Tilbury 2 Ro-Ro Terminal - GB TILR
+          value80: Tilbury Port - GB TILL
+          value81: Folkestone - GB FOL
+          value82: Save and continue
+          value83: Save and return to overview
+          value84: Cancel and return to overview
+    next: place-of-destination
+  - id: place-of-destination
+    type: custom
+    set:
+      snapshotDone_place_of_destination: true
+    template: high-risk-plants/place-of-destination
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-QYK15B
+          value3: Destination
+          value4: Search
+          value5: Name, address or country
+          value6: Select an address
+          value7: Showing 8 out of 9 results
+          value8: Select
+          value9: Name
+          value10: Address
+          value11: Country
+          value12: Actions
+          value13: Select Tech Imports Ltd
+          value14: Tech Imports Ltd
+          value15: 18 Dockside Road
+          value16: London, E14 9GE
+          value17: United Kingdom
+          value18: View details
+          value19: for Tech Imports Ltd
+          value20: 01632 960000
+          value21: tech-imports-ltd@example.com
+          value22: Select Brookfield Trading Ltd
+          value23: Brookfield Trading Ltd
+          value24: 10 Market Street
+          value25: Leeds, LS1 6HB
+          value26: for Brookfield Trading Ltd
+          value27: brookfield-trading-ltd@example.com
+          value28: Select Import Co UK
+          value29: Import Co UK
+          value30: 20 Trade Road
+          value31: London, EC1A 1BB
+          value32: for Import Co UK
+          value33: import-co-uk@example.com
+          value34: Select Copenhagen Exports ApS
+          value35: Copenhagen Exports ApS
+          value36: Havnegade 21
+          value37: Copenhagen, 1058
+          value38: Denmark
+          value39: for Copenhagen Exports ApS
+          value40: copenhagen-exports-aps@example.com
+          value41: Select Nordvik Trading AS
+          value42: Nordvik Trading AS
+          value43: Havnegata 8
+          value44: Alesund, 6002
+          value45: Norway
+          value46: for Nordvik Trading AS
+          value47: nordvik-trading-as@example.com
+          value48: Select Bristol Distribution Ltd
+          value49: Bristol Distribution Ltd
+          value50: 7 Avon Way
+          value51: Bristol, BS1 4TR
+          value52: for Bristol Distribution Ltd
+          value53: bristol-distribution-ltd@example.com
+          value54: Select Odense Supplies ApS
+          value55: Odense Supplies ApS
+          value56: Vestergade 14
+          value57: Odense, 5000
+          value58: for Odense Supplies ApS
+          value59: odense-supplies-aps@example.com
+          value60: Select Bergen Trading AS
+          value61: Bergen Trading AS
+          value62: Bryggen 5
+          value63: Bergen, 5003
+          value64: for Bergen Trading AS
+          value65: bergen-trading-as@example.com
+          value66: '1'
+          value67: '2'
+          value68: Next
+          value69: Save and continue
+          value70: Save and return to overview
+          value71: Cancel and return to overview
+    next: consignor-select
+  - id: consignor-select
+    type: custom
+    template: high-risk-plants/consignor-select
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-5NHVT4
+          value3: Addresses
+          value4: Search
+          value5: Name, address or country
+          value6: Select an address
+          value7: Showing 8 out of 9 results
+          value8: Select
+          value9: Name
+          value10: Address
+          value11: Country
+          value12: Actions
+          value13: Select Northgate Trading AG
+          value14: Northgate Trading AG
+          value15: 43 East Hague Extension
+          value16: Bern, 30055
+          value17: Switzerland
+          value18: View details
+          value19: for Northgate Trading AG
+          value20: 01632 960000
+          value21: northgate-trading-ag@example.com
+          value22: Select Westbrook Supplies Ltd
+          value23: Westbrook Supplies Ltd
+          value24: 1 Harbour Lane
+          value25: Ennis, V95 X7P2
+          value26: Ireland
+          value27: for Westbrook Supplies Ltd
+          value28: westbrook-supplies-ltd@example.com
+          value29: Select Aarhus Trading ApS
+          value30: Aarhus Trading ApS
+          value31: Sondergade 4
+          value32: Aarhus, 8000
+          value33: Denmark
+          value34: for Aarhus Trading ApS
+          value35: aarhus-trading-aps@example.com
+          value36: Select Lille Commerce SARL
+          value37: Lille Commerce SARL
+          value38: 12 Rue de la Gare
+          value39: Lille, 59000
+          value40: France
+          value41: for Lille Commerce SARL
+          value42: lille-commerce-sarl@example.com
+          value43: Select Alpine Supplies GmbH
+          value44: Alpine Supplies GmbH
+          value45: Bahnhofstrasse 17
+          value46: Innsbruck, 6020
+          value47: Austria
+          value48: for Alpine Supplies GmbH
+          value49: alpine-supplies-gmbh@example.com
+          value50: Select Kilkenny Traders Ltd
+          value51: Kilkenny Traders Ltd
+          value52: Castle Road 9
+          value53: Kilkenny, R95 F2X8
+          value54: for Kilkenny Traders Ltd
+          value55: kilkenny-traders-ltd@example.com
+          value56: Select Iberian Commerce SA
+          value57: Iberian Commerce SA
+          value58: Calle Mayor 44
+          value59: Huesca, 22001
+          value60: Spain
+          value61: for Iberian Commerce SA
+          value62: iberian-commerce-sa@example.com
+          value63: Select Galway Exports Ltd
+          value64: Galway Exports Ltd
+          value65: 5 Dock Road
+          value66: Galway, H91 V2TX
+          value67: for Galway Exports Ltd
+          value68: galway-exports-ltd@example.com
+          value69: '1'
+          value70: '2'
+          value71: Next
+          value72: Save and continue
+          value73: Save and return to overview
+          value74: Cancel and return to overview
+    next: identification-numbers
+  - id: identification-numbers
+    type: custom
+    set:
+      snapshotDone_identification_numbers: true
+    template: high-risk-plants/identification-numbers
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-4SQX44
+          value3: Addresses
+          value4: Save and continue
+          value5: Save and return to overview
+          value6: Cancel and return to overview
+    next: consignment-contact-select
+  - id: consignment-contact-select
+    type: custom
+    set:
+      snapshotDone_consignment_contact_select: true
+    template: high-risk-plants/consignment-contact-select
+    links:
+      - goto: consignment-contact-edit
+        text: Edit details current contact address (Current contact address)
+      - goto: hub
+        text: Cancel and return to hub
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-FY12PJ
+          value3: Current contact address
+          value4: Tech Imports (UK) Ltd
+          value5: 18 Dockside Road, London, E14 9GE, United Kingdom
+          value6: Edit details
+          value7: current contact address (Current contact address)
+          value8: Search
+          value9: Name, address or country
+          value10: Select an address
+          value11: Showing 8 out of 18 results
+          value12: Select
+          value13: Name
+          value14: Address
+          value15: Country
+          value16: Actions
+          value17: Select Northgate Trading AG
+          value18: Northgate Trading AG
+          value19: 43 East Hague Extension
+          value20: Bern, 30055
+          value21: Switzerland
+          value22: View details
+          value23: for Northgate Trading AG
+          value24: 01632 960000
+          value25: northgate-trading-ag@example.com
+          value26: Select Tech Imports Ltd
+          value27: Tech Imports Ltd
+          value28: 18 Dockside Road
+          value29: London, E14 9GE
+          value30: United Kingdom
+          value31: for Tech Imports Ltd
+          value32: tech-imports-ltd@example.com
+          value33: Select Westbrook Supplies Ltd
+          value34: Westbrook Supplies Ltd
+          value35: 1 Harbour Lane
+          value36: Ennis, V95 X7P2
+          value37: Ireland
+          value38: for Westbrook Supplies Ltd
+          value39: westbrook-supplies-ltd@example.com
+          value40: Select Brookfield Trading Ltd
+          value41: Brookfield Trading Ltd
+          value42: 10 Market Street
+          value43: Leeds, LS1 6HB
+          value44: for Brookfield Trading Ltd
+          value45: brookfield-trading-ltd@example.com
+          value46: Select Import Co UK
+          value47: Import Co UK
+          value48: 20 Trade Road
+          value49: London, EC1A 1BB
+          value50: for Import Co UK
+          value51: import-co-uk@example.com
+          value52: Select National Inspection Authority
+          value53: National Inspection Authority
+          value54: Woodham Lane
+          value55: Addlestone, KT15 3NB
+          value56: for National Inspection Authority
+          value57: national-inspection-authority@example.com
+          value58: Select Copenhagen Exports ApS
+          value59: Copenhagen Exports ApS
+          value60: Havnegade 21
+          value61: Copenhagen, 1058
+          value62: Denmark
+          value63: for Copenhagen Exports ApS
+          value64: copenhagen-exports-aps@example.com
+          value65: Select Aarhus Trading ApS
+          value66: Aarhus Trading ApS
+          value67: Sondergade 4
+          value68: Aarhus, 8000
+          value69: for Aarhus Trading ApS
+          value70: aarhus-trading-aps@example.com
+          value71: '1'
+          value72: '2'
+          value73: '3'
+          value74: Next
+          value75: Save and continue
+    next: notification-view
+  - id: notification-view
+    type: custom
+    template: high-risk-plants/notification-view
+    links:
+      - goto: delete
+        text: Delete notification
+      - goto: commodity-type
+        text: Change what are you importing? (Import details)
+      - goto: origin
+        text: Change country of origin (Import details)
+      - goto: commodity-details
+        text: Change Commodity 1 (Commodity 1)
+      - goto: arrival-status
+        text: Change has the consignment arrived? (Arrival details)
+      - goto: arrival-details
+        text: Change expected date of landing in great britain (Arrival details)
+      - goto: place-of-destination
+        text: Change Place of destination (Place of destination)
+      - goto: consignor-select
+        text: Change Consignor (Consignor)
+      - goto: identification-numbers
+        text: Change consignment number (optional) (Identification numbers)
+      - goto: consignment-contact-select
+        text: Change Contact (Contact)
+      - goto: consignment-contact-edit
+        text: Edit details Contact (Contact)
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: GBN-HRP-26-5NHVT4
+          value2: Draft
+          value3: Copy as new
+          value4: 'Date created: 16 December 2026'
+          value5: '!'
+          value6: C085
+          value7: what are you importing? (Import details)
+          value8: Italy
+          value9: country of origin (Import details)
+          value10: Commodity 1
+          value11: Commodity 1 (Commodity 1)
+          value12: 4403 21 10
+          value13: '12'
+          value14: Kiln dried (KD)
+          value15: has the consignment arrived? (Arrival details)
+          value16: Expected date of landing in Great Britain
+          value17: 23/12/2026
+          value18: expected date of landing in great britain (Arrival details)
+          value19: Place of destination
+          value20: Place of destination (Place of destination)
+          value21: Tech Imports Ltd
+          value22: 18 Dockside Road
+          value23: London
+          value24: E14 9GE
+          value25: United Kingdom
+          value26: Consignor (Consignor)
+          value27: Northgate Trading AG
+          value28: 43 East Hague Extension
+          value29: Bern
+          value30: '30055'
+          value31: Switzerland
+          value32: WOOD_123
+          value33: consignment number (optional) (Identification numbers)
+          value34: Contact (Contact)
+          value35: Save and return to overview
+          value36: Cancel and return to overview
+    next: declaration
+  - id: declaration
+    type: checkboxes
+    field: declaration
+    next: confirmation
+  - id: confirmation
+    type: custom
+    template: high-risk-plants/confirmation
+    links:
+      - goto: notification-view
+        text: View your notification
+      - goto: dashboard
+        text: Return to dashboard
+    preview:
+      data:
+        sampleView:
+          value1: Submitted
+          value2: GBN-HRP-26-5NHVT4
+          value3: 'Date of notification: 16 December 2026'
+  - id: amend
+    type: custom
+    template: high-risk-plants/amend
+    links:
+      - goto: notification-view
+        text: No, go back
+    preview:
+      data:
+        sampleView:
+          value1: Submitted
+          value2: GBN-HRP-26-X6SQQA
+  - id: hub
+    type: custom
+    template: high-risk-plants/hub
+    links:
+      - goto: commodity-type
+        text: What are you importing?
+      - goto: origin
+        text: Where is this consignment coming from?
+      - goto: arrival-details
+        text: Arrival details
+      - goto: place-of-destination
+        text: Place of destination
+      - goto: identification-numbers
+        text: Identification numbers
+      - goto: consignment-contact-select
+        text: Contact address for consignment
+      - goto: dashboard
+        text: Return to dashboard
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-62BPRD
+  - id: cancel-amend
+    type: custom
+    template: high-risk-plants/cancel-amend
+    links:
+      - goto: notification-view
+        text: Go back
+    preview:
+      data:
+        sampleView: {}
+  - id: delete
+    type: custom
+    template: high-risk-plants/delete
+    links:
+      - goto: notification-view
+        text: No, cancel
+    preview:
+      data:
+        sampleView:
+          value1: Delete this notification?
+          value2: Reference number
+          value3: GBN-HRP-26-EK4W8B
+          value4: Commodity
+          value5: Not applicable
+          value6: Number
+          value7: Origin
+          value8: Confirm that you want to delete this notification.
+          value9: This action cannot be undone.
+          value10: Yes, delete
+          value11: No, cancel
+  - id: consignment-contact-edit
+    type: custom
+    template: high-risk-plants/consignment-contact-edit
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-HRP-26-FY12PJ
+          value3: Contact address
+          value4: Edit address details
+          value5: >-
+            Changes apply to this notification only. Your address book is not
+            changed.
+          value6: Name or organisation name
+          value7: Address line 1
+          value8: Address line 2 (optional)
+          value9: Town or city
+          value10: County (optional)
+          value11: Postcode or Zip code
+          value12: Country
+          value13: Select a country
+          value14: United Kingdom
+          value15: Phone number
+          value16: For international numbers include the country code
+          value17: Email address
+          value18: Save changes
+          value19: Cancel

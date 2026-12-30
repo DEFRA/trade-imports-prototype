@@ -1,0 +1,47 @@
+[
+  {
+    "value": "seed-potatoes",
+    "label": "Seed potatoes",
+    "commodityType": "potatoes"
+  },
+  {
+    "value": "ware-potatoes",
+    "label": "Ware potatoes",
+    "commodityType": "potatoes"
+  },
+  {
+    "value": "plants-for-planting",
+    "label": "Plants for planting",
+    "commodityType": "plants-for-planting"
+  },
+  {
+    "value": "trees-for-planting",
+    "label": "Trees for planting",
+    "commodityType": "plants-for-planting"
+  },
+  {
+    "value": "conifer-wood-with-bark",
+    "label": "Conifer wood with bark, or isolated bark of conifer",
+    "commodityType": "wood-and-cut-trees"
+  },
+  {
+    "value": "conifer-wood-without-bark",
+    "label": "Conifer wood without bark (from Italy, France, Portugal or Spain)",
+    "commodityType": "wood-and-cut-trees"
+  },
+  {
+    "value": "cut-coniferous-trees",
+    "label": "Cut coniferous trees more than 3 metres high",
+    "commodityType": "wood-and-cut-trees"
+  },
+  {
+    "value": "hardwood-round-surface",
+    "label": "Wood of sweet chestnut, ash or plane that keeps all or part of its natural round surface",
+    "commodityType": "wood-and-cut-trees"
+  },
+  {
+    "value": "hardwood-chips",
+    "label": "Wood of sweet chestnut, ash or plane in chips not processed into pellets or briquettes",
+    "commodityType": "wood-and-cut-trees"
+  }
+]

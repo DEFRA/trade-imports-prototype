@@ -1,0 +1,58 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% block content %}
+{% set words = content.text %}
+{% set reviewWords = words %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full app-review-notification-page">
+    {% if recordHeader %}
+      {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+      {% include "includes/converted-heroku/notification-pages/_record-header.html" %}
+    {% else %}
+      {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+      {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+      <h1 class="app-review-notification-page__title">{{ heading or content.heading }}</h1>
+    {% endif %}
+
+    {% include "includes/converted-heroku/notification-pages/_review-sections.html" %}
+
+    {% if saveTemplateHref %}
+      <div class="govuk-button-group app-review-notification-page__form">
+        {{ govukButton({ text: saveTemplateText, href: saveTemplateHref }) }}
+        {{ govukButton({ text: words.deleteNotification, href: deleteHref, classes: "govuk-button--warning" }) }}
+      </div>
+    {% elif not readOnly %}
+      <form method="post" action="{{ page.path }}" novalidate class="app-review-notification-page__form">
+        <div class="govuk-button-group">
+          {{ govukButton({ text: words.continue, name: "action", value: "continue" }) }}
+          {% if cancelAmendHref %}
+            {{ govukButton({
+              text: content.text.notificationStatus.cancelAmend,
+              href: cancelAmendHref,
+              classes: "govuk-button--secondary",
+              attributes: {} if cancelAmendOpensPage else { "data-dialog-open": "cancel-amend-dialog" }
+            }) }}
+          {% endif %}
+          {% if deleteHref %}
+            {{ govukButton({ text: words.deleteNotification, href: deleteHref, classes: "govuk-button--warning" }) }}
+          {% endif %}
+        </div>
+      </form>
+    {% elif continueHref %}
+      <p class="app-review-notification-page__form">
+        {{ govukButton({ text: words.continue, href: continueHref }) }}
+      </p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% if recordHeader %}
+<script src="/public/javascripts/copy-text-button.js"></script>
+{% endif %}
+{% endblock %}

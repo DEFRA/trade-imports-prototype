@@ -1,51 +1,12 @@
 // From DEFRA/content-driven-prototype and DEFRA/nrf-prototypes (MIT/OGL, see LICENSES/)
-/**
- * Journey engine: Express router factory
- *
- * Mounts one dispatcher under the journey's basePath. Every request re-loads
- * the definition (cheap, mtime-cached) and resolves the page by path, so copy
- * edits, rule changes and added or removed pages in content/ all show up
- * without a restart. Only the basePath and hook routes are fixed at boot.
- *
- * Hooks (`app/lib/<journey>/hooks.js`) give a page imperative behaviour:
- *   hooks[pageId] = {
- *     routes(router, journey) → { NAME: path }   extra endpoints, run once
- *     load(ctx)               → { redirect }?     before the page is built, e.g.
- *                                                 to put data in the session
- *     get(ctx, model)         → { redirect }?     enrich the render model
- *     getOnError: true                            run `get` on a failed post's
- *                                                 page too
- *     validate(ctx)           → { ok, value | error }
- *     process(ctx, value)     → { redirect | error }?  after validation
- *   }
- * and one for the whole journey:
- *   hooks.context(ctx)                          on every page, before
- *                                                 anything else, e.g. to
- *                                                 derive data the pages
- *                                                 print (a preview's sample
- *                                                 answers included)
- *   hooks.routes(router, journey) → { NAME: path }  extra endpoints that
- *                                                 belong to no page (the
- *                                                 sign-out route), run once
- *   hooks.scenario(ctx)                         after a live scenario has
- *                                                 put its answers in the
- *                                                 session (see startScenario),
- *                                                 e.g. to sign the user in
- *   hooks.preview(ctx)                          when a page is opened with
- *                                                 `?preview=1` (not embedded),
- *                                                 with the preview's own
- *                                                 answers as `data` and the
- *                                                 sample answers as
- *                                                 `sample`, so its links and
- *                                                 buttons can carry on
- */
 
 const multer = require('multer')
 const { evaluate, firstMatch, isTruthy } = require('./expressions')
 const { validatePage, previewErrors, message } = require('./validation')
-const { previewErrorKey, signedInPages } = require('./flow')
+const { isExitPage, previewErrorKey, signedInPages } = require('./flow')
 const { resolveBackLink, toPath, withDetourParams } = require('./back-link')
 const { createRenderer } = require('./markdown')
+const pageTypes = require('./page-types')
 const {
   PREVIEW_MARKER,
   answersForRequest,
@@ -62,18 +23,22 @@ const {
   SUMMARY_TARGET
 } = require('./loader')
 
-// Copy shows a choice's label, not the short value the session stores
+const {
+  PREVIEW_PARAM,
+  VARIANT_PARAM,
+  SCENARIO_PARAM,
+  COPY_PARAM,
+  PREVIEW_COPY_PARAM
+} = require('./preview-params')
+
 const renderer = createRenderer({ labels: answerLabels })
 
-// Query and hidden-input names the engine uses for control flow. The kit's
-// autoStoreData copies every query param and body field into the session,
-// so these are removed again on every request.
 const ENGINE_KEYS = [
-  'preview',
+  PREVIEW_PARAM,
   'change',
   'nav',
   'error',
-  'variant',
+  VARIANT_PARAM,
   'isChange',
   'navFromSummary',
   PREVIEW_MARKER
@@ -85,22 +50,17 @@ function scrub(sessionData) {
   }
 }
 
-/**
- * Sample answers for a page: the journey's `preview.data`, then the page's
- * own `preview.data` (or a bare `preview:` map of answers), then the named
- * variant's `data` when `?variant=<id>` is set. Variants show alternative
- * states of one screen on the wall (an upload that failed, say). A copy
- * variant with `sample: <id>` uses that variant when none is asked for.
- */
+const pagePreviewOverride = (pagePreview) =>
+  ['data', 'variants', 'label', 'description'].some((key) => key in pagePreview)
+    ? pagePreview.data || {}
+    : pagePreview
+
 function previewData(journey, page, requested) {
   const variantId =
     requested || (page.copyVariant && page.copyVariant.sample) || null
   const base = (journey.preview && journey.preview.data) || {}
   const pagePreview = page.preview || {}
-  const structured = ['data', 'variants', 'label', 'description'].some(
-    (key) => key in pagePreview
-  )
-  const override = structured ? pagePreview.data || {} : pagePreview
+  const override = pagePreviewOverride(pagePreview)
   const variant = variantId
     ? (pagePreview.variants || []).find((item) => item.id === variantId)
     : null
@@ -108,14 +68,6 @@ function previewData(journey, page, requested) {
   return JSON.parse(JSON.stringify({ ...base, ...override, ...variantData }))
 }
 
-/**
- * Whether the header shows the user as signed in: the journey's `signedIn`
- * condition, on a page that comes after signing in (see signedInPages). A
- * preview's sample answers always hold an account, and the session keeps
- * one after a run through the journey (into the next run, other versions
- * and the frozen handoff copies), so without the page check every page
- * would show Sign out and who the account acts for.
- */
 function isSignedIn(chrome, page, ctx) {
   if (!chrome.signedIn || !evaluate(chrome.signedIn, ctx)) {
     return false
@@ -127,23 +79,16 @@ function isSignedIn(chrome, page, ctx) {
   return true
 }
 
-/**
- * `?errors=false` on any page turns validation off for the rest of the
- * session (the kit keeps every query parameter in session data, so the
- * flag arrives here as `data.errors`); `?errors=true` turns it back on.
- */
 function errorsOff(data) {
   return String(data.errors).toLowerCase() === 'false'
 }
 
-/**
- * With validation off, whatever was typed is kept and each blank answer is
- * filled from the journey's sample data, so the pages that follow still
- * have something to show and their guards still pass.
- */
 function lenientValue(journey, page, body) {
   const sample = previewData(journey, page)
   const stored = page.sessionKey ? sample[page.sessionKey] : undefined
+  if (pageTypes.hasLenientValue(page)) {
+    return pageTypes.lenientValue(page, body, stored)
+  }
   if (page.type === 'form') {
     const value = {}
     const saved = stored && typeof stored === 'object' ? stored : {}
@@ -196,16 +141,8 @@ function buildContext(req, res, journey, page, options = {}) {
   const query = req.query || {}
   const body = req.body || {}
   const preview =
-    !options.isPost && ['1', 'true'].includes(String(query.preview))
+    !options.isPost && ['1', 'true'].includes(String(query[PREVIEW_PARAM]))
   const isChange = query.change === 'true' || body.isChange === 'true'
-  // The page to return to (`?nav=...` or the hidden input a form carries
-  // forward), or false: the id of a page of this journey (usually a summary
-  // page), or the absolute path of another journey's page when this page
-  // has been borrowed by that journey (a Change link on its summary page
-  // pointing here, or a Delete link whose Cancel comes back). A bare `true`
-  // from an older form means the journey's first summary page. Anything
-  // else is ignored, so `nav` can never redirect outside the mounted
-  // journeys.
   const nav = query.nav || body.navFromSummary
   let navFromSummary = false
   let returnJourney = null
@@ -220,10 +157,8 @@ function buildContext(req, res, journey, page, options = {}) {
       returnJourney = found.journey
     }
   }
-  // A preview rendered inside something else (the screen wall's iframes,
-  // the JPG export, screenshots): no user research footer
   const embed = preview && ['1', 'true'].includes(String(query.embed))
-  const sample = previewData(journey, page, query.variant)
+  const sample = previewData(journey, page, query[VARIANT_PARAM])
   const opensPreviewedSummary =
     preview && !embed && journey.summaryPages.includes(page.id)
   const showsSampleOnly = preview && !opensPreviewedSummary
@@ -246,26 +181,16 @@ function buildContext(req, res, journey, page, options = {}) {
     query,
     preview,
     embed,
-    // `?error=1` shows the page's required error; `?error=<key>` any other
-    // message of its `errors:` block (see previewErrorKey)
     previewError: preview ? previewErrorKey(query.error) : null,
-    variant: preview && query.variant ? String(query.variant) : null,
+    variant:
+      preview && query[VARIANT_PARAM] ? String(query[VARIANT_PARAM]) : null,
     isChange,
     navFromSummary,
-    // The journey that borrowed this page, when navFromSummary is a path
-    // into another journey; its header is shown instead of this journey's
     returnJourney,
-    // `$borrowed` in a condition: this page was opened from another
-    // journey's summary page
     borrowed: Boolean(returnJourney)
   }
 }
 
-/**
- * Append the way back to a URL that leaves for another journey: `nav` is the
- * absolute path of the summary page to return to, so the borrowed page's
- * Back link, `$summary` and Cancel all come back here.
- */
 function withReturn(url, returnTo, journey) {
   const returnPath = toPath(returnTo, journey)
   if (!url || !returnPath) {
@@ -274,18 +199,9 @@ function withReturn(url, returnTo, journey) {
   return `${url}${url.includes('?') ? '&' : '?'}nav=${returnPath}`
 }
 
-/**
- * A change detour (reached from a summary page with ?change=true&nav=...)
- * that moves on to another page of this journey keeps its way back, so the
- * detour can chain across several pages before returning. A drop-out page
- * (one that ends the flow) keeps it too when reached from a Change link, so
- * its Back link returns to the question still in the detour (see
- * back-link.js) and a different answer goes back to the summary page.
- * Summary pages, and pages that end any other flow, are left alone.
- */
 function withChangeDetour(url, target, ctx) {
   const { journey } = ctx
-  const continuesFlow = target && target.next && target.next.length > 0
+  const continuesFlow = target && !isExitPage(target)
   if (
     url &&
     ctx.inPreview &&
@@ -330,7 +246,6 @@ function isChecked(page, option, data) {
 
 function resolveRow(row, ctx) {
   const { journey, data, page } = ctx
-  // `- heading: Development details` starts a new group of rows
   if (row.heading && row.key === undefined) {
     return {
       heading: renderer.interpolate(row.heading, data, { escape: false })
@@ -339,14 +254,11 @@ function resolveRow(row, ctx) {
   const key = renderer.interpolate(row.key, data, { escape: false })
   const result = { key: { text: key } }
   if (row.value && typeof row.value === 'object' && row.value.lines) {
-    // Multi-line value (an address): each line escaped, empties dropped
     const lines = row.value.lines
       .map((line) => renderer.interpolate(line, data))
       .filter((line) => line.trim() !== '')
     result.value = { html: lines.join('<br>') }
   } else if (row.value && typeof row.value === 'object') {
-    // `when`/`then`/`else`; an `else` may itself be another rule, so a row
-    // can pick between three or more values
     let chosen = row.value
     while (chosen && typeof chosen === 'object') {
       chosen = evaluate(chosen.when, ctx) ? chosen.then : chosen.else
@@ -369,8 +281,6 @@ function resolveRow(row, ctx) {
   if (changeTarget) {
     const base = toPath(changeTarget, journey)
     const params = ['change=true']
-    // Come back to this summary page if it is one, else the journey's first.
-    // A page borrowed from another journey needs the full path to find it.
     const returnTo =
       page && journey.summaryPages.includes(page.id)
         ? page.id
@@ -394,10 +304,6 @@ function resolveRow(row, ctx) {
   return result
 }
 
-/**
- * `changeHidden` is a string, or `{ when, then, else }` when the hidden text
- * depends on the answer (an uploaded versus a drawn boundary)
- */
 function resolveHiddenText(changeHidden, ctx) {
   if (changeHidden && typeof changeHidden === 'object') {
     return evaluate(changeHidden.when, ctx)
@@ -407,10 +313,6 @@ function resolveHiddenText(changeHidden, ctx) {
   return changeHidden
 }
 
-/**
- * Split resolved summary rows into groups at each `heading` entry, so a
- * check-your-answers page can carry several titled summary lists.
- */
 function groupRows(rows) {
   const groups = [{ heading: undefined, rows: [] }]
   for (const row of rows) {
@@ -423,11 +325,42 @@ function groupRows(rows) {
   return groups.filter((group) => group.rows.length || group.heading)
 }
 
+function destinationUrl(destination, ctx, rule = {}, query) {
+  const { journey, page } = ctx
+  const targetId =
+    destination === SUMMARY_TARGET
+      ? ctx.navFromSummary || journey.summaryPage
+      : destination
+  const pagePath = toPath(targetId, journey) || page.path
+  const withQuery = query
+    ? `${pagePath}${pagePath.includes('?') ? '&' : '?'}${query}`
+    : pagePath
+  const url = withChangeDetour(withQuery, journey.byId.get(targetId), ctx)
+  return withReturn(url, rule.return, journey)
+}
+
+function withDividers(items, dividers = [], plain) {
+  return dividers.reduceRight(
+    (withDivider, divider) => [
+      ...withDivider.slice(0, divider.beforeOption),
+      { divider: plain(divider.text) },
+      ...withDivider.slice(divider.beforeOption)
+    ],
+    items
+  )
+}
+
 function renderContent(page, ctx) {
   const { data, journey } = ctx
   const c = page.content
   const plain = (text) => renderer.interpolate(text, data, { escape: false })
-  // A row with `when` shows only while its condition holds
+  const { revealed = [], ...typeContent } = pageTypes.content(page, ctx, {
+    plain,
+    toPath,
+    interpolate: (text, answers) =>
+      renderer.interpolate(text, answers, { escape: false }),
+    destinationUrl: (pageId, query) => destinationUrl(pageId, ctx, {}, query)
+  })
   const rows = (c.rows || [])
     .filter((row) => !row.when || evaluate(row.when, ctx))
     .map((row) => resolveRow(row, ctx))
@@ -438,11 +371,11 @@ function renderContent(page, ctx) {
     headingInBody: c.headingInBody,
     caption: c.caption ? plain(c.caption) : undefined,
     bodyFirst: c.bodyFirst,
+    legend: c.legend ? plain(c.legend) : undefined,
     hint: c.hint ? plain(c.hint) : undefined,
     label: c.label ? plain(c.label) : undefined,
     placeholder: c.placeholder ? plain(c.placeholder) : undefined,
     html: body.html,
-    // Copy inside `:::after-button`, shown below the button
     htmlAfter: body.after,
     button: c.button,
     inputType: c.inputType,
@@ -452,19 +385,24 @@ function renderContent(page, ctx) {
     lines: c.lines,
     maxLength: c.maxLength,
     errors: c.errors,
-    // Named strings a custom template renders itself (`text:` frontmatter)
     text: c.text || {},
-    items: (c.options || []).map((option) => {
-      const item = {
-        text: plain(option.label),
-        value: option.value,
-        checked: isChecked(page, option, data)
-      }
-      if (option.hint) {
-        item.hint = { text: plain(option.hint) }
-      }
-      return item
-    }),
+    ...typeContent,
+    items: withDividers(
+      (c.options || []).map((option, i) => {
+        const item = {
+          text: plain(option.label),
+          value: option.value,
+          checked: revealed[i]?.checkedByPost ?? isChecked(page, option, data),
+          revealedFields: revealed[i]?.fields
+        }
+        if (option.hint) {
+          item.hint = { text: plain(option.hint) }
+        }
+        return item
+      }),
+      c.dividers,
+      plain
+    ),
     fields: (c.fields || []).map((field) => ({
       ...field,
       label: plain(field.label),
@@ -472,11 +410,6 @@ function renderContent(page, ctx) {
     })),
     rows: rows.filter((row) => row.key),
     rowGroups: groupRows(rows),
-    // A link action may leave for another journey (`goto: /other/page`)
-    // and carry the way back (`return: <summary page>`); `$summary` works
-    // here too, so a Cancel link returns to whichever summary page the
-    // user came from. A link to a page of this journey keeps a change
-    // detour going ("Enter the address manually" from the postcode page).
     actions: (c.actions || []).map((action) => ({
       text: plain(action.text),
       kind: action.kind || 'submit',
@@ -496,18 +429,12 @@ function renderContent(page, ctx) {
     panel: c.panel
       ? {
           title: plain(c.panel.title),
-          // Inline markdown, so copy can bold the reference as production does
           bodyHtml: renderer.renderInline(c.panel.body, ctx)
         }
       : undefined
   }
 }
 
-/**
- * The staff layout's header (`header:` in journey.yaml) with each link's
- * `href` resolved: a page id becomes its path, `$signOut` the sign-out route
- * a hook registered, anything else (an absolute path, `#`) stays as written.
- */
 function resolveHeader(journey) {
   const header = journey.header || {}
   const resolve = (link) => {
@@ -531,8 +458,6 @@ function resolveHeader(journey) {
 
 function buildModel(ctx, extra = {}) {
   const { journey, page } = ctx
-  // `errors` lists one problem per field (form pages); `error` is the single
-  // message every other question type shows
   let errors = extra.errors
   if (!errors && ctx.previewError && page.type === 'form') {
     errors = previewErrors(page, ctx.previewError)
@@ -541,27 +466,16 @@ function buildModel(ctx, extra = {}) {
     extra.error ||
     (errors && errors.length ? errors[0].message : undefined) ||
     (ctx.previewError ? message(page, ctx.previewError) : undefined)
-  // A page borrowed by another journey (reached from its summary page with
-  // the way back in `nav`) wears that journey's header: its service name and
-  // signed-in state, so the user does not see the service change under them.
-  // Everything else (basePath, hook routes, rules) stays this journey's.
   const chrome = ctx.returnJourney || journey
   return {
     journey: {
       id: journey.id,
       basePath: journey.basePath,
       name: journey.name,
-      // A page can carry its own service name (the shared start page says
-      // "Manage ..." before the journey's own name takes over)
       serviceName: page.serviceName || chrome.serviceName,
-      // Where the header's own links (Change organisation) point
       chromeBasePath: chrome.basePath,
-      // The staff layout's account and Menu panels
       header: resolveHeader(chrome),
-      // What the Participant details box asks for besides the name
       participant: chrome.participant,
-      // The survey the phase banner links to: the page's own, else the
-      // journey's
       feedbackUrl: page.feedbackUrl || chrome.feedbackUrl,
       summaryPage: journey.summaryPage,
       summaryPages: journey.summaryPages,
@@ -576,7 +490,6 @@ function buildModel(ctx, extra = {}) {
       sessionKey: page.sessionKey,
       changeable: page.changeable,
       accept: page.accept,
-      // User research aids shown in the footer, see loader.js
       research: page.research || []
     },
     data: ctx.data,
@@ -585,8 +498,6 @@ function buildModel(ctx, extra = {}) {
     error,
     errors,
     errorHref: page.field || 'main-content',
-    // The header shows Sign out (and who the account acts for) when the
-    // journey's `signedIn` condition holds
     signedIn: isSignedIn(chrome, page, ctx),
     account: ctx.data.account,
     isChange: ctx.isChange,
@@ -596,13 +507,10 @@ function buildModel(ctx, extra = {}) {
     preview: ctx.preview,
     embed: ctx.embed,
     variant: ctx.variant,
-    // The copy variant being shown (`b` for pages/<id>~b.md), or null for
-    // the page's own copy; see copyVariantFor
     copy: page.copyVariant ? page.copyVariant.id : null,
     routes: journey.routes,
-    // Set on a frozen copy of a handoff (see snapshots.js): the date, the
-    // commit and where the live page is, for the banner
     frozen: journey.frozen || null,
+    ...pageTypes.modelEntries(page, ctx),
     ...extra
   }
 }
@@ -622,9 +530,7 @@ function saveAndRedirect(req, res, url) {
 
 function hasPost(page) {
   return Boolean(
-    (page.next && page.next.length) ||
-    page.handler === 'custom' ||
-    isQuestionType(page.type)
+    !isExitPage(page) || page.handler === 'custom' || isQuestionType(page.type)
   )
 }
 
@@ -674,15 +580,16 @@ async function handleGet(req, res, journey, page, hooks) {
   }
   const { redirect: guardRedirect, ...guardCondition } = page.guard || {}
   if (!ctx.preview && page.guard && !evaluate(guardCondition, ctx)) {
-    // A frozen handoff page is linked straight from a story, with no
-    // answers behind it: show it with its sample answers rather than
-    // sending the reader back to sign in
     if (journey.frozen) {
       const url = new URL(req.originalUrl, 'http://localhost')
-      url.searchParams.set('preview', '1')
+      url.searchParams.set(PREVIEW_PARAM, '1')
       return res.redirect(url.pathname + url.search)
     }
     return res.redirect(toPath(guardRedirect, journey))
+  }
+  const staleItemRedirect = pageTypes.loadRedirect(page, ctx)
+  if (staleItemRedirect) {
+    return res.redirect(destinationUrl(staleItemRedirect, ctx))
   }
   const hook = hooks[page.id]
   if (hook && typeof hook.load === 'function') {
@@ -712,11 +619,20 @@ async function handlePost(req, res, journey, page, hooks) {
   const hook = hooks[page.id] || {}
   const data = ctx.data
 
+  const redirectBeforeValidation = pageTypes.beforeValidation(page, ctx)
+  if (redirectBeforeValidation) {
+    return saveAndRedirect(
+      req,
+      res,
+      destinationUrl(redirectBeforeValidation, ctx)
+    )
+  }
+
   let result = { ok: true }
   if (typeof hook.validate === 'function') {
     result = await hook.validate(ctx)
   } else if (isQuestionType(page.type) || hasCheckAnswersCheckboxes(page)) {
-    result = validatePage(page, ctx.body, ctx.file, req.multerError)
+    result = validatePage(page, ctx.body, ctx.file, req.multerError, data)
   }
   if (!result.ok) {
     if (!errorsOff(data)) {
@@ -725,8 +641,6 @@ async function handlePost(req, res, journey, page, hooks) {
         errors: result.errors,
         values: result.values
       })
-      // A hook whose `get` shapes the page (which options it offers, say)
-      // can ask for the same on the page showing the error
       if (hook.getOnError && typeof hook.get === 'function') {
         await hook.get(ctx, model)
       }
@@ -735,7 +649,9 @@ async function handlePost(req, res, journey, page, hooks) {
     result = { ok: true, value: lenientValue(journey, page, ctx.body) }
   }
 
+  pageTypes.storeRevealed(result, data)
   if (
+    !pageTypes.claimWrite(page, ctx, result) &&
     (isQuestionType(page.type) || hasCheckAnswersCheckboxes(page)) &&
     page.sessionKey &&
     result.value !== undefined
@@ -755,6 +671,11 @@ async function handlePost(req, res, journey, page, hooks) {
     for (const key of page.clears) {
       delete data[key]
     }
+  }
+
+  const redirectAfterWrite = pageTypes.afterWrite(page, result)
+  if (redirectAfterWrite) {
+    return saveAndRedirect(req, res, destinationUrl(redirectAfterWrite, ctx))
   }
 
   if (typeof hook.process === 'function') {
@@ -777,53 +698,21 @@ async function handlePost(req, res, journey, page, hooks) {
   if (rule.set) {
     Object.assign(data, rule.set)
   }
-  // `goto: $summary` returns to the summary page the user came from, which
-  // may be in another journey (an absolute path) when this page is borrowed
-  const gotoId =
-    rule.goto === SUMMARY_TARGET
-      ? ctx.navFromSummary || journey.summaryPage
-      : rule.goto
-  let url = toPath(gotoId, journey) || page.path
-  url = withChangeDetour(url, journey.byId.get(gotoId), ctx)
-  // A rule leaving for another journey may carry the way back
-  url = withReturn(url, rule.return, journey)
-  saveAndRedirect(req, res, url)
+  saveAndRedirect(req, res, destinationUrl(rule.goto, ctx, rule))
 }
 
-/**
- * Serve one request against a journey definition mounted at `basePath`:
- * find the page the path names, then GET renders it and POST submits it.
- * Anything that is not a page of the journey falls through to `next()`.
- * Shared by the live mount below and the frozen handoff copies
- * (app/routes/handoffs.js).
- */
-/**
- * The page to serve: the page itself, or one of its copy variants
- * (`pages/<id>~<variant>.md`, see loader.js buildCopyVariants) when the
- * request asks for one. `?copy=<variant>` asks for the session: the kit
- * keeps it in session data, so every page that has that variant shows it
- * until `?copy=default` (or any name no page has). `?_copy=<variant>` asks
- * for this request only, as the kit never stores a query key starting with
- * `_`; the tools page uses that so looking at the wall or exporting a
- * screen never changes what a research session shows. A preview
- * (`?preview=1`: the wall, compare page and export) shows only the copy its
- * URL asks for, never the session's, so the page's own card stays its own
- * copy while a research session runs a variant in the same browser. A
- * frozen copy of a handoff never varies: the handoff is the confirmed
- * design.
- */
 function copyVariantFor(journey, page, req) {
   if (!page || journey.frozen || !page.copyVariants.length) {
     return page
   }
   const query = req.query || {}
   const session = (req.session && req.session.data) || {}
-  const preview = ['1', 'true'].includes(String(query.preview))
+  const preview = ['1', 'true'].includes(String(query[PREVIEW_PARAM]))
   const wanted =
-    query._copy !== undefined
-      ? query._copy
-      : query.copy !== undefined
-        ? query.copy
+    query[PREVIEW_COPY_PARAM] !== undefined
+      ? query[PREVIEW_COPY_PARAM]
+      : query[COPY_PARAM] !== undefined
+        ? query[COPY_PARAM]
         : preview
           ? null
           : session.copy
@@ -833,17 +722,8 @@ function copyVariantFor(journey, page, req) {
   return found ? found.page : page
 }
 
-/**
- * `?_scenario=<id>` on a page with a preview variant marked `live: true`
- * starts that scenario for real, so a research participant can carry on
- * from it: the journey's answers (its `session:` keys) are cleared, the
- * variant's own `data` goes into the session, the journey's `scenario`
- * hook runs (to sign the user in, say) and the page opens without the
- * query, so reloading it changes nothing. The tools page's Scenarios tab
- * links these. The kit never stores a query key starting with `_`.
- */
 async function startScenario(journey, page, hooks, req, res) {
-  const id = (req.query || {})._scenario
+  const id = (req.query || {})[SCENARIO_PARAM]
   const variants = (page.preview && page.preview.variants) || []
   const variant =
     id === undefined
@@ -903,11 +783,7 @@ function createJourneyRouter(router, journeyOrId, hooks = {}) {
   const initial = loadJourney(journeyId)
   const basePath = initial.basePath
 
-  // Hook-provided endpoints (APIs, data files) are registered once, before
-  // the dispatcher, so they take precedence over page paths
   initial.hookRoutes = initial.hookRoutes || {}
-  // A journey-wide `routes` (the mock sign-in's sign-out route) belongs to
-  // no page
   if (typeof hooks.routes === 'function') {
     const extra = hooks.routes(router, initial) || {}
     Object.assign(initial.hookRoutes, extra)
@@ -937,10 +813,12 @@ function createJourneyRouter(router, journeyOrId, hooks = {}) {
 module.exports = {
   createJourneyRouter,
   dispatch,
+  pageForRequest,
   copyVariantFor,
   buildContext,
   buildModel,
   renderContent,
   previewData,
+  pagePreviewOverride,
   isTruthy
 }

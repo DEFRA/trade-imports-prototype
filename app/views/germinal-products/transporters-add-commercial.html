@@ -1,0 +1,147 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ data.snapshotView.value4 }}</h1>
+
+<div class="govuk-notification-banner" role="region" aria-labelledby="govuk-notification-banner-title" data-module="govuk-notification-banner">
+  <div class="govuk-notification-banner__header">
+    <h2 class="govuk-notification-banner__title" id="govuk-notification-banner-title">
+      {{ data.snapshotView.value5 }}
+    </h2>
+  </div>
+  <div class="govuk-notification-banner__content">
+        <h2 class="govuk-notification-banner__heading">{{ data.snapshotView.value6 }}</h2>
+    <p class="govuk-body">{{ data.snapshotView.value7 }}</p>
+    <ul class="govuk-list govuk-list--bullet">
+        <li>{{ data.snapshotView.value8 }}</li>
+        <li>{{ data.snapshotView.value9 }}</li>
+        <li>{{ data.snapshotView.value10 }}</li>
+    </ul>
+    <p class="govuk-body">
+      <a href="#" class="govuk-link" rel="noreferrer noopener" target="_blank">{{ data.snapshotView.value11 }}</a>
+    </p>
+    <p class="govuk-body">{{ data.snapshotView.value12 }}</p>
+    <p class="govuk-body">{{ data.snapshotView.value13 }}</p>
+
+  </div>
+</div>
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="7">
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="approvalNumber">
+    {{ data.snapshotView.value14 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="approvalNumber" name="approvalNumber" type="text" value="">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="nameOrOrganisationName">
+    {{ data.snapshotView.value15 }}
+  </label>
+  <input class="govuk-input" id="nameOrOrganisationName" name="nameOrOrganisationName" type="text" value="" autocomplete="name">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine1">
+    {{ data.snapshotView.value16 }}
+  </label>
+  <input class="govuk-input" id="addressLine1" name="addressLine1" type="text" value="" autocomplete="address-line1">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="addressLine2">
+    {{ data.snapshotView.value17 }}
+  </label>
+  <input class="govuk-input" id="addressLine2" name="addressLine2" type="text" value="" autocomplete="address-line2">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="townOrCity">
+    {{ data.snapshotView.value18 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="townOrCity" name="townOrCity" type="text" value="" autocomplete="address-level2">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="county">
+    {{ data.snapshotView.value19 }}
+  </label>
+  <input class="govuk-input govuk-!-width-two-thirds" id="county" name="county" type="text" value="">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="postcode">
+    {{ data.snapshotView.value20 }}
+  </label>
+  <input class="govuk-input govuk-input--width-10" id="postcode" name="postcode" type="text" value="" autocomplete="postal-code">
+</div>
+
+
+    
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="country">
+    {{ data.snapshotView.value21 }}
+  </label>
+  <select class="govuk-select" id="country" name="country" disabled="">
+    <option value="Northern Ireland" selected="">{{ data.snapshotView.value22 }}</option>
+  </select>
+</div>
+
+    <input type="hidden" name="country" value="Northern Ireland">
+
+    <h2 class="govuk-heading-m">{{ data.snapshotView.value23 }}</h2>
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="email">
+    {{ data.snapshotView.value24 }}
+  </label>
+  <input class="govuk-input" id="email" name="email" type="email" value="" autocomplete="email">
+</div>
+
+
+    <div class="govuk-form-group">
+  <label class="govuk-label" for="phone">
+    {{ data.snapshotView.value25 }}
+  </label>
+  <div id="phone-hint" class="govuk-hint">
+    {{ data.snapshotView.value26 }}
+  </div>
+  <input class="govuk-input govuk-input--width-20" id="phone" name="phone" type="tel" value="" aria-describedby="phone-hint" autocomplete="tel">
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value27 }}
+</button>
+      <button type="submit" value="cancel" name="action" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value28 }}
+</button>
+  </div>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

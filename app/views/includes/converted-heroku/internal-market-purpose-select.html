@@ -1,0 +1,23 @@
+{#
+  Model: internalMarketPurposeItems, error, text { legend }
+#}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+<div class="app-internal-market-purpose-reveal">
+  {{ govukRadios({
+    idPrefix: "internal-market-purpose",
+    name: "internalMarketPurpose",
+    fieldset: {
+      legend: {
+        text: text.legend,
+        classes: "govuk-fieldset__legend--m"
+      }
+    },
+    errorMessage: error,
+    classes: "app-internal-market-purpose-radios",
+    formGroup: {
+      classes: "app-origin-radios-block app-internal-market-purpose-reveal__group"
+    },
+    items: internalMarketPurposeItems
+  }) }}
+</div>

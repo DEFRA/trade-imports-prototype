@@ -1,0 +1,22 @@
+{% extends "journey-engine/_page.html" %}
+{% from "includes/converted-heroku/dashboard-pages/_secondary-button-link.html" import secondaryButtonLink %}
+
+{% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <span class="govuk-caption-l">{{ content.text.caption }}</span>
+    <div class="app-heading-row govuk-!-margin-bottom-6">
+      <h1 class="govuk-heading-l govuk-!-margin-bottom-0">{{ placeholderTypeName }}</h1>
+      {{ secondaryButtonLink(changeImportType) }}
+    </div>
+
+    {{ govukInsetText({
+      text: content.text.insetBefore + (placeholderTypeName | lower) + content.text.insetAfter
+    }) }}
+
+    <p class="govuk-body">{{ content.text.noNotificationsBefore }}{{ placeholderTypeName | lower }}{{ content.text.noNotificationsAfter }}</p>
+  </div>
+</div>
+{% endblock %}

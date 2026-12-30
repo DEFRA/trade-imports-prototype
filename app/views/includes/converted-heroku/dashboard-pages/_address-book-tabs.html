@@ -1,0 +1,71 @@
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "includes/converted-heroku/dashboard-pages/_address-book-macros.html" import addressBookSearch, addressBookLinkTabs, addressBookPanelTypeFilter %}
+
+<form method="get" action="{{ page.path }}" class="app-address-book-page__filter" id="address-book-filter">
+  <input type="hidden" name="category" value="{{ categoryId }}">
+  {{ addressBookSearch(words, searchText, standalone=true) }}
+</form>
+
+<div class="app-address-book-page__results" data-address-category="{{ categoryId }}">
+  <div class="govuk-tabs app-address-book-page__tabs">
+    {{ addressBookLinkTabs(categoryTabs, marksTabIds=true) }}
+
+    <div class="govuk-tabs__panel app-address-book-page__tabs-panel">
+      <h2 class="app-address-book-page__category-heading">{{ categoryHeading }}</h2>
+
+      {{ addressBookPanelTypeFilter(words, typeItems, "address-book-filter") }}
+
+      <p class="app-address-book-page__results-count">{{ resultsText }}</p>
+
+      <div class="app-address-book-page__table-panel">
+        <table class="govuk-table app-address-book-table{% if isTransporterCategory %} app-address-book-table--transporter{% endif %}">
+          <thead class="govuk-table__head">
+            <tr class="govuk-table__row">
+              <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.name }}</th>
+              {% if isTransporterCategory %}
+                <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.address }}</th>
+                <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.approvalNumber }}</th>
+                <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.type }}</th>
+              {% else %}
+                <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.type }}</th>
+                <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.address }}</th>
+                <th scope="col" class="govuk-table__header app-address-book-table__header">{{ words.table.country }}</th>
+              {% endif %}
+              <th scope="col" class="govuk-table__header app-address-book-table__header app-address-book-table__header--action">
+                <span class="govuk-visually-hidden">{{ words.table.action }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="govuk-table__body">
+            {% for entry in rows %}
+              <tr class="govuk-table__row app-address-book-table__row" data-address-row data-search-text="{{ entry.searchText }}">
+                <td class="govuk-table__cell app-address-book-table__cell">{{ entry.name }}</td>
+                {% if isTransporterCategory %}
+                  <td class="govuk-table__cell app-address-book-table__cell">{{ entry.address }}</td>
+                  <td class="govuk-table__cell app-address-book-table__cell">{{ entry.approvalNumber }}</td>
+                  <td class="govuk-table__cell app-address-book-table__cell">{{ entry.typeLabel }}</td>
+                {% else %}
+                  <td class="govuk-table__cell app-address-book-table__cell">{{ entry.typeLabel }}</td>
+                  <td class="govuk-table__cell app-address-book-table__cell">{{ entry.address }}</td>
+                  <td class="govuk-table__cell app-address-book-table__cell">{{ entry.country }}</td>
+                {% endif %}
+                <td class="govuk-table__cell app-address-book-table__cell app-address-book-table__cell--action">
+                  <a class="govuk-link" href="{{ entry.viewHref }}">{{ words.table.view }}</a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if pagination.items %}
+        {{ govukPagination({
+          previous: pagination.previous,
+          next: pagination.next,
+          items: pagination.items,
+          classes: "app-address-book-page__pagination"
+        }) }}
+      {% endif %}
+    </div>
+  </div>
+</div>

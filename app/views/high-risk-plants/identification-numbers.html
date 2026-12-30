@@ -1,0 +1,65 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.title }}</h1>
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="0">
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="producerIdentificationNumber">
+    {{ content.text.fieldsProducerIdentificationNumberLabel }}
+  </label>
+  <div id="producerIdentificationNumber-hint" class="govuk-hint">
+    {{ content.text.fieldsProducerIdentificationNumberHint }}
+  </div>
+  <input class="govuk-input govuk-!-width-one-half" id="producerIdentificationNumber" name="producerIdentificationNumber" type="text" value="" aria-describedby="producerIdentificationNumber-hint">
+</div>
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="cropIdentificationNumber">
+    {{ content.text.fieldsCropIdentificationNumberLabel }}
+  </label>
+  <div id="cropIdentificationNumber-hint" class="govuk-hint">
+    {{ content.text.fieldsCropIdentificationNumberHint }}
+  </div>
+  <input class="govuk-input govuk-!-width-one-half" id="cropIdentificationNumber" name="cropIdentificationNumber" type="text" value="" aria-describedby="cropIdentificationNumber-hint">
+</div>
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="consignmentNumber">
+    {{ content.text.fieldsConsignmentNumberLabel }}
+  </label>
+  <div id="consignmentNumber-hint" class="govuk-hint">
+    {{ content.text.fieldsConsignmentNumberHint }}
+  </div>
+  <input class="govuk-input govuk-!-width-three-quarters" id="consignmentNumber" name="consignmentNumber" type="text" value="" aria-describedby="consignmentNumber-hint">
+</div>
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value4 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value5 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value6 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

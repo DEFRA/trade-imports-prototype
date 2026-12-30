@@ -1,0 +1,67 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="0">
+
+    <div class="govuk-form-group">
+  <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
+    <h1 class="govuk-fieldset__heading">
+      {{ content.text.title }}
+    </h1>
+  </legend>
+  <div class="govuk-radios" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="arrivalStatus" name="arrivalStatus" type="radio" value="already-arrived" aria-describedby="arrivalStatus-item-hint">
+      <label class="govuk-label govuk-radios__label" for="arrivalStatus">
+        {{ content.text.statusLabelsAlreadyArrived }}
+      </label>
+      <div id="arrivalStatus-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ data.snapshotView.value4 }}
+      </div>
+    </div>
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="arrivalStatus-2" name="arrivalStatus" type="radio" value="not-yet-arrived" aria-describedby="arrivalStatus-2-item-hint">
+      <label class="govuk-label govuk-radios__label" for="arrivalStatus-2">
+        {{ content.text.statusLabelsNotYetArrived }}
+      </label>
+      <div id="arrivalStatus-2-item-hint" class="govuk-hint govuk-radios__hint">
+        {{ content.text.statusHintsNotYetArrived }}
+      </div>
+    </div>
+  </div>
+</fieldset>
+</div>
+
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value5 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value6 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value7 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

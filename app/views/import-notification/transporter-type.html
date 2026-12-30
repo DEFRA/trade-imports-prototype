@@ -1,0 +1,54 @@
+{% extends "journey-engine/_page.html" %}
+
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% block content %}
+{% set words = content.text %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds app-transporter-page">
+    {% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
+
+    {% include "includes/converted-heroku/notification-pages/_error-summary.html" %}
+
+    <div class="app-transporter-page__title">
+      <p class="app-transporter-page__caption">{{ words.caption }}</p>
+      <h1 class="app-transporter-page__heading">{{ content.heading }}</h1>
+      <p class="app-transporter-page__intro">{{ words.intro }}</p>
+    </div>
+
+    <h2 class="govuk-heading-m">{{ words.guidance.heading }}</h2>
+    <p class="govuk-body">{{ words.guidance.whenCommercial }}</p>
+    <p class="govuk-body">{{ words.guidance.approvedBy }}</p>
+    <ul class="govuk-list govuk-list--bullet">
+      {% for approver in words.guidance.approvers %}
+        <li>{{ approver }}</li>
+      {% endfor %}
+    </ul>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ words.guidance.linkAddress }}" rel="noreferrer noopener" target="_blank">{{ words.guidance.linkText }}</a>
+    </p>
+
+    <form method="post" action="{{ page.path }}" novalidate class="app-transporter-form">
+      {{ govukRadios({
+        name: "transporterType",
+        idPrefix: "transporter-type",
+        fieldset: {
+          legend: {
+            text: words.legend,
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        errorMessage: errors.transporterType,
+        items: transporterTypeItems
+      }) }}
+
+      {% include "includes/converted-heroku/notification-pages/_form-actions.html" %}
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+{{ super() }}
+{% include "includes/converted-heroku/notification-pages/_cancel-amend-dialog-script.html" %}
+{% endblock %}

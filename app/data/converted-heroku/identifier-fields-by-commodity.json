@@ -1,0 +1,11 @@
+{
+  "cattle": ["ear-tag", "passport"],
+  "horse": ["microchip", "passport", "horse-name"],
+  "pig": ["ear-tag"],
+  "sheep": ["ear-tag"],
+  "goat": ["ear-tag"],
+  "cat": ["microchip", "passport", "tattoo"],
+  "dog": ["microchip", "passport", "tattoo"],
+  "ferret": ["microchip", "passport", "tattoo"],
+  "other-live-mammals": ["microchip", "passport", "tattoo"]
+}

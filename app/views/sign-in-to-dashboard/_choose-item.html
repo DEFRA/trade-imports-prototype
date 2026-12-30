@@ -1,0 +1,27 @@
+{% macro chooseItem(item, words, inCard=false, codeRightAligned=false) %}
+  {% set linkClass = "govuk-link app-sign-in-dashboard-type-card__link" if inCard else "govuk-link" %}
+  {% set heading %}
+    <h2 class="govuk-heading-m govuk-!-margin-bottom-2">
+      <a class="{{ linkClass }}" href="{{ item.href }}">{{ item.cardLabel }}</a>
+    </h2>
+  {% endset %}
+  {% set hintClass = "govuk-body govuk-!-margin-bottom-0" if inCard else ("govuk-body govuk-!-margin-bottom-1" if item.code else "govuk-body") %}
+  {% set hint %}
+    {% if item.hint %}
+      <p class="{{ hintClass }}">{{ item.hint }}</p>
+    {% endif %}
+  {% endset %}
+  {% if codeRightAligned and item.code %}
+    <div class="app-sign-in-dashboard-type-card__header">
+      {{ heading | safe }}
+      <p class="govuk-hint govuk-!-font-size-16 govuk-!-margin-bottom-2 app-sign-in-dashboard-type-card__code"><span class="govuk-visually-hidden">{{ words.notificationType }}</span>{{ item.code }}</p>
+    </div>
+    {{ hint | safe }}
+  {% else %}
+    {{ heading | safe }}
+    {{ hint | safe }}
+    {% if item.code %}
+      <p class="govuk-hint govuk-!-font-size-16{% if inCard %} govuk-!-margin-top-1 govuk-!-margin-bottom-0{% endif %}">{{ words.notificationType }}{{ item.code }}</p>
+    {% endif %}
+  {% endif %}
+{% endmacro %}

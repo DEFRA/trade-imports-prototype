@@ -1,0 +1,75 @@
+.app-eu-heading-m {
+  margin: 0;
+  font-family: 'GDS Transport', arial, sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 32px;
+  color: govuk-colour('black');
+}
+.app-origin-country__label.app-eu-heading-m {
+  margin: 0 0 12px;
+  line-height: 30px;
+}
+a.govuk-link.app-govuk-body-link,
+button.govuk-link.app-govuk-body-link {
+  font-family: 'GDS Transport', arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 19px;
+  font-weight: 400;
+  line-height: 25px;
+  color: govuk-colour('blue');
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, 0.0625rem);
+  text-underline-offset: 0.1578em;
+  text-decoration-skip-ink: none;
+}
+a.govuk-link.app-govuk-body-link:link,
+button.govuk-link.app-govuk-body-link:link {
+  color: govuk-colour('blue');
+}
+a.govuk-link.app-govuk-body-link:visited,
+button.govuk-link.app-govuk-body-link:visited {
+  color: #4c2c92;
+}
+a.govuk-link.app-govuk-body-link:hover,
+button.govuk-link.app-govuk-body-link:hover {
+  color: govuk-colour('dark-blue');
+  text-decoration-thickness: max(3px, 0.1875rem, 0.12em);
+  text-decoration-skip-ink: none;
+  -webkit-text-decoration-skip-ink: none;
+}
+a.govuk-link.app-govuk-body-link:active,
+button.govuk-link.app-govuk-body-link:active {
+  color: govuk-colour('black');
+}
+a.govuk-link.app-govuk-body-link:focus,
+button.govuk-link.app-govuk-body-link:focus {
+  outline: 3px solid transparent;
+  color: govuk-colour('black');
+  background-color: govuk-colour('yellow');
+  box-shadow:
+    0 -2px govuk-colour('yellow'),
+    0 4px govuk-colour('black');
+  text-decoration: none;
+}
+
+button.govuk-link.app-govuk-body-link {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: inherit;
+}
+
+a.govuk-link.app-govuk-body-link--small,
+button.govuk-link.app-govuk-body-link--small {
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 20px;
+}
+.app-what-importing-page .app-eu-heading-m {
+  margin-bottom: 10px;
+  line-height: 30px;
+}

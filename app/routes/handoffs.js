@@ -4,7 +4,7 @@
 // each page from its own most recent handoff; /handoffs/<journey>/<date>/<page>
 // pins the whole journey to one handoff's commit.
 //
-// Serves the journey from the snapshot (see app/lib/journey-engine/snapshots.js)
+// Serves the journey from its frozen copy
 // with the same dispatcher as the live journey, so Back, Continue and Change
 // links all stay inside the copy.
 //
@@ -39,7 +39,7 @@ router.use(`${HANDOFFS_MOUNT}/:journeyId/:date`, (req, res, next) => {
   }
   // The page the visit starts on decides which handoff commit is shown
   const pageId = req.path.split('/').filter(Boolean)[0] || null
-  const result = loadFrozenJourney(journeyId, date, pageId)
+  const result = loadFrozenJourney(journeyId, date, { pageId })
   if (result.error) {
     return res.status(result.status).render('handoffs/not-found', {
       journeyId,

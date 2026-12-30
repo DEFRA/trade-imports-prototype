@@ -1,11 +1,7 @@
-const { createRequire } = require('module')
-
-const kitRequire = createRequire(
-  require.resolve('govuk-prototype-kit/package.json')
-)
+const { requireFromKit } = require('../app/lib/kit-modules')
 
 module.exports = {
-  express: kitRequire('express'),
-  expressSession: kitRequire('express-session'),
-  autoStoreData: kitRequire('./lib/session').autoStoreData
+  express: requireFromKit('express'),
+  expressSession: requireFromKit('express-session'),
+  autoStoreData: requireFromKit('./lib/session').autoStoreData
 }

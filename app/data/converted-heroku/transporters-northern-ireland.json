@@ -1,0 +1,117 @@
+[
+  {
+    "id": "lagan-valley-livestock-haulage",
+    "name": "Lagan Valley Livestock Haulage Ltd",
+    "address": "14 Ballinderry Road, Lisburn, County Antrim, BT28 2SA",
+    "approvalNumber": "UK/LISBURN/T1/00093001",
+    "telephone": "028 9649 6014",
+    "email": "office@laganvalleyhaulage.example.com",
+    "type": "Commercial",
+    "status": "Approved",
+    "statusTagClass": "govuk-tag--green",
+    "approvedBy": "Northern Ireland",
+    "details": {
+      "nameOrOrganisation": "Lagan Valley Livestock Haulage Ltd",
+      "addressLine1": "14 Ballinderry Road",
+      "addressLine2": "",
+      "townOrCity": "Lisburn",
+      "county": "County Antrim",
+      "postcode": "BT28 2SA",
+      "country": "Northern Ireland",
+      "email": "office@laganvalleyhaulage.example.com",
+      "phone": "028 9649 6014"
+    }
+  },
+  {
+    "id": "mourne-livestock-transport",
+    "name": "Mourne Livestock Transport Ltd",
+    "address": "32 Rathfriland Road, Newry, County Down, BT34 1LD",
+    "approvalNumber": "UK/NEWRY/T2/00093002",
+    "telephone": "028 9649 6027",
+    "email": "info@mournelivestock.example.com",
+    "type": "Commercial",
+    "status": "Approved",
+    "statusTagClass": "govuk-tag--green",
+    "approvedBy": "Northern Ireland",
+    "details": {
+      "nameOrOrganisation": "Mourne Livestock Transport Ltd",
+      "addressLine1": "32 Rathfriland Road",
+      "addressLine2": "",
+      "townOrCity": "Newry",
+      "county": "County Down",
+      "postcode": "BT34 1LD",
+      "country": "Northern Ireland",
+      "email": "info@mournelivestock.example.com",
+      "phone": "028 9649 6027"
+    }
+  },
+  {
+    "id": "causeway-coast-hauliers",
+    "name": "Causeway Coast Hauliers Ltd",
+    "address": "Unit 5, Loughanhill Industrial Estate, Coleraine, County Londonderry, BT52 2NR",
+    "approvalNumber": "UK/COLERAINE/T1/00093003",
+    "telephone": "028 9649 6035",
+    "email": "transport@causewayhauliers.example.com",
+    "type": "Commercial",
+    "status": "Approved",
+    "statusTagClass": "govuk-tag--green",
+    "approvedBy": "Northern Ireland",
+    "details": {
+      "nameOrOrganisation": "Causeway Coast Hauliers Ltd",
+      "addressLine1": "Unit 5",
+      "addressLine2": "Loughanhill Industrial Estate",
+      "townOrCity": "Coleraine",
+      "county": "County Londonderry",
+      "postcode": "BT52 2NR",
+      "country": "Northern Ireland",
+      "email": "transport@causewayhauliers.example.com",
+      "phone": "028 9649 6035"
+    }
+  },
+  {
+    "id": "erne-agri-transport",
+    "name": "Erne Agri Transport",
+    "address": "7 Tempo Road, Enniskillen, County Fermanagh, BT74 6HR",
+    "approvalNumber": "UK/ENNISKILLEN/T2/00093004",
+    "telephone": "028 9649 6048",
+    "email": "bookings@erneagri.example.com",
+    "type": "Commercial",
+    "status": "Approved",
+    "statusTagClass": "govuk-tag--green",
+    "approvedBy": "Northern Ireland",
+    "details": {
+      "nameOrOrganisation": "Erne Agri Transport",
+      "addressLine1": "7 Tempo Road",
+      "addressLine2": "",
+      "townOrCity": "Enniskillen",
+      "county": "County Fermanagh",
+      "postcode": "BT74 6HR",
+      "country": "Northern Ireland",
+      "email": "bookings@erneagri.example.com",
+      "phone": "028 9649 6048"
+    }
+  },
+  {
+    "id": "sperrin-livestock-services",
+    "name": "Sperrin Livestock Services Ltd",
+    "address": "21 Gortin Road, Omagh, County Tyrone, BT79 7HX",
+    "approvalNumber": "UK/OMAGH/T1/00093005",
+    "telephone": "028 9649 6052",
+    "email": "office@sperrinlivestock.example.com",
+    "type": "Commercial",
+    "status": "Approved",
+    "statusTagClass": "govuk-tag--green",
+    "approvedBy": "Northern Ireland",
+    "details": {
+      "nameOrOrganisation": "Sperrin Livestock Services Ltd",
+      "addressLine1": "21 Gortin Road",
+      "addressLine2": "",
+      "townOrCity": "Omagh",
+      "county": "County Tyrone",
+      "postcode": "BT79 7HX",
+      "country": "Northern Ireland",
+      "email": "office@sperrinlivestock.example.com",
+      "phone": "028 9649 6052"
+    }
+  }
+]

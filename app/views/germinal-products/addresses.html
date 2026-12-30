@@ -1,0 +1,109 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+  <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+  <h1 class="govuk-heading-l">{{ content.text.pageTitle }}</h1>
+
+  <p class="govuk-body">{{ content.text.pageIntro }}</p>
+
+  <div class="govuk-warning-text">
+  <span class="govuk-warning-text__icon" aria-hidden="true">{{ data.snapshotView.value4 }}</span>
+  <strong class="govuk-warning-text__text">
+    <span class="govuk-visually-hidden">{{ data.snapshotView.value5 }}</span>
+    {{ content.text.pageWarning }}
+  </strong>
+</div>
+
+
+  <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="12">
+
+      <section aria-labelledby="placeOfOrigin-heading">
+        <h2 class="govuk-heading-m" id="placeOfOrigin-heading">{{ content.text.partiesPlaceOfOriginTitle }}</h2>
+        <p class="govuk-hint">{{ content.text.partiesPlaceOfOriginHint }}</p>
+
+<div class="govuk-inset-text">
+  <strong>{{ data.snapshotView.value6 }}</strong><br>{{ data.snapshotView.value7 }}<br>{{ data.snapshotView.value8 }}
+</div>
+          <p class="govuk-body">
+            <a class="govuk-link govuk-!-margin-right-3" href="{{ journey.basePath }}/place-of-origin-select">{{ content.text.pageChange }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value9 }}</span></a>
+              <a class="govuk-link" href="#">{{ content.text.pageEditDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value9 }}</span></a>
+              <button type="submit" class="govuk-link app-link-button govuk-!-margin-left-3" name="action" value="remove:placeOfOrigin">{{ content.text.pageRemove }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value9 }}</span></button>
+          </p>
+      </section>
+      <section aria-labelledby="consignor-heading">
+        <h2 class="govuk-heading-m" id="consignor-heading">{{ content.text.partiesConsignorTitle }}</h2>
+        <p class="govuk-hint">{{ content.text.partiesConsignorHint }}</p>
+
+<div class="govuk-inset-text">
+  <strong>{{ data.snapshotView.value10 }}</strong><br>{{ data.snapshotView.value11 }}<br>{{ data.snapshotView.value12 }}
+</div>
+          <p class="govuk-body">
+            <a class="govuk-link govuk-!-margin-right-3" href="{{ journey.basePath }}/consignors-select">{{ content.text.pageChange }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value13 }}</span></a>
+              <a class="govuk-link" href="#">{{ content.text.pageEditDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value13 }}</span></a>
+              <button type="submit" class="govuk-link app-link-button govuk-!-margin-left-3" name="action" value="remove:consignor">{{ content.text.pageRemove }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value13 }}</span></button>
+          </p>
+      </section>
+      <section aria-labelledby="consignee-heading">
+        <h2 class="govuk-heading-m" id="consignee-heading">{{ content.text.partiesConsigneeTitle }}</h2>
+        <p class="govuk-hint">{{ content.text.partiesConsigneeHint }}</p>
+
+<div class="govuk-inset-text">
+  <strong>{{ data.snapshotView.value14 }}</strong><br>{{ data.snapshotView.value15 }}<br>{{ data.snapshotView.value16 }}
+</div>
+          <p class="govuk-body">
+            <a class="govuk-link govuk-!-margin-right-3" href="{{ journey.basePath }}/consignees-select">{{ content.text.pageChange }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value17 }}</span></a>
+              <a class="govuk-link" href="#">{{ content.text.pageEditDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value17 }}</span></a>
+              <button type="submit" class="govuk-link app-link-button govuk-!-margin-left-3" name="action" value="remove:consignee">{{ content.text.pageRemove }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value17 }}</span></button>
+          </p>
+      </section>
+      <section aria-labelledby="importer-heading">
+        <h2 class="govuk-heading-m" id="importer-heading">{{ content.text.partiesImporterTitle }}</h2>
+        <p class="govuk-hint">{{ content.text.partiesImporterHint }}</p>
+
+<div class="govuk-inset-text">
+  <strong>{{ data.snapshotView.value18 }}</strong><br>{{ data.snapshotView.value19 }}<br>{{ data.snapshotView.value20 }}
+</div>
+          <p class="govuk-body">
+            <a class="govuk-link govuk-!-margin-right-3" href="{{ journey.basePath }}/importers-select">{{ content.text.pageChange }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value21 }}</span></a>
+              <a class="govuk-link" href="#">{{ content.text.pageEditDetails }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value21 }}</span></a>
+              <button type="submit" class="govuk-link app-link-button govuk-!-margin-left-3" name="action" value="remove:importer">{{ content.text.pageRemove }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value21 }}</span></button>
+          </p>
+      </section>
+      <section aria-labelledby="placeOfDestination-heading">
+        <h2 class="govuk-heading-m" id="placeOfDestination-heading">{{ content.text.partiesPlaceOfDestinationTitle }}</h2>
+        <p class="govuk-hint">{{ content.text.partiesPlaceOfDestinationHint }}</p>
+
+          <p class="govuk-body">
+              <button type="submit" class="govuk-link app-link-button govuk-!-margin-right-3" name="action" value="same-as:placeOfDestination">{{ content.text.pageSameAsConsignee }}<span class="govuk-visually-hidden"> {{ data.snapshotView.value22 }}</span></button>
+            <a class="govuk-link" href="{{ journey.basePath }}/destinations-select">{{ content.text.partiesPlaceOfDestinationAdd }}</a>
+          </p>
+      </section>
+
+      <div class="govuk-button-group">
+    <button type="submit" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value23 }}
+</button>
+      <button type="submit" value="hub" name="exit" class="govuk-button govuk-button--secondary" data-module="govuk-button">
+  {{ data.snapshotView.value24 }}
+</button>
+  </div>
+    <p class="govuk-body">
+      <a class="govuk-link" href="{{ journey.basePath }}/hub">{{ data.snapshotView.value25 }}</a>
+    </p>
+
+  </form>
+    </div>
+  </div>
+        
+{% endblock %}

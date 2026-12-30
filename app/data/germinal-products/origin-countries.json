@@ -1,0 +1,171 @@
+[
+  {
+    "code": "AT",
+    "name": "Austria",
+    "subDivisions": []
+  },
+  {
+    "code": "BE",
+    "name": "Belgium",
+    "subDivisions": []
+  },
+  {
+    "code": "BG",
+    "name": "Bulgaria",
+    "subDivisions": []
+  },
+  {
+    "code": "HR",
+    "name": "Croatia",
+    "subDivisions": []
+  },
+  {
+    "code": "CY",
+    "name": "Cyprus",
+    "subDivisions": []
+  },
+  {
+    "code": "CZ",
+    "name": "Czechia",
+    "subDivisions": []
+  },
+  {
+    "code": "DK",
+    "name": "Denmark",
+    "subDivisions": []
+  },
+  {
+    "code": "EE",
+    "name": "Estonia",
+    "subDivisions": []
+  },
+  {
+    "code": "FI",
+    "name": "Finland",
+    "subDivisions": []
+  },
+  {
+    "code": "FR",
+    "name": "France",
+    "subDivisions": []
+  },
+  {
+    "code": "DE",
+    "name": "Germany",
+    "subDivisions": []
+  },
+  {
+    "code": "GR",
+    "name": "Greece",
+    "subDivisions": []
+  },
+  {
+    "code": "HU",
+    "name": "Hungary",
+    "subDivisions": []
+  },
+  {
+    "code": "IS",
+    "name": "Iceland",
+    "subDivisions": []
+  },
+  {
+    "code": "IE",
+    "name": "Ireland",
+    "subDivisions": []
+  },
+  {
+    "code": "IT",
+    "name": "Italy",
+    "subDivisions": []
+  },
+  {
+    "code": "LV",
+    "name": "Latvia",
+    "subDivisions": []
+  },
+  {
+    "code": "LI",
+    "name": "Liechtenstein",
+    "subDivisions": []
+  },
+  {
+    "code": "LT",
+    "name": "Lithuania",
+    "subDivisions": []
+  },
+  {
+    "code": "LU",
+    "name": "Luxembourg",
+    "subDivisions": []
+  },
+  {
+    "code": "MT",
+    "name": "Malta",
+    "subDivisions": []
+  },
+  {
+    "code": "NL",
+    "name": "Netherlands (the)",
+    "subDivisions": []
+  },
+  {
+    "code": "NO",
+    "name": "Norway",
+    "subDivisions": []
+  },
+  {
+    "code": "PL",
+    "name": "Poland",
+    "subDivisions": []
+  },
+  {
+    "code": "PT",
+    "name": "Portugal",
+    "subDivisions": [
+      {
+        "code": "PT-30",
+        "name": "Madeira"
+      },
+      {
+        "code": "PT-20",
+        "name": "Azores"
+      }
+    ]
+  },
+  {
+    "code": "RO",
+    "name": "Romania",
+    "subDivisions": []
+  },
+  {
+    "code": "SK",
+    "name": "Slovakia",
+    "subDivisions": []
+  },
+  {
+    "code": "SI",
+    "name": "Slovenia",
+    "subDivisions": []
+  },
+  {
+    "code": "ES",
+    "name": "Spain",
+    "subDivisions": [
+      {
+        "code": "ES-CN",
+        "name": "Canary Islands"
+      }
+    ]
+  },
+  {
+    "code": "SE",
+    "name": "Sweden",
+    "subDivisions": []
+  },
+  {
+    "code": "CH",
+    "name": "Switzerland",
+    "subDivisions": []
+  }
+]

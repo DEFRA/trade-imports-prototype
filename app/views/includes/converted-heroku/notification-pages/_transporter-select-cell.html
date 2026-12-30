@@ -1,0 +1,17 @@
+<td class="govuk-table__cell app-transporter-table__cell app-transporter-table__cell--select">
+  <div class="govuk-radios app-transporter-table__radio">
+    <div class="govuk-radios__item">
+      <input
+        class="govuk-radios__input"
+        id="transporter-{{ transporter.id }}"
+        name="transporterId"
+        type="radio"
+        value="{{ transporter.id }}"
+        {% if selectedTransporterId == transporter.id %}checked{% endif %}
+      >
+      <label class="govuk-radios__label" for="transporter-{{ transporter.id }}">
+        <span class="govuk-visually-hidden">{{ words.table.selectRow | replace("{name}", transporter.name) }}</span>
+      </label>
+    </div>
+  </div>
+</td>

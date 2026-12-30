@@ -1,0 +1,66 @@
+[
+  {
+    "id": "ware-potatoes",
+    "categories": [
+      "ware-potatoes"
+    ],
+    "countries": [
+      "PL",
+      "PT",
+      "RO",
+      "ES"
+    ]
+  },
+  {
+    "id": "conifer-wood-without-bark",
+    "categories": [
+      "conifer-wood-without-bark"
+    ],
+    "countries": [
+      "IT",
+      "FR",
+      "PT",
+      "ES"
+    ]
+  },
+  {
+    "id": "eu-member-states",
+    "categories": [
+      "plants-for-planting",
+      "trees-for-planting",
+      "conifer-wood-with-bark",
+      "cut-coniferous-trees",
+      "hardwood-round-surface",
+      "hardwood-chips"
+    ],
+    "countries": [
+      "AT",
+      "BE",
+      "BG",
+      "HR",
+      "CY",
+      "CZ",
+      "DK",
+      "EE",
+      "FI",
+      "FR",
+      "DE",
+      "GR",
+      "HU",
+      "IE",
+      "IT",
+      "LV",
+      "LT",
+      "LU",
+      "MT",
+      "NL",
+      "PL",
+      "PT",
+      "RO",
+      "SK",
+      "SI",
+      "ES",
+      "SE"
+    ]
+  }
+]

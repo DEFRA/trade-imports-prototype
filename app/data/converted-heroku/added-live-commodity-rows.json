@@ -1,0 +1,177 @@
+[
+  {
+    "id": "game-birds-day-old-chicks",
+    "name": "Gamebirds: day-old chicks",
+    "code": "01063980",
+    "tariffCodes": ["01063980", "0106398000"],
+    "searchTerms": [
+      "gamebird",
+      "game bird",
+      "game birds",
+      "partridge",
+      "pheasant",
+      "day old chicks",
+      "chicks",
+      "poults"
+    ],
+    "identifiers": [],
+    "species": [
+      {
+        "id": "game-birds-day-old-chicks-partridge",
+        "label": "Partridge",
+        "searchTerms": ["partridges", "day old chicks", "chicks", "poults"]
+      },
+      {
+        "id": "game-birds-day-old-chicks-pheasant",
+        "label": "Pheasant",
+        "searchTerms": ["pheasants", "day old chicks", "chicks", "poults"]
+      }
+    ]
+  },
+  {
+    "id": "game-birds-adult-birds",
+    "name": "Gamebirds: adult birds",
+    "code": "01063980",
+    "tariffCodes": ["01063980", "0106398000"],
+    "searchTerms": [
+      "gamebird",
+      "game bird",
+      "game birds",
+      "partridge",
+      "pheasant",
+      "adult birds",
+      "adults"
+    ],
+    "identifiers": [],
+    "species": [
+      {
+        "id": "game-birds-adult-birds-partridge",
+        "label": "Partridge",
+        "searchTerms": ["partridges", "adult birds", "adults"]
+      },
+      {
+        "id": "game-birds-adult-birds-pheasant",
+        "label": "Pheasant",
+        "searchTerms": ["pheasants", "adult birds", "adults"]
+      }
+    ]
+  },
+  {
+    "id": "poultry-day-old-chicks",
+    "name": "Poultry: day-old chicks",
+    "code": "0105",
+    "tariffCodes": [
+      "01051111",
+      "0105111100",
+      "01051200",
+      "0105120000",
+      "01051300",
+      "0105130000",
+      "01051400",
+      "0105140000",
+      "01051500",
+      "0105150000"
+    ],
+    "searchTerms": [
+      "chicken",
+      "turkey",
+      "duck",
+      "goose",
+      "guinea fowl",
+      "fowl",
+      "day old chicks",
+      "chicks",
+      "poults"
+    ],
+    "identifiers": [],
+    "species": [
+      {
+        "id": "poultry-day-old-chicks-chicken",
+        "label": "Chicken",
+        "searchTerms": [
+          "chickens",
+          "hen",
+          "hens",
+          "day old chicks",
+          "chicks",
+          "poults"
+        ]
+      },
+      {
+        "id": "poultry-day-old-chicks-turkey",
+        "label": "Turkey",
+        "searchTerms": ["turkeys", "day old chicks", "chicks", "poults"]
+      },
+      {
+        "id": "poultry-day-old-chicks-duck",
+        "label": "Duck",
+        "searchTerms": ["ducks", "day old chicks", "chicks", "poults"]
+      },
+      {
+        "id": "poultry-day-old-chicks-goose",
+        "label": "Goose",
+        "searchTerms": ["geese", "day old chicks", "chicks", "poults"]
+      },
+      {
+        "id": "poultry-day-old-chicks-guinea-fowl",
+        "label": "Guinea fowl",
+        "searchTerms": ["guineafowl", "day old chicks", "chicks", "poults"]
+      }
+    ]
+  },
+  {
+    "id": "poultry-adult-birds",
+    "name": "Poultry: adult birds",
+    "code": "0105",
+    "tariffCodes": [
+      "01059400",
+      "0105940000",
+      "01059910",
+      "0105991000",
+      "01059920",
+      "0105992000",
+      "01059930",
+      "0105993000",
+      "01059950",
+      "0105995000"
+    ],
+    "searchTerms": [
+      "chicken",
+      "turkey",
+      "duck",
+      "goose",
+      "guinea fowl",
+      "fowl",
+      "adult birds",
+      "adults"
+    ],
+    "identifiers": [],
+    "species": [
+      {
+        "id": "poultry-adult-birds-chicken",
+        "label": "Chicken",
+        "searchTerms": ["chickens", "hen", "hens", "adult birds", "adults"]
+      },
+      {
+        "id": "poultry-adult-birds-turkey",
+        "label": "Turkey",
+        "searchTerms": ["turkeys", "adult birds", "adults"]
+      },
+      {
+        "id": "poultry-adult-birds-duck",
+        "label": "Duck",
+        "searchTerms": ["ducks", "adult birds", "adults"]
+      },
+      {
+        "id": "poultry-adult-birds-goose",
+        "label": "Goose",
+        "searchTerms": ["geese", "adult birds", "adults"]
+      },
+      {
+        "id": "poultry-adult-birds-guinea-fowl",
+        "label": "Guinea fowl",
+        "searchTerms": ["guineafowl", "adult birds", "adults"]
+      }
+    ]
+  }
+]

@@ -7,3 +7,8 @@ migrate.log
 playwright-report
 test-results
 .real-frontends/
+app/data/*/
+snapshots/
+.walkthroughs/
+app/views/**/*.html
+app/assets/converted-heroku/

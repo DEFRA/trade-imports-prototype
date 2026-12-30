@@ -1,0 +1,1320 @@
+id: live-animals
+name: Live animals
+start: dashboard
+homepage:
+  family: other
+  version: 1
+  status: in-design
+  title: Live animals
+  description: Taken from animals at 3761d46.
+preview:
+  data:
+    declaration:
+      - confirmed
+    countryOfOrigin: FR
+    transhipmentDestinationCountry: IE
+    transitDestinationCountry: IE
+pages:
+  - id: dashboard
+    type: input
+    field: referenceNumber
+    next: origin
+  - id: origin
+    type: custom
+    set:
+      snapshotDone_origin: true
+    template: live-animals/origin
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-Y3M449
+          value3: About the consignment
+          value4: FR
+          value5: Save and continue
+    next: commodities
+  - id: commodities
+    type: custom
+    set:
+      snapshotDone_commodities: true
+    template: live-animals/commodities
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-Y3M449
+          value3: About the consignment
+          value4: .
+          value5: Save and continue
+          value6: Save and return to overview
+          value7: Cancel and return to overview
+    next: import-reason
+  - id: import-reason
+    type: custom
+    set:
+      snapshotDone_import_reason: true
+    template: live-animals/import-reason
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-Y3M449
+          value3: About the consignment
+          value4: Internal market
+          value5: Transfer of ownership - Sale/gift
+          value6: Transfer of ownership - Rescue
+          value7: Breeding
+          value8: Research
+          value9: Racing, competition, show or training
+          value10: Approved premises or body
+          value11: Companion animal not for resale or rehoming
+          value12: Production
+          value13: Slaughter
+          value14: Fattening
+          value15: Restocking
+          value16: Transhipment or onward travel
+          value17: Austria
+          value18: Azores (Portugal)
+          value19: Belgium
+          value20: Bulgaria
+          value21: Canary Islands (Spain)
+          value22: Croatia
+          value23: Cyprus
+          value24: Czechia
+          value25: Denmark
+          value26: Estonia
+          value27: Finland
+          value28: Germany
+          value29: Greece
+          value30: Hungary
+          value31: Iceland
+          value32: Ireland
+          value33: Italy
+          value34: Latvia
+          value35: Liechtenstein
+          value36: Lithuania
+          value37: Luxembourg
+          value38: Madeira (Portugal)
+          value39: Malta
+          value40: Netherlands (the)
+          value41: Norway
+          value42: Poland
+          value43: Portugal
+          value44: Romania
+          value45: Slovakia
+          value46: Slovenia
+          value47: Spain
+          value48: Sweden
+          value49: Switzerland
+          value50: Transit
+          value51: Aberdeen Airport - GB DYC
+          value52: Birmingham International Airport - GB BHM
+          value53: Cambridge Airport - GB CBG
+          value54: Coventry Airport - GB CVT
+          value55: East Midlands Airport - GB EMA
+          value56: Edinburgh Airport - GB EDI
+          value57: Farnborough Airport - GB FBO
+          value58: Gatwick Airport - GB LGW
+          value59: Glasgow Airport - GB GLW
+          value60: Glasgow Prestwick Airport - GB PIK
+          value61: Heathrow Airport - GB LHR
+          value62: Humberside Airport - GB HUY
+          value63: Liverpool Airport - GB LPL
+          value64: Luton Airport - GB LUT
+          value65: Manchester Airport - GB MAN
+          value66: Northampton Airport - GB NHP
+          value67: Stansted Airport - GB STN
+          value68: Teesside International Airport - GB MME
+          value69: Aberdeen Harbour - GB ABD
+          value70: Avonmouth Docks - GB AVO
+          value71: Ayr Port - GB AYR
+          value72: Barking Port - GB BKG
+          value73: Chatham Docks - GB CTM
+          value74: Dartford, Thames Europort - GB DFD
+          value75: Dundee Port - GB DUN
+          value76: Felixstowe Port - GB FXT
+          value77: Fishguard Port - GB FIS
+          value78: Fraserburgh Harbour - GB FRB
+          value79: Grangemouth Port - GB GRG
+          value80: Greenock Port - GB GRK
+          value81: Grimsby and Immingham Port - GB IMM
+          value82: Harwich Port - GB HRW
+          value83: HES Humber Bulk Terminal - GB HMR
+          value84: Heysham Port - GB HYM
+          value85: Holyhead Port - GB HLY
+          value86: Hull Port - GB HUL
+          value87: Hythe Port - GB HTH
+          value88: Invergordon Port - GB IVG
+          value89: Killingholme Port - GB KGH
+          value90: Leith Port - GB LEI
+          value91: Liverpool Docks - GB LIV
+          value92: London Gateway Port - GB LGP
+          value93: London Thamesport - GB THP
+          value94: Methil Port - GB MTH
+          value95: Newhaven Port - GB NHV
+          value96: Nottingham Port - GB NTG
+          value97: Pembroke Port - GB PED
+          value98: Pembroke Port - GB PEM
+          value99: Perth Port - GB PER
+          value100: Peterhead Port - GB PHD
+          value101: Plymouth Port - GB PLY
+          value102: Poole Port - GB POO
+          value103: Port of Birkenhead - GB BRK
+          value104: Port of Blyth - GB BLY
+          value105: Port of Bristol - GB BRS
+          value106: Port of Cairnryan - GB CYN
+          value107: Port of Dagenham - GB DAG
+          value108: Port of Dover - GB DVR
+          value109: Port of Dover (Eastern) - GB DVRE
+          value110: Port of Dover (Western) - GB DVRW
+          value111: Port of Grimsby - GB GSY
+          value112: Port of Isle of Grain - GB IOG
+          value113: Port of Manchester - GB MNC
+          value114: Port of Middlesbrough - GB MID
+          value115: Port of Sheerness - GB SHS
+          value116: Port of Sheerness - GBSHS
+          value117: Port of Tyne - GB TYN
+          value118: Portsmouth Port - GB PME
+          value119: Purfleet Port - GB PFT
+          value120: Royal Portbury Dock - GB PRU
+          value121: Silloth Port - GB SIL
+          value122: Southampton Port - GB SOU
+          value123: Stranraer Harbour - GB STR
+          value124: Teestort - GB TEE
+          value125: TILBURY - GB TIL
+          value126: Tilbury 2 Ro-Ro Terminal - GB TILR
+          value127: Tilbury Port - GB TILL
+          value128: Folkestone - GB FOL
+          value129: Re-entry
+          value130: Temporary admission horses
+          value131: Save and continue
+          value132: Save and return to overview
+          value133: Cancel and return to overview
+    next: consignmentDetails
+  - id: consignmentDetails
+    type: custom
+    set:
+      snapshotDone_consignmentDetails: true
+    template: live-animals/consignmentDetails
+    links:
+      - goto: commodities
+        text: Add another commodity
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-Y3M449
+          value3: Description of the goods
+          value4: Save and continue
+          value5: '01061900'
+          value6: Felis catus (Domestic Cat)
+          value7: 01061900 Felis catus (Domestic Cat)
+          value8: Save and return to overview
+          value9: Cancel and return to overview
+    next: animalIdentification
+  - id: animalIdentification
+    type: custom
+    set:
+      snapshotDone_animalIdentification: true
+    template: live-animals/animalIdentification
+    links:
+      - goto: commodities
+        text: Change 01061900 Felis catus (Domestic Cat)
+      - goto: consignmentDetails
+        text: Change number of animals Felis catus (Domestic Cat)
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-Y3M449
+          value3: About the consignment
+          value4: '01061900'
+          value5: Felis catus (Domestic Cat)
+          value6: '1'
+          value7: 01061900 Felis catus (Domestic Cat)
+          value8: Enter details for Felis catus (Domestic Cat) 1 of 1
+          value9: Save and continue
+          value10: Save and return to overview
+          value11: Cancel and return to overview
+    next: additional-details
+  - id: additional-details
+    type: custom
+    set:
+      snapshotDone_additional_details: true
+    template: live-animals/additional-details
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-RRMV3E
+          value3: Commodity details
+          value4: Further keeping
+          value5: Slaughter
+          value6: Confined establishment
+          value7: Germinal products
+          value8: Registered equine animal
+          value9: Travelling circus/animal act
+          value10: Exhibition
+          value11: Event or activity near borders
+          value12: Release into the wild
+          value13: Dispatch centre
+          value14: Relaying area / purification centre
+          value15: Ornamental aquaculture establishment
+          value16: Technical use
+          value17: Quarantine or similar establishment
+          value18: Live aquatic animals for human consumption
+          value19: Other
+          value20: Save and continue
+          value21: Save and return to overview
+          value22: Cancel and return to overview
+    next: port-of-entry
+  - id: port-of-entry
+    type: custom
+    set:
+      snapshotDone_port_of_entry: true
+    template: live-animals/port-of-entry
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-Y3M449
+          value3: Transport and arrival
+          value4: Aberdeen Airport - GB DYC
+          value5: Birmingham International Airport - GB BHM
+          value6: Cambridge Airport - GB CBG
+          value7: Coventry Airport - GB CVT
+          value8: East Midlands Airport - GB EMA
+          value9: Edinburgh Airport - GB EDI
+          value10: Farnborough Airport - GB FBO
+          value11: Gatwick Airport - GB LGW
+          value12: Glasgow Airport - GB GLW
+          value13: Glasgow Prestwick Airport - GB PIK
+          value14: Heathrow Airport - GB LHR
+          value15: Humberside Airport - GB HUY
+          value16: Liverpool Airport - GB LPL
+          value17: Luton Airport - GB LUT
+          value18: Manchester Airport - GB MAN
+          value19: Northampton Airport - GB NHP
+          value20: Stansted Airport - GB STN
+          value21: Teesside International Airport - GB MME
+          value22: Aberdeen Harbour - GB ABD
+          value23: Avonmouth Docks - GB AVO
+          value24: Ayr Port - GB AYR
+          value25: Barking Port - GB BKG
+          value26: Chatham Docks - GB CTM
+          value27: Dartford, Thames Europort - GB DFD
+          value28: Dundee Port - GB DUN
+          value29: Felixstowe Port - GB FXT
+          value30: Fishguard Port - GB FIS
+          value31: Fraserburgh Harbour - GB FRB
+          value32: Grangemouth Port - GB GRG
+          value33: Greenock Port - GB GRK
+          value34: Grimsby and Immingham Port - GB IMM
+          value35: Harwich Port - GB HRW
+          value36: HES Humber Bulk Terminal - GB HMR
+          value37: Heysham Port - GB HYM
+          value38: Holyhead Port - GB HLY
+          value39: Hull Port - GB HUL
+          value40: Hythe Port - GB HTH
+          value41: Invergordon Port - GB IVG
+          value42: Killingholme Port - GB KGH
+          value43: Leith Port - GB LEI
+          value44: Liverpool Docks - GB LIV
+          value45: London Gateway Port - GB LGP
+          value46: London Thamesport - GB THP
+          value47: Methil Port - GB MTH
+          value48: Newhaven Port - GB NHV
+          value49: Nottingham Port - GB NTG
+          value50: Pembroke Port - GB PED
+          value51: Pembroke Port - GB PEM
+          value52: Perth Port - GB PER
+          value53: Peterhead Port - GB PHD
+          value54: Plymouth Port - GB PLY
+          value55: Poole Port - GB POO
+          value56: Port of Birkenhead - GB BRK
+          value57: Port of Blyth - GB BLY
+          value58: Port of Bristol - GB BRS
+          value59: Port of Cairnryan - GB CYN
+          value60: Port of Dagenham - GB DAG
+          value61: Port of Dover - GB DVR
+          value62: Port of Dover (Eastern) - GB DVRE
+          value63: Port of Dover (Western) - GB DVRW
+          value64: Port of Grimsby - GB GSY
+          value65: Port of Isle of Grain - GB IOG
+          value66: Port of Manchester - GB MNC
+          value67: Port of Middlesbrough - GB MID
+          value68: Port of Sheerness - GB SHS
+          value69: Port of Sheerness - GBSHS
+          value70: Port of Tyne - GB TYN
+          value71: Portsmouth Port - GB PME
+          value72: Purfleet Port - GB PFT
+          value73: Royal Portbury Dock - GB PRU
+          value74: Silloth Port - GB SIL
+          value75: Southampton Port - GB SOU
+          value76: Stranraer Harbour - GB STR
+          value77: Teestort - GB TEE
+          value78: TILBURY - GB TIL
+          value79: Tilbury 2 Ro-Ro Terminal - GB TILR
+          value80: Tilbury Port - GB TILL
+          value81: Folkestone - GB FOL
+          value82: Save and continue
+          value83: Save and return to overview
+          value84: Cancel and return to overview
+    next: transit-countries
+  - id: transit-countries
+    type: custom
+    set:
+      snapshotDone_transit_countries: true
+    template: live-animals/transit-countries
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-Y3M449
+          value3: Movement
+          value4: Austria
+          value5: Azores (Portugal)
+          value6: Belgium
+          value7: Bulgaria
+          value8: Canary Islands (Spain)
+          value9: Croatia
+          value10: Cyprus
+          value11: Czechia
+          value12: Denmark
+          value13: Estonia
+          value14: Finland
+          value15: Germany
+          value16: Greece
+          value17: Hungary
+          value18: Iceland
+          value19: Ireland
+          value20: Italy
+          value21: Latvia
+          value22: Liechtenstein
+          value23: Lithuania
+          value24: Luxembourg
+          value25: Madeira (Portugal)
+          value26: Malta
+          value27: Netherlands (the)
+          value28: Norway
+          value29: Poland
+          value30: Portugal
+          value31: Romania
+          value32: Slovakia
+          value33: Slovenia
+          value34: Spain
+          value35: Sweden
+          value36: Switzerland
+          value37: Save and continue
+          value38: Save and return to overview
+          value39: Cancel and return to overview
+    next: transporters
+  - id: transporters
+    type: custom
+    set:
+      snapshotDone_transporters: true
+    template: live-animals/transporters
+    links:
+      - goto: transporters-add
+        text: Add a transporter
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-NDGZ36
+          value3: Transport and arrival
+          value4: Select García Livestock Transport SL
+          value5: García Livestock Transport SL
+          value6: >-
+            43 East Hague Extension, Delectus sitodio p. Laborum Odio tempor,
+            Quasoccaecat ut ear, 30055, Switzerland
+          value7: ES-T2-45001294
+          value8: Select J & G Campbell LTD
+          value9: J & G Campbell LTD
+          value10: Rue de la Loi 200, 1040 Brussels, Belgium
+          value11: UK/BURY/T2/00104115
+          value12: Select Aberdeen Livestock Ltd
+          value13: Aberdeen Livestock Ltd
+          value14: 12 Harbour Road, Aberdeen, Aberdeenshire, AB11 5DQ, United Kingdom
+          value15: Not applicable
+          value16: Select Romanian Agri Exports SRL
+          value17: Romanian Agri Exports SRL
+          value18: Strada Agricultorilor 8, Cluj-Napoca, 400000, Romania
+          value19: Select Slovak Farm Export
+          value20: Slovak Farm Export
+          value21: Hlavná 45, Košice, 040 01, Slovakia
+          value22: Select Finnish Livestock Oy
+          value23: Finnish Livestock Oy
+          value24: Satamakatu 3, Turku, 20100, Finland
+          value25: Save and continue
+          value26: Save and return to overview
+          value27: Cancel and return to overview
+    next: accompanying-documents
+  - id: accompanying-documents
+    type: custom
+    set:
+      snapshotDone_accompanying_documents: true
+    template: live-animals/accompanying-documents
+    links:
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-61BSM9
+          value3: Documents
+          value4: files that are smaller than 50MB
+          value5: PDF, DOC, DOCX, JPEG, JPG, PNG, XLS or XLSX
+          value6: up to a maximum of 15 files
+          value7: Save and continue
+          value8: Save and return to overview
+          value9: Cancel and return to overview
+    next: cphNumber
+  - id: cphNumber
+    type: form
+    sessionKey: cphNumberAnswers
+    next: permanentAddress
+  - id: permanentAddress
+    type: custom
+    template: live-animals/permanentAddress
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-5G5GMT
+          value3: Addresses
+          value4: '!'
+          value5: Warning
+          value6: Felis catus 1
+          value7: 'Microchip or transponder: MICROCHIP-1'
+          value8: Mustela putorius furo 1
+          value9: 'Microchip or transponder: MICROCHIP-2'
+          value10: Save and continue
+    next: addresses
+  - id: addresses
+    type: custom
+    set:
+      snapshotDone_addresses: true
+    template: live-animals/addresses
+    links:
+      - goto: place-of-origin-select
+        text: Add a place of origin
+      - goto: consignors-select
+        text: Add a consignor
+      - goto: consignees-select
+        text: Add a consignee
+      - goto: importers-select
+        text: Add an importer
+      - goto: destinations-select
+        text: Add a place of destination
+      - goto: permanentAddress
+        text: Add a permanent address
+      - goto: hub
+        text: Cancel and return to overview
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-5G5GMT
+          value3: '!'
+          value4: Warning
+          value5: Save and continue
+          value6: Save and return to overview
+          value7: Cancel and return to overview
+    next: notification-view
+  - id: notification-view
+    type: custom
+    template: live-animals/notification-view
+    links:
+      - goto: delete
+        text: Delete
+      - goto: origin
+        text: Change origin of import (Origin of import)
+      - goto: commodities
+        text: Change what are you importing (What are you importing?)
+      - goto: import-reason
+        text: Change main import reason (Main import reason)
+      - goto: consignmentDetails
+        text: Change commodity 0102 (0102)
+      - goto: animalIdentification
+        text: Change identification details for Bos taurus
+      - goto: additional-details
+        text: Change additional details (Additional details)
+      - goto: port-of-entry
+        text: Change arrival details (Arrival details)
+      - goto: transit-countries
+        text: Change transit countries
+      - goto: transporters
+        text: Change transport details (Transport details)
+      - goto: accompanying-documents
+        text: Change document 1 (Document 1)
+      - goto: addresses
+        text: Change consignment addresses (Consignment addresses)
+    preview:
+      data:
+        sampleView:
+          value1: GBN-AG-26-BHZM95
+          value2: Draft
+          value3: Copy as new
+          value4: Delete
+          value5: 'Date created: 16 December 2026'
+          value6: '!'
+          value7: C640
+          value8: (Origin of import)
+          value9: FR-75
+          value10: Imports456GB
+          value11: (What are you importing?)
+          value12: '0102'
+          value13: Domestic Cattle
+          value14: Bos taurus
+          value15: (Main import reason)
+          value16: Internal market
+          value17: Breeding
+          value18: commodity 0102
+          value19: (0102)
+          value20: '1'
+          value21: number of animals for Bos taurus
+          value22: '5'
+          value23: identification details for Bos taurus
+          value24: Ear tag
+          value25: Bos taurus 1
+          value26: UK123456789012
+          value27: (Additional details)
+          value28: Slaughter
+          value29: (Arrival details)
+          value30: Aberdeen Harbour - GB ABD
+          value31: 16/1/2027
+          value32: Road
+          value33: FR-892-LK
+          value34: CMR-2026-884721
+          value35: France, Belgium
+          value36: (Transport details)
+          value37: García Livestock Transport SL
+          value38: 43 East Hague Extension
+          value39: Delectus sitodio p. Laborum Odio tempor
+          value40: Quasoccaecat ut ear, 30055
+          value41: Switzerland
+          value42: ES-T2-45001294
+          value43: Commercial
+          value44: Document 1
+          value45: document 1
+          value46: (Document 1)
+          value47: Not applicable
+          value48: (Consignment addresses)
+          value49: Origin Farm
+          value50: 1 Farm Lane
+          value51: Ennis
+          value52: V95 X7P2
+          value53: Ireland
+          value54: Astra Rosales
+          value55: Bern
+          value56: '30055'
+          value57: British Livestock Ltd
+          value58: 10 Market Street
+          value59: Leeds
+          value60: LS1 6HB
+          value61: United Kingdom
+          value62: Import Co UK
+          value63: 20 Trade Road
+          value64: London
+          value65: EC1A 1BB
+          value66: Tech Imports Ltd
+          value67: 18 Dockside Road
+          value68: E14 9GE
+          value69: 12/345/6789
+    next: declaration
+  - id: declaration
+    type: checkboxes
+    field: declaration
+    next: confirmation
+  - id: confirmation
+    type: custom
+    template: live-animals/confirmation
+    links:
+      - goto: dashboard
+        text: Return to your dashboard
+    preview:
+      data:
+        sampleView:
+          value1: GBN-AG-26-MAA6XV
+          value2: .
+          value3: APHAServiceDesk@apha.gov.uk
+  - id: hub
+    type: custom
+    template: live-animals/hub
+    links:
+      - goto: origin
+        text: Where is this consignment coming from?
+      - goto: commodities
+        text: What are you importing?
+      - goto: import-reason
+        text: Main import reason
+      - goto: consignmentDetails
+        text: Commodity details
+      - goto: animalIdentification
+        text: Identification details
+      - goto: additional-details
+        text: Additional details
+      - goto: port-of-entry
+        text: Arrival details
+      - goto: transit-countries
+        text: Transit countries
+      - goto: transporters
+        text: Transport details
+      - goto: accompanying-documents
+        text: Upload documents
+      - goto: addresses
+        text: Consignment addresses
+      - goto: notification-view
+        text: Review and submit
+      - goto: dashboard
+        text: Return to dashboard
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-Y3M449
+          value3: '1'
+          value4: '0'
+  - id: consignees-select
+    type: custom
+    template: live-animals/consignees-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-RRMV3E
+          value3: Addresses
+          value4: Consignee
+          value5: >-
+            This is the receiver or buyer of the consignment being shipped or
+            transported.
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 2 out of 2 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select British Livestock Ltd
+          value15: British Livestock Ltd
+          value16: 10 Market Street
+          value17: Leeds, LS1 6HB
+          value18: United Kingdom
+          value19: Select Unclassified Traders Ltd
+          value20: Unclassified Traders Ltd
+          value21: 9 Quayside
+          value22: Hull, HU1 1TQ
+          value23: Save and continue
+  - id: consignors-select
+    type: custom
+    template: live-animals/consignors-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-RRMV3E
+          value3: Addresses
+          value4: Consignor
+          value5: This is the sender of the consignment.
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 8 out of 9 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select Astra Rosales
+          value15: Astra Rosales
+          value16: 43 East Hague Extension
+          value17: Bern, 30055
+          value18: Switzerland
+          value19: Select Danish Meat Export ApS
+          value20: Danish Meat Export ApS
+          value21: Havnegade 21
+          value22: Copenhagen, 1058
+          value23: Denmark
+          value24: Select Jutland Swine ApS
+          value25: Jutland Swine ApS
+          value26: Sondergade 4
+          value27: Aarhus, 8000
+          value28: Select Laiterie du Nord SARL
+          value29: Laiterie du Nord SARL
+          value30: 12 Rue de la Gare
+          value31: Lille, 59000
+          value32: Select Nordvik Seafood AS
+          value33: Nordvik Seafood AS
+          value34: Havnegata 8
+          value35: Alesund, 6002
+          value36: Norway
+          value37: Select Alpine Dairy GmbH
+          value38: Alpine Dairy GmbH
+          value39: Bahnhofstrasse 17
+          value40: Innsbruck, 6020
+          value41: Austria
+          value42: Select Irish Beef Traders Ltd
+          value43: Irish Beef Traders Ltd
+          value44: Castle Road 9
+          value45: Kilkenny, R95 F2X8
+          value46: Ireland
+          value47: Select Iberian Swine SA
+          value48: Iberian Swine SA
+          value49: Calle Mayor 44
+          value50: Huesca, 22001
+          value51: Spain
+          value52: '1'
+          value53: '2'
+          value54: Next
+          value55: Save and continue
+  - id: place-of-origin-select
+    type: custom
+    template: live-animals/place-of-origin-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-RRMV3E
+          value3: Addresses
+          value4: Place of origin
+          value5: The address where the animals begin their journey to Great Britain
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 2 out of 2 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select Origin Farm
+          value15: Origin Farm
+          value16: 1 Farm Lane
+          value17: Ennis, V95 X7P2
+          value18: Ireland
+          value19: Select Unclassified Traders Ltd
+          value20: Unclassified Traders Ltd
+          value21: 9 Quayside
+          value22: Hull, HU1 1TQ
+          value23: United Kingdom
+          value24: Save and continue
+  - id: importers-select
+    type: custom
+    template: live-animals/importers-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-RRMV3E
+          value3: Addresses
+          value4: Importer
+          value5: >-
+            This is usually the same as the consignee. You can select a
+            different person if needed.
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 2 out of 2 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select Import Co UK
+          value15: Import Co UK
+          value16: 20 Trade Road
+          value17: London, EC1A 1BB
+          value18: United Kingdom
+          value19: Select Unclassified Traders Ltd
+          value20: Unclassified Traders Ltd
+          value21: 9 Quayside
+          value22: Hull, HU1 1TQ
+          value23: Save and continue
+  - id: destinations-select
+    type: custom
+    template: live-animals/destinations-select
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-DB4DVB
+          value3: Addresses
+          value4: Place of destination
+          value5: >-
+            This is where the animals will be unloaded and accommodated for at
+            least 48 hours. If a health certificate is required, it will show
+            this address.
+          value6: Search
+          value7: Name, address or country
+          value8: Select an address
+          value9: Showing 2 out of 2 results
+          value10: Select
+          value11: Name
+          value12: Address
+          value13: Country
+          value14: Select Tech Imports Ltd
+          value15: Tech Imports Ltd
+          value16: 18 Dockside Road
+          value17: London, E14 9GE
+          value18: United Kingdom
+          value19: Select Unclassified Traders Ltd
+          value20: Unclassified Traders Ltd
+          value21: 9 Quayside
+          value22: Hull, HU1 1TQ
+          value23: Save and continue
+  - id: consignors-edit
+    type: custom
+    template: live-animals/consignors-edit
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-VAP5DJ
+          value3: Consignor
+          value4: Edit address details
+          value5: >-
+            Changes apply to this notification only. Your address book is not
+            changed.
+          value6: Name or organisation name
+          value7: Address line 1
+          value8: Address line 2 (optional)
+          value9: Town or city
+          value10: County (optional)
+          value11: Postcode or Zip code
+          value12: Country
+          value13: Select a country
+          value14: United Kingdom
+          value15: Afghanistan
+          value16: Aland Islands
+          value17: Albania
+          value18: Algeria
+          value19: American Samoa
+          value20: Andorra
+          value21: Angola
+          value22: Anguilla
+          value23: Antarctica
+          value24: Antigua and Barbuda
+          value25: Argentina
+          value26: Armenia
+          value27: Aruba
+          value28: Australia
+          value29: Austria
+          value30: Azerbaijan
+          value31: Bahamas (the)
+          value32: Bahrain
+          value33: Bangladesh
+          value34: Barbados
+          value35: Belarus
+          value36: Belgium
+          value37: Belize
+          value38: Benin
+          value39: Bermuda
+          value40: Bhutan
+          value41: Bolivia (Plurinational State of)
+          value42: Bonaire, Sint Eustatius and Saba
+          value43: Bosnia and Herzegovina
+          value44: Botswana
+          value45: Bouvet Island
+          value46: Brazil
+          value47: British Indian Ocean Territory (the)
+          value48: Brunei Darussalam
+          value49: Bulgaria
+          value50: Burkina Faso
+          value51: Burundi
+          value52: Cabo Verde
+          value53: Cambodia
+          value54: Cameroon
+          value55: Canada
+          value56: Canary Islands
+          value57: Cayman Islands (the)
+          value58: Central African Republic (the)
+          value59: Chad
+          value60: Chile
+          value61: China
+          value62: Christmas Island
+          value63: Cocos (Keeling) Islands (the)
+          value64: Colombia
+          value65: Comoros (the)
+          value66: Congo (the Democratic Republic of the)
+          value67: Congo (the)
+          value68: Cook Islands (the)
+          value69: Costa Rica
+          value70: Cote d'Ivoire
+          value71: Croatia
+          value72: Cuba
+          value73: Curacao
+          value74: Cyprus
+          value75: Czechia
+          value76: Denmark
+          value77: Djibouti
+          value78: Dominica
+          value79: Dominican Republic (the)
+          value80: Ecuador
+          value81: Egypt
+          value82: El Salvador
+          value83: Equatorial Guinea
+          value84: Eritrea
+          value85: Estonia
+          value86: Eswatini
+          value87: Ethiopia
+          value88: Falkland Islands (the) [Malvinas]
+          value89: Faroe Islands (the)
+          value90: Fiji
+          value91: Finland
+          value92: French Guiana
+          value93: French Polynesia
+          value94: French Southern Territories (the)
+          value95: Gabon
+          value96: Gambia (the)
+          value97: Georgia
+          value98: Germany
+          value99: Ghana
+          value100: Gibraltar
+          value101: Greece
+          value102: Greenland
+          value103: Grenada
+          value104: Guadeloupe
+          value105: Guam
+          value106: Guatemala
+          value107: Guernsey
+          value108: Guinea
+          value109: Guinea-Bissau
+          value110: Guyana
+          value111: Haiti
+          value112: Heard Island and McDonald Islands
+          value113: Holy See (the)
+          value114: Honduras
+          value115: Hong Kong
+          value116: Hungary
+          value117: Iceland
+          value118: India
+          value119: Indonesia
+          value120: Iran (Islamic Republic of)
+          value121: Iraq
+          value122: Ireland
+          value123: Isle of Man
+          value124: Israel
+          value125: Italy
+          value126: Jamaica
+          value127: Japan
+          value128: Jersey
+          value129: Jordan
+          value130: Kazakhstan
+          value131: Kenya
+          value132: Kiribati
+          value133: Korea (the Democratic People's Republic of)
+          value134: Korea (the Republic of)
+          value135: Kuwait
+          value136: Kyrgyzstan
+          value137: Lao People's Democratic Republic (the)
+          value138: Latvia
+          value139: Lebanon
+          value140: Lesotho
+          value141: Liberia
+          value142: Libya
+          value143: Liechtenstein
+          value144: Lithuania
+          value145: Luxembourg
+          value146: Macao
+          value147: Madagascar
+          value148: Malawi
+          value149: Malaysia
+          value150: Maldives
+          value151: Mali
+          value152: Malta
+          value153: Marshall Islands (the)
+          value154: Martinique
+          value155: Mauritania
+          value156: Mauritius
+          value157: Mayotte
+          value158: Mexico
+          value159: Micronesia (Federated States of)
+          value160: Moldova (the Republic of)
+          value161: Monaco
+          value162: Mongolia
+          value163: Montenegro
+          value164: Montserrat
+          value165: Morocco
+          value166: Mozambique
+          value167: Myanmar
+          value168: Namibia
+          value169: Nauru
+          value170: Nepal
+          value171: Netherlands (the)
+          value172: New Caledonia
+          value173: New Zealand
+          value174: Nicaragua
+          value175: Niger (the)
+          value176: Nigeria
+          value177: Niue
+          value178: Norfolk Island
+          value179: North Macedonia
+          value180: Northern Mariana Islands (the)
+          value181: Norway
+          value182: Oman
+          value183: Pakistan
+          value184: Palau
+          value185: Palestine, State of
+          value186: Panama
+          value187: Papua New Guinea
+          value188: Paraguay
+          value189: Peru
+          value190: Philippines (the)
+          value191: Pitcairn
+          value192: Poland
+          value193: Portugal
+          value194: Puerto Rico
+          value195: Qatar
+          value196: Reunion
+          value197: Romania
+          value198: Russian Federation (the)
+          value199: Rwanda
+          value200: Saint Barthelemy
+          value201: Saint Helena, Ascension and Tristan da Cunha
+          value202: Saint Kitts and Nevis
+          value203: Saint Lucia
+          value204: Saint Martin (French part)
+          value205: Saint Pierre and Miquelon
+          value206: Saint Vincent and the Grenadines
+          value207: Samoa
+          value208: San Marino
+          value209: Sao Tome and Principe
+          value210: Saudi Arabia
+          value211: Senegal
+          value212: Serbia
+          value213: Seychelles
+          value214: Sierra Leone
+          value215: Singapore
+          value216: Sint Maarten (Dutch part)
+          value217: Slovakia
+          value218: Slovenia
+          value219: Solomon Islands
+          value220: Somalia
+          value221: South Africa
+          value222: South Georgia and the South Sandwich Islands
+          value223: South Sudan
+          value224: Spain
+          value225: Sri Lanka
+          value226: Sudan (the)
+          value227: Suriname
+          value228: Svalbard and Jan Mayen
+          value229: Sweden
+          value230: Switzerland
+          value231: Syrian Arab Republic (the)
+          value232: Taiwan (Province of China)
+          value233: Tajikistan
+          value234: Tanzania, the United Republic of
+          value235: Thailand
+          value236: Timor-Leste
+          value237: Togo
+          value238: Tokelau
+          value239: Tonga
+          value240: Trinidad and Tobago
+          value241: Tunisia
+          value242: Turkey
+          value243: Turkmenistan
+          value244: Turks and Caicos Islands (the)
+          value245: Tuvalu
+          value246: Uganda
+          value247: Ukraine
+          value248: United Arab Emirates (the)
+          value249: United States Minor Outlying Islands (the)
+          value250: United States of America (the)
+          value251: Uruguay
+          value252: Uzbekistan
+          value253: Vanuatu
+          value254: Venezuela (Bolivarian Republic of)
+          value255: Viet Nam
+          value256: Virgin Islands (British)
+          value257: Virgin Islands (U.S.)
+          value258: Wallis and Futuna
+          value259: Western Sahara*
+          value260: Yemen
+          value261: Zambia
+          value262: Zimbabwe
+          value263: Phone number
+          value264: For international numbers include the country code
+          value265: Email address
+          value266: Save changes
+          value267: Cancel
+  - id: amend
+    type: custom
+    template: live-animals/amend
+    links:
+      - goto: notification-view
+        text: No, go back
+    preview:
+      data:
+        sampleView:
+          value1: Submitted
+          value2: GBN-AG-26-XBZTSD
+  - id: cancel-amend
+    type: custom
+    template: live-animals/cancel-amend
+    links:
+      - goto: notification-view
+        text: Go back
+    preview:
+      data:
+        sampleView: {}
+  - id: delete
+    type: custom
+    template: live-animals/delete
+    links:
+      - goto: notification-view
+        text: No, cancel
+    preview:
+      data:
+        sampleView:
+          value1: Delete this notification?
+          value2: Reference number
+          value3: GBN-AG-26-VV5EZV
+          value4: Commodity
+          value5: Not applicable
+          value6: Number
+          value7: Origin
+          value8: Confirm that you want to delete this notification.
+          value9: This action cannot be undone.
+          value10: Yes, delete
+          value11: No, cancel
+  - id: transporters-add
+    type: custom
+    template: live-animals/transporters-add
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Add a new transporter
+          value2: Choose a transporter type
+          value3: '!'
+          value4: Warning
+          value5: >-
+            Check the transporter list before adding new transporters to avoid
+            duplicates.
+          value6: Private transporter
+          value7: Commercial
+          value8: This can only be a commercial transporter from Northern Ireland.
+          value9: Continue
+  - id: transporters-add-commercial
+    type: custom
+    template: live-animals/transporters-add-commercial
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Draft
+          value2: GBN-AG-26-6WHS5E
+          value3: Add a new transporter
+          value4: Add a commercial transporter
+          value5: Important
+          value6: Help with transporter authorisation
+          value7: >-
+            Your transporter must hold a valid transporter authorisation, issued
+            by DAERA or APHA in the UK if they are:
+          value8: >-
+            transporting any live vertebrate animals in, to, from or through
+            Great Britain (GB)
+          value9: travelling on journeys of over 65 km
+          value10: transporting as part of an economic (commercial) activity
+          value11: >-
+            Find out how to transport animals in connection with an economic
+            activity (opens in a new tab)
+          value12: Documents issued by DAERA are valid for use in GB.
+          value13: Documents issued in any EU member state are not valid for use in GB.
+          value14: Transporter authorisation number
+          value15: Name or organisation name
+          value16: Address line 1
+          value17: Address line 2 (optional)
+          value18: Town or city
+          value19: County (optional)
+          value20: Postcode or Zip code
+          value21: Country
+          value22: Northern Ireland
+          value23: Enter contact details
+          value24: Email address
+          value25: Phone number
+          value26: For international numbers include the country code
+          value27: Save and continue
+          value28: Cancel and return to dashboard
+  - id: transporters-add-private
+    type: custom
+    template: live-animals/transporters-add-private
+    links: []
+    preview:
+      data:
+        sampleView:
+          value1: Add a new transporter
+          value2: Add a private transporter
+          value3: Name or organisation name
+          value4: Address line 1
+          value5: Address line 2 (optional)
+          value6: Town or city
+          value7: County (optional)
+          value8: Postcode or Zip code
+          value9: Country
+          value10: Austria
+          value11: Belgium
+          value12: Bulgaria
+          value13: Croatia
+          value14: Cyprus
+          value15: Czechia
+          value16: Denmark
+          value17: Estonia
+          value18: Finland
+          value19: Germany
+          value20: Greece
+          value21: Hungary
+          value22: Iceland
+          value23: Ireland
+          value24: Italy
+          value25: Latvia
+          value26: Liechtenstein
+          value27: Lithuania
+          value28: Luxembourg
+          value29: Malta
+          value30: Netherlands (the)
+          value31: Norway
+          value32: Poland
+          value33: Portugal
+          value34: Romania
+          value35: Slovakia
+          value36: Slovenia
+          value37: Spain
+          value38: Sweden
+          value39: Switzerland
+          value40: United Kingdom
+          value41: Enter contact details
+          value42: Email address
+          value43: Phone number
+          value44: For international numbers include the country code
+          value45: Save and continue
+          value46: Cancel and return to dashboard

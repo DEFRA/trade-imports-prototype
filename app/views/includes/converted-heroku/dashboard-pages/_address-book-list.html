@@ -1,0 +1,103 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/pagination/macro.njk" import govukPagination %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "includes/converted-heroku/dashboard-pages/_address-book-macros.html" import addressBookSearch, addressBookLinkTabs, addressBookPanelTypeFilter %}
+
+{% macro resultsTable(shownList, tableWords, clearFiltersText) %}
+  <p class="govuk-body">
+    {{ shownList.resultsText }}
+    {% if shownList.hasFilters %}
+      <a class="govuk-link govuk-!-margin-left-2" href="{{ shownList.clearHref }}">{{ clearFiltersText }}</a>
+    {% endif %}
+  </p>
+
+  {% if shownList.rows.length %}
+    <table class="govuk-table app-address-book-table app-address-book-combined__table{% if not shownList.showsApprovalNumber %} app-address-book-combined__table--no-approval{% endif %}">
+      <caption class="govuk-table__caption govuk-visually-hidden">{{ shownList.tabWords.caption }}</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th scope="col" class="govuk-table__header">{{ tableWords.name }}</th>
+          <th scope="col" class="govuk-table__header">{{ tableWords.type }}</th>
+          <th scope="col" class="govuk-table__header">{{ tableWords.address }}</th>
+          <th scope="col" class="govuk-table__header">{{ tableWords.country }}</th>
+          {% if shownList.showsApprovalNumber %}
+            <th scope="col" class="govuk-table__header">{{ tableWords.approvalNumber }}</th>
+          {% endif %}
+          <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ tableWords.action }}</span></th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for row in shownList.rows %}
+          <tr class="govuk-table__row">
+            <td class="govuk-table__cell">{{ row.name }}</td>
+            <td class="govuk-table__cell">{{ row.typeNames | join(", ") }}</td>
+            <td class="govuk-table__cell">
+              {% for line in row.addressLines %}{{ line }}{% if not loop.last %},<br>{% endif %}{% endfor %}
+            </td>
+            <td class="govuk-table__cell">{{ row.country }}</td>
+            {% if shownList.showsApprovalNumber %}
+              <td class="govuk-table__cell app-address-book-combined__approval">{{ row.approvalNumberText }}</td>
+            {% endif %}
+            <td class="govuk-table__cell govuk-table__cell--numeric">
+              <a class="govuk-link" href="{{ row.viewHref }}">{{ tableWords.view }}<span class="govuk-visually-hidden"> {{ row.name }}</span></a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if shownList.pagination.items %}
+    {{ govukPagination({
+      previous: shownList.pagination.previous,
+      next: shownList.pagination.next,
+      items: shownList.pagination.items,
+      classes: "govuk-!-margin-bottom-0" if shownList.hasTransportersTab
+    }) }}
+  {% endif %}
+{% endmacro %}
+
+<form method="get" action="{{ page.path }}" novalidate>
+  {% for name, value in listDesign.tabQuery %}
+    <input type="hidden" name="{{ name }}" value="{{ value }}">
+  {% endfor %}
+
+  <div class="app-address-book-combined__filters">
+    {{ addressBookSearch(words, searchText) }}
+
+    {% if not listDesign.hasTransportersTab %}
+      {{ govukSelect({
+        id: "address-book-type",
+        name: "type",
+        label: { text: words.typeLabel, classes: "govuk-label--s" },
+        formGroup: { classes: "app-address-book-combined__field" },
+        items: listDesign.typeItems
+      }) }}
+      {{ govukButton({
+        text: words.applyFilter,
+        classes: "govuk-button--secondary app-address-book-combined__submit",
+        preventDoubleClick: true
+      }) }}
+    {% endif %}
+  </div>
+
+  {% if listDesign.hasTransportersTab %}
+    {% if listDesign.searchSummary %}
+      <p class="govuk-body"><strong>{{ listDesign.searchSummary.resultsText }}</strong> {{ listDesign.searchSummary.forSearchText }}</p>
+    {% endif %}
+
+    <div class="govuk-tabs app-address-book-page__tabs">
+      {{ addressBookLinkTabs(listDesign.tabs) }}
+
+      <div class="govuk-tabs__panel app-address-book-page__tabs-panel">
+        <h2 class="govuk-heading-m">{{ listDesign.tabWords.heading }}</h2>
+
+        {{ addressBookPanelTypeFilter(words, listDesign.typeItems) }}
+
+        {{ resultsTable(listDesign, words.table, words.listDesign.clearFilters) }}
+      </div>
+    </div>
+  {% else %}
+    {{ resultsTable(listDesign, words.table, words.listDesign.clearFilters) }}
+  {% endif %}
+</form>

@@ -1,0 +1,42 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}Take a snapshot - GOV.UK{% endblock %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h1 class="govuk-heading-l">Take a snapshot</h1>
+    <p class="govuk-body">A snapshot writes a real journey into the prototype as an ordinary content journey that you can change like any other. It reads the real service at one commit.</p>
+
+    {% if taken %}
+    {{ govukNotificationBanner({
+      type: "success",
+      titleText: "Snapshot taken",
+      html: '<p class="govuk-notification-banner__heading">' + taken.journey + ' at ' + taken.commit + '</p><p class="govuk-body">' + taken.pages.length + ' pages written. Restart npm run dev to mount the new journey.</p>'
+    }) }}
+    {% endif %}
+
+    {% if refusal %}
+    {{ govukErrorSummary({
+      titleText: "The snapshot was not taken",
+      errorList: [{ text: refusal }]
+    }) }}
+    {% endif %}
+
+    {% for journeyId in journeyIds %}
+    <form method="post" action="/tools/snapshot" novalidate>
+      <h2 class="govuk-heading-m">{{ journeyId }}</h2>
+      <input type="hidden" name="journey" value="{{ journeyId }}">
+      {{ govukInput({
+        id: "commit-" + journeyId,
+        name: "commit",
+        classes: "govuk-input--width-20",
+        label: { text: "Commit (optional)" },
+        hint: { text: "A commit hash. Leave empty to take the latest on the journey's branch." }
+      }) }}
+      {{ govukButton({ text: "Take a snapshot of " + journeyId }) }}
+    </form>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "journey-engine/_page.html" %}
+{% block pageBody %}
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-full">
+        <div class="app-journey-strip govuk-!-margin-bottom-4">
+          <strong class="govuk-tag govuk-tag--blue">
+  {{ data.snapshotView.value1 }}
+</strong>
+
+          <span class="govuk-body govuk-!-font-weight-bold">{{ data.snapshotView.value2 }}</span>
+        </div>
+
+
+  <div class="govuk-grid-row">
+    <div class="govuk-grid-column-two-thirds">
+      <span class="govuk-caption-l">{{ data.snapshotView.value3 }}</span>
+      <h1 class="govuk-heading-l">{{ data.snapshotView.value4 }}</h1>
+    </div>
+  </div>
+  <p class="govuk-body">{{ data.snapshotView.value5 }}</p>
+
+    <form method="post" novalidate="" action="{{ page.path }}">
+    
+    <input type="hidden" name="concurrencyToken" value="">
+    <input type="hidden" name="page" value="1">
+
+      <div class="govuk-form-group">
+  <label class="govuk-label govuk-label--m" for="q">
+    {{ data.snapshotView.value6 }}
+  </label>
+  <div id="q-hint" class="govuk-hint">
+    {{ data.snapshotView.value7 }}
+  </div>
+  <div class="govuk-input__wrapper moj-search__input-wrapper govuk-!-width-one-half">
+    <input class="govuk-input" id="q" name="q" type="text" value="" aria-describedby="q-hint">
+    <button type="submit" value="search" name="action" class="govuk-button moj-search__button moj-search__button--icon app-submitted-search__button" data-module="govuk-button">
+      <span class="govuk-visually-hidden">{{ data.snapshotView.value6 }}</span>
+    </button>
+  </div>
+</div>
+
+
+
+
+      <h2 class="govuk-heading-m">{{ data.snapshotView.value8 }}</h2>
+
+    <p class="govuk-body">{{ data.snapshotView.value9 }}</p>
+
+
+    <div class="govuk-form-group">
+      <fieldset class="govuk-fieldset">
+  <legend class="govuk-fieldset__legend govuk-visually-hidden">
+    {{ data.snapshotView.value8 }}
+  </legend>
+        <table class="govuk-table">
+  <thead class="govuk-table__head">
+    <tr class="govuk-table__row">
+      <th scope="col" class="govuk-table__header"><span class="govuk-visually-hidden">{{ data.snapshotView.value10 }}</span></th>
+      <th scope="col" class="govuk-table__header">{{ data.snapshotView.value11 }}</th>
+      <th scope="col" class="govuk-table__header">{{ data.snapshotView.value12 }}</th>
+      <th scope="col" class="govuk-table__header">{{ data.snapshotView.value13 }}</th>
+    </tr>
+  </thead>
+  <tbody class="govuk-table__body">
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="party" name="party" type="radio" value="british-livestock-ltd">
+      <label class="govuk-label govuk-radios__label" for="party">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value14 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value15 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value16 }}<br>{{ data.snapshotView.value17 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value18 }}</td>
+    </tr>
+    <tr class="govuk-table__row">
+      <td class="govuk-table__cell">  <div class="govuk-form-group">
+  <div class="govuk-radios govuk-radios--small" data-module="govuk-radios">
+    <div class="govuk-radios__item">
+      <input class="govuk-radios__input" id="party-2" name="party" type="radio" value="unclassified-traders-ltd">
+      <label class="govuk-label govuk-radios__label" for="party-2">
+        <span class="govuk-visually-hidden">{{ data.snapshotView.value19 }}</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value20 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value21 }}<br>{{ data.snapshotView.value22 }}</td>
+      <td class="govuk-table__cell">{{ data.snapshotView.value18 }}</td>
+    </tr>
+  </tbody>
+</table>
+
+
+</fieldset>
+
+    </div>
+
+
+
+      <div class="govuk-button-group">
+    <button type="submit" value="save" name="action" class="govuk-button" data-module="govuk-button">
+  {{ data.snapshotView.value23 }}
+</button>
+  </div>
+
+  </form>
+
+    </div>
+  </div>
+        
+{% endblock %}

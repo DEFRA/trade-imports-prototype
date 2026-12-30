@@ -1,0 +1,69 @@
+.app-related-guidance {
+  border-top: 2px solid #1d70b8;
+  padding-top: 15px;
+  margin-bottom: 30px;
+
+  .govuk-list > li {
+    margin-bottom: 10px;
+  }
+}
+
+.app-sign-in-dashboard-type-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin: 0 0 30px;
+  padding: 0;
+  list-style: none;
+
+  @include govuk-media-query($from: tablet) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.app-sign-in-dashboard-type-card {
+  position: relative;
+  padding: 20px;
+  border: 1px solid #b1b4b6;
+  background: #ffffff;
+
+  &:hover {
+    border-color: #0b0c0c;
+    background: #f3f2f1;
+  }
+
+  &:focus-within {
+    outline: 3px solid #ffdd00;
+    border-color: #0b0c0c;
+  }
+}
+
+.app-sign-in-dashboard-type-card__link::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+}
+
+.app-sign-in-dashboard-type-cards--stacked {
+  grid-template-columns: 1fr;
+  gap: 15px;
+
+  @include govuk-media-query($from: tablet) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.app-sign-in-dashboard-type-card__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.app-sign-in-dashboard-type-card__code {
+  flex-shrink: 0;
+  white-space: nowrap;
+}

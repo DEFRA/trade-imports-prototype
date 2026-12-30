@@ -1,0 +1,69 @@
+{% extends "layouts/main.html" %}
+
+{% block pageTitle %}
+Real changes - {{ journey.name }} - GOV.UK
+{% endblock %}
+
+{% block main %}
+{% from "tools/includes/not-built-yet-list.html" import itemLine, requirementsHint, changeWords %}
+{% from "tools/includes/snapshot-source.html" import behindCountText %}
+
+<main class="govuk-main-wrapper tools-wrap" id="main-content">
+  {{ govukBackLink({ text: journey.name, href: "/tools/journeys/" + journey.id }) }}
+  <span class="govuk-caption-l">{{ journey.name }}</span>
+  <h1 class="govuk-heading-l">Real changes since the snapshot</h1>
+
+  {% if not realChanges %}
+  <p class="govuk-body" id="no-real-changes">What engineering changed in the real frontend since {{ journey.name }} was taken has not been worked out yet.</p>
+  {% else %}
+  <p class="govuk-body" id="real-changes-summary">
+    Worked out {{ realChanges.workedOutAt }}. Recorded at <code>{{ realChanges.shortRecordedCommit }}</code>. The <code>{{ realChanges.branch }}</code> branch is at <code>{{ realChanges.shortTipCommit }}</code>.
+    {{ behindCountText(realChanges) }}.
+  </p>
+  {% if realChanges.behind > 0 %}
+  <p class="govuk-body" id="real-changes-flow">The order of the pages and their branching {{ "changed" if realChanges.flowChanged else "did not change" }}. {{ realChanges.pages | length }} {{ "page" if realChanges.pages | length == 1 else "pages" }} changed, {{ realChanges.unchangedPages }} unchanged.</p>
+  {% endif %}
+
+  {% for entry in realChanges.pages %}
+  <section id="page-{{ entry.pageId }}">
+    <h2 class="govuk-heading-m">{{ entry.pageId }}</h2>
+    {% if entry.change == "changed" %}
+    <ul class="govuk-list govuk-list--bullet">
+      {% for item in entry.items %}
+      <li>{{ itemLine(item) }}</li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="govuk-body">{{ changeWords(entry.change) }}{{ requirementsHint(entry.requirements) }}</p>
+    {% endif %}
+    <div class="govuk-grid-row">
+      <div class="govuk-grid-column-one-half">
+        <p class="govuk-body govuk-!-font-weight-bold">Old, at {{ realChanges.shortRecordedCommit }}</p>
+        {% if entry.oldPictureUrl %}
+        <img class="tools-picture change-picture-old" src="{{ entry.oldPictureUrl }}" alt="{{ entry.pageId }} at {{ realChanges.shortRecordedCommit }}">
+        {% else %}
+        <p class="govuk-body">No picture of this page at {{ realChanges.shortRecordedCommit }}.</p>
+        {% endif %}
+      </div>
+      <div class="govuk-grid-column-one-half">
+        <p class="govuk-body govuk-!-font-weight-bold">New, at {{ realChanges.shortTipCommit }}</p>
+        {% if entry.newPictureUrl %}
+        <img class="tools-picture change-picture-new" src="{{ entry.newPictureUrl }}" alt="{{ entry.pageId }} at {{ realChanges.shortTipCommit }}">
+        {% else %}
+        <p class="govuk-body">No picture of this page at {{ realChanges.shortTipCommit }}.</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  {% endfor %}
+  {% endif %}
+
+  {% if canWorkOutRealChanges %}
+  <form method="post" action="/tools/journeys/{{ journey.id }}/real-changes" id="work-out-real-changes">
+    {{ govukButton({ text: "Work out the real changes", classes: "govuk-button--secondary" }) }}
+  </form>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block footer %}{% endblock %}
