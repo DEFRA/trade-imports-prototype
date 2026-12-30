@@ -15,13 +15,13 @@ sections:
         description: The journey as the developers have built it in the test environment. Open it to see where the built service differs from the design. A note on each page lists the differences.
         updated: 8 December 2026
         href: /first-notification-as-built/start
-        status: In production
+        status: Being built
         statusColour: turquoise
       - title: Design release 1 (as designed)
         description: The first notification journey for live animals, as it was designed. Open it to see what the developers were asked to build. The later versions are built on this one.
         updated: 25 November 2026
         href: /heroku-first-notification/start
-        status: In production
+        status: Being built
         statusColour: turquoise
   - heading: In research
     summary: Versions made for the rounds of user research that are running now.
@@ -49,11 +49,27 @@ sections:
         statusColour: blue
         subHeading: 'Its "choose import type" page has 6 layouts to compare:'
         layouts:
-          - { text: '1. Cards, stacked, code on the right', href: /sign-in-to-dashboard/choose, note: (used in the journey) }
-          - { text: '2. List, short names', href: /sign-in-to-dashboard/choose-2 }
-          - { text: '3. List, origin in the link', href: /sign-in-to-dashboard/choose-3 }
-          - { text: '4. List, origin in the description', href: /sign-in-to-dashboard/choose-4 }
-          - { text: '5. Cards, two by two', href: /sign-in-to-dashboard/choose-5 }
+          - {
+              text: '1. Cards, stacked, code on the right',
+              href: /sign-in-to-dashboard/choose,
+              note: (used in the journey)
+            }
+          - {
+              text: '2. List, short names',
+              href: /sign-in-to-dashboard/choose-2
+            }
+          - {
+              text: '3. List, origin in the link',
+              href: /sign-in-to-dashboard/choose-3
+            }
+          - {
+              text: '4. List, origin in the description',
+              href: /sign-in-to-dashboard/choose-4
+            }
+          - {
+              text: '5. Cards, two by two',
+              href: /sign-in-to-dashboard/choose-5
+            }
           - { text: '6. Cards, stacked', href: /sign-in-to-dashboard/choose-6 }
       - title: Service updates on the dashboard
         description: The live animals dashboard from Sign-in to dashboard, with a banner for the most important service update, a link to the rest and a way to hide each one.
@@ -80,7 +96,7 @@ sections:
         status: Experimental
         statusColour: blue
       - title: Cross-journey dashboard
-        description: 'Design release 2 with one dashboard across all import types: summary cards for each type, a Messages link and a Summary section on each type''s dashboard.'
+        description: "Design release 2 with one dashboard across all import types: summary cards for each type, a Messages link and a Summary section on each type's dashboard."
         updated: 9 December 2026
         href: /cross-journey-dashboard/home
         status: Experimental

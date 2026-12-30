@@ -46,30 +46,32 @@
     {% endif %}
     {% if caller %}{{ caller() }}{% endif %}
     {% if table.rows | length %}
-      <table class="govuk-table app-review-card__animal-table">
-        <thead class="govuk-table__head">
-          <tr class="govuk-table__row">
-            {% for header in table.headers %}
-              <th scope="col" class="govuk-table__header">{{ header }}</th>
-            {% endfor %}
-            {% if table.change and not table.change.belowHeading %}
-              <td class="govuk-table__cell govuk-table__cell--numeric">
-                {{ changeLink(table.change, text) }}
-              </td>
-            {% endif %}
-          </tr>
-        </thead>
-        <tbody class="govuk-table__body">
-          {% for animal in table.rows %}
+      <div class="app-table-container">
+        <table class="govuk-table app-review-card__animal-table">
+          <thead class="govuk-table__head">
             <tr class="govuk-table__row">
-              <td class="govuk-table__cell">{{ animal.label }}</td>
-              {% for value in animal.values %}
-                <td class="govuk-table__cell">{{ value }}</td>
+              {% for header in table.headers %}
+                <th scope="col" class="govuk-table__header">{{ header }}</th>
               {% endfor %}
+              {% if table.change and not table.change.belowHeading %}
+                <td class="govuk-table__cell govuk-table__cell--numeric">
+                  {{ changeLink(table.change, text) }}
+                </td>
+              {% endif %}
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+          </thead>
+          <tbody class="govuk-table__body">
+            {% for animal in table.rows %}
+              <tr class="govuk-table__row">
+                <td class="govuk-table__cell">{{ animal.label }}</td>
+                {% for value in animal.values %}
+                  <td class="govuk-table__cell">{{ value }}</td>
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
     {% endif %}
   </div>
 {% endmacro %}

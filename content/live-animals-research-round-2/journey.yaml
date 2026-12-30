@@ -33,6 +33,7 @@ homepage:
         - Its answers sit in the prototype's one session, shared with the other journeys
 
 header:
+  homePage: live-animals
   menu:
     links:
       - { text: Dashboard, href: live-animals }
@@ -335,8 +336,14 @@ pages:
     next: what-are-you-importing
     links:
       - &template-section-cancel-link { goto: view-template, text: Cancel }
-      - &template-section-save-link { goto: save-template, text: Save and return }
-      - &template-cancel-link { goto: review-notification, text: Cancel and return to template }
+      - &template-section-save-link {
+          goto: save-template,
+          text: Save and return
+        }
+      - &template-cancel-link {
+          goto: review-notification,
+          text: Cancel and return to template
+        }
 
   - id: what-are-you-importing
     type: custom
@@ -603,7 +610,10 @@ pages:
     back: []
     links:
       - *dashboard-link
-      - { goto: /live-animals-research-round-2/create-notification, text: Create a new notification }
+      - {
+          goto: /live-animals-research-round-2/create-notification,
+          text: Create a new notification
+        }
 
   - id: notification-hub
     type: custom
@@ -731,7 +741,10 @@ pages:
     handler: custom
     links: &dashboard-links
       - { goto: templates, text: Use template }
-      - { goto: /live-animals-research-round-2/create-notification, text: Create new }
+      - {
+          goto: /live-animals-research-round-2/create-notification,
+          text: Create new
+        }
       - { goto: review-notification, text: View }
       - { goto: amend-notification, text: Resume amend }
 
@@ -850,7 +863,10 @@ pages:
               transportDocumentReference: CMR-4471
     links:
       - { goto: view-template, text: Review template }
-      - &create-template-link { goto: create-template, text: Create new template }
+      - &create-template-link {
+          goto: create-template,
+          text: Create new template
+        }
       - { goto: use-template, text: Use template }
 
   - id: create-template
@@ -859,7 +875,10 @@ pages:
     links:
       - { goto: templates, text: Cancel and return to manage templates }
       - { goto: create-template, text: Save and continue }
-      - { goto: cancel-make-template, text: Cancel and return to the notification }
+      - {
+          goto: cancel-make-template,
+          text: Cancel and return to the notification
+        }
       - { goto: origin-of-the-import, text: Origin of the import }
       - { goto: review-notification, text: Review }
 

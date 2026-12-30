@@ -42,6 +42,22 @@ describe('the header home page in a page model', () => {
       '/live-animals-research-round-1/dashboard'
     )
   })
+
+  it.each([
+    [
+      'germinal-products-research-round-1',
+      '/germinal-products-research-round-1/germinal-products'
+    ],
+    [
+      'live-animals-research-round-2',
+      '/live-animals-research-round-2/live-animals'
+    ]
+  ])(
+    'is the dashboard in %s, whose start page asks the notification type',
+    (journeyId, dashboard) => {
+      expect(homePageOf(journeyId)).toBe(dashboard)
+    }
+  )
 })
 
 describe('the full-width flag in a page model', () => {

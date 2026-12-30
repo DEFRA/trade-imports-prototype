@@ -66,7 +66,7 @@ header:
 
 homepage:
   family: heroku
-  status: in-production
+  status: building
   title: Design release 1 (as built)
   description: >-
     The first notification journey as the developers have built it in the test

@@ -16,7 +16,7 @@
 #   version       number used to order versions within a family (highest = latest)
 #   versionLabel  optional label shown on the card (defaults to "V<version>")
 #   variant       optional short caption to tell two versions apart
-#   status        in-design | in-progress | in-production | testing | tested | experimental | spike | earlier | example
+#   status        in-design | in-progress | building | in-production | testing | tested | experimental | spike | earlier | example
 #   lastUpdated   optional YYYY-MM-DD shown on the card as "Last updated"
 #   order         optional number; cards with one come first in their section, lowest first
 #   name          short name for logs and test titles

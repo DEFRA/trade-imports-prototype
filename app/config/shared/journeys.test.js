@@ -205,6 +205,19 @@ describe('#getJourneys for the converted Heroku journeys', () => {
       ])
     )
   })
+
+  it('tags the first notification cards as built and as designed "Being built"', () => {
+    const tagOf = new Map(
+      groupJourneysIntoSections(journeys).flatMap((section) =>
+        section.cards.map((item) => [item.id, item.tag.text])
+      )
+    )
+
+    expect([
+      tagOf.get('first-notification-as-built'),
+      tagOf.get('heroku-first-notification')
+    ]).toEqual(['Being built', 'Being built'])
+  })
 })
 
 describe('#normaliseEntry for a snapshot journey', () => {

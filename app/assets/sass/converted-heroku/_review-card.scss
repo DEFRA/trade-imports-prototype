@@ -205,3 +205,20 @@
   .app-review-card__row:last-child {
   border-bottom: 0;
 }
+
+@include govuk-media-query($until: tablet) {
+  .app-review-card__row,
+  .app-review-card__row--with-action {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .app-review-card__action {
+    text-align: left;
+  }
+  .app-review-card__animal-table .govuk-table__header:first-child,
+  .app-review-card__animal-table .govuk-table__cell:first-child,
+  .app-review-card__animal-table .govuk-table__header:nth-child(2),
+  .app-review-card__animal-table .govuk-table__cell:nth-child(2) {
+    width: auto;
+  }
+}

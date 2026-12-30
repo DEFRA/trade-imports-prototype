@@ -81,6 +81,11 @@ const STATUSES = {
     colour: 'blue',
     section: 'latest-design'
   },
+  building: {
+    text: 'Being built',
+    colour: 'turquoise',
+    section: 'build'
+  },
   'in-production': {
     text: 'In production',
     colour: 'turquoise',

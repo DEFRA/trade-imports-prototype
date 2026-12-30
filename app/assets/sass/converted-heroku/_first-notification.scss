@@ -219,12 +219,28 @@ $commodity-search-stripe-colour: #f3f2f1;
   flex: 0 0 240px;
   max-width: 240px;
   font-weight: inherit;
+
+  @include govuk-media-query($until: tablet) {
+    flex-basis: 25%;
+    max-width: 25%;
+  }
 }
 
 %app-converted-summary-action {
   flex: 0 0 120px;
   max-width: 120px;
   text-align: right;
+
+  @include govuk-media-query($until: tablet) {
+    flex-basis: 3.75em;
+    max-width: 3.75em;
+
+    a,
+    button {
+      font-size: inherit;
+      line-height: inherit;
+    }
+  }
 }
 
 %app-converted-summary-row {
@@ -237,6 +253,13 @@ $commodity-search-stripe-colour: #f3f2f1;
   font-size: 19px;
   line-height: 25px;
   color: #0b0c0c;
+
+  @include govuk-media-query($until: tablet) {
+    gap: 10px;
+    font-size: 16px;
+    line-height: 20px;
+    overflow-wrap: break-word;
+  }
 }
 
 %app-converted-summary-row--header {
@@ -1171,10 +1194,6 @@ $commodity-search-stripe-colour: #f3f2f1;
       margin: 0;
       float: none;
       max-width: 100%;
-    }
-
-    .govuk-fieldset__legend.govuk-visually-hidden {
-      display: block;
     }
 
     .govuk-radios__item {
@@ -2379,6 +2398,7 @@ $commodity-search-stripe-colour: #f3f2f1;
 
   > .govuk-radios__item > .govuk-radios__hint {
     grid-column: 1 / -1;
+    box-sizing: border-box;
     padding: 0 15px 0 calc(44px + 15px);
   }
 }
@@ -2958,7 +2978,7 @@ $commodity-search-stripe-colour: #f3f2f1;
 
 .app-notification-hub-cards {
   display: grid;
-  grid-template-columns: repeat(2, 465px);
+  grid-template-columns: repeat(2, minmax(0, 465px));
   gap: 30px;
   max-width: 960px;
 }
@@ -3588,6 +3608,10 @@ $commodity-search-stripe-colour: #f3f2f1;
 }
 
 @media (max-width: 40.0625em) {
+  .app-notification-hub-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .app-dashboard-alerts__cards {
     grid-template-columns: 1fr;
     justify-content: stretch;

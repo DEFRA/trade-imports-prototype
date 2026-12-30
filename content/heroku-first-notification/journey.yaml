@@ -59,7 +59,7 @@ header:
 
 homepage:
   family: heroku
-  status: in-production
+  status: building
   title: Design release 1 (as designed)
   description: >-
     The first notification journey for live animals, as it was designed. Open

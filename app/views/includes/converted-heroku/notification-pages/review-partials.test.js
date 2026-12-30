@@ -330,6 +330,6 @@ describe('the review sections partial', () => {
     expect(heading.next().find('a').attr('href')).toBe(
       '/journey/animal-identification-details'
     )
-    expect(heading.next().next().is('table')).toBe(true)
+    expect(heading.next().next().children().is('table')).toBe(true)
   })
 })

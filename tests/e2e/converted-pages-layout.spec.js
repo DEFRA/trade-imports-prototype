@@ -1,6 +1,10 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
-const { boxOf } = require('./helpers/layout')
+const {
+  MOBILE_VIEWPORT,
+  boxOf,
+  expectNoSidewaysScroll
+} = require('./helpers/layout')
 
 const journeyId = 'import-notification'
 const present = hasJourney(journeyId)
@@ -139,4 +143,32 @@ test.describe('the converted contact address page laid out', () => {
       await headingStyleOn('roles-and-addresses')
     )
   })
+})
+
+test.describe('the converted pages on a mobile', () => {
+  test.use({ viewport: MOBILE_VIEWPORT })
+
+  const pages = [
+    ['first-notification-as-built', 'address-book'],
+    ['germinal-products-research-round-1', 'notification-hub'],
+    ['germinal-products-research-round-1', 'view-template'],
+    ['heroku-intro', 'check-notification-type-marketing-standards'],
+    ['live-animals-research-round-1', 'contact-address-for-consignment'],
+    ['cross-journey-dashboard', 'review-notification'],
+    ['cross-journey-dashboard', 'consignment-details']
+  ]
+
+  for (const [pageJourneyId, pageId] of pages) {
+    test(`the ${pageId} page in ${pageJourneyId} does not scroll sideways`, async ({
+      page
+    }) => {
+      test.skip(
+        !hasJourney(pageJourneyId),
+        `the ${pageJourneyId} journey has been removed`
+      )
+      await page.goto(`${copyOf(pageJourneyId).base}/${pageId}?preview=1`)
+
+      await expectNoSidewaysScroll(page)
+    })
+  }
 })

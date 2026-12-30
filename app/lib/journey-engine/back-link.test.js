@@ -51,6 +51,23 @@ describe('the Back link of a page reached only by a link in another page', () =>
   )
 })
 
+describe('the import type layouts in sign-in-to-dashboard', () => {
+  it.each(['choose-2', 'choose-3', 'choose-4', 'choose-5', 'choose-6'])(
+    'give %s the Back link the first layout has',
+    (pageId) => {
+      expect(backLinkOf('sign-in-to-dashboard', pageId)).toBe(
+        backLinkOf('sign-in-to-dashboard', 'choose')
+      )
+    }
+  )
+
+  it('gives the first layout a Back link to the sign in password page', () => {
+    expect(backLinkOf('sign-in-to-dashboard', 'choose')).toBe(
+      '/sign-in-to-dashboard/one-login-password'
+    )
+  })
+})
+
 describe('the heroku-intro checker and notification type pages', () => {
   it('give the marketing standards question a Back link to the notification type question', () => {
     expect(

@@ -176,6 +176,7 @@
   &__search {
     flex: 1 1 392px;
     max-width: 392px;
+    min-width: 0;
   }
 
   &__search-label {
@@ -203,6 +204,7 @@
     flex: 1 1 auto;
     width: 352px;
     max-width: 352px;
+    min-width: 0;
     height: 40px;
     margin-bottom: 0;
     padding: 8px 7px 7px;
@@ -440,6 +442,8 @@
 
   &__table-panel {
     width: 100%;
+    position: relative;
+    overflow-x: auto;
   }
 
   &__pagination {
