@@ -42,13 +42,25 @@ function toPath(target, journey, ctx) {
   return page ? page.path : null
 }
 
+const nextTargetsOf = (candidate) =>
+  candidate.listPage ? [] : (candidate.next || []).map((rule) => rule.goto)
+
+const taskTargetsOf = (candidate) =>
+  (candidate.tasks || []).map((task) => task.page)
+
+const actionTargetsOf = (candidate) =>
+  ((candidate.content && candidate.content.actions) || []).map(
+    (action) => action.goto
+  )
+
 function findReferrer(page, journey) {
-  for (const candidate of journey.pages) {
-    if (candidate.id === page.id) {
-      continue
-    }
-    if ((candidate.next || []).some((rule) => rule.goto === page.id)) {
-      return candidate
+  const others = journey.pages.filter((candidate) => candidate.id !== page.id)
+  for (const targetsOf of [nextTargetsOf, taskTargetsOf, actionTargetsOf]) {
+    const referrer = others.find((candidate) =>
+      targetsOf(candidate).includes(page.id)
+    )
+    if (referrer) {
+      return referrer
     }
   }
   return null

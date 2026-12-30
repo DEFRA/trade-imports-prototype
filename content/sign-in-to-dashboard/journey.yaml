@@ -443,6 +443,7 @@ pages:
 
   - id: government-gateway-email
     shared: government-gateway
+    back: government-gateway-sign-in
     next: government-gateway-confirm-email
 
   - id: government-gateway-confirm-email
