@@ -80,12 +80,15 @@ const animalCountOf = ({ numberOfAnimals }) =>
     0
   )
 
-function summaryRowsOf(ctx, { reference, answers }) {
+function summaryRowsOf(
+  ctx,
+  { reference, answers, numberShown = String(animalCountOf(answers)) }
+) {
   const words = ctx.page.content.text
   return [
     [words.referenceLabel, reference],
     [words.commodityLabel, speciesLabelOf(ctx, answers)],
-    [words.numberLabel, String(animalCountOf(answers))],
+    [words.numberLabel, numberShown],
     [words.originLabel, answers.countryOfOrigin]
   ].map(([key, value]) => ({ key: { text: key }, value: { text: value } }))
 }
@@ -95,10 +98,16 @@ const addressOfNotificationPage = (ctx, pageId, notification) =>
     [REFERENCE_QUERY_NAME]: notification.reference
   })
 
+const listedNumberOf = (notification) =>
+  notification.answers
+    ? String(animalCountOf(notification.answers))
+    : notification.quantityValue
+
 const confirmationModelOf = (ctx, notification, cancelText) => ({
   summaryRows: summaryRowsOf(ctx, {
     reference: notification.reference,
-    answers: answersOfListedNotification(notification)
+    answers: answersOfListedNotification(notification),
+    numberShown: listedNumberOf(notification)
   }),
   backLink: linkAddressOf(ctx, cancelText, {
     query: { [REFERENCE_QUERY_NAME]: notification.reference }

@@ -43,7 +43,7 @@ afterEach(() => {
 })
 
 describe('deleting a notification', () => {
-  it('shows the named notification and the address to delete it', () => {
+  it('shows the named notification, with the number of animals its dashboard card shows, and the address to delete it', () => {
     const model = {}
 
     deleteNotificationPage.get(
@@ -54,7 +54,7 @@ describe('deleting a notification', () => {
     expect(model.summaryRows.map(({ value }) => value.text)).toEqual([
       example.reference,
       'Sheep (Ovis Aries), Goat (Capra Hircus)',
-      '3',
+      '12',
       example.origin
     ])
     expect(model.deleteAction).toBe(
