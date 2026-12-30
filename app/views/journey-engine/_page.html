@@ -39,7 +39,8 @@ Journey engine base page. Every generic page type extends this and fills
 {% endblock %}
 
 {% block pageTitle %}
-{% if error %}Error: {% endif %}{{ content.title }} - {% if page.layout == 'one-login' %}GOV.UK One Login{% elif page.layout == 'government-gateway' %}GOV.UK{% elif page.layout == 'defra-id' or page.layout == 'defra-account' %}Defra account - GOV.UK{% else %}{{ journey.serviceName }} - GOV.UK{% endif %}
+{%- if page.layout == 'one-login' %}{% set titleService = 'GOV.UK One Login' %}{% elif page.layout == 'government-gateway' %}{% set titleService = '' %}{% elif page.layout == 'defra-id' or page.layout == 'defra-account' %}{% set titleService = 'Defra account' %}{% else %}{% set titleService = journey.serviceName %}{% endif -%}
+{% if error %}Error: {% endif %}{{ content.title }}{% if titleService and content.title != titleService %} - {{ titleService }}{% endif %} - GOV.UK
 {% endblock %}
 
 {% block header %}
