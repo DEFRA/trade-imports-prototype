@@ -101,4 +101,14 @@ test.describe('the converted notification pages laid out', () => {
       await expect(page.locator('.app-notification-status')).toBeVisible()
     })
   }
+
+  test('the template name box sits below its heading with space between', async ({
+    page
+  }) => {
+    await page.goto(`${base}/create-template?preview=1`)
+
+    const heading = await boxOf(page.locator('#template-name-heading'))
+    const input = await boxOf(page.locator('#template-name'))
+    expect(input.y - (heading.y + heading.height)).toBeGreaterThanOrEqual(30)
+  })
 })
