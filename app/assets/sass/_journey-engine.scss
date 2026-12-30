@@ -137,3 +137,7 @@
 
 // Strip above a frozen copy of a handoff (/handoffs/<journey>/<date>/...),
 // see journey-engine/_frozen-banner.html
+
+.app-table-container {
+  overflow-x: auto;
+}

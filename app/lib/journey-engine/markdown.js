@@ -404,8 +404,10 @@ function createMarkdown() {
   }
   md.renderer.rules.table_open = (tokens, idx, options, env, self) => {
     addClass(tokens, idx, 'govuk-table')
-    return defaultRender(tokens, idx, options, env, self)
+    return `<div class="app-table-container" tabindex="0">\n${defaultRender(tokens, idx, options, env, self)}`
   }
+  md.renderer.rules.table_close = (tokens, idx, options, env, self) =>
+    `${defaultRender(tokens, idx, options, env, self)}</div>\n`
   md.renderer.rules.thead_open = (tokens, idx, options, env, self) => {
     addClass(tokens, idx, 'govuk-table__head')
     return defaultRender(tokens, idx, options, env, self)
