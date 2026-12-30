@@ -264,7 +264,7 @@ function speciesCardsOf(data, words, pageWords, options) {
 
 function transporterRows(data, words) {
   const transporter = data.transporter ?? {}
-  const [prefix] = trimmed(transporter.approvalNumber).split('/')
+  const [prefix] = trimmed(transporter.approvalNumber).split(/[/-]/)
   return [
     row(words.name, transporter.name),
     row(words.address, commaSeparatedAddressValue(transporter.address)),

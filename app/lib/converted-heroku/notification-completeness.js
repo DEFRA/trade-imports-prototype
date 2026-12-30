@@ -29,15 +29,21 @@ const isOriginComplete = (data) =>
     (data.regionOfOriginRequired === 'Yes' &&
       trimmed(data.regionOfOriginCodeSuffix) !== ''))
 
-const isConsignmentDetailsComplete = (data) =>
+const hasCountForEveryChosenSpecies = (data, countsBySpecies) =>
   commodities.hasChosenCommodity(data) &&
   commodities
     .chosenSpeciesIds(data)
     .every(
       (speciesId) =>
         commodities.speciesMatchOf(speciesId) &&
-        isWholeNumberOfAtLeastOne(data.numberOfAnimals?.[speciesId])
+        isWholeNumberOfAtLeastOne(countsBySpecies?.[speciesId])
     )
+
+const isConsignmentDetailsComplete = (data) =>
+  data.germinalProductsOnly
+    ? hasCountForEveryChosenSpecies(data, data.germinalQuantity) &&
+      trimmed(data.storageTemperature) !== ''
+    : hasCountForEveryChosenSpecies(data, data.numberOfAnimals)
 
 const isListed = (options, answer) =>
   options.some(({ value }) => value === answer)

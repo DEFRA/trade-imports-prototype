@@ -4,7 +4,7 @@
   {% set navigationItems = (navigationItems.push({
     text: link.text,
     href: link.href,
-    active: link.href == page.path
+    active: link.href == page.path or (typeDashboardPaths and link.href in typeDashboardPaths and page.path in typeDashboardPaths)
   }), navigationItems) %}
 {% endfor %}
 {% set accountItemsHtml %}
@@ -20,7 +20,7 @@
 }) }}
 {{ govukServiceNavigation({
   serviceName: journey.serviceName,
-  serviceUrl: journey.header.homePage or journey.basePath,
+  serviceUrl: journey.header.homePage,
   navigation: navigationItems,
   slots: { navigationEnd: accountItemsHtml }
 }) }}

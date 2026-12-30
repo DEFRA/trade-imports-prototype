@@ -77,3 +77,56 @@ describe('the converted Heroku header', () => {
     ])
   })
 })
+
+describe('the converted Heroku header service name', () => {
+  it('links to the journey home page', () => {
+    const html = renderHeader({
+      journey: { ...journey, header: { homePage: '/journey/home' } }
+    })
+
+    expect(
+      load(html)('.govuk-service-navigation__service-name a').attr('href')
+    ).toBe('/journey/home')
+  })
+})
+
+describe('the converted header on a type dashboard', () => {
+  const dashboardJourney = {
+    ...journey,
+    header: {
+      ...journey.header,
+      menu: {
+        links: [
+          { text: 'Dashboard', href: '/journey/live-animals' },
+          { text: 'Templates', href: '/journey/templates' }
+        ]
+      }
+    }
+  }
+  const activeTextsOf = (html) =>
+    load(html)('.govuk-service-navigation__item--active')
+      .map((_, item) => load(item).text().trim())
+      .get()
+
+  it('marks the Dashboard link active on another type dashboard', () => {
+    const html = renderHeader({
+      journey: dashboardJourney,
+      page: { path: '/journey/germinal-products' },
+      typeDashboardPaths: [
+        '/journey/live-animals',
+        '/journey/germinal-products'
+      ]
+    })
+
+    expect(activeTextsOf(html)).toEqual(['Dashboard'])
+  })
+
+  it('marks only the link to the page itself active off a type dashboard', () => {
+    const html = renderHeader({
+      journey: dashboardJourney,
+      page: { path: '/journey/templates' }
+    })
+
+    expect(activeTextsOf(html)).toEqual(['Templates'])
+  })
+})

@@ -78,6 +78,41 @@ describe('the completeness of a notification', () => {
     expect(completenessOfData(data).origin).toBe(true)
   })
 
+  describe('for germinal products only', () => {
+    const germinalSession = () => {
+      const data = completeSession()
+      const speciesId = 'cattle-embryos-ova-bos-taurus'
+      return {
+        ...data,
+        selectedSpecies: [speciesId],
+        germinalProductsOnly: true,
+        numberOfAnimals: {},
+        germinalQuantity: { [speciesId]: '12' },
+        germinalPackages: { [speciesId]: '3' },
+        storageTemperature: 'Chilled'
+      }
+    }
+
+    it('takes the commodity details as complete with a quantity and a storage temperature', () => {
+      expect(completenessOfData(germinalSession()).consignmentDetails).toBe(
+        true
+      )
+    })
+
+    it('needs a quantity of at least one', () => {
+      const data = germinalSession()
+      data.germinalQuantity = { 'cattle-embryos-ova-bos-taurus': '0' }
+
+      expect(completenessOfData(data).consignmentDetails).toBe(false)
+    })
+
+    it('needs a storage temperature', () => {
+      const data = { ...germinalSession(), storageTemperature: '' }
+
+      expect(completenessOfData(data).consignmentDetails).toBe(false)
+    })
+  })
+
   it('needs at least one animal of each species', () => {
     const data = completeSession()
     const [speciesId] = data.selectedSpecies

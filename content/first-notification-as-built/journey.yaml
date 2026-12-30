@@ -66,13 +66,17 @@ header:
 
 homepage:
   family: heroku
-  status: experimental
+  status: building
   title: Design release 1 (as built)
   description: >-
-    The journey as the developers have built it in the test environment. A
-    note on each page but the permanent address page, the dashboard, and the
-    address book list, view, delete and postcode lookup pages lists how it
-    differs from the design.
+    The first notification journey as the developers have built it in the test
+    environment. Open it to see where the built service differs from the
+    design.
+  changesTitle: More about this version
+  changes:
+    - heading: What it covers
+      items:
+        - A note on each page but the permanent address page, the dashboard, and the address book list, view, delete and postcode lookup pages lists how it differs from the design
 
 session:
   - notificationReference
@@ -158,6 +162,7 @@ session:
 
 preview:
   data:
+    notificationReference: GBN-AG-26-4KX7Q2
     countryOfOrigin: France
     regionOfOriginRequired: 'No'
     selectedSpecies:
@@ -423,6 +428,16 @@ pages:
   - id: permanent-address-animals
     type: custom
     template: includes/converted-heroku/notification-pages/permanent-address-animals
+    preview:
+      data:
+        selectedSpecies:
+          - dog-canis-familiaris
+        numberOfAnimals:
+          dog-canis-familiaris: '2'
+        animalIdentifiers:
+          dog-canis-familiaris:
+            - microchip: '826098100000001'
+            - microchip: '826098100000002'
     handler: custom
     back: roles-and-addresses
     next: roles-and-addresses

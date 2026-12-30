@@ -10,16 +10,20 @@ homepage:
   status: experimental
   title: Cross-journey dashboard
   description: >-
-    Design release 2 with one dashboard across all import types: summary cards
-    for each type, a Messages link and a Summary section on each type's
-    dashboard.
-  changesTitle: Design changes
+    An idea for one dashboard across every import type, built on Design
+    release 2. Open it to compare with the dashboard for each type.
+  changesTitle: More about this idea
   changes:
-    - The home page Design release 2 had until 23 November 2026
-    - One dashboard across live animals, germinal products and plants, with "Action needed", "Status updates" and "Inspection required" cards
-    - A Messages link, and a Summary section on each type's dashboard
-    - The notification from its type to the submitted page, the templates and the address book are part of the journey
-    - Its answers sit in the prototype's one session, shared with the other journeys
+    - heading: What it covers
+      items:
+        - Design release 2 with one dashboard across all import types, summary cards for each type, a Messages link and a Summary section on each type's dashboard
+    - heading: In this prototype
+      items:
+        - The home page Design release 2 had until 23 November 2026
+        - One dashboard across live animals, germinal products and plants, with "Action needed", "Status updates" and "Inspection required" cards
+        - A Messages link, and a Summary section on each type's dashboard
+        - The notification from its type to the submitted page, the templates and the address book are part of the journey
+        - Its answers sit in the prototype's one session, shared with the other journeys
 
 header:
   menu:
@@ -264,6 +268,7 @@ session:
 
 preview:
   data:
+    notificationReference: GBN-AG-26-4KX7Q2
     countryOfOrigin: France
     regionOfOriginRequired: 'No'
     selectedSpecies:
@@ -881,6 +886,16 @@ pages:
   - id: permanent-address-animals
     type: custom
     template: includes/converted-heroku/notification-pages/permanent-address-animals
+    preview:
+      data:
+        selectedSpecies:
+          - dog-canis-familiaris
+        numberOfAnimals:
+          dog-canis-familiaris: '2'
+        animalIdentifiers:
+          dog-canis-familiaris:
+            - microchip: '826098100000001'
+            - microchip: '826098100000002'
     handler: custom
     back: roles-and-addresses
     next: roles-and-addresses

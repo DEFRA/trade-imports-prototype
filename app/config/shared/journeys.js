@@ -37,17 +37,35 @@ const { journeyScenarios } = require('../../lib/journey-engine/flow')
 const REGISTRY_FILE = path.join(__dirname, 'journeys.yaml')
 
 const SECTIONS = [
-  { id: 'latest-design', heading: 'Latest design' },
+  {
+    id: 'latest-design',
+    heading: 'Current design',
+    line: 'What the team is designing now, and the copies of the real service that designers are changing. Start here.'
+  },
   {
     id: 'build',
-    heading: 'Build',
-    line: 'The design the developers are building.'
+    heading: 'Being built',
+    line: 'What the developers are building, beside the design it came from.'
   },
-  { id: 'testing', heading: 'Testing' },
+  {
+    id: 'testing',
+    heading: 'In research',
+    line: 'Versions made for the rounds of user research that are running now.'
+  },
   {
     id: 'experimental',
-    heading: 'Experimental versions',
-    line: 'Ideas being explored. They may change or be dropped.'
+    heading: 'Ideas being explored',
+    line: 'Ideas tried out beside the current design. They may change or be dropped.'
+  },
+  {
+    id: 'earlier',
+    heading: 'Earlier work',
+    line: 'Versions that have been replaced, or whose research has finished. They are kept so you can see what was tested and how the design has changed.'
+  },
+  {
+    id: 'examples',
+    heading: 'Examples for designers',
+    line: 'Small journeys that show what the prototype can do. They are not part of any service.'
   }
 ]
 
@@ -63,19 +81,26 @@ const STATUSES = {
     colour: 'blue',
     section: 'latest-design'
   },
+  building: {
+    text: 'Being built',
+    colour: 'turquoise',
+    section: 'build'
+  },
   'in-production': {
     text: 'In production',
     colour: 'turquoise',
     section: 'build'
   },
   testing: { text: 'Testing', colour: 'yellow', section: 'testing' },
-  tested: { text: 'Tested', colour: 'green', section: 'testing' },
+  tested: { text: 'Tested', colour: 'green', section: 'earlier' },
   experimental: {
     text: 'Experimental',
     colour: 'blue',
     section: 'experimental'
   },
-  spike: { text: 'Spike', colour: 'purple', section: 'experimental' }
+  spike: { text: 'Spike', colour: 'purple', section: 'experimental' },
+  earlier: { text: 'Earlier work', colour: 'grey', section: 'earlier' },
+  example: { text: 'Example', colour: 'grey', section: 'examples' }
 }
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
@@ -188,6 +213,7 @@ function normaliseEntry(raw, source, extra = {}) {
     family,
     version,
     versionLabel: raw.versionLabel || (version ? `V${version}` : ''),
+    order: typeof raw.order === 'number' ? raw.order : null,
     variant: raw.variant,
     status,
     lastUpdated: updatedOn ? longDate(updatedOn) : null,
@@ -309,18 +335,24 @@ function cardsOfFamily(family, journeys) {
   return latest ? [{ ...latest, previous }] : []
 }
 
+function sortByOrder(cards) {
+  const orderOf = (card) => card.order ?? Number.POSITIVE_INFINITY
+  return [...cards].sort((a, b) => orderOf(a) - orderOf(b))
+}
+
 /**
  * Journey cards grouped into the homepage's sections, in the sections'
- * order. A card sits in its status's section, with an error card first. A
+ * order. A card sits in its status's section, with an error card first, then
+ * the cards with an `order`, lowest first, then the rest in family order. A
  * section with no card is left out.
  */
 function groupJourneysIntoSections(journeys, families = getFamilies()) {
-  const cards = families
-    .flatMap((family) => cardsOfFamily(family, journeys))
-    .map((card) => ({
-      ...withTag(card),
-      previous: card.previous.map(withTag)
-    }))
+  const cards = sortByOrder(
+    families.flatMap((family) => cardsOfFamily(family, journeys))
+  ).map((card) => ({
+    ...withTag(card),
+    previous: card.previous.map(withTag)
+  }))
   return SECTIONS.map((section) => {
     const inSection = cards.filter(
       (card) => STATUSES[card.status].section === section.id

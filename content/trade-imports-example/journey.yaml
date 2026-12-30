@@ -12,7 +12,7 @@ feedbackUrl: https://www.gov.uk/government/organisations/department-for-environm
 homepage:
   family: trade-imports-example
   version: '1'
-  status: in-progress
+  status: example
   title: Trade imports example
   description: >-
     The smallest journey that shows the pieces a trade imports design uses:

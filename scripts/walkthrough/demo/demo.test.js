@@ -118,3 +118,44 @@ describe('the demo page', () => {
     expect(html).not.toMatch(/https?:\/\//)
   })
 })
+
+describe('the demo page styles', () => {
+  const siteOfOneStory = () =>
+    siteFrom(
+      reportWith(
+        specOf({
+          title: 'Story',
+          annotations: walkedAnnotations('story'),
+          attachments: []
+        })
+      )
+    )
+
+  it('draws the page with the GOV.UK Frontend stylesheet it copies into the site', () => {
+    const { siteDir, html } = siteOfOneStory()
+
+    expect(html).toContain(
+      '<link rel="stylesheet" href="govuk-frontend.min.css">'
+    )
+    expect(html).toContain('<body class="govuk-template__body">')
+    expect(
+      fs.readFileSync(path.join(siteDir, 'govuk-frontend.min.css'), 'utf8')
+    ).toContain('.govuk-header')
+  })
+
+  it('points every font and image of the copied stylesheet at a file in the site, beside the stylesheet', () => {
+    const { siteDir } = siteOfOneStory()
+    const assetUrls = [
+      ...fs
+        .readFileSync(path.join(siteDir, 'govuk-frontend.min.css'), 'utf8')
+        .matchAll(/url\(([^)]+)\)/g)
+    ].map(([, url]) => url)
+
+    expect(assetUrls.length).toBeGreaterThan(0)
+    expect(
+      assetUrls.filter(
+        (url) => url.startsWith('/') || !fs.existsSync(path.join(siteDir, url))
+      )
+    ).toEqual([])
+  })
+})

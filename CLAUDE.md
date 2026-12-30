@@ -21,7 +21,7 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 
 ## Rules
 
-- Written copy is the content designer's. Do not change a `.md` file under `content/` unless the user asked for that change.
+- Written copy is the content designer's. Do not change a `.md` file under `content/` unless the user asked for that change. The pages that list the prototypes (the homepage, `content/heroku-pages/` and each journey's `homepage:` block) are engineering's: see DESIGNERS.md "Who owns which words".
 - Work goes into the latest version of a journey (the `homepage:` block's `family` and `version`).
 - Tests read copy from `content/` through `tests/e2e/helpers/journey.js`; never spell a heading or error out in a spec.
 - A change to the engine (`app/`, `scripts/`, workflows) gets unit tests. A change to `content/` only needs the content check.

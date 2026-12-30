@@ -1,63 +1,75 @@
 sections:
-  - heading: Latest design
+  - heading: Current design
+    summary: What the team is designing now. Start here.
     versions:
       - title: Design release 2
-        description: The current design for live animals and germinal products, with a dashboard, templates and an address book.
+        description: The current design for live animals and germinal products, with a dashboard, templates and an address book. Open it to see what the team is designing now.
         updated: 9 December 2026
         href: /import-notification/home?transporter-design=original&address-book-design=original&address-types=original
         status: In design
         statusColour: purple
-  - heading: Build
-    summary: The design the developers are building.
+  - heading: Being built
+    summary: What the developers are building, beside the design it came from.
     versions:
-      - title: Design release 1 (as designed)
-        description: The first notification journey for live animals, as it was designed. The later versions are built on this one.
-        updated: 25 November 2026
-        href: /heroku-first-notification/start
-        status: In production
-        statusColour: turquoise
       - title: Design release 1 (as built)
-        description: The journey as the developers have built it in the test environment. A note on each page lists how it differs from the design.
+        description: The journey as the developers have built it in the test environment. Open it to see where the built service differs from the design. A note on each page lists the differences.
         updated: 8 December 2026
         href: /first-notification-as-built/start
-        status: In production
+        status: Being built
         statusColour: turquoise
-  - heading: Testing
+      - title: Design release 1 (as designed)
+        description: The first notification journey for live animals, as it was designed. Open it to see what the developers were asked to build. The later versions are built on this one.
+        updated: 25 November 2026
+        href: /heroku-first-notification/start
+        status: Being built
+        statusColour: turquoise
+  - heading: In research
+    summary: Versions made for the rounds of user research that are running now.
     versions:
       - title: Round 2 (Live animals)
-        description: For the second round of research on live animals. A copy of Design release 2.
+        description: For the second round of research on live animals. A copy of Design release 2. Open it to see what research participants are shown.
         updated: 9 December 2026
         href: /live-animals-research-round-2/live-animals
         status: Testing
         statusColour: yellow
       - title: Round 1 (Germinals)
-        description: 'For research on germinal products: semen, embryos and ova.'
+        description: 'For research on germinal products: semen, embryos and ova. Open it to see what research participants are shown.'
         updated: 9 December 2026
         href: /germinal-products-research-round-1/germinal-products
         status: Testing
         statusColour: yellow
-      - title: Round 1 (Live animals)
-        description: Tested in the first round of research on live animals. Uses CHEDA reference numbers and a dashboard that looks like IPAFFS.
-        updated: 17 November 2026
-        href: /live-animals-research-round-1/dashboard
-        status: Tested
-        statusColour: green
-  - heading: Experimental versions
-    summary: Ideas being explored. They may change or be dropped.
+  - heading: Ideas being explored
+    summary: Ideas tried out beside the current design. They may change or be dropped.
     versions:
       - title: Sign-in to dashboard
-        description: From the start page and sign-in to a dashboard for each import type.
+        description: From the start page and sign-in to a dashboard for each import type. Open it to compare ways of choosing the import type.
         updated: 14 December 2026
         href: /sign-in-to-dashboard/start
         status: Experimental
         statusColour: blue
         subHeading: 'Its "choose import type" page has 6 layouts to compare:'
         layouts:
-          - { text: '1. Cards, stacked, code on the right', href: /sign-in-to-dashboard/choose, note: (used in the journey) }
-          - { text: '2. List, short names', href: /sign-in-to-dashboard/choose-2 }
-          - { text: '3. List, origin in the link', href: /sign-in-to-dashboard/choose-3 }
-          - { text: '4. List, origin in the description', href: /sign-in-to-dashboard/choose-4 }
-          - { text: '5. Cards, two by two', href: /sign-in-to-dashboard/choose-5 }
+          - {
+              text: '1. Cards, stacked, code on the right',
+              href: /sign-in-to-dashboard/choose,
+              note: (used in the journey)
+            }
+          - {
+              text: '2. List, short names',
+              href: /sign-in-to-dashboard/choose-2
+            }
+          - {
+              text: '3. List, origin in the link',
+              href: /sign-in-to-dashboard/choose-3
+            }
+          - {
+              text: '4. List, origin in the description',
+              href: /sign-in-to-dashboard/choose-4
+            }
+          - {
+              text: '5. Cards, two by two',
+              href: /sign-in-to-dashboard/choose-5
+            }
           - { text: '6. Cards, stacked', href: /sign-in-to-dashboard/choose-6 }
       - title: Service updates on the dashboard
         description: The live animals dashboard from Sign-in to dashboard, with a banner for the most important service update, a link to the rest and a way to hide each one.
@@ -84,7 +96,7 @@ sections:
         status: Experimental
         statusColour: blue
       - title: Cross-journey dashboard
-        description: 'Design release 2 with one dashboard across all import types: summary cards for each type, a Messages link and a Summary section on each type''s dashboard.'
+        description: "Design release 2 with one dashboard across all import types: summary cards for each type, a Messages link and a Summary section on each type's dashboard."
         updated: 9 December 2026
         href: /cross-journey-dashboard/home
         status: Experimental
@@ -95,8 +107,47 @@ sections:
         href: /import-notification/transporter-shortcut
         status: Experimental
         statusColour: blue
+  - heading: Earlier work
+    summary: Versions that have been replaced, or whose research has finished. They are kept so you can see what was tested and how the design has changed.
+    versions:
+      - title: Round 1 (Live animals)
+        description: Tested in the first round of research on live animals. Uses CHEDA reference numbers and a dashboard that looks like IPAFFS. Open it to see what was tested before Design release 2.
+        updated: 17 November 2026
+        href: /live-animals-research-round-1/dashboard
+        status: Tested
+        statusColour: green
+      - title: Guidance, checker and start pages
+        description: The introduction, guidance and checker that lead a user to the service's start page. Open it to see how users were guided to the service before the journey begins.
+        href: /heroku-intro/index
+        status: Earlier work
+        statusColour: grey
 
 contents:
+  - title: Design release 2
+    items:
+      - Journeys for live animals and for germinal products
+      - Dashboard with Submitted, Draft and Amend, and Past tabs
+      - Identification details that change with the commodity
+      - Templates you can create, edit and reuse
+      - Address book showing what each address can be used for
+      - Amending a notification after it has been submitted
+  - title: Design release 1 (as designed)
+    items:
+      - Origin, commodity and reason for import
+      - Consignment, animal and arrival details
+      - Documents and consignment addresses
+      - Review, declaration and submission
+  - title: Round 2 (Live animals)
+    items:
+      - Dashboard of live animal notifications
+      - Example templates for live animals
+      - The same journey and features as Design release 2
+      - Some content written only for the live animals journey
+  - title: Round 1 (Germinals)
+    items:
+      - Dashboard of germinal product notifications
+      - Example templates for germinal products
+      - The same journey and features as Round 2 (Live animals)
   - title: Sign-in to dashboard
     items:
       - A start page and a sign-in step
@@ -110,33 +161,8 @@ contents:
       - One dashboard across live animals, germinal products and plants, with "Action needed", "Status updates" and "Inspection required" cards
       - A Messages link, and a Summary section on each type's dashboard
       - Everything else as in Design release 2, with its own saved data
-  - title: Design release 2
-    items:
-      - Journeys for live animals and for germinal products
-      - Dashboard with Submitted, Draft and Amend, and Past tabs
-      - Identification details that change with the commodity
-      - Templates you can create, edit and reuse
-      - Address book showing what each address can be used for
-      - Amending a notification after it has been submitted
-  - title: Round 2 (Live animals)
-    items:
-      - Dashboard of live animal notifications
-      - Example templates for live animals
-      - The same journey and features as Design release 2
-      - Some content written only for the live animals journey
-  - title: Round 1 (Germinals)
-    items:
-      - Dashboard of germinal product notifications
-      - Example templates for germinal products
-      - The same journey and features as Round 2 (Live animals)
   - title: Round 1 (Live animals)
     items:
       - Live animals journey from starting a notification to submitting it
       - CHEDA reference numbers
       - Dashboard in the style of IPAFFS
-  - title: Design release 1 (as designed)
-    items:
-      - Origin, commodity and reason for import
-      - Consignment, animal and arrival details
-      - Documents and consignment addresses
-      - Review, declaration and submission

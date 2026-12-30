@@ -71,7 +71,7 @@ Moves - {{ journey.name }} - GOV.UK
         <p class="move-column__label">Your page</p>
         {% if designerPageAddresses[entry.pageId] %}
         <div class="move-column__frame">
-          <iframe class="move-designer-page" src="{{ designerPageAddresses[entry.pageId] }}" title="{{ entry.pageId }}, your page" tabindex="-1"></iframe>
+          <iframe class="move-designer-page" src="{{ designerPageAddresses[entry.pageId] }}" title="{{ entry.pageId }}, your page" inert></iframe>
         </div>
         {% else %}
         <p class="govuk-body">{{ journey.name }} has no page {{ entry.pageId }}.</p>

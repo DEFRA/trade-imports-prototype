@@ -2,10 +2,6 @@
 
 {% set transporterType = "commercial" %}
 
-{% block aboveErrors %}
-{% include "includes/converted-heroku/notification-pages/_notification-status.html" %}
-{% endblock %}
-
 {% block belowHeader %}
 {% if authorisationBanner %}
 {% include "includes/converted-heroku/transporter-authorisation-banner.html" %}

@@ -80,25 +80,39 @@ function pageOf(updates, { requested, pageParam, otherParams, hash }) {
   }
 }
 
+const demoUpdatesSplit = () => ({
+  unread: allUpdates().filter((update) => !update.startsRead),
+  read: allUpdates().filter((update) => update.startsRead)
+})
+
+const shownUpdatesOf = (ctx) =>
+  ctx.preview && !ctx.res.locals.serviceUpdatesOn
+    ? demoUpdatesSplit()
+    : {
+        unread: ctx.res.locals.unreadServiceUpdates || [],
+        read: ctx.res.locals.readServiceUpdates || []
+      }
+
 function serviceUpdatesModel(ctx, model) {
   const { req, res } = ctx
   const queryOf = (name) =>
     req.query[name] ? { [name]: String(req.query[name]) } : {}
+  const shown = shownUpdatesOf(ctx)
   Object.assign(model, {
-    unreadPage: pageOf(res.locals.unreadServiceUpdates || [], {
+    unreadPage: pageOf(shown.unread, {
       requested: req.query.unreadPage,
       pageParam: 'unreadPage',
       otherParams: queryOf('readPage'),
       hash: '#unread'
     }),
-    readPage: pageOf(res.locals.readServiceUpdates || [], {
+    readPage: pageOf(shown.read, {
       requested: req.query.readPage,
       pageParam: 'readPage',
       otherParams: queryOf('unreadPage'),
       hash: '#read'
     }),
-    unreadServiceUpdates: res.locals.unreadServiceUpdates || [],
-    readServiceUpdates: res.locals.readServiceUpdates || [],
+    unreadServiceUpdates: shown.unread,
+    readServiceUpdates: shown.read,
     backLink: dashboardPathOf(res, PAGE_ID),
     backLinkText: ctx.page.content.text.backToDashboard
   })

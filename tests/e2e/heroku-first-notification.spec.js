@@ -1,4 +1,10 @@
 const { test, expect } = require('@playwright/test')
+const { expectNoAxeViolations } = require('./helpers/axe')
+const {
+  MOBILE_VIEWPORT,
+  expectNoSidewaysScroll,
+  expectWithinWidthOf
+} = require('./helpers/layout')
 const { copyOf } = require('./helpers/journey')
 const { fillDocumentDetails, uploadDocument } = require('./helpers/file-upload')
 const { fillTransporterAddress } = require('./helpers/transporter-address')
@@ -1129,5 +1135,40 @@ test.describe('the address book', () => {
       page.getByText(words.banner.deleted.replace('{name}', SHOWN_ENTRY_NAME))
     ).toBeVisible()
     await expect(addressBookEntryRow(page, ENTRY_NAME)).toHaveCount(0)
+  })
+})
+
+test.describe('the dashboard notification cards', () => {
+  test('pair each term with its value in a valid description list', async ({
+    page
+  }) => {
+    await page.goto(`${copy.base}/dashboard?preview=1`)
+
+    await expectNoAxeViolations(page, { rules: ['definition-list', 'dlitem'] })
+  })
+})
+
+test.describe('the heroku first notification pages laid out', () => {
+  test('the address book filter panel stays inside the page column', async ({
+    page
+  }) => {
+    await page.goto(`${copy.base}/address-book?preview=1`)
+
+    await expectWithinWidthOf(
+      page.locator('#address-book-filter'),
+      page.locator('.govuk-width-container').last()
+    )
+  })
+
+  test.describe('on a mobile', () => {
+    test.use({ viewport: MOBILE_VIEWPORT })
+
+    test('the reason for import page does not scroll sideways', async ({
+      page
+    }) => {
+      await page.goto(`${copy.base}/reason-for-import?preview=1`)
+
+      await expectNoSidewaysScroll(page)
+    })
   })
 })

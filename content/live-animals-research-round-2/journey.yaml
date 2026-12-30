@@ -7,29 +7,33 @@ layout: converted-heroku
 
 homepage:
   family: heroku
-  status: experimental
+  status: testing
+  order: 3
   title: Round 2 (Live animals)
   entryPath: /create-notification
   description: >-
-    The second round of live animals research: its dashboards, with search,
-    the lists of tasks, changes and inspections, deleting, amending and
-    copying a notification, and the notification from its type to the
-    submitted page, with its overview, roles and addresses and check answers,
-    the reference in the research round's format and the health certificate
-    as its document type. It also holds its templates and its address book.
-  changesTitle: Design changes
+    For the second round of research on live animals: a copy of Design
+    release 2 with some words written only for live animals. Open it to see
+    what research participants are shown.
+  changesTitle: More about this version
   changes:
-    - The live animals and germinal products dashboards, headed Your import notifications for live animals, with search and the category on each card
-    - The dashboards list only the notifications started or submitted in this journey, with the examples under the research round's references
-    - Deleting, amending and copying a notification as new, with cancelling an amend confirmed on its own page
-    - The notification from its type to the submitted page is a content journey, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, check answers and the declaration
-    - The submitted page asks for the health certificate until one is uploaded
-    - Templates list only the templates saved in this journey, with no examples; creating one asks no notification type, and using one gives the research round's reference
-    - Making a template from a notification, and saving, changing, using and deleting a template
-    - The address book, with adding, finding by postcode, viewing, changing and deleting an address, and adding a transporter from it returns there
-    - Its answers sit in the prototype's one session, shared with the other journeys
+    - heading: What it covers
+      items:
+        - Its dashboards, with search, the lists of tasks, changes and inspections, deleting, amending and copying a notification, and the notification from its type to the submitted page, with its overview, roles and addresses and check answers, the reference in the research round's format and the health certificate as its document type. It also holds its templates and its address book
+    - heading: In this prototype
+      items:
+        - The live animals and germinal products dashboards, headed Your import notifications for live animals, with search and the category on each card
+        - The dashboards list only the notifications started or submitted in this journey, with the examples under the research round's references
+        - Deleting, amending and copying a notification as new, with cancelling an amend confirmed on its own page
+        - The notification from its type to the submitted page is a content journey, with its overview, the transporter and adding one, uploading and deleting a document, roles and addresses with adding an address, check answers and the declaration
+        - The submitted page asks for the health certificate until one is uploaded
+        - Templates list only the templates saved in this journey, with no examples; creating one asks no notification type, and using one gives the research round's reference
+        - Making a template from a notification, and saving, changing, using and deleting a template
+        - The address book, with adding, finding by postcode, viewing, changing and deleting an address, and adding a transporter from it returns there
+        - Its answers sit in the prototype's one session, shared with the other journeys
 
 header:
+  homePage: live-animals
   menu:
     links:
       - { text: Dashboard, href: live-animals }
@@ -271,6 +275,7 @@ session:
 
 preview:
   data:
+    notificationReference: GB.2026.8104512 - CHEDA
     notificationType: live-animals
     countryOfOrigin: France
     regionOfOriginRequired: 'No'
@@ -331,8 +336,14 @@ pages:
     next: what-are-you-importing
     links:
       - &template-section-cancel-link { goto: view-template, text: Cancel }
-      - &template-section-save-link { goto: save-template, text: Save and return }
-      - &template-cancel-link { goto: review-notification, text: Cancel and return to template }
+      - &template-section-save-link {
+          goto: save-template,
+          text: Save and return
+        }
+      - &template-cancel-link {
+          goto: review-notification,
+          text: Cancel and return to template
+        }
 
   - id: what-are-you-importing
     type: custom
@@ -599,7 +610,10 @@ pages:
     back: []
     links:
       - *dashboard-link
-      - { goto: /live-animals-research-round-2/create-notification, text: Create a new notification }
+      - {
+          goto: /live-animals-research-round-2/create-notification,
+          text: Create a new notification
+        }
 
   - id: notification-hub
     type: custom
@@ -669,6 +683,16 @@ pages:
   - id: permanent-address-animals
     type: custom
     template: includes/converted-heroku/notification-pages/permanent-address-animals
+    preview:
+      data:
+        selectedSpecies:
+          - dog-canis-familiaris
+        numberOfAnimals:
+          dog-canis-familiaris: '2'
+        animalIdentifiers:
+          dog-canis-familiaris:
+            - microchip: '826098100000001'
+            - microchip: '826098100000002'
     handler: custom
     back: roles-and-addresses
     next: roles-and-addresses
@@ -717,7 +741,10 @@ pages:
     handler: custom
     links: &dashboard-links
       - { goto: templates, text: Use template }
-      - { goto: /live-animals-research-round-2/create-notification, text: Create new }
+      - {
+          goto: /live-animals-research-round-2/create-notification,
+          text: Create new
+        }
       - { goto: review-notification, text: View }
       - { goto: amend-notification, text: Resume amend }
 
@@ -807,9 +834,39 @@ pages:
   - id: templates
     template: includes/converted-heroku/dashboard-pages/dashboard-templates
     handler: custom
+    preview:
+      data:
+        savedTemplates: &preview-saved-templates
+          - id: saved-1-GB.2026.7123456 - CHEDA
+            reference: GB.2026.7123456 - CHEDA
+            title: Cattle from France
+            dateCreated: 17 December 2026
+            notificationType: live-animals
+            categoryLabel: Live animals
+            commodityLabel: Cattle
+            origin: France
+            consignee: Not added
+            consignor: Not added
+            answers:
+              notificationType: live-animals
+              countryOfOrigin: France
+              regionOfOriginRequired: 'No'
+              selectedSpecies:
+                - cattle-bos-taurus
+              numberOfAnimals:
+                cattle-bos-taurus: '2'
+              importReason: Internal market
+              internalMarketPurpose: Breeding
+              portOfEntry: Aberdeen Airport - GB DYC
+              meansOfTransport: Road
+              transportIdentification: AB12 CDE
+              transportDocumentReference: CMR-4471
     links:
       - { goto: view-template, text: Review template }
-      - &create-template-link { goto: create-template, text: Create new template }
+      - &create-template-link {
+          goto: create-template,
+          text: Create new template
+        }
       - { goto: use-template, text: Use template }
 
   - id: create-template
@@ -818,7 +875,10 @@ pages:
     links:
       - { goto: templates, text: Cancel and return to manage templates }
       - { goto: create-template, text: Save and continue }
-      - { goto: cancel-make-template, text: Cancel and return to the notification }
+      - {
+          goto: cancel-make-template,
+          text: Cancel and return to the notification
+        }
       - { goto: origin-of-the-import, text: Origin of the import }
       - { goto: review-notification, text: Review }
 
@@ -846,27 +906,7 @@ pages:
     preview:
       data:
         template: saved-1-GB.2026.7123456 - CHEDA
-        savedTemplates: &preview-saved-templates
-          - id: saved-1-GB.2026.7123456 - CHEDA
-            reference: GB.2026.7123456 - CHEDA
-            title: Cattle from France
-            dateCreated: 17 December 2026
-            notificationType: live-animals
-            categoryLabel: Live animals
-            commodityLabel: Cattle
-            origin: France
-            consignee: Not added
-            consignor: Not added
-            answers:
-              notificationType: live-animals
-              countryOfOrigin: France
-              regionOfOriginRequired: 'No'
-              importReason: Internal market
-              internalMarketPurpose: Breeding
-              portOfEntry: Aberdeen Airport - GB DYC
-              meansOfTransport: Road
-              transportIdentification: AB12 CDE
-              transportDocumentReference: CMR-4471
+        savedTemplates: *preview-saved-templates
     links:
       - { goto: templates, text: Back }
       - { goto: delete-template, text: Delete }

@@ -12,7 +12,8 @@ const {
   overviewReturnsToItsDeclaredDashboard,
   overviewSubmitsToTheSubmittedPage,
   reviewActionsDeleteAmendAndCopyAsNew,
-  templatesAndAddressBookOpenSaveUseAndDelete
+  templatesAndAddressBookOpenSaveUseAndDelete,
+  templatePreviewsShowTheSavedTemplate
 } = require('./helpers/converted-journey-tests')
 const {
   addPrivateTransporterThroughPostcodeLookup,
@@ -435,4 +436,5 @@ test.describe(`the templates and address book of ${journeyId}`, () => {
     homeDashboardPageId: 'live-animals',
     usedTemplate: { notificationType: 'live-animals', chedType: 'CHEDA' }
   })
+  templatePreviewsShowTheSavedTemplate(journeyId)
 })

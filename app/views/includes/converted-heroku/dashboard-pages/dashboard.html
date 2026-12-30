@@ -60,7 +60,7 @@
 
     {% if summary %}
       <section class="app-notification-dashboard-glance" aria-labelledby="dashboard-summary-heading">
-        <h2 class="govuk-heading-m" id="dashboard-summary-heading">{{ words.summary.heading }}</h2>
+        <h2 class="govuk-heading-m app-notification-dashboard-glance__heading" id="dashboard-summary-heading">{{ words.summary.heading }}</h2>
         <div class="app-notification-dashboard-glance__cards">
           <article class="app-notification-dashboard-glance-card app-notification-dashboard-glance-card--action">
             <h3 class="govuk-heading-m app-notification-dashboard-glance-card__title govuk-!-margin-bottom-0">{{ words.summary.actionNeeded.title }}</h3>
@@ -79,7 +79,7 @@
     {% endif %}
 
     <section class="app-notification-dashboard-notifications" aria-labelledby="dashboard-notifications-heading">
-      <h2 class="app-notification-dashboard-notifications__heading" id="dashboard-notifications-heading">{{ words.notifications }}</h2>
+      <h2 class="app-notification-dashboard-notifications__heading" id="dashboard-notifications-heading">{{ notificationsHeading }}</h2>
 
       <form method="get" action="{{ dashboardListPath }}" class="app-notification-dashboard-search">
         {% if activeTab and activeTab != "in-progress" %}

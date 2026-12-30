@@ -233,3 +233,45 @@ describe('the service updates page', () => {
     expect(model.unreadPage.to).toBe(13)
   })
 })
+
+describe('the service updates page in preview', () => {
+  it('shows the demo updates, unread and read, while service updates are off', () => {
+    const model = {}
+
+    serviceUpdatesPage.get(
+      { ...ctx, preview: true, req: { query: {} }, res: { locals: {} } },
+      model
+    )
+
+    expect(model.unreadServiceUpdates).toEqual(
+      updates.filter((update) => !update.startsRead)
+    )
+    expect(model.readServiceUpdates).toEqual(
+      updates.filter((update) => update.startsRead)
+    )
+    expect(model.unreadPage.total).toBeGreaterThan(0)
+  })
+
+  it('shows the visitor own updates while service updates are on', () => {
+    const model = {}
+
+    serviceUpdatesPage.get(
+      {
+        ...ctx,
+        preview: true,
+        req: { query: {} },
+        res: {
+          locals: {
+            serviceUpdatesOn: true,
+            unreadServiceUpdates: [firstUpdate],
+            readServiceUpdates: []
+          }
+        }
+      },
+      model
+    )
+
+    expect(model.unreadServiceUpdates).toEqual([firstUpdate])
+    expect(model.readServiceUpdates).toEqual([])
+  })
+})

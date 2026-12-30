@@ -137,3 +137,24 @@
 
 // Strip above a frozen copy of a handoff (/handoffs/<journey>/<date>/...),
 // see journey-engine/_frozen-banner.html
+
+.app-table-container {
+  overflow-x: auto;
+}
+
+.app-inline-form {
+  display: inline;
+}
+
+.app-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: $govuk-link-colour;
+  cursor: pointer;
+
+  &:hover {
+    color: $govuk-link-hover-colour;
+  }
+}

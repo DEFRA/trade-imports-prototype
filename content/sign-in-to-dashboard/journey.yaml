@@ -191,24 +191,31 @@ text:
 
 header:
   account:
-    - { text: Manage account, href: "#" }
+    - { text: Manage account, href: '#' }
     - { text: Sign out, href: $signOut }
 
 homepage:
   family: heroku
   status: experimental
+  order: 4
   title: Sign-in to dashboard
   description: >-
-    A start page and a sign-in step lead to a dashboard for each notification
-    type, with a page for choosing the type in several layouts to compare.
-  changesTitle: Design changes
+    An idea for how users get started: a start page, signing in and a
+    dashboard for each import type. Open it to compare 6 layouts for choosing
+    the import type.
+  changesTitle: More about this idea
   changes:
-    - A start page and a sign-in step
-    - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
-    - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
-    - Placeholder dashboards for wild marine fish and high-risk plants
-    - The notification from its type to the submitted page and the address book are part of the journey: Create new starts the notification, and Save and continue after the transporter opens upload documents
-    - Its answers sit in the prototype's one session, shared with the other journeys
+    - heading: What it covers
+      items:
+        - A start page and a sign-in step lead to a dashboard for each notification type, with a page for choosing the type in several layouts to compare
+    - heading: In this prototype
+      items:
+        - A start page and a sign-in step
+        - A page for choosing live animals, germinal products, high-risk plants or wild marine fish, in several layouts to compare
+        - Dashboards with a "Change import type" button, and "Manage account" and "Sign out" in the navigation
+        - Placeholder dashboards for wild marine fish and high-risk plants
+        - 'The notification from its type to the submitted page and the address book are part of the journey: Create new starts the notification, and Save and continue after the transporter opens upload documents'
+        - Its answers sit in the prototype's one session, shared with the other journeys
 
 session:
   - account
@@ -305,9 +312,24 @@ preview:
     mobileNumber: '07700 900000'
     governmentGatewayName: Sam Smith
     governmentGatewayUserId: 43 93 78 15 57 40
-    defraPostcode: SW1A 1AA
+    defraName:
+      firstName: Sam
+      lastName: Smith
+    defraTelephone:
+      telephoneNumber: '07700 900000'
+    defraPostcode:
+      postcode: AN1 1AA
+    defraAddress: 1 Meadow Lane, Anytown, Countyshire, AN1 1AA
+    defraMemorableWord:
+      memorableWord: juggling
+      hintQuestion: What is my favourite hobby?
     defraHasCrn: 'Yes'
-    defraCrn: '01234567'
+    defraCrn:
+      companyRegistrationNumber: '01234567'
+    defraBusinessContact:
+      telephoneNumber: '01632 960000'
+      emailAddress: office@fenlandhomes.example.com
+    defraContactSupportId: BA202612-K4-5821-M7-3096
     account:
       accountType: individual
       fullName: Sam Smith
@@ -346,6 +368,11 @@ preview:
       status: Approved
   signedInFrom:
     - choose
+    - choose-2
+    - choose-3
+    - choose-4
+    - choose-5
+    - choose-6
     - notification-type
     - dashboard-actions
     - dashboard-changes
@@ -409,7 +436,12 @@ pages:
 
   - id: one-login-phone-number
     shared: one-login
-    guard: { key: securityCodeMethod, equals: sms, redirect: one-login-security-codes }
+    guard:
+      {
+        key: securityCodeMethod,
+        equals: sms,
+        redirect: one-login-security-codes
+      }
     next: one-login-check-phone
 
   - id: one-login-check-phone
@@ -436,6 +468,7 @@ pages:
 
   - id: government-gateway-email
     shared: government-gateway
+    back: government-gateway-sign-in
     next: government-gateway-confirm-email
 
   - id: government-gateway-confirm-email
@@ -455,12 +488,22 @@ pages:
 
   - id: government-gateway-create-password
     shared: government-gateway
-    guard: { key: governmentGatewayName, isSet: true, redirect: government-gateway-name }
+    guard:
+      {
+        key: governmentGatewayName,
+        isSet: true,
+        redirect: government-gateway-name
+      }
     next: government-gateway-user-id
 
   - id: government-gateway-user-id
     shared: government-gateway
-    guard: { key: governmentGatewayName, isSet: true, redirect: government-gateway-name }
+    guard:
+      {
+        key: governmentGatewayName,
+        isSet: true,
+        redirect: government-gateway-name
+      }
     handler: custom
     next: *signed-in
 
@@ -636,26 +679,31 @@ pages:
       - { goto: marine-fish, text: Wild marine fish }
 
   - id: choose-2
+    back: one-login-password
     template: sign-in-to-dashboard/choose-links
     handler: custom
     links: *dashboards
 
   - id: choose-3
+    back: one-login-password
     template: sign-in-to-dashboard/choose-links
     handler: custom
     links: *dashboards
 
   - id: choose-4
+    back: one-login-password
     template: sign-in-to-dashboard/choose-links
     handler: custom
     links: *dashboards
 
   - id: choose-5
+    back: one-login-password
     template: sign-in-to-dashboard/choose-links
     handler: custom
     links: *dashboards
 
   - id: choose-6
+    back: one-login-password
     template: sign-in-to-dashboard/choose-links
     handler: custom
     links: *dashboards
@@ -700,8 +748,14 @@ pages:
     next: what-are-you-importing
     links:
       - &template-section-cancel-link { goto: view-template, text: Cancel }
-      - &template-section-save-link { goto: save-template, text: Save and return }
-      - &template-cancel-link { goto: review-notification, text: Cancel and return to template }
+      - &template-section-save-link {
+          goto: save-template,
+          text: Save and return
+        }
+      - &template-cancel-link {
+          goto: review-notification,
+          text: Cancel and return to template
+        }
 
   - id: what-are-you-importing
     type: custom
@@ -969,7 +1023,10 @@ pages:
     links:
       - live-animals
       - germinal-products
-      - { goto: /sign-in-to-dashboard/create-notification, text: Create a new notification }
+      - {
+          goto: /sign-in-to-dashboard/create-notification,
+          text: Create a new notification
+        }
 
   - id: notification-hub
     type: custom
@@ -1040,6 +1097,16 @@ pages:
   - id: permanent-address-animals
     type: custom
     template: includes/converted-heroku/notification-pages/permanent-address-animals
+    preview:
+      data:
+        selectedSpecies:
+          - dog-canis-familiaris
+        numberOfAnimals:
+          dog-canis-familiaris: '2'
+        animalIdentifiers:
+          dog-canis-familiaris:
+            - microchip: '826098100000001'
+            - microchip: '826098100000002'
     handler: custom
     back: roles-and-addresses
     next: roles-and-addresses
@@ -1164,7 +1231,10 @@ pages:
       - &home-tasks-link { goto: dashboard-actions, text: View tasks }
       - &home-updates-link { goto: dashboard-changes, text: View updates }
       - &home-templates-link { goto: templates, text: Use template }
-      - &home-create-link { goto: /sign-in-to-dashboard/create-notification, text: Create new }
+      - &home-create-link {
+          goto: /sign-in-to-dashboard/create-notification,
+          text: Create new
+        }
 
   - id: dashboard-actions
     template: includes/converted-heroku/dashboard-pages/dashboard-actions
@@ -1273,7 +1343,10 @@ pages:
     links:
       - { goto: templates, text: Cancel and return to manage templates }
       - { goto: create-template, text: Save and continue }
-      - { goto: cancel-make-template, text: Cancel and return to the notification }
+      - {
+          goto: cancel-make-template,
+          text: Cancel and return to the notification
+        }
       - { goto: notification-type, text: Notification type }
       - { goto: origin-of-the-import, text: Origin of the import }
       - { goto: review-notification, text: Review }

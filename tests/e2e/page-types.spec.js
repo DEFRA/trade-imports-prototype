@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test')
 const fs = require('fs')
 const path = require('path')
 const { copyOf } = require('./helpers/journey')
+const { expectNoAxeViolations } = require('./helpers/axe')
 
 const copy = copyOf('trade-imports-example')
 const { base, heading } = copy
@@ -135,6 +136,14 @@ test.describe('options that reveal fields', () => {
     await page.goto(`${exampleBase}/import-reason`)
     return revealedFieldBox(page, 'import-reason', 'other', 'other-reason')
   }
+
+  test('the radios that reveal a field carry no ARIA attribute a radio may not have', async ({
+    page
+  }) => {
+    await openImportReason(page)
+
+    await expectNoAxeViolations(page, { rules: ['aria-allowed-attr'] })
+  })
 
   const submitOtherWithoutReason = async (page) => {
     await examples.answer(page, 'import-reason', 'other')
@@ -370,6 +379,32 @@ test.describe('the add-another list', () => {
     await expect(page.locator('.govuk-summary-list__key')).toHaveText([
       summaryOf('2')
     ])
+  })
+
+  test('shows a row change and remove side by side as links of one colour', async ({
+    page
+  }) => {
+    const { base: exampleBase, text } = examples
+    await page.goto(`${exampleBase}/transporters`)
+    await addTransporter(page, ...Object.values(transporterAnswers('1')))
+    await page.goto(`${exampleBase}/transporters`)
+    const name = `${summaryOf('1')}`
+    const change = page.getByRole('link', {
+      name: `${text('transporters', 'change')} ${name}`
+    })
+    const remove = page.getByRole('button', {
+      name: `${text('transporters', 'remove')} ${name}`
+    })
+
+    const [changeBox, removeBox] = [
+      await change.boundingBox(),
+      await remove.boundingBox()
+    ]
+    expect(Math.abs(changeBox.y - removeBox.y)).toBeLessThan(2)
+    expect(removeBox.x).toBeGreaterThan(changeBox.x + changeBox.width)
+    const colourOf = (locator) =>
+      locator.evaluate((element) => getComputedStyle(element).color)
+    expect(await colourOf(remove)).toBe(await colourOf(change))
   })
 
   test('refuses no below the smallest number and stops asking at the largest', async ({

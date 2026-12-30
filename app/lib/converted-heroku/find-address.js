@@ -18,11 +18,13 @@ const {
 const { trimmed } = require('./posted-values')
 const { lookupPostcode } = require('../postcode-lookup/lookup-postcode')
 
+const ADDRESS_BOOK_STEP_ID = 'address-book'
+
 function addressBookStep(ctx) {
   const { journey } = ctx
   const words = ctx.page.content.text
   return {
-    id: 'address-book',
+    id: ADDRESS_BOOK_STEP_ID,
     findsByPostcode: Boolean(
       addressCategoryNamed(ctx.data.addressBookAddressCategory)?.findsByPostcode
     ),
@@ -110,7 +112,8 @@ const findAddressPage = {
       formAction: addressOfPage(ctx.journey, ctx.page.id, step.query),
       backLink: step.backHref,
       heading: step.heading,
-      ...exitsOf(step)
+      ...exitsOf(step),
+      addsForSection: step.id !== ADDRESS_BOOK_STEP_ID
     })
   },
 
@@ -189,6 +192,7 @@ const findAddressSelectPage = {
       errors,
       errorList: errorListOf(errors),
       ...exitsOf(step),
+      addsForSection: step.id !== ADDRESS_BOOK_STEP_ID,
       heading: addresses.length
         ? words.headings.found
         : filled(words.headings.none, { postcode }),

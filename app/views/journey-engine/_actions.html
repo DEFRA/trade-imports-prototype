@@ -21,7 +21,7 @@ instead of submitting (the "Create your GOV.UK One Login" button).
       {% elif action.kind == 'secondary' %}
         {{ govukButton({ text: action.text, href: action.href, classes: "govuk-button--secondary" }) }}
       {% elif action.kind == 'start' %}
-        {{ govukButton({ text: action.text, isStartButton: true }) }}
+        {{ govukButton({ text: action.text, href: action.href, isStartButton: true }) }}
       {% else %}
         {{ govukButton({ text: action.text, href: action.href }) }}
       {% endif %}

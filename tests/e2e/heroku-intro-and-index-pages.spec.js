@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
+const { boxOf, expectWithinWidthOf } = require('./helpers/layout')
 const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
@@ -130,7 +131,33 @@ test.describe('the intro sign in', () => {
 test.describe('the index of versions', () => {
   test.skip(!hasJourney('heroku-pages'), 'heroku-pages is not present')
 
-  test('each choose import type layout link in the Sign-in to dashboard row opens its page', async ({
+  test('shows each section of the versions file in order, says where the versions came from and links to the homepage', async ({
+    page
+  }) => {
+    const indexCopy = copyOf('heroku-pages')
+    const { sections } = readCannedYaml({
+      journeyId: 'heroku-pages',
+      pageId: 'index',
+      fileName: 'versions.yaml'
+    })
+    await page.goto('/heroku-pages/index')
+
+    await expect(page.locator('main h2')).toHaveText(
+      sections.map(({ heading }) => heading)
+    )
+    await expect(
+      page.getByText(indexCopy.text('index', 'origin'), { exact: true })
+    ).toBeVisible()
+    await page
+      .getByRole('link', {
+        name: indexCopy.text('index', 'homepageLinkText'),
+        exact: true
+      })
+      .click()
+    expect(new URL(page.url()).pathname).toBe('/')
+  })
+
+  test('each choose import type layout link under the Sign-in to dashboard row opens its page, and the row describes its link without them', async ({
     page
   }) => {
     const { sections } = readCannedYaml({
@@ -142,13 +169,23 @@ test.describe('the index of versions', () => {
       .flatMap((section) => section.versions)
       .find((version) => version.layouts)
 
-    for (const layout of signInToDashboard.layouts) {
-      await page.goto('/heroku-pages/index')
-      const row = page
+    await page.goto('/heroku-pages/index')
+    await expect(
+      page
         .locator('.govuk-task-list__item')
         .filter({ hasText: signInToDashboard.title })
+        .locator('.govuk-task-list__hint a')
+    ).toHaveCount(0)
 
-      await row.getByRole('link', { name: layout.text, exact: true }).click()
+    for (const layout of signInToDashboard.layouts) {
+      await page.goto('/heroku-pages/index')
+      const layouts = page
+        .locator('.app-prototype-versions__layouts')
+        .filter({ hasText: signInToDashboard.subHeading })
+
+      await layouts
+        .getByRole('link', { name: layout.text, exact: true })
+        .click()
 
       expect(new URL(page.url()).pathname).toBe(layout.href)
     }
@@ -287,5 +324,47 @@ test.describe('the intro guidance pages', () => {
     expect(passwordBox.y + passwordBox.height).toBeLessThanOrEqual(
       createAccountLinkBox.y
     )
+  })
+})
+
+test.describe('the intro dashboards laid out', () => {
+  test.skip(!introCopy, 'the heroku-intro journey has been removed')
+
+  for (const pageId of ['dashboard', 'dashboard-two']) {
+    test(`${pageId} uses the full page width and keeps its sort select inside it`, async ({
+      page
+    }) => {
+      await page.goto(`${introCopy.base}/${pageId}?preview=1`)
+      const container = page.locator('main.govuk-main-wrapper')
+
+      const column = await boxOf(page.locator('main .govuk-grid-row > div'))
+      expect(column.width).toBeGreaterThanOrEqual(
+        (await boxOf(container)).width
+      )
+      await expectWithinWidthOf(page.locator('main select').last(), container)
+    })
+  }
+})
+
+test.describe('the intro dashboard notification cards', () => {
+  test.skip(!introCopy, 'the heroku-intro journey has been removed')
+
+  test('hold only their action links, each in its own item drawn in the GOV.UK font', async ({
+    page
+  }) => {
+    await page.goto(`${introCopy.base}/dashboard?preview=1`)
+    const actions = page.locator('.govuk-summary-card__actions').first()
+    const links = actions.locator('a')
+
+    await expect(actions.locator('.govuk-summary-card__action')).toHaveCount(
+      await links.count()
+    )
+    expect((await actions.innerText()).replace(/\s+/g, '')).toBe(
+      (await links.allInnerTexts()).join('').replace(/\s+/g, '')
+    )
+    const fonts = await links.evaluateAll((anchors) =>
+      anchors.map((anchor) => getComputedStyle(anchor).fontFamily)
+    )
+    expect(fonts.filter((font) => !font.includes('GDS Transport'))).toEqual([])
   })
 })

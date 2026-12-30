@@ -34,3 +34,23 @@ test.describe('the feedback and research links', () => {
     })
   }
 })
+
+test.describe('the browser titles', () => {
+  test('the start page, titled with the service name, names it once', async ({
+    page
+  }) => {
+    await page.goto(`${base}/start?preview=1`)
+
+    await expect(page).toHaveTitle(`${copy.serviceName('start')} - GOV.UK`)
+  })
+
+  test('the research brief ends with the service name and GOV.UK', async ({
+    page
+  }) => {
+    await page.goto(`${base}/plain`)
+
+    await expect(page).toHaveTitle(
+      new RegExp(` - ${copy.journey.serviceName} - GOV\\.UK$`)
+    )
+  })
+})

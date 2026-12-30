@@ -1,4 +1,6 @@
 const { test, expect } = require('@playwright/test')
+const fs = require('fs')
+const path = require('path')
 const {
   loadJourney,
   mainChain,
@@ -13,6 +15,23 @@ const { runWalk } = require('../../scripts/walkthrough/steps')
 const { walkContentStory } = require('../../scripts/walkthrough/drive-content')
 const { createFastWalk, STORY_TIMEOUT_MS } = require('../walkthrough-support')
 const { copyOf } = require('./helpers/journey')
+const { expectServiceNameOpensAPage } = require('./helpers/header')
+const { expectNoAxeViolations } = require('./helpers/axe')
+
+const templateSourceOf = (journeyPage) =>
+  journeyPage.template
+    ? fs.readFileSync(
+        path.join(
+          __dirname,
+          '..',
+          '..',
+          'app',
+          'views',
+          `${journeyPage.template}.html`
+        ),
+        'utf8'
+      )
+    : ''
 
 const defaultedFieldOf = (note) => note.split(':')[0]
 
@@ -117,6 +136,17 @@ test.describe('snapshot journeys', () => {
         await expect(page.locator('#no-real-changes')).toBeVisible()
       })
 
+      test(`the header's service name on ${journeyId} opens a page`, async ({
+        page
+      }) => {
+        const journey = loadJourney(journeyId)
+
+        await expectServiceNameOpensAPage(
+          page,
+          journey.byId.get(journey.start).path
+        )
+      })
+
       test('every page opens at its preview address and shows a heading', async ({
         page
       }, testInfo) => {
@@ -128,6 +158,27 @@ test.describe('snapshot journeys', () => {
           expect(response.status()).toBe(200)
           await expectPageHeading(page, journeyPage, expectHeading)
           await attachPicture(page, testInfo, journeyPage.id)
+        }
+      })
+
+      test('every page whose template holds a search box or a radio reveal sets it up without an ARIA failure', async ({
+        page
+      }) => {
+        const pagesWithScriptedControls = loadJourney(journeyId).pages.filter(
+          (journeyPage) =>
+            /app-accessible-autocomplete|govuk-radios__conditional/.test(
+              templateSourceOf(journeyPage)
+            )
+        )
+
+        expect(pagesWithScriptedControls).not.toEqual([])
+        for (const journeyPage of pagesWithScriptedControls) {
+          await page.goto(`${journeyPage.path}?preview=1`)
+
+          await expect(
+            page.locator('select[data-module="app-accessible-autocomplete"]')
+          ).toHaveCount(await page.locator('.autocomplete__wrapper').count())
+          await expectNoAxeViolations(page, { rules: ['aria-allowed-attr'] })
         }
       })
     })

@@ -1070,6 +1070,7 @@
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px 30px;
+    margin: 0;
   }
 
   &__field {
@@ -1196,6 +1197,7 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px 30px;
     width: 100%;
+    margin: 0;
 
     & + & {
       margin-top: 20px;
@@ -1323,6 +1325,11 @@
   }
 
   .app-notification-dashboard-search__field {
+    flex-basis: auto;
     max-width: none;
+  }
+
+  .app-overall-dashboard-section__cards {
+    grid-template-columns: 1fr;
   }
 }

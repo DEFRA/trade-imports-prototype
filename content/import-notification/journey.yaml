@@ -7,19 +7,25 @@ layout: converted-heroku
 
 homepage:
   family: heroku
-  status: experimental
-  title: Import notification
+  status: in-design
+  order: 1
+  title: Design release 2
   description: >-
-    The newest design from its dashboard: the dashboard for each import type,
-    the notification from its type to the submitted page, templates and the
-    address book with the postcode lookup.
-  changesTitle: Design changes
+    The current design for live animals and germinal products. Open it to see
+    the dashboard, the notification, templates and the address book the team
+    is designing now.
+  changesTitle: More about this version
   changes:
-    - The dashboard, the notification, templates and the address book are one content journey
-    - The dashboards list the notifications you started or submitted here, with the examples
-    - Check your answers lists the answers given in this journey, each with a link to change it
-    - The transporter type pages, switched on with ?transporter-design=new on the home, a type dashboard or the transporter page
-    - Its answers sit in the prototype's one session, shared with the other journeys
+    - heading: What it covers
+      items:
+        - The dashboard for each import type, the notification from its type to the submitted page, templates and the address book with the postcode lookup
+    - heading: In this prototype
+      items:
+        - The dashboard, the notification, templates and the address book are one content journey
+        - The dashboards list the notifications you started or submitted here, with the examples
+        - Check your answers lists the answers given in this journey, each with a link to change it
+        - The transporter type pages, switched on with ?transporter-design=new on the home, a type dashboard or the transporter page
+        - Its answers sit in the prototype's one session, shared with the other journeys
 
 header:
   menu:
@@ -261,6 +267,7 @@ session:
 
 preview:
   data:
+    notificationReference: GBN-AG-26-4KX7Q2
     countryOfOrigin: France
     regionOfOriginRequired: 'No'
     selectedSpecies:
@@ -714,6 +721,16 @@ pages:
   - id: permanent-address-animals
     type: custom
     template: includes/converted-heroku/notification-pages/permanent-address-animals
+    preview:
+      data:
+        selectedSpecies:
+          - dog-canis-familiaris
+        numberOfAnimals:
+          dog-canis-familiaris: '2'
+        animalIdentifiers:
+          dog-canis-familiaris:
+            - microchip: '826098100000001'
+            - microchip: '826098100000002'
     handler: custom
     back: roles-and-addresses
     next: roles-and-addresses

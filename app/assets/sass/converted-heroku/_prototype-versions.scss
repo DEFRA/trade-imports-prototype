@@ -3,22 +3,14 @@
   white-space: nowrap;
 }
 
-.app-prototype-versions__sub-heading {
-  display: block;
-  margin-top: 10px;
+.app-prototype-versions__layouts {
+  margin-bottom: 30px;
 }
 
 .app-prototype-versions__sub-list {
   margin: 5px 0 0;
   padding-left: 15px;
   border-left: 4px solid #b1b4b6;
-  font-size: 1rem;
-  line-height: 1.25;
-
-  a {
-    position: relative;
-    z-index: 1;
-  }
 }
 
 .app-prototype-versions__updated {

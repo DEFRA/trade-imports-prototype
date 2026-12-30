@@ -38,23 +38,25 @@
         {% endcall %}
       {% elif card.kind == 'commodity' %}
         {% call reviewCard(card, cardText) %}
-          {% for species in card.speciesBlocks %}
-            <div class="app-review-card__group" id="{{ species.id }}">
-              <h4 class="app-review-card__group-heading">{{ species.speciesLabel }}</h4>
-              <dl class="app-review-card__rows">
-                {% for row in species.rows %}
-                  {{ reviewRow(row, cardText) }}
-                {% endfor %}
-              </dl>
-              {% if species.identification or species.identificationError %}
-                {% call reviewAnimalTable(species.identification, reviewWords.commodityCard.identificationDetails, 5, cardText) %}
-                  {% if species.identificationError %}
-                    <p class="govuk-error-message">{{ species.identificationError }}</p>
-                  {% endif %}
-                {% endcall %}
-              {% endif %}
-            </div>
-          {% endfor %}
+          <div class="app-review-card__groups">
+            {% for species in card.speciesBlocks %}
+              <div class="app-review-card__group" id="{{ species.id }}">
+                <h4 class="app-review-card__group-heading">{{ species.speciesLabel }}</h4>
+                <dl class="app-review-card__rows app-review-card__rows--grouped">
+                  {% for row in species.rows %}
+                    {{ reviewRow(row, cardText) }}
+                  {% endfor %}
+                </dl>
+                {% if species.identification or species.identificationError %}
+                  {% call reviewAnimalTable(species.identification, reviewWords.commodityCard.identificationDetails, 5, cardText) %}
+                    {% if species.identificationError %}
+                      <p class="govuk-error-message">{{ species.identificationError }}</p>
+                    {% endif %}
+                  {% endcall %}
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
         {% endcall %}
       {% else %}
         {{ reviewCard(card, cardText) }}

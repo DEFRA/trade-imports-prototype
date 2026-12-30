@@ -14,7 +14,7 @@
   Use with: {% block header %}{% include "includes/service-header.html" %}{% endblock %}
 #}
 {% set appServiceName = journey.serviceName if journey and journey.serviceName else serviceName %}
-{% set appServiceUrl = journey.basePath + "/start" if journey and journey.basePath else "/" %}
+{% set appServiceUrl = journey.header.homePage if journey and journey.header and journey.header.homePage else "/" %}
 {% set appNavigation = [] %}
 {% if signedIn %}
   {% set appNavigation = [{
