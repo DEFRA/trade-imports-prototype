@@ -5,14 +5,18 @@
 
 {% macro versionHint(version) %}
 {{ version.description }}{% if version.updated %}<span class="app-prototype-versions__updated">{{ content.text.lastUpdated }} {{ version.updated }}</span>{% endif %}
-{% if version.layouts %}
-<span class="app-prototype-versions__sub-heading">{{ version.subHeading }}</span>
-<ul class="govuk-list app-prototype-versions__sub-list">
-  {% for layout in version.layouts %}
-  <li><a class="govuk-link" href="{{ layout.href }}">{{ layout.text }}</a> {{ layout.note }}</li>
-  {% endfor %}
-</ul>
-{% endif %}
+{% endmacro %}
+
+{% macro versionLayouts(version) %}
+<div class="app-prototype-versions__layouts">
+  <h3 class="govuk-heading-s govuk-!-margin-bottom-1">{{ version.title }}</h3>
+  <p class="govuk-body govuk-!-margin-bottom-1">{{ version.subHeading }}</p>
+  <ul class="govuk-list app-prototype-versions__sub-list">
+    {% for layout in version.layouts %}
+    <li><a class="govuk-link" href="{{ layout.href }}">{{ layout.text }}</a> {{ layout.note }}</li>
+    {% endfor %}
+  </ul>
+</div>
 {% endmacro %}
 
 {% block pageBody %}
@@ -37,6 +41,7 @@
   }), items) %}
 {% endfor %}
 {{ govukTaskList({ idPrefix: "versions-" + loop.index, classes: "app-prototype-versions", items: items }) }}
+{% for version in section.versions %}{% if version.layouts %}{{ versionLayouts(version) }}{% endif %}{% endfor %}
 {% endfor %}
 
 {% set contentsHtml %}

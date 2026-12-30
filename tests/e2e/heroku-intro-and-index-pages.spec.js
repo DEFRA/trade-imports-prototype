@@ -157,7 +157,7 @@ test.describe('the index of versions', () => {
     expect(new URL(page.url()).pathname).toBe('/')
   })
 
-  test('each choose import type layout link in the Sign-in to dashboard row opens its page', async ({
+  test('each choose import type layout link under the Sign-in to dashboard row opens its page, and the row describes its link without them', async ({
     page
   }) => {
     const { sections } = readCannedYaml({
@@ -169,13 +169,23 @@ test.describe('the index of versions', () => {
       .flatMap((section) => section.versions)
       .find((version) => version.layouts)
 
-    for (const layout of signInToDashboard.layouts) {
-      await page.goto('/heroku-pages/index')
-      const row = page
+    await page.goto('/heroku-pages/index')
+    await expect(
+      page
         .locator('.govuk-task-list__item')
         .filter({ hasText: signInToDashboard.title })
+        .locator('.govuk-task-list__hint a')
+    ).toHaveCount(0)
 
-      await row.getByRole('link', { name: layout.text, exact: true }).click()
+    for (const layout of signInToDashboard.layouts) {
+      await page.goto('/heroku-pages/index')
+      const layouts = page
+        .locator('.app-prototype-versions__layouts')
+        .filter({ hasText: signInToDashboard.subHeading })
+
+      await layouts
+        .getByRole('link', { name: layout.text, exact: true })
+        .click()
 
       expect(new URL(page.url()).pathname).toBe(layout.href)
     }
