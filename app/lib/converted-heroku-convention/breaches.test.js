@@ -21,30 +21,6 @@ afterEach(removeAll)
 describe('#conventionBreaches over fixture folders', () => {
   it.each([
     [
-      'a hook that requires the lift',
-      { hook: "const heroku = require('../../routes/heroku')\n" },
-      'app/lib/a-journey/hooks.js',
-      'requires the lift'
-    ],
-    [
-      'a hook that requires a module under the lifted folder',
-      { hook: "const { x } = require('../heroku/converted-versions')\n" },
-      'app/lib/a-journey/hooks.js',
-      'requires the lift'
-    ],
-    [
-      'a template that extends a lifted layout',
-      { template: '{% extends "heroku/layouts/main.html" %}' },
-      'app/views/a-journey/page.html',
-      'references a lifted template'
-    ],
-    [
-      'a template that links the lifted stylesheet',
-      { template: '<link href="/public/stylesheets/heroku.css">' },
-      'app/views/a-journey/page.html',
-      'links a lifted asset'
-    ],
-    [
       'a hook that requires the snapshot list reader',
       {
         hook: "const { newestSnapshotList } = require('../snapshot-journeys/snapshot-data')\n"
@@ -65,10 +41,13 @@ describe('#conventionBreaches over fixture folders', () => {
       'reads snapshot data other than through the reader'
     ],
     [
-      'a test file beside the hook that requires the lift',
-      { hookTest: "const heroku = require('../heroku/adapter')\n" },
+      'a test file beside the hook that requires the snapshot list reader',
+      {
+        hookTest:
+          "const { newestSnapshotList } = require('../snapshot-journeys/snapshot-data')\n"
+      },
       'app/lib/a-journey/hooks.test.js',
-      'requires the lift'
+      'reads snapshot data other than through the reader'
     ]
   ])('reports %s, naming the file and the breach', (_, files, file, breach) => {
     expect(breachesOfConvertedJourney(files)).toEqual([{ file, breach }])
@@ -84,22 +63,22 @@ describe('#conventionBreaches over fixture folders', () => {
     ).toEqual([])
   })
 
-  const LIFTED_ADDRESS = '/entry/notifications/amend'
+  const UNSERVED_ADDRESS = '/entry/notifications/amend'
 
   it.each([
-    ['a page link', { links: [LIFTED_ADDRESS] }],
-    ['a page’s next rule', { next: [{ goto: LIFTED_ADDRESS }] }],
-    ['a page’s back rule', { back: LIFTED_ADDRESS }],
-    ['a page’s guard redirect', { guard: { redirect: LIFTED_ADDRESS } }],
+    ['a page link', { links: [UNSERVED_ADDRESS] }],
+    ['a page’s next rule', { next: [{ goto: UNSERVED_ADDRESS }] }],
+    ['a page’s back rule', { back: UNSERVED_ADDRESS }],
+    ['a page’s guard redirect', { guard: { redirect: UNSERVED_ADDRESS } }],
     [
       'a header menu link',
       {
-        header: { menu: { links: [{ href: LIFTED_ADDRESS, text: 'Menu' }] } }
+        header: { menu: { links: [{ href: UNSERVED_ADDRESS, text: 'Menu' }] } }
       }
     ],
     [
       'a header account link',
-      { header: { account: [{ href: LIFTED_ADDRESS, text: 'Account' }] } }
+      { header: { account: [{ href: UNSERVED_ADDRESS, text: 'Account' }] } }
     ]
   ])(
     'reports a converted journey file that links an address no content journey serves through %s',
@@ -117,7 +96,7 @@ describe('#conventionBreaches over fixture folders', () => {
     expect(
       breachesOfConvertedJourney({
         links: ['/a-journey/start'],
-        text: { layoutNote: 'extends "heroku/layouts/main.html"' }
+        text: { dataNote: 'reads snapshots/plants with snapshotList' }
       })
     ).toEqual([])
   })
@@ -146,7 +125,7 @@ describe('#conventionBreaches over fixture folders', () => {
     const repoRoot = tempDir('repo')
     writeJourneyFiles(repoRoot, 'a-journey', {
       layout: CONVERTED,
-      links: ['/a-journey-lifted/start']
+      links: ['/a-journey-elsewhere/start']
     })
 
     expect(conventionBreaches({ repoRoot })).toEqual([
@@ -161,7 +140,7 @@ describe('#conventionBreaches over fixture folders', () => {
     const repoRoot = tempDir('repo')
     writeJourneyFiles(repoRoot, 'other-journey', {
       layout: 'default',
-      hook: "const heroku = require('../../routes/heroku')\n"
+      hook: "const { newestSnapshotList } = require('../snapshot-journeys/snapshot-data')\n"
     })
 
     expect(conventionBreaches({ repoRoot })).toEqual([])
@@ -189,26 +168,28 @@ describe('#conventionBreaches over fixture folders', () => {
 
   it('scans the shared includes and the layout header', () => {
     const repoRoot = tempDir('repo')
+    const usesSnapshotList =
+      '{% for x in "a" | snapshotList("b") %}{% endfor %}'
     writeJourneyFiles(repoRoot, 'a-journey', { layout: CONVERTED })
     writeRepoFile(
       repoRoot,
       'app/views/includes/converted-heroku/status.html',
-      '{% from "heroku/partials/review-summary-row.html" import reviewRow %}'
+      usesSnapshotList
     )
     writeRepoFile(
       repoRoot,
       'app/views/includes/converted-heroku-header.html',
-      '{% extends "heroku/layouts/main.html" %}'
+      usesSnapshotList
     )
 
     expect(conventionBreaches({ repoRoot })).toEqual([
       {
         file: 'app/views/includes/converted-heroku/status.html',
-        breach: 'references a lifted template'
+        breach: 'reads snapshot data other than through the reader'
       },
       {
         file: 'app/views/includes/converted-heroku-header.html',
-        breach: 'references a lifted template'
+        breach: 'reads snapshot data other than through the reader'
       }
     ])
   })

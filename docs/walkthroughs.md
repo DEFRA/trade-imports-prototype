@@ -4,12 +4,9 @@ A walkthrough is a recording of the prototype walked page by page: a picture of 
 
 ## What is walked
 
-| Source                    | Stories                                                                                                                |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Every content journey     | The standard walk, then each scenario `journeyScenarios` lists: live samples, non-live samples, copy variants          |
-| The latest Heroku version | One walk from its demo start route in `heroku.json` `demoStartPaths`, through every incomplete task, to the submission |
-
-With `--compare`, each pair in `conversion-check.json` is walked instead: its lifted version and its converted journey, side by side, with the same answers on both sides and one story for each postcode a walk lists. A walk that reaches a page which sends nobody on, such as a form posting to itself, names that page in `liftedEnd` and `convertedEnd`, and stops there without pressing its button. A walk can walk a `setUp` first, uncaptured, to put answers in the session, and can `follow` a link by its text from its start page, or `press` a button by its text wherever a page offers it (see docs/heroku-lift.md). Each page is captured as a full-page PNG and the text of `#main-content`, and a page passes when the text is identical, or differs only in the random part of a notification reference in the GBN format (`GBN-AG-26-` and a code) or the CHED format (`GB.<year>.<7 digits>`, with its ` - <type>` suffix still compared), and the picture differs by less than 1% of its pixels. A page one side did not reach is missing. A person accepts or sends back each failing page on the wall at `/tools/conversion-check`, and a kept decision holds while both texts are unchanged and the difference has not grown by more than the limit.
+| Source                | Stories                                                                                                       |
+| --------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Every content journey | The standard walk, then each scenario `journeyScenarios` lists: live samples, non-live samples, copy variants |
 
 `journeyScenarios` is the one owner of a journey's scenarios and their addresses. A sample that is not live is a one-page preview, so it gets one picture and no video.
 
@@ -21,9 +18,7 @@ With `--compare`, each pair in `conversion-check.json` is walked instead: its li
 | Capped  | The story reached 60 pages. Every page it reached took its answers                        |
 | Failed  | A page refused its answers, a page could not be reached, or the example could not be read |
 
-The command exits 1 only when the run itself crashes. A failed story is a finding to read in the demo page, not a failed run. `--compare` is the exception: it exits non-zero unless every compared page passed or a person accepted it, so a conversion proves its pages with one command. With no pairs in the record it says so and exits 0.
-
-`--compare --pair <id>` walks only that pair of the record, such as `--pair import-notification`, writes its result in the same shape and exits as `--compare` does for that pair. The result then holds that pair alone. A pair id the record does not hold is refused with exit 1, before anything is walked. `--pair` goes only with `--compare`.
+The command exits 1 only when the run itself crashes. A failed story is a finding to read in the demo page, not a failed run.
 
 ## Answers
 
@@ -37,12 +32,11 @@ A content walk also ends on a page whose entry in `journey.yaml` sets `endsWalkt
 
 ## Where the output goes
 
-| Path                                       | What                                                                       |
-| ------------------------------------------ | -------------------------------------------------------------------------- |
-| `.walkthroughs/report.json`                | The Playwright report the verdict is read from                             |
-| `.walkthroughs/traces/<journey>-<commit>/` | One trace zip for each story, for `tim` to read                            |
-| `.walkthroughs/site/`                      | The demo page, with its pictures and videos                                |
-| `.walkthroughs/conversion-check/`          | The last `--compare` run: its result and the pictures of each failing page |
+| Path                                       | What                                            |
+| ------------------------------------------ | ----------------------------------------------- |
+| `.walkthroughs/report.json`                | The Playwright report the verdict is read from  |
+| `.walkthroughs/traces/<journey>-<commit>/` | One trace zip for each story, for `tim` to read |
+| `.walkthroughs/site/`                      | The demo page, with its pictures and videos     |
 
 None of it is committed. `/walkthroughs` serves `.walkthroughs/site/`, and says there are none when the folder holds no `index.html`.
 

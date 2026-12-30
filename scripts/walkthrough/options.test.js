@@ -8,10 +8,8 @@ describe('walkthrough options', () => {
       options: {
         journeys: [],
         handoff: null,
-        pairId: null,
         open: true,
         show: false,
-        compare: false,
         fast: false,
         ci: false,
         help: false
@@ -20,71 +18,16 @@ describe('walkthrough options', () => {
     })
   })
 
-  it('reads --compare as a fast walk that opens no demo page', () => {
-    const { options, problems } = parseWalkthroughArgs(['--compare'])
-
-    expect({
-      compare: options.compare,
-      fast: options.fast,
-      open: options.open,
-      problems
-    }).toEqual({ compare: true, fast: true, open: false, problems: [] })
-  })
-
-  it.each(['--handoff', '--journey', '--show'])(
-    'refuses --compare given with %s, naming that flag',
-    (flag) => {
-      const withValue = {
-        '--handoff': ['--handoff', 'handoff/apply-juggling-licence/2026-10-23'],
-        '--journey': ['--journey', 'heroku'],
-        '--show': ['--show']
-      }[flag]
-
-      const { problems } = parseWalkthroughArgs(['--compare', ...withValue])
-
-      expect(problems).toContain(
-        `--compare walks pairs of the conversion-check record, so it cannot go with ${flag}.`
-      )
-    }
-  )
-
-  it('reads --pair with --compare as the one pair to compare', () => {
-    const { options, problems } = parseWalkthroughArgs([
-      '--compare',
-      '--pair',
-      'import-notification'
-    ])
-
-    expect({ pairId: options.pairId, problems }).toEqual({
-      pairId: 'import-notification',
-      problems: []
-    })
-  })
-
-  it('refuses --pair without --compare', () => {
-    expect(
-      parseWalkthroughArgs(['--pair', 'import-notification']).problems
-    ).toEqual([
-      '--pair names a pair of the conversion-check record to compare, so it only goes with --compare.'
-    ])
-  })
-
-  it('says what is wrong with a --pair that has no id', () => {
-    expect(parseWalkthroughArgs(['--compare', '--pair']).problems).toEqual([
-      '--pair needs a pair id after it, like --pair import-notification.'
-    ])
-  })
-
   it('takes journey ids from repeated and comma separated values, once each', () => {
     const { options } = parseWalkthroughArgs([
       '--journey',
       'a,b',
       '--journey=b',
       '--journey',
-      'heroku'
+      'c'
     ])
 
-    expect(options.journeys).toEqual(['a', 'b', 'heroku'])
+    expect(options.journeys).toEqual(['a', 'b', 'c'])
   })
 
   it('reads each flag', () => {

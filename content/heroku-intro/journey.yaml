@@ -9,7 +9,7 @@ header:
   homePage: index
 
 homepage:
-  family: other
+  family: heroku
   status: experimental
   title: Heroku intro and checker pages
   description: >-

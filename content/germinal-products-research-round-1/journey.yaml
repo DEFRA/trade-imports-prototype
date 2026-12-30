@@ -6,7 +6,7 @@ start: notification-type
 layout: converted-heroku
 
 homepage:
-  family: other
+  family: heroku
   status: experimental
   title: Round 1 (Germinals)
   entryPath: /create-notification

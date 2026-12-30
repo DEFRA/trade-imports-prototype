@@ -41,15 +41,10 @@ for (const journeyId of ['heroku-pages', 'first-notification-as-built']) {
   test.describe(`the ${journeyId} postcode lookup`, () => {
     test.skip(!present, `the ${journeyId} journey has been removed`)
 
-    test('the page has its heading and loads none of Heroku’s scripts', async ({
-      page
-    }) => {
+    test('the page has its heading from its page file', async ({ page }) => {
       await page.goto(`${base}/${pageId}`)
 
       await expectHeading(page, pageId)
-      await expect(
-        page.locator('script[src*="javascripts/heroku"]')
-      ).toHaveCount(0)
     })
 
     test(`lists the known addresses at ${POSTCODE_WITH_ADDRESSES} under the results heading and count`, async ({

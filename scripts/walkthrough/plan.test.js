@@ -2,21 +2,19 @@ import { describe, expect, it } from 'vitest'
 
 const {
   buildPlan,
-  buildComparisonPlan,
   buildHandoffPlan,
-  pairsToCompare,
   readContentJourneys,
+  readPlan,
   slugOf,
   unknownJourneys
 } = require('./plan')
 const {
-  getJourneys,
-  groupJourneysIntoSections
-} = require('../../app/config/shared/journeys')
-const {
   journeyScenarios,
   loadJourney
 } = require('../../app/lib/journey-engine')
+const {
+  convertedHerokuJourneys
+} = require('../../test-support/converted-heroku-journeys')
 
 const scenarioPage = {
   title: 'Years juggling',
@@ -52,13 +50,28 @@ const contentJourney = {
   scenarios: [scenarioPage]
 }
 
-const heroku = {
-  version: 'release-2',
-  basePath: '/release-2',
-  startPath: 'start-here'
-}
+const planOf = (inputs) => buildPlan({ journeys: [], ...inputs })
 
-const planOf = (inputs) => buildPlan({ journeys: [], heroku: null, ...inputs })
+const HOMEPAGE_CONTENT_JOURNEY_IDS = [
+  'apply-juggling-licence',
+  'page-type-examples',
+  'renew-juggling-licence',
+  'review-juggling-applications',
+  'germinal-products',
+  'high-risk-plants',
+  'live-animals',
+  'trade-imports-example',
+  'cross-journey-dashboard',
+  'first-notification-as-built',
+  'germinal-products-research-round-1',
+  'heroku-first-notification',
+  'heroku-intro',
+  'heroku-pages',
+  'import-notification',
+  'live-animals-research-round-1',
+  'live-animals-research-round-2',
+  'sign-in-to-dashboard'
+]
 
 describe('the story of a handoff', () => {
   it('walks the journey from its start page in the frozen copy of that date', () => {
@@ -166,52 +179,24 @@ describe('the stories of a content journey', () => {
   })
 })
 
-describe('the story of the latest Heroku version', () => {
-  it('starts at the start path recorded for that version', () => {
-    const [journey] = planOf({ heroku })
-
-    expect(journey.stories).toEqual([
-      expect.objectContaining({
-        kind: 'heroku',
-        version: 'release-2',
-        start: '/release-2/start-here'
-      })
-    ])
-  })
-
-  it('fails with the reason when no start path is recorded for the version', () => {
-    const [journey] = planOf({
-      heroku: { unreadable: 'heroku.json has no start path for release-2' }
-    })
-
-    expect(journey.stories).toEqual([
-      expect.objectContaining({
-        kind: 'unreadable',
-        reason: 'heroku.json has no start path for release-2'
-      })
-    ])
-  })
-})
-
 describe('the journeys of a plan', () => {
-  it('come in the order of the homepage sections, then Heroku', () => {
+  it('come in the order of the content journeys given', () => {
     const plan = planOf({
-      journeys: [contentJourney, { ...contentJourney, id: 'k' }],
-      heroku
+      journeys: [contentJourney, { ...contentJourney, id: 'k' }]
     })
 
-    expect(plan.map((journey) => journey.id)).toEqual(['j', 'k', 'heroku'])
+    expect(plan.map((journey) => journey.id)).toEqual(['j', 'k'])
   })
 
   it('read from the repository, follow the homepage sections', () => {
-    const homepageOrder = groupJourneysIntoSections(getJourneys())
-      .flatMap((section) => section.cards)
-      .flatMap((card) => [card, ...card.previous])
-      .filter((card) => card.source === 'content')
-      .map((card) => card.id)
-
     expect(readContentJourneys().map((journey) => journey.id)).toEqual(
-      homepageOrder
+      HOMEPAGE_CONTENT_JOURNEY_IDS
+    )
+  })
+
+  it('read from the repository, are exactly the content journeys of the homepage, previous versions included', () => {
+    expect(readPlan().map((journey) => journey.id)).toEqual(
+      HOMEPAGE_CONTENT_JOURNEY_IDS
     )
   })
 
@@ -238,227 +223,22 @@ describe('slugOf', () => {
   })
 })
 
-describe('the comparison plan', () => {
-  const pair = {
-    id: 'notification',
-    walks: [
-      {
-        name: 'Standard walk',
-        liftedStart: '/lifted/start',
-        convertedStart: '/converted/start',
-        answers: { 'import-reason': 'internal-market' }
-      },
-      {
-        name: 'Postcode lookup',
-        liftedStart: '/lifted/find-address',
-        convertedStart: '/converted/find-address',
-        answers: { 'address-type': 'business' },
-        postcodes: ['SW1A 2AA', 'BT1 1AA']
-      }
-    ]
-  }
+describe('the converted Heroku journeys', () => {
+  const convertedJourneys = convertedHerokuJourneys()
 
-  it('gives one story for a walk and one for each postcode of a walk, in order', () => {
-    const [journey] = buildComparisonPlan([pair])
-
-    expect(journey.id).toBe('notification')
-    expect(journey.stories.map(({ slug }) => slug)).toEqual([
-      'standard-walk',
-      'postcode-lookup-postcode-sw1a-2aa',
-      'postcode-lookup-postcode-bt1-1aa'
-    ])
-  })
-
-  it('compares only the named pair when one is named, and every pair when none is', () => {
-    const otherPair = { id: 'dashboard', walks: pair.walks }
-
-    expect([
-      pairsToCompare([pair, otherPair], 'dashboard').map(({ id }) => id),
-      pairsToCompare([pair, otherPair], null).map(({ id }) => id)
-    ]).toEqual([['dashboard'], ['notification', 'dashboard']])
-  })
-
-  it('gives both sides their start paths and the same answers', () => {
-    const [journey] = buildComparisonPlan([pair])
-
-    expect(journey.stories[0]).toMatchObject({
-      kind: 'comparison',
-      walk: 'Standard walk',
-      postcode: null,
-      lifted: { start: '/lifted/start' },
-      converted: { start: '/converted/start' },
-      answers: { 'import-reason': 'internal-market' }
-    })
-  })
-
-  it('gives each side the path its walk ends at, when the walk names one', () => {
-    const [journey] = buildComparisonPlan([
-      {
-        id: 'notification',
-        walks: [
-          {
-            name: 'Dead end',
-            liftedStart: '/lifted/questions',
-            convertedStart: '/converted/questions',
-            liftedEnd: '/lifted/answers',
-            convertedEnd: '/converted/answers'
-          }
-        ]
-      }
-    ])
-
-    expect(journey.stories[0]).toMatchObject({
-      lifted: { start: '/lifted/questions', end: '/lifted/answers' },
-      converted: { start: '/converted/questions', end: '/converted/answers' }
-    })
-  })
-
-  it('gives each side its own set-up walk with the set-up answers, and the link to follow', () => {
-    const [journey] = buildComparisonPlan([
-      {
-        id: 'notification',
-        walks: [
-          {
-            name: 'Deleting a document',
-            liftedStart: '/lifted/documents',
-            convertedStart: '/converted/documents',
-            follow: 'Remove',
-            setUp: {
-              liftedStart: '/lifted/documents',
-              liftedEnd: '/lifted/addresses',
-              convertedStart: '/converted/documents',
-              convertedEnd: '/converted/addresses',
-              answers: { documentReference: 'DOC-001' }
-            }
-          }
-        ]
-      }
-    ])
-
-    expect(journey.stories[0]).toMatchObject({
-      lifted: {
-        start: '/lifted/documents',
-        follow: 'Remove',
-        setUp: {
-          start: '/lifted/documents',
-          end: '/lifted/addresses',
-          answers: { documentReference: 'DOC-001' }
-        }
-      },
-      converted: {
-        start: '/converted/documents',
-        follow: 'Remove',
-        setUp: {
-          start: '/converted/documents',
-          end: '/converted/addresses',
-          answers: { documentReference: 'DOC-001' }
-        }
-      }
-    })
-  })
-
-  it('gives both sides the button the walk presses', () => {
-    const [journey] = buildComparisonPlan([
-      {
-        id: 'notification',
-        walks: [
-          {
-            name: 'Saving and returning',
-            liftedStart: '/lifted/address',
-            convertedStart: '/converted/address',
-            press: 'Save and return'
-          }
-        ]
-      }
-    ])
-
-    expect(journey.stories[0].lifted.pressButtonText).toBe('Save and return')
-    expect(journey.stories[0].converted.pressButtonText).toBe('Save and return')
-  })
-
-  it('gives a side no set-up walk and no link to follow when the walk names neither', () => {
-    const [journey] = buildComparisonPlan([pair])
-
-    expect(journey.stories[0].lifted.setUp).toBeUndefined()
-    expect(journey.stories[0].converted.follow).toBeUndefined()
-  })
-
-  it('answers the postcode field with the walk postcode on both sides of each postcode story', () => {
-    const [journey] = buildComparisonPlan([pair])
+  it('are each walked from their own start page, read from the repository', () => {
+    const plan = readPlan()
 
     expect(
-      journey.stories
-        .slice(1)
-        .map(({ postcode, answers }) => ({ postcode, answers }))
-    ).toEqual([
-      {
-        postcode: 'SW1A 2AA',
-        answers: { 'address-type': 'business', postcode: 'SW1A 2AA' }
-      },
-      {
-        postcode: 'BT1 1AA',
-        answers: { 'address-type': 'business', postcode: 'BT1 1AA' }
-      }
-    ])
+      convertedJourneys.map(({ journeyId }) => ({
+        journeyId,
+        start: plan.find(({ id }) => id === journeyId)?.stories[0].start
+      }))
+    ).toEqual(
+      convertedJourneys.map(({ journeyId, journey }) => ({
+        journeyId,
+        start: `${journey.basePath}/${journey.start}`
+      }))
+    )
   })
-
-  it('answers the postcode under the field the walk names, and not under postcode', () => {
-    const [journey] = buildComparisonPlan([
-      {
-        id: 'notification',
-        walks: [
-          {
-            name: 'Importer lookup',
-            liftedStart: '/lifted/importer',
-            convertedStart: '/converted/importer',
-            postcodeField: 'importerPostcode',
-            postcodes: ['SW1A 1AA']
-          }
-        ]
-      }
-    ])
-
-    const [{ answers }] = journey.stories
-    expect(answers).toEqual({ importerPostcode: 'SW1A 1AA' })
-    expect(answers).not.toHaveProperty('postcode')
-  })
-
-  it('gives exactly one story with no postcode for a walk whose postcodes are an empty list', () => {
-    const [journey] = buildComparisonPlan([
-      {
-        id: 'notification',
-        walks: [
-          {
-            name: 'Standard walk',
-            liftedStart: '/lifted/start',
-            convertedStart: '/converted/start',
-            postcodes: []
-          }
-        ]
-      }
-    ])
-
-    expect(journey.stories.map(({ postcode }) => postcode)).toEqual([null])
-  })
-})
-
-describe('the converted Heroku journeys that start at a content page', () => {
-  it.each([
-    ['heroku-intro', '/heroku-intro/index'],
-    ['heroku-pages', '/heroku-pages/index'],
-    [
-      'heroku-first-notification',
-      '/heroku-first-notification/origin-of-the-import'
-    ]
-  ])(
-    'are walked from their start page as content journeys: %s',
-    (journeyId, startAddress) => {
-      const journey = readContentJourneys().find(({ id }) => id === journeyId)
-
-      expect(journey.startAddress).toBe(startAddress)
-      expect(planOf({ journeys: [journey] })[0].stories[0].start).toBe(
-        startAddress
-      )
-    }
-  )
 })

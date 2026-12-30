@@ -1,11 +1,6 @@
 const INCLUDES = 'includes/converted-heroku'
-const PARTIALS = 'heroku/partials'
 
 const includeOf = (name) => `{% include "${INCLUDES}/${name}.html" %}`
-const partialOf = (name) => `{% include "${PARTIALS}/${name}.html" %}`
-
-const cardImport = (folder) =>
-  `{% from "${folder}/review-summary-card.html" import reviewCard %}`
 
 const countryItems = [
   { value: '', text: 'Select a country' },
@@ -61,40 +56,32 @@ const internalMarketPurposeItems = [
   { value: 'gift', text: 'Gift' }
 ]
 
-const bothContexts = ({ shared, errors, text, textName = 'text', extra }) => ({
-  context: {
-    ...shared,
-    ...(errors && { errors }),
-    [textName]: text,
-    ...extra
-  },
-  herokuContext: {
-    ...shared,
-    ...(errors && { data: { errors } }),
-    ...extra
-  }
+const contextOf = ({ values, errors, text, textName = 'text' }) => ({
+  ...values,
+  ...(errors && { errors }),
+  [textName]: text
 })
 
 const includeCase = ({
   name,
   include,
   template = includeOf(include),
-  herokuTemplate = partialOf(include),
-  ...rest
-}) => ({ name, include, template, herokuTemplate, ...rest })
+  context
+}) => ({ name, include, template, context })
 
 const commercialCase = (name, extra) =>
   includeCase({
     name: `transporter commercial fields, ${name}`,
     include: 'transporter-add-commercial-fields',
-    ...bothContexts({
-      shared: {
+    context: contextOf({
+      values: {
         formValues: addressValues,
         countryItems,
         commercialTransporterCountry: 'France',
         lookupPostcode: 'AB1 2CD',
         lookupResultItems,
-        selectedLookupAddressId: 'a-2'
+        selectedLookupAddressId: 'a-2',
+        ...extra
       },
       errors: {
         transporterCommercialAuthorisationNumber: { text: 'Enter a number' },
@@ -110,8 +97,7 @@ const commercialCase = (name, extra) =>
         postcodeLabel: 'Enter a UK postcode',
         postcodeHint: 'For example, BT1 5GS',
         contactHeading: 'Enter contact details'
-      },
-      extra
+      }
     })
   })
 
@@ -119,12 +105,13 @@ const privateCase = (name, extra) =>
   includeCase({
     name: `transporter private fields, ${name}`,
     include: 'transporter-add-private-fields',
-    ...bothContexts({
-      shared: {
+    context: contextOf({
+      values: {
         formValues: addressValues,
         countryItems,
         lookupPostcode: 'AB1 2CD',
-        lookupResultItems
+        lookupResultItems,
+        ...extra
       },
       errors: {
         transporterPrivateName: { text: 'Enter a name' },
@@ -138,8 +125,7 @@ const privateCase = (name, extra) =>
         postcodeLabel: 'Enter a UK postcode',
         postcodeHint: 'For example, AB12 3CD',
         contactHeading: 'Enter contact details'
-      },
-      extra
+      }
     })
   })
 
@@ -172,11 +158,10 @@ const dashboardDateRangeValues = {
   legend: 'Date created from'
 }
 
-const notificationStatusCase = (name, { converted, heroku, asHerokuMarkup }) =>
+const notificationStatusCase = (name, statusContext) =>
   includeCase({
     name: `notification status, ${name}`,
     include: 'notification-status',
-    herokuTemplate: `{% set partialMarkup %}${partialOf('notification-status')}{% endset %}{{ partialMarkup | replace('<div class="app-dr2-notification-status', '<div class="app-notification-status app-notification-status--compact') | replace('app-dr2-notification-status', 'app-notification-status') | replace('app-dr2-review-status__tag', 'app-status-tag') | safe }}`,
     context: {
       text: {
         template: 'Template',
@@ -184,10 +169,8 @@ const notificationStatusCase = (name, { converted, heroku, asHerokuMarkup }) =>
         amend: 'Amend',
         cancelAmend: 'Cancel amend'
       },
-      ...converted
-    },
-    herokuContext: heroku,
-    asHerokuMarkup
+      ...statusContext
+    }
   })
 
 const questionPageWords = {
@@ -196,23 +179,16 @@ const questionPageWords = {
   cancelAndReturn: 'Cancel and return to overview'
 }
 
-const formActionsCase = (
-  name,
-  { formActions, continueOnly = false, herokuData = {} }
-) =>
+const formActionsCase = (name, { formActions, continueOnly = false }) =>
   includeCase({
     name: `form actions, ${name}`,
     include: 'notification-pages/_form-actions',
-    herokuTemplate: `{% set journeyFormActionOptions = ${
-      continueOnly ? '{ showHub: false, showCancel: false }' : '{}'
-    } %}${partialOf('design-release-2.1/journey-form-actions')}`,
     context: {
       content: { text: questionPageWords },
       overviewAddress: '/notification-hub',
       formActions,
       continueOnly
-    },
-    herokuContext: { data: herokuData }
+    }
   })
 
 const templateFormActions = {
@@ -233,28 +209,21 @@ const formActionsCases = [
       saveAndReturn: 'Save and return',
       cancel: 'Cancel',
       cancelHref: '/templates/arena-aintree'
-    },
-    herokuData: {
-      isEditingTemplateFromReview: true,
-      editingTemplateId: 'arena-aintree'
     }
   }),
   formActionsCase('a template', {
-    formActions: templateFormActions,
-    herokuData: { isCreatingTemplate: true }
+    formActions: templateFormActions
   }),
   formActionsCase('a template on a continue only page', {
     formActions: templateFormActions,
-    continueOnly: true,
-    herokuData: { isCreatingTemplate: true }
+    continueOnly: true
   }),
   formActionsCase('an amend', {
     formActions: {
       mode: 'amend',
       saveAndReturn: 'Save and return',
       returnToOverview: 'Save and return to overview'
-    },
-    herokuData: { notificationStatus: 'Amend' }
+    }
   })
 ]
 
@@ -263,19 +232,8 @@ const includeCases = [
   includeCase({
     name: 'address book manual address fields',
     include: 'address-book-manual-address-fields',
-    asHerokuMarkup: (html) =>
-      html
-        .replace(/\s+data-manual-field="[A-Za-z0-9]+"/g, '')
-        .replace(
-          /address-book-manual-name-or-organisation/g,
-          'address-book-manual-name'
-        )
-        .replace(
-          /addressBookManualNameOrOrganisation/g,
-          'addressBookManualName'
-        ),
-    ...bothContexts({
-      shared: {
+    context: contextOf({
+      values: {
         manualAddress: {
           nameOrOrganisation: 'Acme',
           addressLine1: '1 Road',
@@ -302,8 +260,8 @@ const includeCases = [
   includeCase({
     name: 'animal identification saved animals',
     include: 'animal-identification-saved-animals',
-    ...bothContexts({
-      shared: {
+    context: contextOf({
+      values: {
         panel: {
           speciesId: 'sheep',
           identifierFields: [{ label: 'Ear tag' }, { label: 'Passport' }],
@@ -332,14 +290,6 @@ const includeCases = [
         label: 'Arrival date at port of entry',
         hint: 'The expected date of arrival at the port of entry. For example, 27/3/2026'
       }
-    },
-    herokuContext: {
-      arrivalDateMinDate: '1/1/2026',
-      arrivalDateMaxDate: '1/1/2027',
-      data: {
-        arrivalDateAtPort: '27/3/2026',
-        errors: { arrivalDateAtPort: { text: 'Enter an arrival date' } }
-      }
     }
   }),
   includeCase({
@@ -352,11 +302,6 @@ const includeCases = [
         label: 'Arrival date at port of entry',
         hint: 'The expected date of arrival at the port of entry. For example, 27/3/2026'
       }
-    },
-    herokuContext: {
-      arrivalDateMinDate: '1/1/2026',
-      arrivalDateMaxDate: '1/1/2027',
-      data: {}
     }
   }),
   includeCase({
@@ -372,10 +317,6 @@ const includeCases = [
         parish: 'Parish',
         holding: 'Holding number'
       }
-    },
-    herokuContext: {
-      cphNumberParts: { county: '12', parish: '345', holding: '6789' },
-      data: { errors: { cphNumber: { text: 'Enter the number' } } }
     }
   }),
   includeCase({
@@ -389,8 +330,7 @@ const includeCases = [
         year: 'Year',
         chooseDateFor: 'Choose date for'
       }
-    },
-    herokuContext: dashboardDateRangeValues
+    }
   }),
   includeCase({
     name: 'internal market purpose select with an error',
@@ -399,111 +339,62 @@ const includeCases = [
       internalMarketPurposeItems,
       error: { text: 'Select a purpose' },
       text: { legend: 'Purpose in the internal market' }
-    },
-    herokuContext: {
-      internalMarketPurposeItems,
-      data: {
-        errors: { internalMarketPurpose: { text: 'Select a purpose' } }
-      }
     }
   }),
   notificationStatusCase('a draft in the standard style', {
-    converted: {
-      statusModel: { text: 'Draft', kind: 'draft', reference: 'GBN-AG-1' },
-      statusStyle: 'standard'
-    },
-    heroku: { notificationReference: 'GBN-AG-1' }
+    statusModel: { text: 'Draft', kind: 'draft', reference: 'GBN-AG-1' },
+    statusStyle: 'standard'
   }),
   notificationStatusCase('a submitted notification in the standard style', {
-    converted: {
-      statusModel: {
-        text: 'Submitted',
-        kind: 'notification',
-        reference: 'GBN-AG-1'
-      },
-      statusStyle: 'standard'
+    statusModel: {
+      text: 'Submitted',
+      kind: 'notification',
+      reference: 'GBN-AG-1'
     },
-    heroku: {
-      notificationReference: 'GBN-AG-1',
-      data: { notificationStatus: 'Submitted' }
-    }
+    statusStyle: 'standard'
   }),
   notificationStatusCase('a template in the standard style', {
-    converted: {
-      statusModel: {
-        text: 'Template',
-        kind: 'template',
-        reference: 'My template'
-      },
-      statusStyle: 'standard'
+    statusModel: {
+      text: 'Template',
+      kind: 'template',
+      reference: 'My template'
     },
-    heroku: { data: { isCreatingTemplate: true, templateName: 'My template' } }
+    statusStyle: 'standard'
   }),
   notificationStatusCase('a submitted notification in the compact style', {
-    converted: {
-      statusModel: {
-        text: 'Action needed',
-        kind: 'notification',
-        reference: 'GBN-AG-2'
-      },
-      statusStyle: 'compact'
+    statusModel: {
+      text: 'Action needed',
+      kind: 'notification',
+      reference: 'GBN-AG-2'
     },
-    heroku: {
-      isDesignRelease2Version: true,
-      notificationReference: 'GBN-AG-2',
-      data: { notificationStatus: 'Action needed' }
-    }
+    statusStyle: 'compact'
   }),
   notificationStatusCase(
     'a record header status, its tag styled by the modifier given',
     {
-      converted: {
-        statusModel: { text: 'Submitted', kind: 'notification', reference: '' },
-        statusTagModifier: 'action-required',
-        statusStyle: 'compact'
-      },
-      heroku: {
-        isDesignRelease2Version: true,
-        notificationReference: '',
-        data: { notificationStatus: 'Submitted' }
-      },
-      asHerokuMarkup: (html) =>
-        html.replace(
-          'app-status-tag--action-required',
-          'app-status-tag--submitted'
-        )
+      statusModel: { text: 'Submitted', kind: 'notification', reference: '' },
+      statusTagModifier: 'action-required',
+      statusStyle: 'compact'
     }
   ),
   notificationStatusCase(
     'an amend with a cancel link that opens the cancel dialog',
     {
-      converted: {
-        statusModel: {
-          text: 'Amend',
-          kind: 'amend',
-          reference: 'GBN-AG-3',
-          cancelAmendHref:
-            '/testing3/notifications/cancel-amend?returnTo=%2Ftesting3%2Freview'
-        },
-        statusStyle: 'compact'
+      statusModel: {
+        text: 'Amend',
+        kind: 'amend',
+        reference: 'GBN-AG-3',
+        cancelAmendHref:
+          '/testing3/notifications/cancel-amend?returnTo=%2Ftesting3%2Freview'
       },
-      heroku: {
-        isDesignRelease2Version: true,
-        isTesting3Version: true,
-        journeyBasePath: '/testing3',
-        currentPath: '/testing3/review',
-        notificationReference: 'GBN-AG-3',
-        data: { notificationStatus: 'Amend' }
-      },
-      asHerokuMarkup: (html) =>
-        html.replace(' data-dialog-open="cancel-amend-dialog"', '')
+      statusStyle: 'compact'
     }
   ),
   includeCase({
     name: 'permanent address new address fields',
     include: 'permanent-address-new-address-fields',
-    ...bothContexts({
-      shared: { animalKey: 'sheep:1', values: addressValues },
+    context: contextOf({
+      values: { animalKey: 'sheep:1', values: addressValues },
       errors: {
         'permanentAddressDetails-sheep-1-name': { text: 'Enter a name' },
         'permanentAddressDetails-sheep-1-phone': { text: 'Enter a phone' }
@@ -533,11 +424,6 @@ const includeCases = [
         hint: 'Enter up to 5 characters.',
         errorPrefix: 'Error:'
       }
-    },
-    herokuContext: {
-      regionOfOriginCodePrefix: 'FR-',
-      regionOfOriginCodeSuffix: '01',
-      data: { errors: { regionOfOriginCodeSuffix: { text: 'Enter a code' } } }
     }
   }),
   includeCase({
@@ -549,22 +435,14 @@ const includeCases = [
         label: 'Enter the region of origin code',
         hint: 'Enter up to 5 characters.'
       }
-    },
-    herokuContext: { regionOfOriginCodePrefix: 'FR-', data: {} }
+    }
   }),
   includeCase({
     name: 'review summary card',
-    template: `${cardImport(INCLUDES)}{{ reviewCard(card, text) }}`,
-    herokuTemplate: `${cardImport(PARTIALS)}{{ reviewCard(card) }}`,
+    template: `{% from "${INCLUDES}/review-summary-card.html" import reviewCard %}{{ reviewCard(card, text) }}`,
     context: {
       card: consignorCardValues,
       text: { change: 'Change', error: 'Error:', missing: 'Missing' }
-    },
-    herokuContext: {
-      card: {
-        ...consignorCardValues,
-        changeHref: consignorCardValues.change.href
-      }
     }
   }),
   includeCase({
@@ -580,16 +458,6 @@ const includeCases = [
         exitDateHint: 'For example, 27/3/2026',
         portOfExit: 'Port of exit'
       }
-    },
-    herokuContext: {
-      exitBorderControlPostItems,
-      data: {
-        temporaryAdmissionExitDate: '1/5/2026',
-        errors: {
-          temporaryAdmissionExitDate: { text: 'Enter an exit date' },
-          temporaryAdmissionPortOfExit: { text: 'Select a port' }
-        }
-      }
     }
   }),
   includeCase({
@@ -599,12 +467,6 @@ const includeCases = [
       destinationCountryItems: countryItems,
       error: { text: 'Select a country' },
       text: { destinationCountry: 'Destination country' }
-    },
-    herokuContext: {
-      destinationCountryItems: countryItems,
-      data: {
-        errors: { transhipmentDestinationCountry: { text: 'Select a country' } }
-      }
     }
   }),
   includeCase({
@@ -618,16 +480,6 @@ const includeCases = [
       text: {
         portOfExit: 'Port of exit',
         destinationCountry: 'Destination country'
-      }
-    },
-    herokuContext: {
-      exitBorderControlPostItems,
-      destinationCountryItems: countryItems,
-      data: {
-        errors: {
-          transitExitBorderControlPost: { text: 'Select a port' },
-          transitDestinationCountry: { text: 'Select a country' }
-        }
       }
     }
   }),
@@ -651,8 +503,7 @@ const includeCases = [
         euDocuments:
           'Documents issued in any EU member state are not valid for use in GB.'
       }
-    },
-    herokuContext: {}
+    }
   }),
   commercialCase('details without the lookup', { showAddressLookup: false }),
   commercialCase('the transporter step of the lookup', {

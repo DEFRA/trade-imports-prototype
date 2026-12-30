@@ -2,9 +2,6 @@ const { expect } = require('@playwright/test')
 const { optionText } = require('./journey')
 const { uploadDocument } = require('./file-upload')
 const { chooseFoundAddress } = require('./postcode-lookup')
-const {
-  readConversionRecord
-} = require('../../../app/lib/heroku/conversion-check')
 
 /**
  * The reference the notification status shows above a notification page's
@@ -690,16 +687,38 @@ async function uploadHealthCertificateAndOtherDocument(
   }
 }
 
-/**
- * The answers of the walk of the conversion check's pair pairId that starts
- * a notification of notificationType.
- */
-const notificationTypeWalkAnswersOf = (pairId, notificationType) =>
-  readConversionRecord()
-    .pairs.find(({ id }) => id === pairId)
-    .walks.find(({ convertedStart }) =>
-      convertedStart.endsWith(`?category=${notificationType}`)
-    ).answers
+const WALK_ANSWERS_BY_NOTIFICATION_TYPE = {
+  'live-animals': {
+    countryOfOrigin: 'France',
+    commoditySearch: 'Bos taurus',
+    numberOfAnimals: { 'cattle-bos-taurus': '1' },
+    identifiers: {
+      'cattle-bos-taurus': {
+        'ear-tag': 'UK123456789012',
+        passport: 'PASS-0001',
+        'identification-number': 'ID-0001'
+      }
+    }
+  },
+  'germinal-products': {
+    countryOfOrigin: 'France',
+    commoditySearch: 'Bos taurus',
+    numberOfPackages: {
+      'cattle-embryos-ova-bos-taurus': '12',
+      'cattle-semen-bos-taurus': '12'
+    },
+    germinalPackages: {
+      'cattle-embryos-ova-bos-taurus': '3',
+      'cattle-semen-bos-taurus': '3'
+    },
+    storageTemperature: 'Chilled',
+    grossWeight: '12.5',
+    germinalQuantity: {
+      'cattle-embryos-ova-bos-taurus': '12',
+      'cattle-semen-bos-taurus': '12'
+    }
+  }
+}
 
 /**
  * Names the template on the create template page and continues.
@@ -752,6 +771,6 @@ module.exports = {
   healthCertificateTypeTextOf,
   uploadHealthCertificate,
   uploadHealthCertificateAndOtherDocument,
-  notificationTypeWalkAnswersOf,
+  WALK_ANSWERS_BY_NOTIFICATION_TYPE,
   previewReasonOf
 }

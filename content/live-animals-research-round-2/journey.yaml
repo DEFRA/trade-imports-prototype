@@ -6,7 +6,7 @@ start: notification-type
 layout: converted-heroku
 
 homepage:
-  family: other
+  family: heroku
   status: experimental
   title: Round 2 (Live animals)
   entryPath: /create-notification

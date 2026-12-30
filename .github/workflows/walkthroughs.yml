@@ -33,9 +33,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Fetch the Heroku postcode data
-        run: npm run heroku-data:prepare
-
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
 

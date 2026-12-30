@@ -12,10 +12,6 @@ async function expectConvertedLayout(page, path) {
   expect(stylesheets.some((href) => href.includes('converted-heroku'))).toBe(
     true
   )
-  expect(stylesheets.some((href) => /\/heroku\.css/.test(href))).toBe(false)
-  await expect(page.locator('script[src*="/javascripts/heroku/"]')).toHaveCount(
-    0
-  )
 }
 
 function everyPageIsOnTheConvertedLayout(journeyIds) {
@@ -25,7 +21,7 @@ function everyPageIsOnTheConvertedLayout(journeyIds) {
 
       const pages = hasJourney(journeyId) ? loadJourney(journeyId).pages : []
       for (const item of pages) {
-        test(`${item.id} answers on the converted layout with no lifted stylesheet or script`, async ({
+        test(`${item.id} answers on the converted layout with the converted stylesheet`, async ({
           page
         }) => {
           await expectConvertedLayout(page, addressToOpen(item))
@@ -65,14 +61,14 @@ async function expectListsEveryJourneyPageItLinksTo(page, journey, item) {
   ).toEqual([])
 }
 
-async function expectListsEveryLiftedAddressItLinksTo(page, journey, item) {
-  const liftedAddresses = (await hrefsIn(page, 'main a[href^="/"]'))
+async function expectListsEveryOutsideAddressItLinksTo(page, journey, item) {
+  const outsideAddresses = (await hrefsIn(page, 'main a[href^="/"]'))
     .filter((href) => !href.startsWith(`${journey.basePath}/`))
     .map((href) => href.split(/[?#]/)[0])
   const listed = item.links.map((link) => link.goto)
 
   expect(
-    [...new Set(liftedAddresses)].filter(
+    [...new Set(outsideAddresses)].filter(
       (address) => !listed.some((goto) => addressMatches(goto, address))
     )
   ).toEqual([])
@@ -81,13 +77,13 @@ async function expectListsEveryLiftedAddressItLinksTo(page, journey, item) {
 async function expectListsEveryLinkItMakes(page, journey, pageId) {
   const item = journey.byId.get(pageId)
   await expectListsEveryJourneyPageItLinksTo(page, journey, item)
-  await expectListsEveryLiftedAddressItLinksTo(page, journey, item)
+  await expectListsEveryOutsideAddressItLinksTo(page, journey, item)
 }
 
 module.exports = {
   expectConvertedLayout,
   everyPageIsOnTheConvertedLayout,
   expectListsEveryJourneyPageItLinksTo,
-  expectListsEveryLiftedAddressItLinksTo,
+  expectListsEveryOutsideAddressItLinksTo,
   expectListsEveryLinkItMakes
 }

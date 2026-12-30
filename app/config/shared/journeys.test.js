@@ -8,6 +8,9 @@ const {
   normaliseEntry
 } = require('./journeys')
 const { loadJourney } = require('../../lib/journey-engine/loader')
+const {
+  convertedHerokuJourneys
+} = require('../../../test-support/converted-heroku-journeys')
 
 const families = [
   { id: 'live', label: 'Live', versioned: true },
@@ -132,6 +135,54 @@ describe('#getJourneys entry address of a content journey', () => {
     expect(journey.homepage.entryPath).toBeUndefined()
     expect(cardOf(journey.id).entryUrl).toBe(
       `${journey.basePath}/${journey.start}`
+    )
+  })
+})
+
+describe('#getJourneys for the converted Heroku journeys', () => {
+  const journeys = getJourneys()
+  const convertedIds = convertedHerokuJourneys().map(
+    ({ journeyId }) => journeyId
+  )
+
+  it('holds content journeys only', () => {
+    expect(journeys.filter((journey) => journey.source !== 'content')).toEqual(
+      []
+    )
+  })
+
+  it('gives every journey on the converted layout the heroku family', () => {
+    expect(
+      journeys
+        .filter((journey) => convertedIds.includes(journey.id))
+        .map(({ id, family }) => ({ id, family }))
+    ).toEqual(convertedIds.map((id) => ({ id, family: 'heroku' })))
+  })
+
+  it('shows the converted journeys on the homepage as one unbroken run of heroku cards in the section their status puts them in', () => {
+    const convertedStatuses = new Set(
+      journeys
+        .filter((journey) => convertedIds.includes(journey.id))
+        .map((journey) => journey.status)
+    )
+    const sectionIds = [...convertedStatuses].map(
+      (status) => STATUSES[status].section
+    )
+    const section = groupJourneysIntoSections(journeys).find(
+      ({ id }) => id === sectionIds[0]
+    )
+    const cardIds = section.cards.map((item) => item.id)
+    const firstConverted = cardIds.findIndex((id) => convertedIds.includes(id))
+    const run = section.cards.slice(
+      firstConverted,
+      firstConverted + convertedIds.length
+    )
+
+    expect(new Set(sectionIds).size).toBe(1)
+    expect(run.map(({ id, family }) => ({ id, family }))).toEqual(
+      [...convertedIds]
+        .sort((left, right) => cardIds.indexOf(left) - cardIds.indexOf(right))
+        .map((id) => ({ id, family: 'heroku' }))
     )
   })
 })

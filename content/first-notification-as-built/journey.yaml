@@ -65,7 +65,7 @@ header:
       - { text: Log out, href: '#' }
 
 homepage:
-  family: other
+  family: heroku
   status: experimental
   title: Design release 1 (as built)
   description: >-

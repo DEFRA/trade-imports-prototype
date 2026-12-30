@@ -1,28 +1,8 @@
-const fs = require('fs')
 const { expect, test } = require('@playwright/test')
 
 const PAGE_CAP = 60
 const HTTP_ERROR = 400
 const PICTURE_QUALITY = 70
-const NAVIGATION_WAIT_MS = 15 * 1000
-const HIDE_OVERLAY_STYLE = '[data-walkthrough-overlay]{display:none!important}'
-const START_HEADING = 'the start'
-const SIDES = ['lifted', 'converted']
-const CAPTURE_NAME = new RegExp(
-  `^(${SIDES.join('|')}) (\\d+) (picture|text) (.+)$`
-)
-
-const captureName = ({ side, number, kind, pathname }) =>
-  `${side} ${number} ${kind} ${pathname}`
-
-const parseCaptureName = (name) => {
-  const match = CAPTURE_NAME.exec(name)
-  if (!match) {
-    return null
-  }
-  const [, side, number, kind, pathname] = match
-  return { side, number, kind, pathname }
-}
 
 const collapsedText = (text) => text.replace(/\s+/g, ' ').trim()
 
@@ -42,6 +22,7 @@ class PageCapReached extends Error {
 }
 
 const watchHealth = (page) => {
+  const START_HEADING = 'the start'
   const health = {
     where: START_HEADING,
     problems: [],
@@ -76,20 +57,16 @@ const watchHealth = (page) => {
   return health
 }
 
-const createWalk = ({ page, testInfo, pace, side = null }) => ({
+const createWalk = ({ page, testInfo, pace }) => ({
   page,
   testInfo,
   pace,
-  side,
   health: watchHealth(page),
   count: 0
 })
 
-const annotate = ({ testInfo, side }, type, description) =>
-  testInfo.annotations.push({
-    type: side ? `${side} ${type}` : type,
-    description
-  })
+const annotate = ({ testInfo }, type, description) =>
+  testInfo.annotations.push({ type, description })
 
 const headingOf = async (page) => {
   const heading = page.locator('h1, .govuk-panel__title').first()
@@ -100,6 +77,8 @@ const headingOf = async (page) => {
 }
 
 const picture = async (walk, fileName, name) => {
+  const HIDE_OVERLAY_STYLE =
+    '[data-walkthrough-overlay]{display:none!important}'
   const file = walk.testInfo.outputPath(`${fileName}.jpg`)
   await walk.page.screenshot({
     path: file,
@@ -109,47 +88,6 @@ const picture = async (walk, fileName, name) => {
     style: HIDE_OVERLAY_STYLE
   })
   await walk.testInfo.attach(name, { path: file, contentType: 'image/jpeg' })
-}
-
-const mainTextOf = async (page) => {
-  const main = page.locator('#main-content')
-  if ((await main.count()) === 0) {
-    return ''
-  }
-  return collapsedText(await main.innerText())
-}
-
-const sideCapture = async (walk, number) => {
-  const { side, page, testInfo } = walk
-  const pathname = new URL(page.url()).pathname
-  const pictureFile = testInfo.outputPath(`${side}-${number}-page.png`)
-  await page.screenshot({
-    path: pictureFile,
-    fullPage: true,
-    type: 'png',
-    style: HIDE_OVERLAY_STYLE
-  })
-  await testInfo.attach(
-    captureName({ side, number, kind: 'picture', pathname }),
-    {
-      path: pictureFile,
-      contentType: 'image/png'
-    }
-  )
-  const textFile = testInfo.outputPath(`${side}-${number}-text.txt`)
-  fs.writeFileSync(textFile, await mainTextOf(page))
-  await testInfo.attach(captureName({ side, number, kind: 'text', pathname }), {
-    path: textFile,
-    contentType: 'text/plain'
-  })
-}
-
-const capture = async (walk, number, heading) => {
-  if (walk.side) {
-    await sideCapture(walk, number)
-  } else {
-    await picture(walk, `${number}-page`, `${number} ${heading}`)
-  }
 }
 
 const countPage = (walk, heading) => {
@@ -172,7 +110,7 @@ const pageStep = async (
   await test.step(`${walk.count}. ${heading}${suffix}`, async () => {
     await walk.pace.settle()
     await walk.pace.linger(role)
-    await capture(walk, number, heading)
+    await picture(walk, `${number}-page`, `${number} ${heading}`)
     await expect
       .soft(page.locator('#main-content'), `${heading} has its main content`)
       .toBeVisible()
@@ -211,6 +149,7 @@ const errorSummaryOf = async (page) => {
 }
 
 const press = async (walk, button) => {
+  const NAVIGATION_WAIT_MS = 15 * 1000
   const { page } = walk
   const from = page.url()
   walk.health.refusal = null
@@ -282,9 +221,6 @@ const failUnreadable = (walk, reason) => {
 
 module.exports = {
   PAGE_CAP,
-  SIDES,
-  captureName,
-  parseCaptureName,
   WalkFailure,
   PageCapReached,
   createWalk,

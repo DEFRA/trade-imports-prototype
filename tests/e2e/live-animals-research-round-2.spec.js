@@ -26,7 +26,7 @@ const {
   fillArrivalTransport,
   healthCertificateTypeTextOf,
   identifyAnimals,
-  notificationTypeWalkAnswersOf,
+  WALK_ANSWERS_BY_NOTIFICATION_TYPE,
   openAddTransporterFromTransporter,
   previewReasonOf,
   previewTransportOf,
@@ -58,10 +58,8 @@ const {
 } = copy
 const importNotification = copyOf('import-notification')
 
-const germinalWalkAnswers = notificationTypeWalkAnswersOf(
-  journeyId,
-  'germinal-products'
-)
+const germinalWalkAnswers =
+  WALK_ANSWERS_BY_NOTIFICATION_TYPE['germinal-products']
 const [germinalSpecies] = Object.keys(germinalWalkAnswers.germinalQuantity)
 const [liveSpecies] = journey.preview.data.selectedSpecies
 

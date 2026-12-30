@@ -1,5 +1,3 @@
-const fs = require('fs')
-const path = require('path')
 const {
   getJourneys,
   groupJourneysIntoSections
@@ -10,12 +8,6 @@ const {
   journeyScenarios
 } = require('../../app/lib/journey-engine')
 
-const {
-  readConversionRecord
-} = require('../../app/lib/heroku/conversion-check')
-
-const HEROKU_RECORD = path.join(__dirname, '..', '..', 'heroku.json')
-const HEROKU_JOURNEY_ID = 'heroku'
 const STANDARD_STORY_NAME = 'Standard walk through'
 
 const slugOf = (text) =>
@@ -75,40 +67,17 @@ const contentStories = (journey) => {
   ]
 }
 
-const herokuJourney = (heroku) => ({
-  id: HEROKU_JOURNEY_ID,
-  title: 'Heroku prototype, latest version',
-  stories: [
-    heroku.unreadable
-      ? unreadable(
-          'Latest version from its demo start route',
-          heroku.unreadable
-        )
-      : {
-          kind: 'heroku',
-          name: 'Latest version from its demo start route',
-          version: heroku.version,
-          startPath: heroku.startPath,
-          basePath: heroku.basePath,
-          start: `${heroku.basePath}/${heroku.startPath}`
-        }
-  ]
-})
-
 const wanted = (only, id) => only.length === 0 || only.includes(id)
 
-const buildPlan = ({ journeys, heroku, only = [] }) =>
-  [
-    ...journeys.map((journey) => ({
-      id: journey.id,
-      title: journey.title,
-      stories: contentStories(journey)
-    })),
-    ...(heroku ? [herokuJourney(heroku)] : [])
-  ]
+const buildPlan = ({ journeys, only = [] }) =>
+  journeys
     .filter((journey) => wanted(only, journey.id))
     .map((journey) =>
-      withFeatured({ ...journey, stories: withUniqueSlugs(journey.stories) })
+      withFeatured({
+        id: journey.id,
+        title: journey.title,
+        stories: withUniqueSlugs(contentStories(journey))
+      })
     )
 
 const HANDOFF_STORY_NAME = 'As handed over'
@@ -138,49 +107,6 @@ const readHandoffPlan = ({ journeyId, date }) =>
     frozen: loadFrozenJourney(journeyId, date)
   })
 
-const pathsOfSide = (walk, side) => ({
-  start: walk[`${side}Start`],
-  end: walk[`${side}End`]
-})
-
-const setUpOfSide = (setUp, side) =>
-  setUp && { ...pathsOfSide(setUp, side), answers: setUp.answers ?? {} }
-
-const comparisonSide = (walk, side) => ({
-  ...pathsOfSide(walk, side),
-  setUp: setUpOfSide(walk.setUp, side),
-  follow: walk.follow,
-  pressButtonText: walk.press
-})
-
-const comparisonStoriesOf = (walk) => {
-  const postcodeField = walk.postcodeField ?? 'postcode'
-  return (walk.postcodes?.length ? walk.postcodes : [null]).map((postcode) => ({
-    kind: 'comparison',
-    name: postcode ? `${walk.name}, postcode ${postcode}` : walk.name,
-    walk: walk.name,
-    postcode,
-    lifted: comparisonSide(walk, 'lifted'),
-    converted: comparisonSide(walk, 'converted'),
-    answers: postcode
-      ? { ...walk.answers, [postcodeField]: postcode }
-      : (walk.answers ?? {})
-  }))
-}
-
-const buildComparisonPlan = (pairs) =>
-  pairs.map((pair) => ({
-    id: pair.id,
-    title: pair.title ?? pair.id,
-    stories: withUniqueSlugs(pair.walks.flatMap(comparisonStoriesOf))
-  }))
-
-const pairsToCompare = (pairs, pairId) =>
-  pairId ? pairs.filter((pair) => pair.id === pairId) : pairs
-
-const readComparisonPlan = ({ pairId = null } = {}) =>
-  buildComparisonPlan(pairsToCompare(readConversionRecord().pairs, pairId))
-
 const unknownJourneys = (plan, only) =>
   only.filter((id) => !plan.some((journey) => journey.id === id))
 
@@ -208,33 +134,8 @@ const readContentJourneys = () =>
     .filter((card) => card.source === 'content')
     .map(readContentJourney)
 
-const readHeroku = () => {
-  try {
-    const record = JSON.parse(fs.readFileSync(HEROKU_RECORD, 'utf8'))
-    const version = record.versions.find(
-      (candidate) => candidate.viewFolder === record.latest
-    )
-    const startPath = record.demoStartPaths?.[record.latest]
-    if (!version) {
-      return { unreadable: `heroku.json lists no version ${record.latest}` }
-    }
-    if (!startPath) {
-      return {
-        unreadable: `heroku.json demoStartPaths has no start path for ${record.latest}. Add one in heroku.json.`
-      }
-    }
-    return { version: record.latest, basePath: version.basePath, startPath }
-  } catch (error) {
-    return { unreadable: `heroku.json could not be read: ${error.message}` }
-  }
-}
-
 const readPlan = ({ only = [] } = {}) =>
-  buildPlan({
-    journeys: readContentJourneys(),
-    heroku: readHeroku(),
-    only
-  })
+  buildPlan({ journeys: readContentJourneys(), only })
 
 const onlyFromEnv = (value) =>
   (value ?? '')
@@ -243,13 +144,9 @@ const onlyFromEnv = (value) =>
     .filter((item) => item !== '')
 
 module.exports = {
-  HEROKU_JOURNEY_ID,
   buildPlan,
   buildHandoffPlan,
   readHandoffPlan,
-  buildComparisonPlan,
-  pairsToCompare,
-  readComparisonPlan,
   unknownJourneys,
   readContentJourneys,
   readPlan,

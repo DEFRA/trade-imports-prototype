@@ -2,20 +2,7 @@ const { execFileSync, spawnSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 const { parseWalkthroughArgs, handoffOf, USAGE } = require('./options')
-const {
-  RECORD_FILE,
-  readConversionRecord,
-  recordProblems
-} = require('../../app/lib/heroku/conversion-check')
-const { finishComparison } = require('./comparison-run')
-const {
-  HEROKU_JOURNEY_ID,
-  buildComparisonPlan,
-  pairsToCompare,
-  readHandoffPlan,
-  readPlan,
-  unknownJourneys
-} = require('./plan')
+const { readHandoffPlan, readPlan, unknownJourneys } = require('./plan')
 const { paceFromEnv } = require('./pace')
 const { exitCodeOf, readVerdict, summaryLines } = require('./verdict')
 const {
@@ -31,15 +18,9 @@ const { buildDemoModel } = require('./demo/model')
 const { renderDemoPage } = require('./demo/render')
 const { pickFreePort } = require('./port-probe')
 const {
-  CONVERSION_CHECK_DIR,
   WALKTHROUGHS_DIR,
   SITE_DIR
 } = require('../../app/lib/walkthroughs/site')
-const {
-  FIDELITY_FILE,
-  table,
-  writeSection
-} = require('../lift-heroku/fidelity')
 
 const ROOT = path.join(__dirname, '..', '..')
 
@@ -73,19 +54,10 @@ const journeysToWalk = (plan, only) =>
 
 const serverFor = async () => ({ port: await pickFreePort() })
 
-const playwrightEnv = ({
-  journeys,
-  handoff,
-  compare,
-  pairId,
-  fast,
-  server
-}) => ({
+const playwrightEnv = ({ journeys, handoff, fast, server }) => ({
   ...process.env,
   WALKTHROUGH_ONLY: journeys.join(','),
   WALKTHROUGH_HANDOFF: handoff ?? '',
-  WALKTHROUGH_COMPARE: compare ? 'yes' : '',
-  WALKTHROUGH_PAIR: pairId ?? '',
   WALKTHROUGH_PACE: fast
     ? 'fast'
     : paceFromEnv(process.env.WALKTHROUGH_PACE).name,
@@ -154,50 +126,6 @@ const publish = ({ report, verdict, commit }) => {
   })
 }
 
-const herokuFidelityRows = ({ plan, verdict, commit }) => {
-  const planned = plan
-    .find((journey) => journey.id === HEROKU_JOURNEY_ID)
-    ?.stories.find((story) => story.kind === 'heroku')
-  const walked = verdict.journeys
-    .find((journey) => journey.id === HEROKU_JOURNEY_ID)
-    ?.stories.find((story) => story.slug === planned?.slug)
-  if (!planned || !walked) {
-    return []
-  }
-  return [
-    [
-      planned.version,
-      `\`${planned.startPath}\``,
-      walked.outcome,
-      String(walked.pagesReached),
-      `\`${traceFolderOf(HEROKU_JOURNEY_ID, commit)}\``
-    ]
-  ]
-}
-
-const citeHerokuWalk = ({
-  plan,
-  verdict,
-  commit,
-  fidelityFile = path.join(ROOT, FIDELITY_FILE)
-}) => {
-  const rows = herokuFidelityRows({ plan, verdict, commit })
-  if (rows.length === 0) {
-    return
-  }
-  const text = fs.readFileSync(fidelityFile, 'utf8')
-  const cited = writeSection(
-    text,
-    'heroku',
-    table(
-      ['Version', 'Start route', 'Outcome', 'Pages reached', 'Trace set'],
-      rows
-    ),
-    { prefix: 'walkthrough' }
-  )
-  fs.writeFileSync(fidelityFile, cited)
-}
-
 const openDemo = (file) => {
   console.info(`The demo page is at ${file}`)
   spawnSync('open', [file], { stdio: 'inherit' })
@@ -249,46 +177,11 @@ const walkHandoff = async (options) => {
   return exitCodeOf(verdict)
 }
 
-const walkComparisons = async (options, recordFile) => {
-  const record = readConversionRecord(recordFile)
-  const recordProblemLines = recordProblems(record)
-  if (recordProblemLines.length > 0) {
-    console.info(recordProblemLines.join('\n'))
-    return 1
-  }
-  const pairs = pairsToCompare(record.pairs, options.pairId)
-  if (options.pairId && pairs.length === 0) {
-    console.info(
-      `The conversion-check record has no pair called "${options.pairId}" to compare.`
-    )
-    return 1
-  }
-  if (pairs.length === 0) {
-    console.info(
-      'The conversion-check record has no pairs, so there is nothing to compare.'
-    )
-    return 0
-  }
-  runPlaywright({
-    options,
-    plan: buildComparisonPlan(pairs),
-    server: await serverFor()
-  })
-  return finishComparison({
-    report: readReport(),
-    recordFile,
-    resultDir: CONVERSION_CHECK_DIR
-  })
-}
-
-const walkthrough = async (argv, { recordFile = RECORD_FILE } = {}) => {
+const walkthrough = async (argv) => {
   const { options, problems } = parseWalkthroughArgs(argv)
   if (options.help || problems.length > 0) {
     console.info(problems.concat(USAGE).join('\n'))
     return problems.length > 0 ? 1 : 0
-  }
-  if (options.compare) {
-    return walkComparisons(options, recordFile)
   }
   if (options.handoff) {
     return walkHandoff(options)
@@ -309,9 +202,7 @@ const walkthrough = async (argv, { recordFile = RECORD_FILE } = {}) => {
   const verdict = readVerdict(report, { expectedJourneys: options.journeys })
   console.info(summaryLines(verdict).join('\n'))
   if (!verdict.crashed) {
-    const commit = currentCommit()
-    const file = publish({ report, verdict, commit })
-    citeHerokuWalk({ plan, verdict, commit })
+    const file = publish({ report, verdict, commit: currentCommit() })
     if (options.open) {
       openDemo(file)
     }
@@ -322,8 +213,5 @@ const walkthrough = async (argv, { recordFile = RECORD_FILE } = {}) => {
 module.exports = {
   walkthrough,
   serverFor,
-  playwrightEnv,
-  removeOutputsOfThisRun,
-  herokuFidelityRows,
-  citeHerokuWalk
+  removeOutputsOfThisRun
 }

@@ -195,7 +195,7 @@ header:
     - { text: Sign out, href: $signOut }
 
 homepage:
-  family: other
+  family: heroku
   status: experimental
   title: Sign-in to dashboard
   description: >-

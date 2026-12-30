@@ -6,7 +6,7 @@ start: home
 layout: converted-heroku
 
 homepage:
-  family: other
+  family: heroku
   status: experimental
   title: Import notification
   description: >-

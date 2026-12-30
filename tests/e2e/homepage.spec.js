@@ -2,21 +2,15 @@ const fs = require('fs')
 const path = require('path')
 const { test, expect } = require('@playwright/test')
 const { SECTIONS, STATUSES } = require('../../app/config/shared/journeys')
-const { longDate } = require('../../app/lib/journey-engine/dates')
+const { loadJourney } = require('../../app/lib/journey-engine')
 const { loadYaml } = require('../../app/lib/journey-engine/yaml')
 const {
   snapshotJourneyIds
 } = require('../../app/lib/journey-engine/snapshot-record')
+const { copyOf } = require('./helpers/journey')
 const { journeyCard } = require('./helpers/journey-card')
 
-const SECTION_IDS_WITH_CARDS = ['latest-design', 'testing', 'experimental']
-
-const herokuEntry = loadYaml(
-  fs.readFileSync(
-    path.join(__dirname, '../../app/config/shared/journeys.yaml'),
-    'utf8'
-  )
-).journeys.find((journey) => journey.id === 'heroku')
+const SECTION_IDS_WITH_CARDS = ['latest-design', 'experimental']
 
 const snapshotHomepages = () =>
   snapshotJourneyIds().map(
@@ -84,7 +78,7 @@ test.describe('homepage', () => {
     )
   })
 
-  test('the two converted journeys sit under the experimental section with their update dates and design changes', async ({
+  test('Sign-in to dashboard and Cross-journey dashboard sit under the experimental section with their update dates and design changes', async ({
     page
   }) => {
     await page.goto('/')
@@ -105,26 +99,19 @@ test.describe('homepage', () => {
     }
   })
 
-  test('the Heroku prototype card shows its last updated date', async ({
+  test('the Heroku index card sits under the section its status puts it in and opens Heroku’s index of versions', async ({
     page
   }) => {
+    const herokuPages = loadJourney('heroku-pages')
+    const { title, status } = herokuPages.homepage
     await page.goto('/')
 
-    await expect(journeyCard(page, herokuEntry.title)).toContainText(
-      `Last updated: ${longDate(herokuEntry.lastUpdated)}`
-    )
-  })
+    const card = page
+      .locator(`#${STATUSES[status].section}`)
+      .locator(journeyCard(page, title))
+    await expect(card).toHaveCount(1)
+    await card.getByRole('link', { name: /^Start prototype/ }).click()
 
-  test('the Heroku prototype card sits under the testing section', async ({
-    page
-  }) => {
-    await page.goto('/')
-
-    const testing = SECTIONS.find((section) => section.id === 'testing')
-    await expect(
-      page
-        .locator(`#${testing.id}`)
-        .locator(journeyCard(page, herokuEntry.title))
-    ).toHaveCount(1)
+    await copyOf('heroku-pages').expectHeading(page, herokuPages.start)
   })
 })

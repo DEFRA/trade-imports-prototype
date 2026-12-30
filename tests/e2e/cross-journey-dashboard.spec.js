@@ -1,6 +1,5 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
-const { exampleParameter } = require('./helpers/heroku')
 const {
   cancelAmendOnTheJourney,
   confirmAmendOnTheJourney,
@@ -11,6 +10,8 @@ const {
 } = require('./helpers/converted-layout')
 const dashboardNotifications = require('../../app/data/converted-heroku/dashboard-notifications.json')
 const dashboardTemplates = require('../../app/data/converted-heroku/dashboard-templates.json')
+
+const [exampleTemplate] = dashboardTemplates
 
 const journeyId = 'cross-journey-dashboard'
 const present = hasJourney(journeyId)
@@ -90,9 +91,7 @@ test.describe('cross-journey dashboard', () => {
   test('deleting a template returns to the templates, which name it in their banner', async ({
     page
   }) => {
-    const [{ id, title }] = dashboardTemplates
-
-    await page.goto(`${base}/delete-template?template=${id}`)
+    await page.goto(`${base}/delete-template?template=${exampleTemplate.id}`)
     await page
       .getByRole('button', {
         name: text('delete-template', 'deleteConfirmation').confirm
@@ -102,7 +101,9 @@ test.describe('cross-journey dashboard', () => {
     await expectOnPage(page, 'templates')
     await expect(
       page.locator('.govuk-notification-banner--success')
-    ).toContainText(text('templates', 'deleted').replace('{name}', title))
+    ).toContainText(
+      text('templates', 'deleted').replace('{name}', exampleTemplate.title)
+    )
   })
 
   test('make template on a notification review opens this journey’s create template page', async ({
@@ -208,24 +209,23 @@ test.describe('cross-journey dashboard', () => {
   test('viewing a template opens its page with the page file caption and a link to delete it', async ({
     page
   }) => {
-    const templateId = exampleParameter('templateId')
-
-    await page.goto(`${base}/view-template?template=${templateId}`)
+    await page.goto(`${base}/view-template?template=${exampleTemplate.id}`)
 
     await expect(page.locator('main')).toContainText(
       text('view-template', 'caption')
     )
     await expect(
       page.getByRole('button', { name: text('view-template', 'delete') })
-    ).toHaveAttribute('href', `${base}/delete-template?template=${templateId}`)
+    ).toHaveAttribute(
+      'href',
+      `${base}/delete-template?template=${exampleTemplate.id}`
+    )
   })
 
   test('deleting a template asks for confirmation under the page file heading', async ({
     page
   }) => {
-    await page.goto(
-      `${base}/delete-template?template=${exampleParameter('templateId')}`
-    )
+    await page.goto(`${base}/delete-template?template=${exampleTemplate.id}`)
 
     await expectHeading(page, 'delete-template')
     await expect(page.locator('main')).toContainText(

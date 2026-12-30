@@ -21,16 +21,6 @@ const importedPathsOf = (text) =>
 
 const basenameOf = (imported) => path.posix.basename(imported, '.js')
 
-const requiresTheLift = (text) =>
-  importedPathsOf(text).some((imported) =>
-    imported.split('/').includes('heroku')
-  )
-
-const referencesLiftedTemplate = (text) => /["']heroku\//.test(text)
-
-const linksLiftedAsset = (text) =>
-  /(?<![-\w])heroku\.css/.test(text) || /javascripts\/heroku\//.test(text)
-
 const readsSnapshotDataDirectly = (text) =>
   importedPathsOf(text).some((imported) =>
     ['snapshot-data', 'snapshot-record'].includes(basenameOf(imported))
@@ -78,13 +68,6 @@ const CODE = 'code'
 const JOURNEY_FILE = 'journey file'
 
 const BREACHES = [
-  { name: 'requires the lift', scans: CODE, found: requiresTheLift },
-  {
-    name: 'references a lifted template',
-    scans: CODE,
-    found: referencesLiftedTemplate
-  },
-  { name: 'links a lifted asset', scans: CODE, found: linksLiftedAsset },
   {
     name: 'reads snapshot data other than through the reader',
     scans: CODE,
@@ -94,8 +77,7 @@ const BREACHES = [
   {
     name: 'links an address no content journey serves',
     scans: JOURNEY_FILE,
-    found: linksAddressNoJourneyServes,
-    exemptFile: 'content/heroku-pages/journey.yaml'
+    found: linksAddressNoJourneyServes
   }
 ]
 
@@ -152,12 +134,12 @@ const scannedFilesOf = (repoRoot) => {
 }
 
 /**
- * Every way a converted Heroku journey, and the shared pieces converted
- * journeys use, reaches into the lift or reads snapshot data other than
- * through the reader: its code, views and shared includes, and the addresses
- * its `journey.yaml` links, goes to or redirects to that no content journey
- * serves under its base path. A converted journey is one whose `journey.yaml`
- * sets the converted layout. Test files are scanned like any other file.
+ * Every place a converted Heroku journey, or a shared piece converted journeys
+ * use, reads snapshot data other than through the reader (its code, views and
+ * shared includes), and every converted journey whose `journey.yaml` links, goes to or
+ * redirects to an address no content journey serves under its base path. A
+ * converted journey is one whose `journey.yaml` sets the converted layout.
+ * Test files are scanned like any other file.
  *
  * @returns {Array<{ file: string, breach: string }>} the repo-relative file
  * and the name of the breach
@@ -178,4 +160,4 @@ function conventionBreaches({ repoRoot = REPO_ROOT } = {}) {
   })
 }
 
-module.exports = { conventionBreaches }
+module.exports = { CONVERTED_LAYOUT, conventionBreaches }

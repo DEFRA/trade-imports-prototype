@@ -23,7 +23,7 @@ header:
       - { text: Log out, href: '#' }
 
 homepage:
-  family: other
+  family: heroku
   status: experimental
   title: Round 1 (Live animals)
   description: >-

@@ -2,7 +2,6 @@ const { test, expect } = require('@playwright/test')
 const { addressToOpen, copyOf, hasJourney } = require('./helpers/journey')
 const { signInOf } = require('./helpers/sign-in')
 const { expectConvertedLayout } = require('./helpers/converted-layout')
-const { exampleParameter } = require('./helpers/heroku')
 const { uploadDocument } = require('./helpers/file-upload')
 const {
   cancelAmendOnTheJourney,
@@ -16,6 +15,8 @@ const {
   chooseFoundAddress
 } = require('./helpers/postcode-lookup')
 const dashboardTemplates = require('../../app/data/converted-heroku/dashboard-templates.json')
+
+const [exampleTemplate] = dashboardTemplates
 
 const journeyId = 'sign-in-to-dashboard'
 const present = hasJourney(journeyId)
@@ -215,23 +216,23 @@ test.describe('sign-in to dashboard', () => {
   test('viewing a template opens its page with the page file caption and a link to delete it', async ({
     page
   }) => {
-    const templateId = exampleParameter('templateId')
-    await page.goto(`${base}/view-template?template=${templateId}`)
+    await page.goto(`${base}/view-template?template=${exampleTemplate.id}`)
 
     await expect(page.locator('main')).toContainText(
       text('view-template', 'caption')
     )
     await expect(
       page.getByRole('button', { name: text('view-template', 'delete') })
-    ).toHaveAttribute('href', `${base}/delete-template?template=${templateId}`)
+    ).toHaveAttribute(
+      'href',
+      `${base}/delete-template?template=${exampleTemplate.id}`
+    )
   })
 
   test('deleting a template asks for confirmation under the page file heading', async ({
     page
   }) => {
-    await page.goto(
-      `${base}/delete-template?template=${exampleParameter('templateId')}`
-    )
+    await page.goto(`${base}/delete-template?template=${exampleTemplate.id}`)
 
     await expectHeading(page, 'delete-template')
     await expect(page.locator('main')).toContainText(
@@ -377,9 +378,7 @@ test.describe('sign-in to dashboard', () => {
   test('deleting a template returns to the templates with the page file success banner', async ({
     page
   }) => {
-    const templateId = exampleParameter('templateId')
-    const { title } = dashboardTemplates.find(({ id }) => id === templateId)
-    await page.goto(`${base}/delete-template?template=${templateId}`)
+    await page.goto(`${base}/delete-template?template=${exampleTemplate.id}`)
 
     await page
       .getByRole('button', { name: journey.text.deleteConfirmation.confirm })
@@ -388,7 +387,9 @@ test.describe('sign-in to dashboard', () => {
     await expectOnPage(page, 'templates')
     await expect(
       page.locator('.govuk-notification-banner--success')
-    ).toContainText(text('templates', 'deleted').replace('{name}', title))
+    ).toContainText(
+      text('templates', 'deleted').replace('{name}', exampleTemplate.title)
+    )
   })
 
   test.describe('the service navigation', () => {
@@ -719,7 +720,7 @@ test.describe('sign-in to dashboard', () => {
   })
 
   for (const pageId of CONVERTED_LAYOUT_PAGE_IDS) {
-    test(`${pageId} answers on the converted layout with no lifted stylesheet or script`, async ({
+    test(`${pageId} answers on the converted layout with the converted stylesheet`, async ({
       page
     }) => {
       await expectConvertedLayout(page, addressToOpen(pageOf(pageId)))
