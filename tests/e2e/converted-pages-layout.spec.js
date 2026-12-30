@@ -21,4 +21,17 @@ test.describe('the converted notification pages laid out', () => {
     const firstKey = await boxOf(group.locator('.app-review-card__key'))
     expect(heading.x).toBe(firstKey.x)
   })
+
+  test('the selected transporter Remove action is coloured like its Change link', async ({
+    page
+  }) => {
+    await page.goto(`${base}/transporter?preview=1`)
+    const actions = page.locator('.app-transporter-page__selected-actions')
+
+    const colourOf = (locator) =>
+      locator.evaluate((element) => getComputedStyle(element).color)
+    expect(
+      await colourOf(actions.locator('.app-transporter-page__selected-remove'))
+    ).toBe(await colourOf(actions.locator('a.govuk-link')))
+  })
 })

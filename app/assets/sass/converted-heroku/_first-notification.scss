@@ -146,6 +146,16 @@ $commodity-search-stripe-colour: #f3f2f1;
   &:hover {
     color: #003078;
   }
+
+  &:focus {
+    outline: 3px solid transparent;
+    color: #0b0c0c;
+    background-color: #fd0;
+    box-shadow:
+      0 -2px #fd0,
+      0 4px #0b0c0c;
+    text-decoration: none;
+  }
 }
 
 %app-converted-large-radios {
@@ -929,16 +939,6 @@ $commodity-search-stripe-colour: #f3f2f1;
 
   &__summary-remove {
     @extend %app-converted-link-button;
-
-    &:focus {
-      outline: 3px solid transparent;
-      color: #0b0c0c;
-      background-color: #fd0;
-      box-shadow:
-        0 -2px #fd0,
-        0 4px #0b0c0c;
-      text-decoration: none;
-    }
   }
 
   &__add-commodity {
@@ -1856,12 +1856,14 @@ $commodity-search-stripe-colour: #f3f2f1;
   }
 
   &__selected-remove {
+    @extend %app-converted-link-button;
     margin-left: 15px;
-    padding: 0;
-    border: 0;
-    background: none;
     font: inherit;
-    cursor: pointer;
+    color: $govuk-link-colour;
+
+    &:hover {
+      color: $govuk-link-hover-colour;
+    }
   }
 
   &__search {
