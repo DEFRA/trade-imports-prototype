@@ -312,9 +312,24 @@ preview:
     mobileNumber: '07700 900000'
     governmentGatewayName: Sam Smith
     governmentGatewayUserId: 43 93 78 15 57 40
-    defraPostcode: SW1A 1AA
+    defraName:
+      firstName: Sam
+      lastName: Smith
+    defraTelephone:
+      telephoneNumber: '07700 900000'
+    defraPostcode:
+      postcode: AN1 1AA
+    defraAddress: 1 Meadow Lane, Anytown, Countyshire, AN1 1AA
+    defraMemorableWord:
+      memorableWord: juggling
+      hintQuestion: What is my favourite hobby?
     defraHasCrn: 'Yes'
-    defraCrn: '01234567'
+    defraCrn:
+      companyRegistrationNumber: '01234567'
+    defraBusinessContact:
+      telephoneNumber: '01632 960000'
+      emailAddress: office@fenlandhomes.example.com
+    defraContactSupportId: BA202612-K4-5821-M7-3096
     account:
       accountType: individual
       fullName: Sam Smith
