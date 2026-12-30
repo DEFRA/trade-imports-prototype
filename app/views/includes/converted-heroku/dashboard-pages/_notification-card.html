@@ -22,8 +22,8 @@
     <p class="app-notification-dashboard-notification-card__error-message">{{ notification.errorMessage }}</p>
   {% endif %}
 
-  <dl class="app-notification-dashboard-notification-card__details">
-    <div class="app-notification-dashboard-notification-card__row">
+  <div class="app-notification-dashboard-notification-card__details">
+    <dl class="app-notification-dashboard-notification-card__row">
       <div class="app-notification-dashboard-notification-card__field">
         <dt class="app-notification-dashboard-notification-card__key">{{ words.commodity }}</dt>
         <dd class="app-notification-dashboard-notification-card__value">{{ notification.commodityLabel }}</dd>
@@ -49,9 +49,9 @@
           {% endif %}
         </dd>
       </div>
-    </div>
+    </dl>
 
-    <div class="app-notification-dashboard-notification-card__row">
+    <dl class="app-notification-dashboard-notification-card__row">
       <div class="app-notification-dashboard-notification-card__field">
         <dt class="app-notification-dashboard-notification-card__key">{{ notification.quantityLabel }}</dt>
         <dd class="app-notification-dashboard-notification-card__value">{{ notification.quantityValue or notification.numberOfAnimals }}</dd>
@@ -64,7 +64,7 @@
         <dt class="app-notification-dashboard-notification-card__key">{{ words.consignor }}</dt>
         <dd class="app-notification-dashboard-notification-card__value">{{ notification.consignor }}</dd>
       </div>
-    </div>
-  </dl>
+    </dl>
+  </div>
 </article>
 {% endmacro %}

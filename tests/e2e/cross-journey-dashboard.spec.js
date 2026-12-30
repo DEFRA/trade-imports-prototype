@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test')
+const { expectNoAxeViolations } = require('./helpers/axe')
 const { copyOf, hasJourney } = require('./helpers/journey')
 const {
   cancelAmendOnTheJourney,
@@ -265,4 +266,20 @@ test.describe('cross-journey dashboard', () => {
 
     await expect(page).toHaveURL(`${base}/live-animals`)
   })
+})
+
+test.describe('cross-journey dashboard cards', () => {
+  test.skip(!present, `the ${journeyId} journey has been removed`)
+
+  for (const pageId of ['live-animals', 'templates']) {
+    test(`the ${pageId} cards pair each term with its value in a valid description list`, async ({
+      page
+    }) => {
+      await page.goto(`${base}/${pageId}?preview=1`)
+
+      await expectNoAxeViolations(page, {
+        rules: ['definition-list', 'dlitem']
+      })
+    })
+  }
 })

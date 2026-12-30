@@ -171,8 +171,8 @@
                   </div>
                 </div>
 
-                <dl class="app-dashboard-notification-card__details">
-                  <div class="app-dashboard-notification-card__row">
+                <div class="app-dashboard-notification-card__details">
+                  <dl class="app-dashboard-notification-card__row">
                     <div class="app-dashboard-notification-card__pair">
                       <dt class="app-dashboard-notification-card__key">{{ words.card.commodity }}</dt>
                       <dd class="app-dashboard-notification-card__value">{{ notification.commodities }}</dd>
@@ -186,9 +186,9 @@
                         }) }}
                       </dd>
                     </div>
-                  </div>
+                  </dl>
 
-                  <div class="app-dashboard-notification-card__row app-dashboard-notification-card__row--last">
+                  <dl class="app-dashboard-notification-card__row app-dashboard-notification-card__row--last">
                     <div class="app-dashboard-notification-card__pair">
                       <dt class="app-dashboard-notification-card__key">{{ words.card.origin }}</dt>
                       <dd class="app-dashboard-notification-card__value">{{ notification.origin }}</dd>
@@ -197,8 +197,8 @@
                       <dt class="app-dashboard-notification-card__key">{{ words.card.arrivalDate }}</dt>
                       <dd class="app-dashboard-notification-card__value">{{ notification.arrivalDate }}</dd>
                     </div>
-                  </div>
-                </dl>
+                  </dl>
+                </div>
               </article>
             {% endfor %}
           </div>

@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test')
+const { expectNoAxeViolations } = require('./helpers/axe')
 const { copyOf } = require('./helpers/journey')
 const { fillDocumentDetails, uploadDocument } = require('./helpers/file-upload')
 const { fillTransporterAddress } = require('./helpers/transporter-address')
@@ -1129,5 +1130,15 @@ test.describe('the address book', () => {
       page.getByText(words.banner.deleted.replace('{name}', SHOWN_ENTRY_NAME))
     ).toBeVisible()
     await expect(addressBookEntryRow(page, ENTRY_NAME)).toHaveCount(0)
+  })
+})
+
+test.describe('the dashboard notification cards', () => {
+  test('pair each term with its value in a valid description list', async ({
+    page
+  }) => {
+    await page.goto(`${copy.base}/dashboard?preview=1`)
+
+    await expectNoAxeViolations(page, { rules: ['definition-list', 'dlitem'] })
   })
 })
