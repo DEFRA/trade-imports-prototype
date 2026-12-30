@@ -43,3 +43,26 @@ describe('the header home page in a page model', () => {
     )
   })
 })
+
+describe('the full-width flag in a page model', () => {
+  const fullWidthOf = (journeyId, pageId) => {
+    const journey = loadJourney(journeyId)
+    const page = journey.byId.get(pageId)
+    const ctx = buildContext({ query: { preview: '1' } }, {}, journey, page)
+    return buildModel(ctx).fullWidthPage
+  }
+
+  it('is set for a custom page of a snapshot journey, whose template lays out its own grid', () => {
+    expect(fullWidthOf('germinal-products', 'origin')).toBe(true)
+  })
+
+  it('is not set for an engine page of a snapshot journey', () => {
+    expect(fullWidthOf('germinal-products', 'dashboard')).toBe(false)
+  })
+
+  it('is not set for a custom page of a journey that is not a snapshot', () => {
+    expect(fullWidthOf('import-notification', 'origin-of-the-import')).toBe(
+      false
+    )
+  })
+})

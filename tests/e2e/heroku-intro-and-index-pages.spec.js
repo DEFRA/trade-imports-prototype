@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test')
 const { copyOf, hasJourney } = require('./helpers/journey')
+const { boxOf, expectWithinWidthOf } = require('./helpers/layout')
 const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
@@ -314,4 +315,23 @@ test.describe('the intro guidance pages', () => {
       createAccountLinkBox.y
     )
   })
+})
+
+test.describe('the intro dashboards laid out', () => {
+  test.skip(!introCopy, 'the heroku-intro journey has been removed')
+
+  for (const pageId of ['dashboard', 'dashboard-two']) {
+    test(`${pageId} uses the full page width and keeps its sort select inside it`, async ({
+      page
+    }) => {
+      await page.goto(`${introCopy.base}/${pageId}?preview=1`)
+      const container = page.locator('main.govuk-main-wrapper')
+
+      const column = await boxOf(page.locator('main .govuk-grid-row > div'))
+      expect(column.width).toBeGreaterThanOrEqual(
+        (await boxOf(container)).width
+      )
+      await expectWithinWidthOf(page.locator('main select').last(), container)
+    })
+  }
 })

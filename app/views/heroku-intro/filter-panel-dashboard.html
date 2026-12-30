@@ -5,6 +5,8 @@
 {% from "govuk/components/select/macro.njk" import govukSelect %}
 {% from "heroku-intro/_dashboard-macros.njk" import itemsFromStrings, notificationCard %}
 
+{% set fullWidthPage = true %}
+
 {% block pageBody %}
 {% set text = content.text %}
 {% include "heroku-intro/page-header.html" %}

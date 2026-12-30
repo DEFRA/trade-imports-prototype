@@ -7,6 +7,7 @@ const { isExitPage, previewErrorKey, signedInPages } = require('./flow')
 const { resolveBackLink, toPath, withDetourParams } = require('./back-link')
 const { createRenderer } = require('./markdown')
 const pageTypes = require('./page-types')
+const { journeySource } = require('./snapshot-record')
 const {
   PREVIEW_MARKER,
   answersForRequest,
@@ -510,6 +511,7 @@ function buildModel(ctx, extra = {}) {
     copy: page.copyVariant ? page.copyVariant.id : null,
     routes: journey.routes,
     frozen: journey.frozen || null,
+    fullWidthPage: page.type === 'custom' && Boolean(journeySource(journey.id)),
     ...pageTypes.modelEntries(page, ctx),
     ...extra
   }

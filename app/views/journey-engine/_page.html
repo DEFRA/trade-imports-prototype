@@ -97,7 +97,7 @@ Journey engine base page. Every generic page type extends this and fills
 
 {% block content %}
 <div class="govuk-grid-row">
-  <div class="{% if page.layout == 'document' %}govuk-grid-column-full app-document{% elif page.layout == 'email' %}govuk-grid-column-two-thirds app-email{% else %}govuk-grid-column-two-thirds{% endif %}">
+  <div class="{% if page.layout == 'document' %}govuk-grid-column-full app-document{% elif page.layout == 'email' %}govuk-grid-column-two-thirds app-email{% elif fullWidthPage %}govuk-grid-column-full{% else %}govuk-grid-column-two-thirds{% endif %}">
     {% block pageBody %}{% endblock %}
   </div>
 </div>
