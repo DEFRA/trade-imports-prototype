@@ -31,6 +31,33 @@ function everyPageIsOnTheConvertedLayout(journeyIds) {
         )
       })
 
+      test(`the draft pages of ${journeyId} show one notification reference in preview`, async ({
+        page
+      }) => {
+        const journey = loadJourney(journeyId)
+        const draftWord = journey.text.notificationStatus?.draft
+        test.skip(!draftWord, `${journeyId} has no draft status`)
+        const draftReferences = new Set()
+
+        for (const item of journey.pages) {
+          await page.goto(`${addressToOpen(item)}?preview=1`)
+          const draftStatus = page
+            .locator('.app-notification-status')
+            .filter({ has: page.locator('.govuk-tag', { hasText: draftWord }) })
+          const opensInPreview = new URL(page.url()).searchParams.has('preview')
+          if (opensInPreview && (await draftStatus.count()) > 0) {
+            draftReferences.add(
+              await draftStatus
+                .first()
+                .locator('.app-notification-status__reference')
+                .innerText()
+            )
+          }
+        }
+
+        expect([...draftReferences]).toHaveLength(1)
+      })
+
       const pages = hasJourney(journeyId) ? loadJourney(journeyId).pages : []
       for (const item of pages) {
         test(`${item.id} answers on the converted layout with the converted stylesheet`, async ({

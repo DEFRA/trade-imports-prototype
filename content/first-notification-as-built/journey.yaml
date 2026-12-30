@@ -162,6 +162,7 @@ session:
 
 preview:
   data:
+    notificationReference: GBN-AG-26-4KX7Q2
     countryOfOrigin: France
     regionOfOriginRequired: 'No'
     selectedSpecies:

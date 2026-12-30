@@ -274,6 +274,7 @@ session:
 
 preview:
   data:
+    notificationReference: GB.2026.8104512 - CHEDA
     notificationType: live-animals
     countryOfOrigin: France
     regionOfOriginRequired: 'No'

@@ -271,6 +271,7 @@ session:
 
 preview:
   data:
+    notificationReference: GB.2026.8104513 - CHEDP
     notificationType: germinal-products
     countryOfOrigin: France
     regionOfOriginRequired: 'No'
