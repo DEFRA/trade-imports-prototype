@@ -916,13 +916,13 @@ $commodity-search-stripe-colour: #f3f2f1;
   }
 
   &__summary-value {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     font-weight: 300;
   }
 
   &__summary-species {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     font-weight: 300;
   }
@@ -1438,7 +1438,7 @@ $commodity-search-stripe-colour: #f3f2f1;
 
   &__summary-animals,
   &__summary-species {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     font-weight: 300;
   }

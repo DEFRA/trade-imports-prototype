@@ -60,4 +60,27 @@ test.describe('the converted notification pages laid out', () => {
       30
     )
   })
+
+  for (const { pageId, prefix } of [
+    { pageId: 'consignment-details', prefix: 'app-consignment-details-page' },
+    {
+      pageId: 'animal-identification-details',
+      prefix: 'app-animal-identification-page'
+    }
+  ]) {
+    test(`the selected commodities table on ${pageId} lines each heading up with its column`, async ({
+      page
+    }) => {
+      await page.goto(`${base}/${pageId}?preview=1`)
+      const leftsOf = (row) =>
+        row
+          .locator(':scope > div')
+          .evaluateAll((cells) =>
+            cells.map((cell) => Math.round(cell.getBoundingClientRect().left))
+          )
+      const rows = page.locator(`.${prefix}__summary-row`)
+
+      expect(await leftsOf(rows.nth(1))).toEqual(await leftsOf(rows.first()))
+    })
+  }
 })
