@@ -2288,8 +2288,6 @@ $commodity-search-stripe-colour: #f3f2f1;
 
   &__heading {
     @extend %app-converted-page-heading;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
   }
 
   &__intro {

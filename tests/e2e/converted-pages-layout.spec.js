@@ -112,3 +112,31 @@ test.describe('the converted notification pages laid out', () => {
     expect(input.y - (heading.y + heading.height)).toBeGreaterThanOrEqual(30)
   })
 })
+
+test.describe('the converted contact address page laid out', () => {
+  const contactJourneyId = 'live-animals-research-round-1'
+  test.skip(
+    !hasJourney(contactJourneyId),
+    `the ${contactJourneyId} journey has been removed`
+  )
+
+  test('the contact address heading is drawn like the roles and addresses heading', async ({
+    page
+  }) => {
+    const { base: contactBase } = copyOf(contactJourneyId)
+    const headingStyleOn = async (pageId) => {
+      await page.goto(`${contactBase}/${pageId}?preview=1`)
+      return page.getByRole('heading', { level: 1 }).evaluate((heading) => {
+        const style = getComputedStyle(heading)
+        return {
+          weight: style.fontWeight,
+          smoothing: style.webkitFontSmoothing
+        }
+      })
+    }
+
+    expect(await headingStyleOn('contact-address-for-consignment')).toEqual(
+      await headingStyleOn('roles-and-addresses')
+    )
+  })
+})
