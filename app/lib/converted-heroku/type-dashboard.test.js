@@ -233,6 +233,41 @@ describe('a type dashboard', () => {
   })
 })
 
+describe('the notifications heading of a type dashboard', () => {
+  it.each([
+    ['germinal-products-research-round-1', 'live-animals'],
+    ['germinal-products-research-round-1', 'germinal-products'],
+    ['live-animals-research-round-2', 'germinal-products'],
+    ['live-animals-research-round-2', 'live-animals']
+  ])(
+    'names the dashboard own type in %s on %s, where the words name a type',
+    (journeyId, pageId) => {
+      const roundContext = journeyContext(journeyId)
+      const model = modelOf(
+        typeDashboardPage,
+        roundContext.viewContextForPage(pageId, { query: {}, data: {} })
+      )
+
+      expect(model.notificationsHeading).toBe(
+        roundContext.pageWordsOf(pageId).notificationTypeNames[pageId]
+      )
+    }
+  )
+
+  it('keeps the journey words when they name no type', () => {
+    expect(dashboardModelOf('germinal-products').notificationsHeading).toBe(
+      dashboardWords().notifications
+    )
+  })
+
+  it('lists the address of every type dashboard in the journey', () => {
+    expect(dashboardModelOf('germinal-products').typeDashboardPaths).toEqual([
+      '/cross-journey-dashboard/live-animals',
+      '/cross-journey-dashboard/germinal-products'
+    ])
+  })
+})
+
 describe('a deleted notification on a type dashboard', () => {
   it('is left out, and the success banner names it once', () => {
     const [deleted] = referencesOf(

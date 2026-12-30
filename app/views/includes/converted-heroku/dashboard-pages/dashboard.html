@@ -79,7 +79,7 @@
     {% endif %}
 
     <section class="app-notification-dashboard-notifications" aria-labelledby="dashboard-notifications-heading">
-      <h2 class="app-notification-dashboard-notifications__heading" id="dashboard-notifications-heading">{{ words.notifications }}</h2>
+      <h2 class="app-notification-dashboard-notifications__heading" id="dashboard-notifications-heading">{{ notificationsHeading }}</h2>
 
       <form method="get" action="{{ dashboardListPath }}" class="app-notification-dashboard-search">
         {% if activeTab and activeTab != "in-progress" %}

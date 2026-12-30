@@ -163,6 +163,18 @@ const dashboardHeadingOf = ({ page }) =>
   page.content.text.dashboard.typeHeadings?.[page.id] ??
   page.content.text.notificationTypeNames[page.id]
 
+const typeDashboardIdsOf = ({ journey, page }) =>
+  Object.keys(page.content.text.notificationTypeNames).filter((pageId) =>
+    journey.byId.has(pageId)
+  )
+
+const notificationsHeadingOf = ({ page }) => {
+  const { notificationTypeNames, dashboard } = page.content.text
+  return Object.values(notificationTypeNames).includes(dashboard.notifications)
+    ? notificationTypeNames[page.id]
+    : dashboard.notifications
+}
+
 function typeDashboardGet(
   ctx,
   model,
@@ -202,6 +214,10 @@ function typeDashboardGet(
   )
   Object.assign(model, {
     dashboardPageHeading: dashboardHeadingOf(ctx),
+    notificationsHeading: notificationsHeadingOf(ctx),
+    typeDashboardPaths: typeDashboardIdsOf(ctx).map((pageId) =>
+      addressOfPage(journey, pageId)
+    ),
     useTemplateHref: linkAddressOf(ctx, words.useTemplate),
     createNotificationHref: linkAddressOf(ctx, words.createNew, {
       query: { category: page.id }
