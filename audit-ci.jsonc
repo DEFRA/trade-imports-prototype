@@ -72,6 +72,20 @@
         "notes": "parse5 advisory via cheerio; no fix the repo can take. Fix blocked upstream: cheerio 1.2.0 pins parse5 ^7. Owner: Sam Farrington",
         "expiry": "2027-01-05"
       }
+    },
+    {
+      "GHSA-rx28-c24h-x234": {
+        "active": true,
+        "notes": "ws Memory exhaustion DoS via retained backing buffers; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 bundles ws 8.21.0. Owner: Sam Farrington",
+        "expiry": "2027-01-07"
+      }
+    },
+    {
+      "GHSA-w7p6-25gg-jppr": {
+        "active": true,
+        "notes": "ws DoS via uncaught TypeError when parsing WebSocket frames; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 bundles ws 8.21.0. Owner: Sam Farrington",
+        "expiry": "2027-01-07"
+      }
     }
   ]
 }
