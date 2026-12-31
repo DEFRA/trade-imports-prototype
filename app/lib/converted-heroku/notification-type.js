@@ -92,11 +92,49 @@ function drawReferenceAgainForFirstChosenType(ctx, referenceFormat) {
   })
 }
 
+function chooseNotificationType(ctx, notificationType, referenceFormat) {
+  clearSpeciesChosenForAnotherType(ctx, notificationType)
+  ctx.data.notificationType = notificationType
+  ctx.data.startedFromCategoryDashboard = false
+  drawReferenceAgainForFirstChosenType(ctx, referenceFormat)
+  matchDraftReferenceToFormat(ctx.data, { format: referenceFormat })
+}
+
+const createNotificationRouteOf = (referenceFormat) => (router, journey) => {
+  const routePath = `${journey.basePath}/${CREATE_NOTIFICATION_ROUTE}`
+  router.get(routePath, createNotification(journey, referenceFormat))
+  return { CREATE_NOTIFICATION: routePath }
+}
+
 /**
- * The notification type page's hooks, writing each notification's draft
- * reference in referenceFormat. Choosing a type for a notification whose
- * reference was drawn, in a format that carries the notification type,
- * before it had a type draws its reference again.
+ * The hooks of a notification type page the engine draws and checks as a
+ * radios page, whose answer the engine stores as notificationType, writing
+ * each notification's draft reference in referenceFormat. Choosing a type
+ * for a notification whose reference was drawn, in a format that carries
+ * the notification type, before it had a type draws its reference again.
+ *
+ * @param {object} [options]
+ * @param {object} [options.referenceFormat] - the draft reference format, from
+ *   draft-reference, of each notification's reference; the GBN format when not
+ *   given
+ * @returns {object}
+ */
+const notificationTypeRadiosPageOf = ({
+  referenceFormat = GBN_REFERENCE_FORMAT
+} = {}) => ({
+  process(ctx, notificationType) {
+    chooseNotificationType(ctx, notificationType, referenceFormat)
+  },
+
+  routes: createNotificationRouteOf(referenceFormat)
+})
+
+/**
+ * The hooks of a custom notification type page, listing the options of its
+ * page file's text, writing each notification's draft reference in
+ * referenceFormat. Choosing a type for a notification whose reference was
+ * drawn, in a format that carries the notification type, before it had a
+ * type draws its reference again.
  *
  * @param {object} [options]
  * @param {object} [options.referenceFormat] - the draft reference format, from
@@ -143,18 +181,10 @@ const notificationTypePageOf = ({
   },
 
   process(ctx, { notificationType }) {
-    clearSpeciesChosenForAnotherType(ctx, notificationType)
-    ctx.data.notificationType = notificationType
-    ctx.data.startedFromCategoryDashboard = false
-    drawReferenceAgainForFirstChosenType(ctx, referenceFormat)
-    matchDraftReferenceToFormat(ctx.data, { format: referenceFormat })
+    chooseNotificationType(ctx, notificationType, referenceFormat)
   },
 
-  routes(router, journey) {
-    const routePath = `${journey.basePath}/${CREATE_NOTIFICATION_ROUTE}`
-    router.get(routePath, createNotification(journey, referenceFormat))
-    return { CREATE_NOTIFICATION: routePath }
-  }
+  routes: createNotificationRouteOf(referenceFormat)
 })
 
-module.exports = { notificationTypePageOf }
+module.exports = { notificationTypePageOf, notificationTypeRadiosPageOf }

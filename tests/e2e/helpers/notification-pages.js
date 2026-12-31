@@ -22,21 +22,31 @@ const statusTag = (page) => page.locator('.app-notification-status .govuk-tag')
 const pageCopyOn = (page, copyText) =>
   page.getByRole('main').getByText(copyText)
 
+const notificationTypeWordsOf = (
+  { pageOf, option, button, text },
+  notificationType
+) =>
+  pageOf('notification-type').type === 'radios'
+    ? {
+        label: option('notification-type', notificationType),
+        button: button('notification-type')
+      }
+    : {
+        label: optionText(
+          text('notification-type', 'options'),
+          notificationType
+        ),
+        button: text('notification-type', 'continue')
+      }
+
 /**
  * Chooses notificationType, by its option value, on the notification type
- * page and continues.
+ * page, a radios page or a custom one, and continues.
  */
-async function chooseNotificationType(page, { text }, notificationType) {
-  await page
-    .getByLabel(
-      text('notification-type', 'options').find(
-        ({ value }) => value === notificationType
-      ).text
-    )
-    .check()
-  await page
-    .getByRole('button', { name: text('notification-type', 'continue') })
-    .click()
+async function chooseNotificationType(page, copy, notificationType) {
+  const words = notificationTypeWordsOf(copy, notificationType)
+  await page.getByLabel(words.label).check()
+  await page.getByRole('button', { name: words.button }).click()
 }
 
 /**

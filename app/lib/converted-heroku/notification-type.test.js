@@ -9,7 +9,10 @@ import {
 } from '../../../test-support/converted-journey-context'
 
 const { CHED_REFERENCE_FORMAT } = require('./draft-reference')
-const { notificationTypePageOf } = require('./notification-type')
+const {
+  notificationTypePageOf,
+  notificationTypeRadiosPageOf
+} = require('./notification-type')
 
 const notificationTypePage = notificationTypePageOf()
 
@@ -300,5 +303,51 @@ describe('starting a notification with references in the CHED format', () => {
     })
 
     expect(data.notificationReference).toBe(CHED_LIVE_ANIMALS_REFERENCE)
+  })
+})
+
+describe('the notification type radios page', () => {
+  const journeyId = 'import-notification'
+  const { contextForPage, pageAddressOf } = journeyContext(journeyId)
+  const radiosPage = notificationTypeRadiosPageOf()
+
+  it('opens the radios page from a start with no type', () => {
+    quietInfoLog()
+
+    const { data, res } = createNotificationThrough(radiosPage, journeyId)
+
+    expect(data.notificationType).toBeNull()
+    expect(res.redirects).toEqual([pageAddressOf('notification-type')])
+  })
+
+  it('takes the type the engine stored, clears the species chosen for another type, logging once, and marks the notification as not started from a dashboard', () => {
+    const info = quietInfoLog()
+    const data = {
+      notificationType: 'germinal-products',
+      notificationReference: 'GBN-AG-26-ABC123',
+      selectedSpecies: ['cattle-bos-taurus'],
+      speciesChosenForType: 'live-animals',
+      startedFromCategoryDashboard: true
+    }
+    const ctx = contextForPage('notification-type', { data })
+
+    radiosPage.process(ctx, 'germinal-products')
+
+    expect(data).toMatchObject({
+      notificationType: 'germinal-products',
+      notificationReference: 'GBN-AG-26-ABC123',
+      selectedSpecies: [],
+      startedFromCategoryDashboard: false
+    })
+    expectOneLog(
+      info,
+      'Notification type changed, chosen commodities cleared',
+      {
+        previousType: 'live-animals',
+        notificationType: 'germinal-products',
+        reference: 'GBN-AG-26-ABC123'
+      },
+      ctx
+    )
   })
 })
