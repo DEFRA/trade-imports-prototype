@@ -216,6 +216,8 @@ width: 10
 We have sent an email to: **{{ signInEmail }}**
 ```
 
+Add `labelHidden: true` when the copy above the box already says what goes in it: the label is then read by screen readers only.
+
 ### Several fields on one page
 
 `type: form` puts more than one text input on a page, an address for example. List the inputs under `fields:`; each has a `name` (kebab-case), a `label` and optionally `hint`, `optional: true`, `width` (a number of characters, or `two-thirds`, `one-half`...), `autocomplete`, `type` (`text` unless you say `tel`, `email`, `textarea` or `password`; a `textarea` with a `maxLength` shows how many characters are left, a `password` gets a Show/Hide button and is never shown again) and its own `errors`. A page whose fields are all passwords sets `remember: false` and names them starting with `_` (see the create password pages) so nothing is kept. The answers are remembered together as one object under the page's `sessionKey` in `journey.yaml`, so `{{ applicantDetails.fullName }}` shows one of them.

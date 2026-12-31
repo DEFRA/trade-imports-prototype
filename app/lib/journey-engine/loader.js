@@ -515,6 +515,7 @@ function buildPage(entry, journey, problems, from = {}) {
       legend: frontmatter.legend,
       hint: frontmatter.hint,
       label: frontmatter.label,
+      labelHidden: Boolean(frontmatter.labelHidden),
       placeholder: frontmatter.placeholder,
       options,
       dividers,

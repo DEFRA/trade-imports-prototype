@@ -384,6 +384,7 @@ function renderContent(page, ctx) {
     legend: c.legend ? plain(c.legend) : undefined,
     hint: c.hint ? plain(c.hint) : undefined,
     label: c.label ? plain(c.label) : undefined,
+    labelHidden: c.labelHidden,
     placeholder: c.placeholder ? plain(c.placeholder) : undefined,
     html: body.html,
     htmlAfter: body.after,
