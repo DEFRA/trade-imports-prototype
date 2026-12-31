@@ -19,6 +19,8 @@ The content files also cover a date page, options that reveal fields, a task lis
 
 ## Handing a page over
 
+Handing over is optional. Use it when a page is ready for developers to build. Skip it otherwise: nothing else in the prototype depends on it, and a journey with no `handoff:` dates works the same. Today only the two example journeys use it.
+
 When a page is ready for development, mark it from its card on the screen wall (Mark ready for development), or add `handoff: <date>` to its entry in `journey.yaml`. The date is the day the design was handed over.
 
 - The wall shows the page as **Ready for development**. If its copy, its copy variants or its own rules in `journey.yaml` change after the handoff, the tag turns yellow: **Changed since handoff**. Editing the copy and putting it back leaves it ready.
