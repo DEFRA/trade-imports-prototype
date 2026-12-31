@@ -30,6 +30,7 @@
     id: field.name,
     name: field.name,
     type: field.type or "text",
+    spellcheck: false if field.type == "email" else undefined,
     classes: field.classes,
     autocomplete: field.autocomplete,
     label: { text: fieldLabel },
