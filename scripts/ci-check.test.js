@@ -23,6 +23,9 @@ text:
   errorSummaryTitle: There is a problem
   statusLabels:
     draft: Draft
+  addressTypeOptions:
+    - text: Consignor
+      value: consignor
 pages:
   - id: start
     handoff: 2026-10-23
@@ -123,6 +126,47 @@ describe('ci check', () => {
         ).change
       ).toBe('content')
     })
+
+    it('runs the content check when an option label inside a text: block changes', () => {
+      expect(
+        classifyJourneyEdit(journeyWith(['text: Consignor', 'text: Sender']))
+          .change
+      ).toBe('content')
+    })
+
+    it.each([
+      [
+        'a value: inside a text: block changes',
+        ['value: consignor', 'value: exporter'],
+        'text.addressTypeOptions.0.value changed, a value: is data the engine matches, not copy'
+      ],
+      [
+        'an option with a value: is added to a text: block',
+        [
+          '      value: consignor\n',
+          '      value: consignor\n    - text: Importer\n      value: importer\n'
+        ],
+        'text.addressTypeOptions.1 changed, a value: is data the engine matches, not copy'
+      ],
+      [
+        'a key is removed from a text: block',
+        ['    draft: Draft\n', ''],
+        'text.statusLabels removed, a template may read it'
+      ],
+      [
+        'a key in a text: map is renamed',
+        ['draft: Draft', 'drafted: Draft'],
+        'text.statusLabels.draft removed, a template may read it'
+      ]
+    ])(
+      'runs the full check when %s, naming the key',
+      (_, replacement, reason) => {
+        expect(classifyJourneyEdit(journeyWith(replacement))).toEqual({
+          change: 'full',
+          journeyReasons: [`${JOURNEY_FILE}: full, ${reason}`]
+        })
+      }
+    )
 
     it('runs the content check when only a handoff: date changes', () => {
       expect(

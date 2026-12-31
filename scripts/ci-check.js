@@ -10,8 +10,9 @@
  *
  * A pull request that changes only content runs the smaller check. Content is
  * markdown under content/, and a journey.yaml whose changes against the base
- * commit all sit inside a `text:` block or a `handoff:` date. Every other
- * change runs the full suite.
+ * commit all sit under a `text:` key or block, or in a `handoff:` date, and
+ * neither remove a key nor touch a `value:`. Every other change runs the full
+ * suite.
  */
 
 const fs = require('fs')
@@ -55,6 +56,49 @@ function isCopyOrHandoffPath(keyPath) {
   return keyPath.includes('text') || keyPath.at(-1) === 'handoff'
 }
 
+function valueAt(root, keyPath) {
+  return keyPath.reduce((node, key) => node?.[key], root)
+}
+
+function holdsValueKey(node) {
+  if (Array.isArray(node)) {
+    return node.some(holdsValueKey)
+  }
+  if (!isPlainObject(node)) {
+    return false
+  }
+  return Object.entries(node).some(
+    ([key, child]) => key === 'value' || holdsValueKey(child)
+  )
+}
+
+function losesKeys(beforeNode, afterNode) {
+  if (beforeNode === undefined || beforeNode === null) {
+    return false
+  }
+  return (
+    afterNode === undefined ||
+    afterNode === null ||
+    (isPlainObject(beforeNode) && !isPlainObject(afterNode)) ||
+    (Array.isArray(beforeNode) && !Array.isArray(afterNode))
+  )
+}
+
+function fullCheckReason(keyPath, before, after) {
+  const where = keyPath.length ? keyPath.join('.') : 'the whole file'
+  if (!isCopyOrHandoffPath(keyPath)) {
+    return `${where} changed, outside text: and handoff:`
+  }
+  const afterNode = valueAt(after, keyPath)
+  if (losesKeys(valueAt(before, keyPath), afterNode)) {
+    return `${where} removed, a template may read it`
+  }
+  if (keyPath.at(-1) === 'value' || holdsValueKey(afterNode)) {
+    return `${where} changed, a value: is data the engine matches, not copy`
+  }
+  return null
+}
+
 function parseJourney(text) {
   try {
     return { journey: loadYaml(text) }
@@ -65,7 +109,9 @@ function parseJourney(text) {
 
 /**
  * Whether a journey.yaml change is content or needs the full check, and why.
- * A file added, deleted or failing to parse needs the full check.
+ * A file added, deleted or failing to parse needs the full check, and so does
+ * a change outside `text:` and `handoff:`, a removed `text:` key and a
+ * changed `value:`.
  *
  * @param {string | undefined} before the file at the base commit
  * @param {string | undefined} after the file in the pull request
@@ -81,16 +127,13 @@ function journeyChange(before, after) {
   if (parseError) {
     return { change: 'full', reason: `it does not parse: ${parseError}` }
   }
-  const flowPath = changedKeyPaths(
-    parsedBefore.journey,
-    parsedAfter.journey
-  ).find((keyPath) => !isCopyOrHandoffPath(keyPath))
-  if (flowPath) {
-    const where = flowPath.length ? flowPath.join('.') : 'the whole file'
-    return {
-      change: 'full',
-      reason: `${where} changed, outside text: and handoff:`
-    }
+  const reasons = changedKeyPaths(parsedBefore.journey, parsedAfter.journey)
+    .map((keyPath) =>
+      fullCheckReason(keyPath, parsedBefore.journey, parsedAfter.journey)
+    )
+    .filter(Boolean)
+  if (reasons.length) {
+    return { change: 'full', reason: reasons[0] }
   }
   return { change: 'content', reason: 'only text: and handoff: changed' }
 }
