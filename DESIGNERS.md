@@ -87,4 +87,4 @@ The prototype runs no real frontend. A real journey comes in as a snapshot: `tim
 ## Before you ask for a review
 
 1. `npm test` and `npm run test:fit:ci` pass.
-2. A pull request that changes only `content/` runs the quick content check; one that changes anything else runs the full check, and the engine owner is asked to look.
+2. A pull request that changes only page files, or only the `text:` and `handoff:` lines of a `journey.yaml`, runs the quick content check. One that changes anything else, a `journey.yaml`'s flow included, runs the full check, and the engine owner is asked to look.
