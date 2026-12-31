@@ -18,6 +18,7 @@ const path = require('path')
 const { execFileSync } = require('child_process')
 const { loadJourney } = require('./loader')
 const { longDate } = require('./dates')
+const { isStructuredPreview } = require('./preview-params')
 const {
   REPO_ROOT,
   repoUrl,
@@ -154,6 +155,29 @@ function resolveHandoffCommit(journeyId, date, pageId, options = {}) {
 }
 
 /**
+ * Gives each page of the frozen `journey` the sample states (`preview:
+ * variants:`) its page in the `live` journey has and it lacks, so a state
+ * added after the handoff opens on the frozen page. States the frozen page
+ * has keep their own answers.
+ */
+function borrowSampleStates(journey, live) {
+  for (const page of journey.pages) {
+    const livePage = live.byId.get(page.id)
+    const liveStates = livePage?.preview?.variants || []
+    if (!liveStates.length) {
+      continue
+    }
+    const preview = page.preview || {}
+    const own = isStructuredPreview(preview) ? preview : { data: preview }
+    const ownStateIds = new Set((own.variants || []).map((state) => state.id))
+    const added = liveStates.filter((state) => !ownStateIds.has(state.id))
+    if (added.length) {
+      page.preview = { ...own, variants: [...(own.variants || []), ...added] }
+    }
+  }
+}
+
+/**
  * A frozen copy of the journey mounted at /handoffs/<journey>/<date>, or
  * { error, status } when there is nothing to show. `date` is a handoff date
  * or `latest`.
@@ -209,6 +233,7 @@ function loadFrozenJourney(journeyId, date, options = {}) {
       status: 500
     }
   }
+  borrowSampleStates(journey, live)
   Object.assign(journey.routes, live.hookRoutes || {})
   journey.hookRoutes = live.hookRoutes
   const pages = {}
@@ -245,5 +270,6 @@ module.exports = {
   extractFrozenCopy,
   ensureFrozenCopy,
   resolveHandoffCommit,
-  loadFrozenJourney
+  loadFrozenJourney,
+  borrowSampleStates
 }

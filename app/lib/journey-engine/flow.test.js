@@ -11,6 +11,7 @@ import {
   layoutLevels,
   mainChain,
   previewAddressOf,
+  sampleVia,
   sampleAddressOf
 } from './flow'
 import { loadJourney } from './loader'
@@ -21,7 +22,7 @@ function contentPage(heading) {
 
 function journeyOf(pages) {
   const entries = pages
-    .map(({ id, next, links }) => {
+    .map(({ id, next, links, ownRow }) => {
       const nextYaml = Array.isArray(next)
         ? `\n    next:\n${next
             .map(
@@ -35,7 +36,8 @@ function journeyOf(pages) {
       const linksYaml = links
         ? `\n    links:\n${links.map((goto) => `      - goto: ${goto}\n        text: Open ${goto}`).join('\n')}`
         : ''
-      return `  - id: ${id}${nextYaml}${linksYaml}`
+      const ownRowYaml = ownRow ? '\n    ownRow: true' : ''
+      return `  - id: ${id}${nextYaml}${linksYaml}${ownRowYaml}`
     })
     .join('\n')
   return {
@@ -121,6 +123,76 @@ describe('journey flow', () => {
 
       expect(rowOfPage('p')).toBe(rowOfPage('b'))
       expect(rowOfPage('q')).toBe(rowOfPage('c'))
+    })
+
+    const rowIdsOf = (journey) =>
+      layoutLevels(journey).map((row) => row.pages.map((page) => page.id))
+
+    it('puts a branch page beside the page that leads to it', () => {
+      const journey = load([
+        { id: 'start', next: 'a' },
+        { id: 'a', next: [{ when: 'sign', goto: 's' }, { goto: 'b' }] },
+        { id: 's' },
+        { id: 'b' }
+      ])
+
+      expect(rowIdsOf(journey)).toEqual([['start'], ['a', 's'], ['b']])
+    })
+
+    it('gives an ownRow page a row of its own straight below the page that leads to it', () => {
+      const journey = load([
+        { id: 'start', next: 'a' },
+        { id: 'a', next: [{ when: 'sign', goto: 's' }, { goto: 'b' }] },
+        { id: 's', ownRow: true },
+        { id: 'b' }
+      ])
+
+      expect(rowIdsOf(journey)).toEqual([['start'], ['a'], ['s'], ['b']])
+    })
+  })
+
+  describe('the caption of a sample state on the screen wall', () => {
+    const twoWaysIn = () =>
+      load([
+        {
+          id: 'start',
+          next: [
+            { when: 'business', goto: 'business-address' },
+            { when: 'individual', goto: 'individual-address' },
+            { goto: 'elsewhere' }
+          ]
+        },
+        { id: 'business-address', next: 'review' },
+        { id: 'individual-address', next: 'review' },
+        { id: 'elsewhere' },
+        { id: 'review' }
+      ])
+
+    it('names the one page its sample answers come through', () => {
+      expect(sampleVia(twoWaysIn(), 'review', { path: 'business' })).toBe(
+        'From business-address'
+      )
+    })
+
+    it('names the other page for the other answers', () => {
+      expect(sampleVia(twoWaysIn(), 'review', { path: 'individual' })).toBe(
+        'From individual-address'
+      )
+    })
+
+    it('is null when the answers come through no way in', () => {
+      expect(sampleVia(twoWaysIn(), 'review', {})).toBeNull()
+    })
+
+    it('is null when the answers rule no way in out', () => {
+      const journey = load([
+        { id: 'start', next: [{ when: 'a', goto: 'p' }, { goto: 'q' }] },
+        { id: 'p', next: 'review' },
+        { id: 'q', next: 'review' },
+        { id: 'review' }
+      ])
+
+      expect(sampleVia(journey, 'review', { path: 'a' })).toBeNull()
     })
   })
 

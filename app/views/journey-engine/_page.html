@@ -33,6 +33,12 @@ Journey engine base page. Every generic page type extends this and fills
   {% set bodyClasses = ("app-staff " + bodyClasses) if bodyClasses else "app-staff" %}
 {% endif %}
 
+{% block bodyStart %}
+{% if noJs %}
+<script>document.body.classList.remove('js-enabled', 'govuk-frontend-supported')</script>
+{% endif %}
+{% endblock %}
+
 {% block head %}
 {{ super() }}
 {% include "journey-engine/_preview-head.html" %}

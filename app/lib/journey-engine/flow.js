@@ -7,7 +7,7 @@
  * diagram.
  */
 
-const { describeCondition } = require('./expressions')
+const { describeCondition, evaluate } = require('./expressions')
 const { isQuestionType, SUMMARY_TARGET } = require('./loader')
 const {
   PREVIEW_PARAM,
@@ -299,14 +299,16 @@ function groupScope(journey, group) {
 
 /**
  * The tools page's sections: the main journey with groups collapsed, then
- * one section per group with its own rows and flow graph.
+ * one section per group with its own rows and flow graph, each with the
+ * journey its rows were laid out from.
  */
 function journeySections(journey) {
   const collapsed = collapseGroups(journey)
   return {
     main: {
       levels: layoutLevels(collapsed),
-      graph: toFlowGraph(collapsed)
+      graph: toFlowGraph(collapsed),
+      journey: collapsed
     },
     groups: journeyGroups(journey).map((group) => {
       const scope = groupScope(journey, group)
@@ -316,7 +318,8 @@ function journeySections(journey) {
         anchor: groupAnchor(group.id),
         count: group.pages.length,
         levels: layoutLevels(scope),
-        graph: toFlowGraph(scope)
+        graph: toFlowGraph(scope),
+        journey: scope
       }
     })
   }
@@ -356,14 +359,11 @@ function getEdges(journey) {
           })
         }
       } else if (isPageTarget(rule.goto, journey)) {
-        const isReturn =
-          Boolean(rule.when) &&
-          JSON.stringify(rule.when).includes('$navFromSummary')
         add({
           fromId: page.id,
           toId: rule.goto,
           label: ruleLabel(rule),
-          kind: isReturn ? 'return' : 'next'
+          kind: isReturnFromSummary(rule) ? 'return' : 'next'
         })
       } else if (isExternalTarget(rule.goto)) {
         add({
@@ -503,6 +503,45 @@ function orList(names) {
     : names[0]
 }
 
+function isReturnFromSummary(rule) {
+  return (
+    Boolean(rule.when) && JSON.stringify(rule.when).includes('$navFromSummary')
+  )
+}
+
+function rulesInto(journey, pageId) {
+  return journey.pages.flatMap((page) =>
+    (page.next || [])
+      .filter((rule) => rule.goto === pageId && !isReturnFromSummary(rule))
+      .map((rule) => ({ fromId: page.id, rule }))
+  )
+}
+
+/**
+ * The caption for one sample state of a page on the screen wall: "From
+ * <pages>", naming each page that leads to it by a rule the state's sample
+ * `data` meets, where that page can itself be reached with the same data.
+ * Null when the data meets no way in, or every way in.
+ */
+function sampleVia(journey, pageId, data) {
+  const ctx = { data }
+  const holds = (entries) =>
+    entries.some((entry) => evaluate(entry.rule.when, ctx))
+  const isReached = (id) => {
+    const rules = rulesInto(journey, id)
+    return !rules.length || holds(rules)
+  }
+  const into = rulesInto(journey, pageId)
+  const sources = [...new Set(into.map((entry) => entry.fromId))]
+  const matching = sources.filter(
+    (id) => holds(into.filter((entry) => entry.fromId === id)) && isReached(id)
+  )
+  if (!matching.length || matching.length === sources.length) {
+    return null
+  }
+  return `From ${orList(matching)}`
+}
+
 /**
  * Rows for the screen wall: one row per main-chain page, in chain order.
  * Each row lists the main-chain page first, then every page that branches
@@ -510,6 +549,8 @@ function orList(names) {
  * human-readable `via` caption explaining how it is reached. Pages only
  * reached by change links or in-page links join the row of the page that
  * links to them. Anything still unplaced goes in a final "not reached" row.
+ * A page marked `ownRow` opens a new row straight below the row it would
+ * join, and every later row moves down one.
  * Exits to another journey sit in the row of the page that leaves, flagged
  * `external` (they have no screen of their own here).
  *
@@ -529,10 +570,22 @@ function layoutLevels(journey) {
   }
   const rows = chain.map((id) => ({ pages: [{ id, via: '' }] }))
   const rowOf = new Map(chain.map((id, index) => [id, index]))
+  const openRowBelow = (rowIndex) => {
+    for (const [other, row] of rowOf) {
+      if (row > rowIndex) {
+        rowOf.set(other, row + 1)
+      }
+    }
+    rows.splice(rowIndex + 1, 0, { pages: [] })
+    return rowIndex + 1
+  }
   const place = (id, rowIndex, via) => {
-    rowOf.set(id, rowIndex)
-    rows[rowIndex].pages.push({ id, via })
-    return rowIndex
+    const placedRow = journey.byId.get(id)?.ownRow
+      ? openRowBelow(rowIndex)
+      : rowIndex
+    rowOf.set(id, placedRow)
+    rows[placedRow].pages.push({ id, via })
+    return placedRow
   }
   const nextEdges = (id) =>
     (outgoing.get(id) || []).filter((edge) => edge.kind === 'next')
@@ -1141,7 +1194,9 @@ function exportScreens(journey, options = {}) {
  * Pages a user can only reach once signed in, for the header: the journey's
  * `preview.signedInFrom` pages (where signing in leads) and every page their
  * Continue buttons and links go on to. Change links and returns to a summary
- * page are left out, since they lead back to pages seen before signing in.
+ * page are left out, since they lead back to pages seen before signing in,
+ * as are the ways into `preview.signedOutAt` pages, where a user who has
+ * signed out starts signing in again.
  * Returns null when the journey does not say where signing in leads.
  */
 function signedInPages(journey) {
@@ -1149,8 +1204,12 @@ function signedInPages(journey) {
   if (!from || !from.length) {
     return null
   }
+  const signedOutAt = new Set(journey.preview.signedOutAt || [])
   const edges = getEdges(journey).filter(
-    (edge) => !edge.external && ['next', 'link'].includes(edge.kind)
+    (edge) =>
+      !edge.external &&
+      ['next', 'link'].includes(edge.kind) &&
+      !signedOutAt.has(edge.toId)
   )
   const reached = new Set(from)
   const queue = [...from]
@@ -1185,6 +1244,7 @@ module.exports = {
   signedInPages,
   externalNodes,
   layoutLevels,
+  sampleVia,
   mainChain,
   isExitPage,
   exportScreens,

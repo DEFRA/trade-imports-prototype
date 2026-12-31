@@ -14,6 +14,7 @@ const {
 const {
   everyPageIsOnTheConvertedLayout
 } = require('./helpers/converted-layout')
+const { chooseNotificationType } = require('./helpers/notification-pages')
 const dashboardNotifications = require('../../app/data/converted-heroku/dashboard-notifications.json')
 const dashboardTemplates = require('../../app/data/converted-heroku/dashboard-templates.json')
 
@@ -50,6 +51,33 @@ test.describe('cross-journey dashboard', () => {
 
     await expectOnPage(page, 'notification-type')
     await expectHeading(page, 'notification-type')
+  })
+
+  test('the notification type page refuses no answer with its error, opens the origin page for a chosen type, and checks that type when opened again', async ({
+    page
+  }) => {
+    await page.goto(`${base}/home`)
+    await page.getByRole('button', { name: text('home', 'createNew') }).click()
+
+    await page
+      .getByRole('button', { name: copy.button('notification-type') })
+      .click()
+
+    await expectOnPage(page, 'notification-type')
+    await expect(page.locator('.govuk-error-summary')).toContainText(
+      copy.error('notification-type')
+    )
+    await expect(page.locator('.govuk-error-message')).toContainText(
+      copy.error('notification-type')
+    )
+
+    await chooseNotificationType(page, copy, 'germinal-products')
+    await expectOnPage(page, 'origin-of-the-import')
+    await page.goto(pageOf('notification-type').path)
+
+    await expect(
+      page.getByLabel(copy.option('notification-type', 'germinal-products'))
+    ).toBeChecked()
   })
 
   test('Create new on the live animals dashboard opens the origin page', async ({

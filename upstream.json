@@ -20,8 +20,15 @@
     "app/config.json",
     "playwright.config.js"
   ],
+  "nrfChecked": {
+    "repository": "https://github.com/DEFRA/nrf-prototypes.git",
+    "branch": "main",
+    "commit": "a89d06abf490f5482dbe6679aab54f97740dae40",
+    "checkedOn": "2026-12-31"
+  },
   "notes": {
     "excluded": "The first group is not taken at all. The second group is the template's file merged by hand with upstream's, so an upstream change to one is listed for a person to carry over.",
-    "playwright": "Upstream's specs run on the Playwright version the workspace's playwright set is on. tests/e2e/smoke.spec.js runs axe on every page it opens."
+    "playwright": "Upstream's specs run on the Playwright version the workspace's playwright set is on. tests/e2e/smoke.spec.js runs axe on every page it opens.",
+    "nrfChecked": "The engine's home stays DEFRA/content-driven-prototype, which sync:upstream merges from. NRF's own prototype, DEFRA/nrf-prototypes, is where the engine still grows, so its engine and tool commits are checked by hand too and the useful ones ported, each with a test. nrfChecked is the NRF commit last checked; sync:upstream never reads or moves it."
   }
 }

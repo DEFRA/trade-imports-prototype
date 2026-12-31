@@ -112,6 +112,25 @@ npm run sync:upstream                # three-way merge from the recorded commit
 The sync merges each file from the recorded commit, this repo's copy and upstream's latest, writes conflict markers
 where the two disagree, and lists the paths it left alone. It then records the new commit.
 
+### Checking NRF's prototype for engine fixes
+
+The engine still grows in [DEFRA/nrf-prototypes](https://github.com/DEFRA/nrf-prototypes), the Nature Restoration Fund
+prototype the content engine was cut from. `sync:upstream` cannot merge from it: its engine runs on its own journeys and
+our engine has moved on from both. So its engine and tool commits are checked by hand.
+
+`nrfChecked` in [upstream.json](./upstream.json) records the NRF commit last checked. To check again:
+
+1. List NRF's commits since that commit that touch `app/lib/journey-engine`, the tool routes and views, the engine
+   views, `app/routes.js` or `scripts/`. Leave out its journeys and `content/`.
+2. Sort each into: take (a fix or feature our engine can use), already here, or skip (it serves only an NRF journey or
+   an account we do not have).
+3. Port each one to take by hand, with a test, as `feat(<ticket>): take NRF engine fix: <what>`. Say which NRF commit it came
+   from in the commit message.
+4. Move `nrfChecked.commit` and `checkedOn` on to the NRF commit checked.
+
+Features left to take after the last check: screen wall rows per task (`wall:`), the signature page type, the design
+history page and AI 2I copy review.
+
 ## Heroku's versions
 
 Each version of the Heroku prototype is a content journey on the converted layout, taken from Heroku at commit

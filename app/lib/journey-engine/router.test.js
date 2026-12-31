@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 const { buildContext, buildModel, pagePreviewOverride } = require('./router')
 const { loadJourney } = require('./loader')
+const {
+  trackTempDirs,
+  writeContentFolder,
+  loadableJourney
+} = require('../../../test-support/content-folder')
 
 describe('the preview data of a page', () => {
   it('is the data of a structured preview', () => {
@@ -80,5 +85,98 @@ describe('the full-width flag in a page model', () => {
     expect(fullWidthOf('import-notification', 'origin-of-the-import')).toBe(
       false
     )
+  })
+})
+
+describe('the no-JavaScript flag in a page model', () => {
+  const noJsOf = (query) => {
+    const journey = loadJourney('trade-imports-example')
+    const page = journey.byId.get(journey.start)
+    return buildModel(buildContext({ query }, {}, journey, page)).noJs
+  }
+
+  it('is set when the address carries _nojs', () => {
+    expect(noJsOf({ _nojs: '' })).toBe(true)
+  })
+
+  it('is not set when the address does not', () => {
+    expect(noJsOf({})).toBe(false)
+  })
+})
+
+describe('a header link in a page model', () => {
+  const { track, removeAll } = trackTempDirs()
+  afterEach(removeAll)
+
+  const headerLinkHrefOf = (href) => {
+    const journey = loadableJourney('header-links')
+    const contentDir = writeContentFolder({
+      'header-links': {
+        ...journey,
+        yaml: journey.yaml.replace(
+          'pages:',
+          `header:\n  account:\n    - text: Your account\n      href: '${href}'\npages:`
+        )
+      }
+    })
+    track(contentDir)
+    const loaded = loadJourney('header-links', { contentDir })
+    const page = loaded.byId.get(loaded.start)
+    const ctx = buildContext({ query: {} }, {}, loaded, page)
+    return buildModel(ctx).journey.header.account[0].href
+  }
+
+  it('is the path of the page it names', () => {
+    expect(headerLinkHrefOf('choice')).toBe('/header-links/choice')
+  })
+
+  it('keeps the query after the page it names', () => {
+    expect(headerLinkHrefOf('choice?tab=account')).toBe(
+      '/header-links/choice?tab=account'
+    )
+  })
+
+  it('stays as written when it names no page', () => {
+    expect(headerLinkHrefOf('/elsewhere?tab=account')).toBe(
+      '/elsewhere?tab=account'
+    )
+  })
+})
+
+describe('a summary row value in a page model', () => {
+  const { track, removeAll } = trackTempDirs()
+  afterEach(removeAll)
+
+  const summaryValueOf = (answer) => {
+    const journey = loadableJourney('row-values')
+    const contentDir = writeContentFolder({ 'row-values': journey })
+    track(contentDir)
+    const loaded = loadJourney('row-values', { contentDir })
+    const page = loaded.byId.get('summary')
+    const ctx = buildContext(
+      { query: {}, session: { data: { choice: answer } } },
+      {},
+      loaded,
+      page
+    )
+    return buildModel(ctx).content.rows[0].value
+  }
+
+  it('lets an email address on its own break after its @', () => {
+    expect(summaryValueOf('jo.bloggs@example.co.uk')).toEqual({
+      html: 'jo.bloggs@<wbr>example.co.uk'
+    })
+  })
+
+  it('escapes the email address it lets break', () => {
+    expect(summaryValueOf('jo&co@example.com')).toEqual({
+      html: 'jo&amp;co@<wbr>example.com'
+    })
+  })
+
+  it('stays as text when it is not an email address alone', () => {
+    expect(summaryValueOf('Write to jo@example.com')).toEqual({
+      text: 'Write to jo@example.com'
+    })
   })
 })

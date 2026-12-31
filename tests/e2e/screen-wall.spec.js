@@ -34,9 +34,7 @@ test.describe('screen wall', () => {
     const beforeScrolling = requested.size
     expect(beforeScrolling).toBeLessThan(total)
 
-    lastScreenUrl =
-      (await frames.last().getAttribute('data-src')) ||
-      (await frames.last().getAttribute('src'))
+    lastScreenUrl = await frames.last().getAttribute('data-src')
     await frames.last().scrollIntoViewIfNeeded()
     await expect.poll(() => requested.size).toBeGreaterThan(beforeScrolling)
 
@@ -53,6 +51,40 @@ test.describe('screen wall', () => {
         .last()
         .getByRole('heading', { level: 1 })
     ).toContainText(expectedHeading)
+  })
+
+  test('asks the server for each screen once', async ({ page }) => {
+    const timesAsked = new Map()
+    page.on('request', (request) => {
+      if (EMBED.test(request.url())) {
+        timesAsked.set(request.url(), (timesAsked.get(request.url()) || 0) + 1)
+      }
+    })
+
+    await page.goto(`/tools/journeys/${lazyJourneyId}`)
+    await expect(
+      page
+        .frameLocator('.wall-card__frame iframe')
+        .first()
+        .getByRole('heading', { level: 1 })
+    ).toBeVisible()
+    const filledFrames = page.locator('.wall-card__frame iframe[srcdoc]')
+    let filledAtLastPoll = -1
+    await expect
+      .poll(
+        async () => {
+          const filled = await filledFrames.count()
+          const settled =
+            filled === filledAtLastPoll && filled === timesAsked.size
+          filledAtLastPoll = filled
+          return settled
+        },
+        { intervals: [500] }
+      )
+      .toBe(true)
+
+    expect(timesAsked.size).toBeGreaterThan(0)
+    expect([...timesAsked.values()].every((count) => count === 1)).toBe(true)
   })
 
   test("draws one labelled edge and one card for each page the hub's links: list", async ({

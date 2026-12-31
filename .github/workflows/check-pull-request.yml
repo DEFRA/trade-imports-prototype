@@ -42,16 +42,19 @@ jobs:
         run: npm ci
 
       - name: List the changed paths
+        id: changed
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git diff --name-only "origin/${{ github.base_ref }}...HEAD" > changed.txt
+            base=$(git merge-base "origin/${{ github.base_ref }}" HEAD)
+            git diff --name-only "$base" HEAD > changed.txt
+            echo "base=$base" >> "$GITHUB_OUTPUT"
           else
             : > changed.txt
           fi
 
       - name: Choose the check
         id: choose
-        run: node scripts/ci-check.js classify changed.txt >> "$GITHUB_OUTPUT"
+        run: node scripts/ci-check.js classify changed.txt ${{ steps.changed.outputs.base }} >> "$GITHUB_OUTPUT"
 
       - name: Install the test browser
         run: npx playwright install --with-deps chromium

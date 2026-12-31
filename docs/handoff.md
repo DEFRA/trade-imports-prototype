@@ -2,6 +2,8 @@
 
 A designer marks a page `handoff: <date>` in its `journey.yaml` entry. That page is then **Ready for development**. This page says how the handoff reaches the requirements pipeline and comes back as a comparison on the journey's tools page.
 
+Handoff is optional. Use it when a page is ready for developers to build, and skip it otherwise. Nothing else in the prototype depends on it: a journey with no `handoff:` dates runs, tests and walks the same. Today only the two example journeys (`trade-imports-example` and `apply-juggling-licence`) use it.
+
 ## The order
 
 1. Commit the `handoff:` date and push to `main`. `scripts/handoff-tags.js` tags the commit `handoff/<journey>/<date>`.

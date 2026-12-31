@@ -722,8 +722,9 @@ pages:
       - { goto: choose, text: Change import type }
 
   - id: notification-type
-    template: includes/converted-heroku/notification-pages/notification-type
-    handler: custom
+    type: radios
+    field: notificationType
+    sessionKey: notificationType
     back: dashboard-home
     next:
       - when: { key: templateBeingMade, truthy: true }

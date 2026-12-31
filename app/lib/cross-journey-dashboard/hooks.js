@@ -6,6 +6,9 @@ const {
   REVIEW_OPTIONS,
   notificationPagesOf
 } = require('../converted-heroku/notification-pages')
+const {
+  notificationTypeRadiosPageOf
+} = require('../converted-heroku/notification-type')
 const { addressBookAddPageOf } = require('../converted-heroku/address-book-add')
 const {
   addressBookLookupPageOf
@@ -81,6 +84,7 @@ module.exports = {
   },
 
   ...notificationPages,
+  'notification-type': notificationTypeRadiosPageOf(),
   home: dashboardHomePage,
   'live-animals': typeDashboardPage,
   'germinal-products': typeDashboardPage,

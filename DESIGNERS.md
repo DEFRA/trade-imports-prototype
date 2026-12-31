@@ -11,13 +11,15 @@ One page for everyone who designs in this prototype. The full reference for the 
 
 ## A journey is a folder
 
-`content/<journey>/journey.yaml` holds the flow, and `content/<journey>/pages/<page>.md` holds each page's words. The example in `content/trade-imports-example/` is the smallest one to copy. Run `npm run dev` and open `http://localhost:3000/tools/journeys/<journey>` to see the flow diagram and the screen wall.
+`content/<journey>/journey.yaml` holds the flow and the copy the pages share, and `content/<journey>/pages/<page>.md` holds each page's words. The example in `content/trade-imports-example/` is the smallest one to copy. Run `npm run dev` and open `http://localhost:3000/tools/journeys/<journey>` to see the flow diagram and the screen wall.
 
 ## Dates, reveals, task lists and lists
 
 The content files also cover a date page, options that reveal fields, a task list and an add-another list. `content/page-type-examples/` shows each one, and [content/README.md](./content/README.md) has the settings for each.
 
 ## Handing a page over
+
+Handing over is optional. Use it when a page is ready for developers to build. Skip it otherwise: nothing else in the prototype depends on it, and a journey with no `handoff:` dates works the same. Today only the two example journeys use it.
 
 When a page is ready for development, mark it from its card on the screen wall (Mark ready for development), or add `handoff: <date>` to its entry in `journey.yaml`. The date is the day the design was handed over.
 
@@ -32,6 +34,8 @@ A journey has one live version: the one in `content/`. To keep an old design, do
 ## Who owns which words
 
 - The words on a journey's own pages belong to design: `content/<journey>/pages/*.md` and the copy in its `journey.yaml`. Engineering does not change them, and reports a problem in them to the designer instead.
+- The copy in a `journey.yaml` is its top-level `name` (the service name in the header when there is no `serviceName`), its top-level `text:` block, and every `text`, `label`, `title`, `hint`, `heading`, `description`, `serviceName` and `organisation` line outside its `homepage:` block, such as a link's text, the service name and a screen state's label. Its sample answers (`preview` `data:`) and its flow are not copy.
+- CLAUDE.md tells an agent not to change this copy unless you asked for that change, as for a page's words. No hook checks a `journey.yaml` yet.
 - The pages that list the prototypes belong to engineering, who may change them: the homepage at `/`, the All versions of the import notification prototype page at `/heroku-pages/index` (`content/heroku-pages/`, its view and hooks), and their card and section data: each journey's `homepage:` block, the sections in `app/config/shared/journeys.js` and `content/heroku-pages/versions.yaml`.
 
 ## Heroku's versions
@@ -56,6 +60,7 @@ Each journey's words are in its own folder under `content/`:
 - `?preview=1` shows any page with sample answers, without walking the journey. A preview never changes the answers of the person looking.
 - The footer's **Turn errors off** link lets a participant click through without filling anything in. It applies to every journey.
 - `?copy=<variant>` shows a variation of a page for the session.
+- `?_nojs` shows a page as it looks without JavaScript, for that one link.
 
 ## Watching every journey
 
@@ -85,4 +90,4 @@ The prototype runs no real frontend. A real journey comes in as a snapshot: `tim
 ## Before you ask for a review
 
 1. `npm test` and `npm run test:fit:ci` pass.
-2. A pull request that changes only `content/` runs the quick content check; one that changes anything else runs the full check, and the engine owner is asked to look.
+2. A pull request that changes only page files, or only the `text:` keys and blocks and the `handoff:` lines of a `journey.yaml`, runs the quick content check. Removing or renaming a `text:` key, or changing a `value:`, runs the full check. One that changes anything else, a `journey.yaml`'s flow included, runs the full check, and the engine owner is asked to look.

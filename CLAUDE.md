@@ -21,11 +21,11 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 
 ## Rules
 
-- Written copy is the content designer's. Do not change a `.md` file under `content/` unless the user asked for that change. The pages that list the prototypes (the homepage, `content/heroku-pages/` and each journey's `homepage:` block) are engineering's: see DESIGNERS.md "Who owns which words".
+- Written copy is the content designer's. Do not change a `.md` file under `content/`, or the copy in a `content/<journey>/journey.yaml`, unless the user asked for that change. A `journey.yaml`'s copy is its top-level `name` (the header's service name when there is no `serviceName`), its top-level `text:` block, and every `text`, `label`, `title`, `hint`, `heading`, `description`, `serviceName` and `organisation` line outside its `homepage:` block; its sample answers (`preview` `data:`), its flow (`next:`, `goto:`, `when:` and the rest) is not copy. The pages that list the prototypes (the homepage, `content/heroku-pages/` and each journey's `homepage:` block) are engineering's: see DESIGNERS.md "Who owns which words".
 - Work goes into the latest version of a journey (the `homepage:` block's `family` and `version`).
 - Tests read copy from `content/` through `tests/e2e/helpers/journey.js`; never spell a heading or error out in a spec.
 - A change to the engine (`app/`, `scripts/`, workflows) gets unit tests. A change to `content/` only needs the content check.
-- `upstream.json` lists the commit last taken from upstream and the paths `sync:upstream` does not merge.
+- `upstream.json` lists the commit last taken from upstream (DEFRA/content-driven-prototype, which `sync:upstream` merges from), the paths `sync:upstream` does not merge, and `nrfChecked`: the last DEFRA/nrf-prototypes commit checked by hand for engine fixes (see README.md "Checking NRF's prototype for engine fixes").
 - Start each day's work on a new branch cut from the latest main.
 - Pull (`git pull --rebase origin main`) before every push.
 - If a pull shows someone else changed a page you changed, stop and ask the user before resolving it.

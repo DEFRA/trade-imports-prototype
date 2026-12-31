@@ -48,6 +48,9 @@ const {
 const { transporterTypePage } = require('./transporter-type')
 const { transporterShortcutPage } = require('./transporter-shortcut')
 const { applyDesignChoices } = require('../converted-heroku/design-switches')
+const {
+  notificationTypeRadiosPageOf
+} = require('../converted-heroku/notification-type')
 
 const addressDesignOptions = { offersAddressDesigns: true }
 
@@ -129,6 +132,7 @@ module.exports = {
 
   ...switchingDesignsOnTheirPages({
     ...notificationPages,
+    'notification-type': notificationTypeRadiosPageOf(),
     ...transporterTypeFlowPages,
     home: dashboardSectionsPage,
     'transporter-shortcut': transporterShortcutPage,

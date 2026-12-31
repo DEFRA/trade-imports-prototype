@@ -16,7 +16,7 @@ content/
       ...
 ```
 
-**If you are changing copy, options, hints, error messages or button text, you only ever edit files in `pages/`.** You never need to touch `journey.yaml` for that.
+**A page's own words (its copy, options, hints, error messages and button text) are in its file in `pages/`.** The copy the pages share is in `journey.yaml`: the service name, the `text:` block and the header's links. Both are the content designer's, under the same copy rule: see [DESIGNERS.md "Who owns which words"](../DESIGNERS.md#who-owns-which-words).
 
 See the flow and every screen side by side at `/tools/journeys/apply-juggling-licence` while `npm run dev` is running. Save a page file or `journey.yaml` and the open browser tab reloads itself with the change; no refresh and no restart needed. The flow diagram keeps the default path (following each page's default `goto` from `start`) on a single row, with branches and exits hanging below it; nothing needs marking as "main" by hand.
 
@@ -162,27 +162,27 @@ A link to `./$feedback` goes to the page's `feedbackUrl` (or the journey's), the
 
 ## Settings by page type
 
-| `type`          | Settings you can use                                                                                             |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `start`         | `title`                                                                                                          |
-| `content`       | `title`, `actions`                                                                                               |
-| `radios`        | `hint`, `options` (each with optional `hint`), `errors`, `button`, `bodyFirst` (body copy above the options)     |
-| `checkboxes`    | as radios, plus `actions` of kind `link` or `destructive` beside the button (a Delete link on an agreement page) |
-| `input`         | `hint`, `errors`, `button`, `width`, `label` (see "A label under the heading")                                   |
-| `number`        | as input                                                                                                         |
-| `email`         | as input                                                                                                         |
-| `textarea`      | `hint`, `errors`, `button`, `lines` (box height), `maxLength` (adds a count, `tooLong` error), `optional: true`  |
-| `password`      | `hint`, `errors`, `button`; has a Show/Hide toggle, never stored                                                 |
-| `form`          | `hint`, `fields`, `button`, `actions` (see "Several fields")                                                     |
-| `select`        | `label`, `placeholder`, `options`, `errors`, `button`, `actions`; a dropdown under the heading and body copy     |
-| `date`          | `hint`, `errors`, `button`, `component`, `earliest`, `latest` (see "Dates")                                      |
-| `task-list`     | `tasks` (copy of each row), `statuses`; the rows come from `journey.yaml` (see "Task lists")                     |
-| `add-another`   | `question`, `summary`, `options`, `text`, `errors`, `button` (see "Add-another lists")                           |
-| `file-upload`   | `hint`, `errors`, `button`                                                                                       |
-| `check-answers` | `rows`, `actions`                                                                                                |
-| `confirmation`  | `title`, `panel` (with `title` and `body`)                                                                       |
-| `document`      | `title`; a full-width document with no banner or back link                                                       |
-| `custom`        | a developer-built screen; `hint`, `errors` and `text:` (named strings the template renders) still come from here |
+| `type`          | Settings you can use                                                                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start`         | `title`                                                                                                                                                                                |
+| `content`       | `title`, `actions`                                                                                                                                                                     |
+| `radios`        | `hint`, `options` (each with optional `hint`), `errors`, `button`, `bodyFirst` (body copy above the options), `rows` (a summary list above the options, written as on `check-answers`) |
+| `checkboxes`    | as radios but for `rows`, plus `actions` of kind `link` or `destructive` beside the button (a Delete link on an agreement page)                                                        |
+| `input`         | `hint`, `errors`, `button`, `width`, `label` (see "A label under the heading")                                                                                                         |
+| `number`        | as input                                                                                                                                                                               |
+| `email`         | as input                                                                                                                                                                               |
+| `textarea`      | `hint`, `errors`, `button`, `lines` (box height), `maxLength` (adds a count, `tooLong` error), `optional: true`                                                                        |
+| `password`      | `hint`, `errors`, `button`; has a Show/Hide toggle, never stored                                                                                                                       |
+| `form`          | `hint`, `fields`, `button`, `actions` (see "Several fields")                                                                                                                           |
+| `select`        | `label`, `placeholder`, `options`, `errors`, `button`, `actions`; a dropdown under the heading and body copy                                                                           |
+| `date`          | `hint`, `errors`, `button`, `component`, `earliest`, `latest` (see "Dates")                                                                                                            |
+| `task-list`     | `tasks` (copy of each row), `statuses`; the rows come from `journey.yaml` (see "Task lists")                                                                                           |
+| `add-another`   | `question`, `summary`, `options`, `text`, `errors`, `button` (see "Add-another lists")                                                                                                 |
+| `file-upload`   | `hint`, `errors`, `button`                                                                                                                                                             |
+| `check-answers` | `rows`, `actions`                                                                                                                                                                      |
+| `confirmation`  | `title`, `panel` (with `title` and `body`)                                                                                                                                             |
+| `document`      | `title`; a full-width document with no banner or back link                                                                                                                             |
+| `custom`        | a developer-built screen; `hint`, `errors` and `text:` (named strings the template renders) still come from here                                                                       |
 
 Every page can also set `layout` to change its chrome:
 
@@ -215,6 +215,8 @@ width: 10
 
 We have sent an email to: **{{ signInEmail }}**
 ```
+
+Add `labelHidden: true` when the copy above the box already says what goes in it: the label is then read by screen readers only.
 
 ### Several fields on one page
 
@@ -419,7 +421,7 @@ actions:
     goto: delete-application
 ```
 
-Kinds: `submit`, `secondary` (grey button, submits the same form), `warning` (red button), `link`, `destructive` (red link), `start`. A `submit` or `secondary` action with a `goto` renders as a button that links there instead of submitting (the "Create your GOV.UK One Login" button).
+Kinds: `submit`, `secondary` (grey button, submits the same form), `warning` (red button), `link`, `destructive` (red link), `start`. A `submit` or `secondary` action with a `goto` renders as a button that links there instead of submitting (the "Create your GOV.UK One Login" button). On a question page (radios, input, form, select), `link` and `destructive` actions sit beside the page's button, and a `warning` action turns that button red with its own text (a "Cancel notification" question, say).
 
 ## Signing in
 
@@ -579,6 +581,7 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
 - **Survey link**: `feedbackUrl:` at the top of `journey.yaml` (or on a page) adds a survey link to the phase banner.
 - **Turn errors off**: the footer link (or `?errors=false`) turns validation off for the session, so a participant can click through without filling anything in. Blank answers are then filled from `preview.data`, so keep the sample answers complete enough for every guard to pass.
 - **Seeing any screen**: `?preview=1` on any page shows it with the sample answers, without walking the journey. A summary page opened this way keeps its sample answers apart from the visitor's own: its Change links, and the pages they lead through, carry on with the sample answers and never change what the visitor gave. `?preview=1&error=1` shows a question page with its `required` error, and `?preview=1&error=<key>` any other error it defines.
+- **Without JavaScript**: `?_nojs` on any journey page shows it as a browser without JavaScript would: components such as details, tabs and the character count stay as their no-JavaScript fallback. It lasts for that request only, so it can go on a shared link.
 
 ## Things that need a developer
 
@@ -589,6 +592,8 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
 - Behaviour no setting covers: a reference number made up on submit, looking something up, signing in. That goes in the journey's hooks, `app/lib/<journey>/hooks.js` (see the examples). Changes to hooks, or to `basePath` in `journey.yaml`, need `npm run dev` restarting.
 
 ## Handing pages to development
+
+Handing over is optional. Use it when a page is ready for developers to build, and skip it otherwise. Nothing else in the prototype depends on it: a journey with no `handoff:` dates runs, tests and walks the same. Today only the two example journeys (`trade-imports-example` and `apply-juggling-licence`) use it.
 
 When a page's design is ready to build, put the date on its entry in `journey.yaml`:
 
@@ -676,7 +681,7 @@ pages:
       - goto: juggling-objects
 ```
 
-Journey keys beside `pages`: `id`, `name`, `serviceName`, `text` (words every page of the journey shares, keyed as a page file's own `text:` is; a page file's `text:` overrides one), `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` and `converted-heroku` layouts (the second reads `menu.links` as the items of its service navigation, the items a journey's hooks set for a request (`res.locals.headerItems`) in their place when the visitor is signed in, `account` (shown when signed in) at the end of the bar, and `homePage` as the service name's link):
+Journey keys beside `pages`: `id`, `name`, `serviceName`, `text` (words every page of the journey shares, keyed as a page file's own `text:` is; a page file's `text:` overrides one), `start` (the first page's id), `basePath`, `summaryPage` or `summaryPages` (every page with Change links; a rule's `goto: $summary` returns to whichever one the user came from, which may be in another journey when the page is borrowed), `signedIn` (a condition: the header shows the user as signed in, with a Sign out link to the `SIGN_OUT` route a hook registers), `session` (every key the journey writes; `clears: $session` expands to it), `preview` (see "Sample answers and scenarios"; `preview.signedInFrom` lists the pages signing in leads to, so the header shows Sign out only from there on, and `preview.signedOutAt` the pages a user who has signed out starts signing in again from, which the header treats as signed out), `scenarios`, `groups`, `homepage`, `layout` (the default for every page), `participant` (`staff`, see "User research aids") and `header` for the `staff` and `converted-heroku` layouts (the second reads `menu.links` as the items of its service navigation, the items a journey's hooks set for a request (`res.locals.headerItems`) in their place when the visitor is signed in, `account` (shown when signed in) at the end of the bar, and `homePage` as the service name's link):
 
 ```yaml
 header:
@@ -686,7 +691,7 @@ header:
     - { text: Your account, href: '#' }
     - { text: Sign out, href: $signOut } # the sign-out route a hook registers
   menu:
-    links: # page ids, absolute paths or '#'
+    links: # page ids (a ?query after one is kept), absolute paths or '#'
       - { text: Applications, href: applications }
 ```
 
@@ -708,6 +713,7 @@ Other page keys:
 - `handler: custom`: marks a page that has hooks
 - `template`: a hand-written view for `type: custom`
 - `links`: the pages a hand-written template links to, each a page id, a path that starts with `/`, or `{ goto, text }`; they draw arrows on the flow diagram and the screen wall, and the template makes the links itself
+- `ownRow: true`: the screen wall gives the page a row of its own, straight below the page that leads to it, rather than placing it along that page's row (a page only one button reaches, say)
 - `endsWalkthrough: true`: the walkthrough's standard story ends on this page; [docs/walkthroughs.md](../docs/walkthroughs.md) says when to set it
 - `feedbackUrl`: the survey the phase banner links to (also a journey key)
 - `layout`: see "Settings by page type"

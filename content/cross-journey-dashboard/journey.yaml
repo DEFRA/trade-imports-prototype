@@ -518,8 +518,9 @@ pages:
       - { goto: address-book-add, text: Add a new address }
       - { goto: address-book-view, text: View }
   - id: notification-type
-    template: includes/converted-heroku/notification-pages/notification-type
-    handler: custom
+    type: radios
+    field: notificationType
+    sessionKey: notificationType
     back: home
     next:
       - when: { key: templateBeingMade, truthy: true }

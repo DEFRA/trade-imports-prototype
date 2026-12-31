@@ -5,7 +5,7 @@ const { evaluate, firstMatch, isTruthy } = require('./expressions')
 const { validatePage, previewErrors, message } = require('./validation')
 const { isExitPage, previewErrorKey, signedInPages } = require('./flow')
 const { resolveBackLink, toPath, withDetourParams } = require('./back-link')
-const { createRenderer } = require('./markdown')
+const { createRenderer, escapeHtml } = require('./markdown')
 const pageTypes = require('./page-types')
 const { journeySource } = require('./snapshot-record')
 const {
@@ -29,7 +29,8 @@ const {
   VARIANT_PARAM,
   SCENARIO_PARAM,
   COPY_PARAM,
-  PREVIEW_COPY_PARAM
+  PREVIEW_COPY_PARAM,
+  isStructuredPreview
 } = require('./preview-params')
 
 const renderer = createRenderer({ labels: answerLabels })
@@ -52,9 +53,7 @@ function scrub(sessionData) {
 }
 
 const pagePreviewOverride = (pagePreview) =>
-  ['data', 'variants', 'label', 'description'].some((key) => key in pagePreview)
-    ? pagePreview.data || {}
-    : pagePreview
+  isStructuredPreview(pagePreview) ? pagePreview.data || {} : pagePreview
 
 function previewData(journey, page, requested) {
   const variantId =
@@ -245,6 +244,15 @@ function isChecked(page, option, data) {
   return String(current) === String(expected)
 }
 
+function breakableEmail(value) {
+  const text = value.text === undefined ? '' : String(value.text).trim()
+  const match = text.match(/^([^\s@]+)@([^\s@]+\.[^\s@]+)$/)
+  if (!match) {
+    return value
+  }
+  return { html: `${escapeHtml(match[1])}@<wbr>${escapeHtml(match[2])}` }
+}
+
 function resolveRow(row, ctx) {
   const { journey, data, page } = ctx
   if (row.heading && row.key === undefined) {
@@ -272,6 +280,7 @@ function resolveRow(row, ctx) {
       text: renderer.interpolate(row.value, data, { escape: false })
     }
   }
+  result.value = breakableEmail(result.value)
   let changeTarget
   if (typeof row.change === 'string') {
     changeTarget = row.change
@@ -375,6 +384,7 @@ function renderContent(page, ctx) {
     legend: c.legend ? plain(c.legend) : undefined,
     hint: c.hint ? plain(c.hint) : undefined,
     label: c.label ? plain(c.label) : undefined,
+    labelHidden: c.labelHidden,
     placeholder: c.placeholder ? plain(c.placeholder) : undefined,
     html: body.html,
     htmlAfter: body.after,
@@ -443,7 +453,12 @@ function resolveHeader(journey) {
     if (href === '$signOut') {
       return { ...link, href: journey.routes.SIGN_OUT || journey.basePath }
     }
-    return { ...link, href: toPath(href, journey) || href }
+    const [target, query] = href.split('?')
+    const targetPath = toPath(target, journey)
+    if (!targetPath) {
+      return { ...link, href }
+    }
+    return { ...link, href: query ? `${targetPath}?${query}` : targetPath }
   }
   const menu = header.menu || {}
   return {
@@ -507,6 +522,7 @@ function buildModel(ctx, extra = {}) {
     previewMarker: previewMarker(),
     preview: ctx.preview,
     embed: ctx.embed,
+    noJs: ctx.query._nojs !== undefined,
     variant: ctx.variant,
     copy: page.copyVariant ? page.copyVariant.id : null,
     routes: journey.routes,

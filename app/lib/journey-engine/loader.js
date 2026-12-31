@@ -504,6 +504,7 @@ function buildPage(entry, journey, problems, from = {}) {
     preview: entry.preview || frontmatter.preview || {},
     research,
     links: buildLinks(entry.links, `${where}.links`, problems),
+    ownRow: entry.ownRow === true,
     endsWalkthrough: entry.endsWalkthrough === true,
     ...typeSettings.page,
     content: {
@@ -515,6 +516,7 @@ function buildPage(entry, journey, problems, from = {}) {
       legend: frontmatter.legend,
       hint: frontmatter.hint,
       label: frontmatter.label,
+      labelHidden: Boolean(frontmatter.labelHidden),
       placeholder: frontmatter.placeholder,
       options,
       dividers,
@@ -871,9 +873,11 @@ function validateChoiceValues(journey, problems) {
   }
 
   const pageIds = new Set(journey.pages.map((page) => page.id))
-  for (const id of (journey.preview && journey.preview.signedInFrom) || []) {
-    if (!pageIds.has(id)) {
-      problems.push(`preview.signedInFrom: unknown page '${id}'`)
+  for (const key of ['signedInFrom', 'signedOutAt']) {
+    for (const id of journey.preview?.[key] || []) {
+      if (!pageIds.has(id)) {
+        problems.push(`preview.${key}: unknown page '${id}'`)
+      }
     }
   }
 

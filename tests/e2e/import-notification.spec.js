@@ -125,6 +125,59 @@ test.describe('import notification', () => {
     await expectHeading(page, 'origin-of-the-import')
   })
 
+  test('the notification type page refuses no answer with its error, and checks the chosen type when opened again', async ({
+    page
+  }) => {
+    await page.goto(`${base}/create-notification`)
+
+    await page
+      .getByRole('button', { name: copy.button('notification-type') })
+      .click()
+
+    await expectOnPage(page, 'notification-type')
+    await expect(page.locator('.govuk-error-summary')).toContainText(
+      copy.error('notification-type')
+    )
+    await expect(page.locator('.govuk-error-message')).toContainText(
+      copy.error('notification-type')
+    )
+
+    await chooseNotificationType(page, copy, 'germinal-products')
+    await expectOnPage(page, 'origin-of-the-import')
+    await page.goto(pageOf('notification-type').path)
+
+    await expect(
+      page.getByLabel(copy.option('notification-type', 'germinal-products'))
+    ).toBeChecked()
+  })
+
+  test('the notification type page refuses a type it does not list with its error, and stores nothing', async ({
+    page
+  }) => {
+    await page.goto(`${base}/create-notification`)
+    const liveAnimals = page.getByLabel(
+      copy.option('notification-type', 'live-animals')
+    )
+    await liveAnimals.evaluate((radio) => {
+      radio.value = 'marine-fish'
+    })
+    await liveAnimals.check()
+
+    await page
+      .getByRole('button', { name: copy.button('notification-type') })
+      .click()
+
+    await expectOnPage(page, 'notification-type')
+    await expect(page.locator('.govuk-error-summary')).toContainText(
+      copy.error('notification-type')
+    )
+    await expect(page.locator('.govuk-error-message')).toContainText(
+      copy.error('notification-type')
+    )
+    await page.goto(pageOf('notification-type').path)
+    await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+  })
+
   test("live animals type and origin lead on, the review's origin Change link opens the origin page, and the declaration submits to the submitted page", async ({
     page
   }) => {

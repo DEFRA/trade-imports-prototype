@@ -71,3 +71,74 @@ describe('the behind line on a journey tools page', () => {
     )
   })
 })
+
+describe('the caption of a sample state card on the screen wall', () => {
+  const contentPage = (heading) => `---\ntype: content\n---\n\n# ${heading}\n`
+  const statesJourney = {
+    yaml: `id: states
+name: states
+start: start
+pages:
+  - id: start
+    next:
+      - when: { key: kind, equals: business }
+        goto: business-address
+      - when: { key: kind, equals: individual }
+        goto: individual-address
+      - goto: elsewhere
+  - id: business-address
+    next: review
+  - id: individual-address
+    next: review
+  - id: elsewhere
+  - id: review
+    preview:
+      variants:
+        - id: business
+          label: A business
+          data: { kind: business }
+        - id: individual
+          label: An individual
+          data: { kind: individual }
+`,
+    pages: Object.fromEntries(
+      [
+        'start',
+        'business-address',
+        'individual-address',
+        'elsewhere',
+        'review'
+      ].map((id) => [id, contentPage(id)])
+    )
+  }
+
+  it('names the page each state arrives from', async () => {
+    const contentDir = writeContentFolder({ states: statesJourney })
+    track(contentDir)
+    const origin = await startToolsApp({
+      router: createToolsRouter({
+        snapshotsDir: tempDir('snapshots'),
+        contentDir
+      }),
+      layoutDir: tempDir('layout'),
+      servers
+    })
+
+    const $ = load(
+      await (await fetch(`${origin}/tools/journeys/states`)).text()
+    )
+
+    const captions = $('.wall-card--variant')
+      .map((_, card) => [
+        [
+          $(card).find('.wall-card__type').text().trim(),
+          $(card).find('.wall-card__via').text().trim()
+        ]
+      ])
+      .get()
+    expect(captions).toEqual([
+      ['· A business', '↳ From business-address'],
+      ['· An individual', '↳ From individual-address']
+    ])
+  })
+})
