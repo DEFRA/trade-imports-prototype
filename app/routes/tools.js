@@ -15,6 +15,7 @@ const {
   copyVariants,
   journeyScenarios,
   previewData,
+  sampleVia,
   previewErrorStates,
   captureScreens,
   captureScreen,
@@ -54,9 +55,14 @@ function publicBaseUrl(req) {
   return base.replace(/\/$/, '')
 }
 
-function pageView(page, journey, via) {
+function pageView(page, journey, via, layout) {
+  const variants = previewVariants(page)
+  const viaOfState = (variantId) =>
+    layout && via && variants.length > 0
+      ? sampleVia(layout, page.id, previewData(journey, page, variantId))
+      : null
   return {
-    via: via || '',
+    via: viaOfState() || via || '',
     id: page.id,
     path: page.path,
     type: page.type,
@@ -64,7 +70,10 @@ function pageView(page, journey, via) {
     isQuestion: isQuestionType(page.type),
     isCustom: page.type === 'custom',
     isExit: !(page.next && page.next.length),
-    variants: previewVariants(page),
+    variants: variants.map((variant) => ({
+      ...variant,
+      via: viaOfState(variant.id)
+    })),
     copies: copyVariants(page),
     compareUrl: copyVariants(page).length
       ? `/tools/journeys/${journey.id}/compare/${page.id}`
@@ -99,7 +108,7 @@ function groupView(page, via) {
   }
 }
 
-function levelViews(levels, journey) {
+function levelViews(levels, journey, layout) {
   return levels.map((row) => ({
     unreachable: Boolean(row.unreachable),
     pages: row.pages.map((entry) => {
@@ -109,7 +118,7 @@ function levelViews(levels, journey) {
       const page = journey.byId.get(entry.id)
       return page.type === 'group'
         ? groupView(page, entry.via)
-        : pageView(page, journey.source || journey, entry.via)
+        : pageView(page, journey.source || journey, entry.via, layout)
     })
   }))
 }
@@ -193,13 +202,17 @@ const createToolsRouter = ({ snapshotsDir, contentDir } = {}) => {
         })
       }
     }
-    const levels = levelViews(sections.main.levels, collapsed)
+    const levels = levelViews(
+      sections.main.levels,
+      collapsed,
+      sections.main.journey
+    )
     const groups = sections.groups.map((group) => ({
       id: group.id,
       title: group.title,
       anchor: group.anchor.slice(1),
       count: group.count,
-      levels: levelViews(group.levels, journey)
+      levels: levelViews(group.levels, journey, group.journey)
     }))
     const graphs = {
       main: sections.main.graph,

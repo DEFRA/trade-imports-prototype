@@ -7,7 +7,7 @@
  * diagram.
  */
 
-const { describeCondition } = require('./expressions')
+const { describeCondition, evaluate } = require('./expressions')
 const { isQuestionType, SUMMARY_TARGET } = require('./loader')
 const {
   PREVIEW_PARAM,
@@ -299,14 +299,16 @@ function groupScope(journey, group) {
 
 /**
  * The tools page's sections: the main journey with groups collapsed, then
- * one section per group with its own rows and flow graph.
+ * one section per group with its own rows and flow graph, each with the
+ * journey its rows were laid out from.
  */
 function journeySections(journey) {
   const collapsed = collapseGroups(journey)
   return {
     main: {
       levels: layoutLevels(collapsed),
-      graph: toFlowGraph(collapsed)
+      graph: toFlowGraph(collapsed),
+      journey: collapsed
     },
     groups: journeyGroups(journey).map((group) => {
       const scope = groupScope(journey, group)
@@ -316,7 +318,8 @@ function journeySections(journey) {
         anchor: groupAnchor(group.id),
         count: group.pages.length,
         levels: layoutLevels(scope),
-        graph: toFlowGraph(scope)
+        graph: toFlowGraph(scope),
+        journey: scope
       }
     })
   }
@@ -501,6 +504,43 @@ function orList(names) {
   return names.length > 1
     ? `${names.slice(0, -1).join(', ')} or ${names.at(-1)}`
     : names[0]
+}
+
+function rulesInto(journey, pageId) {
+  return journey.pages.flatMap((page) =>
+    (page.next || [])
+      .filter(
+        (rule) =>
+          rule.goto === pageId &&
+          !JSON.stringify(rule.when || {}).includes('$navFromSummary')
+      )
+      .map((rule) => ({ fromId: page.id, rule }))
+  )
+}
+
+/**
+ * The caption for one sample state of a page on the screen wall: "From
+ * <pages>", naming the pages a form submission reaches it from whose rule
+ * holds for the state's sample `data`, as does a rule into that page. Null
+ * when the answers rule none of the ways in out, or all of them.
+ */
+function sampleVia(journey, pageId, data) {
+  const ctx = { data }
+  const holds = (entries) =>
+    entries.some((entry) => evaluate(entry.rule.when, ctx))
+  const isReached = (id) => {
+    const rules = rulesInto(journey, id)
+    return !rules.length || holds(rules)
+  }
+  const into = rulesInto(journey, pageId)
+  const sources = [...new Set(into.map((entry) => entry.fromId))]
+  const matching = sources.filter(
+    (id) => holds(into.filter((entry) => entry.fromId === id)) && isReached(id)
+  )
+  if (!matching.length || matching.length === sources.length) {
+    return null
+  }
+  return `From ${orList(matching)}`
 }
 
 /**
@@ -1199,6 +1239,7 @@ module.exports = {
   signedInPages,
   externalNodes,
   layoutLevels,
+  sampleVia,
   mainChain,
   isExitPage,
   exportScreens,
