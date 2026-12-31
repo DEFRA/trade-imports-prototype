@@ -5,7 +5,7 @@ const { evaluate, firstMatch, isTruthy } = require('./expressions')
 const { validatePage, previewErrors, message } = require('./validation')
 const { isExitPage, previewErrorKey, signedInPages } = require('./flow')
 const { resolveBackLink, toPath, withDetourParams } = require('./back-link')
-const { createRenderer } = require('./markdown')
+const { createRenderer, escapeHtml } = require('./markdown')
 const pageTypes = require('./page-types')
 const { journeySource } = require('./snapshot-record')
 const {
@@ -244,6 +244,15 @@ function isChecked(page, option, data) {
   return String(current) === String(expected)
 }
 
+function breakableEmail(value) {
+  const text = value.text === undefined ? '' : String(value.text).trim()
+  const match = text.match(/^([^\s@]+)@([^\s@]+\.[^\s@]+)$/)
+  if (!match) {
+    return value
+  }
+  return { html: `${escapeHtml(match[1])}@<wbr>${escapeHtml(match[2])}` }
+}
+
 function resolveRow(row, ctx) {
   const { journey, data, page } = ctx
   if (row.heading && row.key === undefined) {
@@ -271,6 +280,7 @@ function resolveRow(row, ctx) {
       text: renderer.interpolate(row.value, data, { escape: false })
     }
   }
+  result.value = breakableEmail(result.value)
   let changeTarget
   if (typeof row.change === 'string') {
     changeTarget = row.change

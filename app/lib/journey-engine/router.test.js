@@ -142,3 +142,41 @@ describe('a header link in a page model', () => {
     )
   })
 })
+
+describe('a summary row value in a page model', () => {
+  const { track, removeAll } = trackTempDirs()
+  afterEach(removeAll)
+
+  const summaryValueOf = (answer) => {
+    const journey = loadableJourney('row-values')
+    const contentDir = writeContentFolder({ 'row-values': journey })
+    track(contentDir)
+    const loaded = loadJourney('row-values', { contentDir })
+    const page = loaded.byId.get('summary')
+    const ctx = buildContext(
+      { query: {}, session: { data: { choice: answer } } },
+      {},
+      loaded,
+      page
+    )
+    return buildModel(ctx).content.rows[0].value
+  }
+
+  it('lets an email address on its own break after its @', () => {
+    expect(summaryValueOf('jo.bloggs@example.co.uk')).toEqual({
+      html: 'jo.bloggs@<wbr>example.co.uk'
+    })
+  })
+
+  it('escapes the email address it lets break', () => {
+    expect(summaryValueOf('jo&co@example.com')).toEqual({
+      html: 'jo&amp;co@<wbr>example.com'
+    })
+  })
+
+  it('stays as text when it is not an email address alone', () => {
+    expect(summaryValueOf('Write to jo@example.com')).toEqual({
+      text: 'Write to jo@example.com'
+    })
+  })
+})
