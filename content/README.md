@@ -162,27 +162,27 @@ A link to `./$feedback` goes to the page's `feedbackUrl` (or the journey's), the
 
 ## Settings by page type
 
-| `type`          | Settings you can use                                                                                             |
-| --------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `start`         | `title`                                                                                                          |
-| `content`       | `title`, `actions`                                                                                               |
-| `radios`        | `hint`, `options` (each with optional `hint`), `errors`, `button`, `bodyFirst` (body copy above the options)     |
-| `checkboxes`    | as radios, plus `actions` of kind `link` or `destructive` beside the button (a Delete link on an agreement page) |
-| `input`         | `hint`, `errors`, `button`, `width`, `label` (see "A label under the heading")                                   |
-| `number`        | as input                                                                                                         |
-| `email`         | as input                                                                                                         |
-| `textarea`      | `hint`, `errors`, `button`, `lines` (box height), `maxLength` (adds a count, `tooLong` error), `optional: true`  |
-| `password`      | `hint`, `errors`, `button`; has a Show/Hide toggle, never stored                                                 |
-| `form`          | `hint`, `fields`, `button`, `actions` (see "Several fields")                                                     |
-| `select`        | `label`, `placeholder`, `options`, `errors`, `button`, `actions`; a dropdown under the heading and body copy     |
-| `date`          | `hint`, `errors`, `button`, `component`, `earliest`, `latest` (see "Dates")                                      |
-| `task-list`     | `tasks` (copy of each row), `statuses`; the rows come from `journey.yaml` (see "Task lists")                     |
-| `add-another`   | `question`, `summary`, `options`, `text`, `errors`, `button` (see "Add-another lists")                           |
-| `file-upload`   | `hint`, `errors`, `button`                                                                                       |
-| `check-answers` | `rows`, `actions`                                                                                                |
-| `confirmation`  | `title`, `panel` (with `title` and `body`)                                                                       |
-| `document`      | `title`; a full-width document with no banner or back link                                                       |
-| `custom`        | a developer-built screen; `hint`, `errors` and `text:` (named strings the template renders) still come from here |
+| `type`          | Settings you can use                                                                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `start`         | `title`                                                                                                                                                                                |
+| `content`       | `title`, `actions`                                                                                                                                                                     |
+| `radios`        | `hint`, `options` (each with optional `hint`), `errors`, `button`, `bodyFirst` (body copy above the options), `rows` (a summary list above the options, written as on `check-answers`) |
+| `checkboxes`    | as radios but for `rows`, plus `actions` of kind `link` or `destructive` beside the button (a Delete link on an agreement page)                                                        |
+| `input`         | `hint`, `errors`, `button`, `width`, `label` (see "A label under the heading")                                                                                                         |
+| `number`        | as input                                                                                                                                                                               |
+| `email`         | as input                                                                                                                                                                               |
+| `textarea`      | `hint`, `errors`, `button`, `lines` (box height), `maxLength` (adds a count, `tooLong` error), `optional: true`                                                                        |
+| `password`      | `hint`, `errors`, `button`; has a Show/Hide toggle, never stored                                                                                                                       |
+| `form`          | `hint`, `fields`, `button`, `actions` (see "Several fields")                                                                                                                           |
+| `select`        | `label`, `placeholder`, `options`, `errors`, `button`, `actions`; a dropdown under the heading and body copy                                                                           |
+| `date`          | `hint`, `errors`, `button`, `component`, `earliest`, `latest` (see "Dates")                                                                                                            |
+| `task-list`     | `tasks` (copy of each row), `statuses`; the rows come from `journey.yaml` (see "Task lists")                                                                                           |
+| `add-another`   | `question`, `summary`, `options`, `text`, `errors`, `button` (see "Add-another lists")                                                                                                 |
+| `file-upload`   | `hint`, `errors`, `button`                                                                                                                                                             |
+| `check-answers` | `rows`, `actions`                                                                                                                                                                      |
+| `confirmation`  | `title`, `panel` (with `title` and `body`)                                                                                                                                             |
+| `document`      | `title`; a full-width document with no banner or back link                                                                                                                             |
+| `custom`        | a developer-built screen; `hint`, `errors` and `text:` (named strings the template renders) still come from here                                                                       |
 
 Every page can also set `layout` to change its chrome:
 
