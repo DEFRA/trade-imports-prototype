@@ -225,6 +225,10 @@
     if (!job) {
       return
     }
+    if (job.frame.fillToken) {
+      pumpFill()
+      return
+    }
     filling = true
     fillFrame(job.frame, job.url, function () {
       filling = false
@@ -237,19 +241,37 @@
     pumpFill()
   }
 
+  function loadDirectly(frame, src) {
+    frame.removeAttribute('srcdoc')
+    frame.setAttribute('src', src)
+  }
+
   function fillFrame(frame, url, done) {
     const finish = done || function () {}
-    if (!frame || !url || !window.fetch) {
+    if (!frame || !url) {
       finish()
       return
     }
     const src = withEmbed(url)
     frame.setAttribute('data-src', src)
-    frame.setAttribute('src', src)
     const token = String(Date.now()) + Math.random()
     frame.fillToken = token
+    if (!window.fetch) {
+      loadDirectly(frame, src)
+      finish()
+      return
+    }
+    const controller = window.AbortController ? new AbortController() : null
+    const timer = window.setTimeout(function () {
+      if (controller) {
+        controller.abort()
+      }
+    }, 15000)
     window
-      .fetch(src, { credentials: 'same-origin' })
+      .fetch(src, {
+        credentials: 'same-origin',
+        signal: controller ? controller.signal : undefined
+      })
       .then(function (response) {
         if (!response.ok) {
           throw new Error(response.statusText)
@@ -263,9 +285,14 @@
         frame.srcdoc = withBase(html)
       })
       .catch(function () {
-        // Nested iframe src still works in Chrome
+        if (frame.fillToken === token) {
+          loadDirectly(frame, src)
+        }
       })
-      .then(finish, finish)
+      .then(function () {
+        window.clearTimeout(timer)
+        finish()
+      })
   }
 
   function watchFrames() {
