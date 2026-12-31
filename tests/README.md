@@ -26,14 +26,16 @@ The first time, install the browser with `npx playwright install chromium`.
 
 `.github/workflows/check-pull-request.yml` runs one of two checks. `scripts/ci-check.js classify` chooses which, from the paths the pull request changes and the commit it branched from.
 
-| Check   | Runs when                                                                                                                                                  | What it runs                                                                             |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Content | every changed path is markdown under `content/`, or a `content/<journey>/journey.yaml` whose every change sits inside a `text:` block or a `handoff:` date | content formatting, the loader tests (every journey loads), and `smoke.spec.js` with axe |
-| Full    | anything else                                                                                                                                              | formatting, the unit tests, every Playwright spec, the password challenge and the image  |
+| Check   | Runs when                                                                                                                                                            | What it runs                                                                             |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Content | every changed path is markdown under `content/`, or a `content/<journey>/journey.yaml` whose every change sits under a `text:` key or block, or in a `handoff:` date | content formatting, the loader tests (every journey loads), and `smoke.spec.js` with axe |
+| Full    | anything else                                                                                                                                                        | formatting, the unit tests, every Playwright spec, the password challenge and the image  |
 
 A `journey.yaml` is compared key by key, parsed, with the version at the commit the pull request branched from. These changes make it a full check:
 
-- any key outside `text:` and `handoff:` changing, such as `next:`, `sessionKey`, `template:` or `when:`
+- any key outside a `text:` key or block and `handoff:` changing, such as `next:`, `sessionKey`, `template:` or `when:`
+- a key under `text:` removed or renamed, since a template may read it (a key added is content)
+- a `value:` under `text:` changed or added, such as an address type or a dashboard filter option, since the engine matches it against data
 - a page added, removed or moved
 - the file added or deleted
 - either version failing to parse
