@@ -419,7 +419,7 @@ actions:
     goto: delete-application
 ```
 
-Kinds: `submit`, `secondary` (grey button, submits the same form), `warning` (red button), `link`, `destructive` (red link), `start`. A `submit` or `secondary` action with a `goto` renders as a button that links there instead of submitting (the "Create your GOV.UK One Login" button).
+Kinds: `submit`, `secondary` (grey button, submits the same form), `warning` (red button), `link`, `destructive` (red link), `start`. A `submit` or `secondary` action with a `goto` renders as a button that links there instead of submitting (the "Create your GOV.UK One Login" button). On a question page (radios, input, form, select), `link` and `destructive` actions sit beside the page's button, and a `warning` action turns that button red with its own text (a "Cancel notification" question, say).
 
 ## Signing in
 
