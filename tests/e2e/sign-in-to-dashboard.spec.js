@@ -675,10 +675,10 @@ test.describe('sign-in to dashboard', () => {
       await expectOnPage(page, 'notification-type')
       await expectHeading(page, 'notification-type')
       await page
-        .getByRole('button', { name: text('notification-type', 'continue') })
+        .getByRole('button', { name: copy.button('notification-type') })
         .click()
       await expect(page.locator('.govuk-error-summary')).toContainText(
-        text('notification-type', 'errors').notificationType
+        copy.error('notification-type')
       )
     })
 
@@ -686,13 +686,11 @@ test.describe('sign-in to dashboard', () => {
       page
     }) => {
       await page.goto(`${base}/create-notification`)
-      const germinal = text('notification-type', 'options').find(
-        ({ value }) => value === 'germinal-products'
-      )
-
-      await page.getByLabel(germinal.text).check()
       await page
-        .getByRole('button', { name: text('notification-type', 'continue') })
+        .getByLabel(copy.option('notification-type', 'germinal-products'))
+        .check()
+      await page
+        .getByRole('button', { name: copy.button('notification-type') })
         .click()
 
       await expectOnPage(page, 'origin-of-the-import')

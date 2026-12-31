@@ -17,7 +17,7 @@ const {
 const notificationTypePage = notificationTypePageOf()
 
 const JOURNEY_IDS = ['sign-in-to-dashboard', 'cross-journey-dashboard']
-const JOURNEY_ID = 'sign-in-to-dashboard'
+const JOURNEY_ID = 'germinal-products-research-round-1'
 const { contextForPage, pageWordsOf } = journeyContext(JOURNEY_ID)
 
 const words = pageWordsOf('notification-type')
