@@ -711,6 +711,7 @@ Other page keys:
 - `handler: custom`: marks a page that has hooks
 - `template`: a hand-written view for `type: custom`
 - `links`: the pages a hand-written template links to, each a page id, a path that starts with `/`, or `{ goto, text }`; they draw arrows on the flow diagram and the screen wall, and the template makes the links itself
+- `ownRow: true`: the screen wall gives the page a row of its own, straight below the page that leads to it, rather than placing it along that page's row (a page only one button reaches, say)
 - `endsWalkthrough: true`: the walkthrough's standard story ends on this page; [docs/walkthroughs.md](../docs/walkthroughs.md) says when to set it
 - `feedbackUrl`: the survey the phase banner links to (also a journey key)
 - `layout`: see "Settings by page type"

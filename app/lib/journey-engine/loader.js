@@ -504,6 +504,7 @@ function buildPage(entry, journey, problems, from = {}) {
     preview: entry.preview || frontmatter.preview || {},
     research,
     links: buildLinks(entry.links, `${where}.links`, problems),
+    ownRow: entry.ownRow === true,
     endsWalkthrough: entry.endsWalkthrough === true,
     ...typeSettings.page,
     content: {

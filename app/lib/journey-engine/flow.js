@@ -510,6 +510,8 @@ function orList(names) {
  * human-readable `via` caption explaining how it is reached. Pages only
  * reached by change links or in-page links join the row of the page that
  * links to them. Anything still unplaced goes in a final "not reached" row.
+ * A page marked `ownRow` opens a new row straight below the row it would
+ * join, and every later row moves down one.
  * Exits to another journey sit in the row of the page that leaves, flagged
  * `external` (they have no screen of their own here).
  *
@@ -529,10 +531,22 @@ function layoutLevels(journey) {
   }
   const rows = chain.map((id) => ({ pages: [{ id, via: '' }] }))
   const rowOf = new Map(chain.map((id, index) => [id, index]))
+  const openRowBelow = (rowIndex) => {
+    for (const [other, row] of rowOf) {
+      if (row > rowIndex) {
+        rowOf.set(other, row + 1)
+      }
+    }
+    rows.splice(rowIndex + 1, 0, { pages: [] })
+    return rowIndex + 1
+  }
   const place = (id, rowIndex, via) => {
-    rowOf.set(id, rowIndex)
-    rows[rowIndex].pages.push({ id, via })
-    return rowIndex
+    const placedRow = journey.byId.get(id)?.ownRow
+      ? openRowBelow(rowIndex)
+      : rowIndex
+    rowOf.set(id, placedRow)
+    rows[placedRow].pages.push({ id, via })
+    return placedRow
   }
   const nextEdges = (id) =>
     (outgoing.get(id) || []).filter((edge) => edge.kind === 'next')

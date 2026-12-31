@@ -21,7 +21,7 @@ function contentPage(heading) {
 
 function journeyOf(pages) {
   const entries = pages
-    .map(({ id, next, links }) => {
+    .map(({ id, next, links, ownRow }) => {
       const nextYaml = Array.isArray(next)
         ? `\n    next:\n${next
             .map(
@@ -35,7 +35,8 @@ function journeyOf(pages) {
       const linksYaml = links
         ? `\n    links:\n${links.map((goto) => `      - goto: ${goto}\n        text: Open ${goto}`).join('\n')}`
         : ''
-      return `  - id: ${id}${nextYaml}${linksYaml}`
+      const ownRowYaml = ownRow ? '\n    ownRow: true' : ''
+      return `  - id: ${id}${nextYaml}${linksYaml}${ownRowYaml}`
     })
     .join('\n')
   return {
@@ -121,6 +122,31 @@ describe('journey flow', () => {
 
       expect(rowOfPage('p')).toBe(rowOfPage('b'))
       expect(rowOfPage('q')).toBe(rowOfPage('c'))
+    })
+
+    const rowIdsOf = (journey) =>
+      layoutLevels(journey).map((row) => row.pages.map((page) => page.id))
+
+    it('puts a branch page beside the page that leads to it', () => {
+      const journey = load([
+        { id: 'start', next: 'a' },
+        { id: 'a', next: [{ when: 'sign', goto: 's' }, { goto: 'b' }] },
+        { id: 's' },
+        { id: 'b' }
+      ])
+
+      expect(rowIdsOf(journey)).toEqual([['start'], ['a', 's'], ['b']])
+    })
+
+    it('gives an ownRow page a row of its own straight below the page that leads to it', () => {
+      const journey = load([
+        { id: 'start', next: 'a' },
+        { id: 'a', next: [{ when: 'sign', goto: 's' }, { goto: 'b' }] },
+        { id: 's', ownRow: true },
+        { id: 'b' }
+      ])
+
+      expect(rowIdsOf(journey)).toEqual([['start'], ['a'], ['s'], ['b']])
     })
   })
 
