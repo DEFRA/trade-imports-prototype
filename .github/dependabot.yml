@@ -35,7 +35,9 @@ updates:
 
     # The nightly job moves these sets in every repo at once, on one branch
     # name, so Dependabot proposes no version update for them. It still raises
-    # security updates, because each entry names every version update type.
+    # security updates, because each entry names every version update type. A
+    # held package stays at its current version: Dependabot does not propose
+    # the versions it breaks, security fixes among them.
     ignore:
       # playwright
       # The frontends record traces that the tests repo and tim read, and a
@@ -65,6 +67,18 @@ updates:
           - 'version-update:semver-major'
           - 'version-update:semver-minor'
           - 'version-update:semver-patch'
+      # held: @ministryofjustice/frontend, since 2026-12-31
+      # 11.0.0 restyles the search component the prototype's snapshot views
+      # use in hand-written markup; the changelog-driven job parked it for a
+      # person to check one search page per journey
+      # Failing test: None: a parked changelog-driven major (1 changelog row
+      # needs a person)
+      # Lift it with tim deps lift when a newer @ministryofjustice/frontend
+      # clears it.
+      # https://github.com/DEFRA/trade-imports-prototype/pull/29
+      - dependency-name: '@ministryofjustice/frontend'
+        versions:
+          - '11.x'
 
     # Wait 7 days after a release before proposing it, so a broken release is
     # usually withdrawn first.
