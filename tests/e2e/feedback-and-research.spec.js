@@ -65,7 +65,7 @@ test.describe('a page opened with ?_nojs', () => {
     )
   })
 
-  test('marks the same page as running JavaScript without it', async ({
+  test('marks a page opened without ?_nojs as running JavaScript', async ({
     page
   }) => {
     await page.goto(`${base}/start`)

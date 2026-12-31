@@ -68,7 +68,20 @@ test.describe('screen wall', () => {
         .first()
         .getByRole('heading', { level: 1 })
     ).toBeVisible()
-    await page.waitForLoadState('networkidle')
+    const filledFrames = page.locator('.wall-card__frame iframe[srcdoc]')
+    let filledAtLastPoll = -1
+    await expect
+      .poll(
+        async () => {
+          const filled = await filledFrames.count()
+          const settled =
+            filled === filledAtLastPoll && filled === timesAsked.size
+          filledAtLastPoll = filled
+          return settled
+        },
+        { intervals: [500] }
+      )
+      .toBe(true)
 
     expect(timesAsked.size).toBeGreaterThan(0)
     expect([...timesAsked.values()].every((count) => count === 1)).toBe(true)
