@@ -873,9 +873,11 @@ function validateChoiceValues(journey, problems) {
   }
 
   const pageIds = new Set(journey.pages.map((page) => page.id))
-  for (const id of (journey.preview && journey.preview.signedInFrom) || []) {
-    if (!pageIds.has(id)) {
-      problems.push(`preview.signedInFrom: unknown page '${id}'`)
+  for (const key of ['signedInFrom', 'signedOutAt']) {
+    for (const id of journey.preview?.[key] || []) {
+      if (!pageIds.has(id)) {
+        problems.push(`preview.${key}: unknown page '${id}'`)
+      }
     }
   }
 
