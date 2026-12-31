@@ -86,6 +86,20 @@
         "notes": "ws DoS via uncaught TypeError when parsing WebSocket frames; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 bundles ws 8.21.0. Owner: Sam Farrington",
         "expiry": "2027-01-07"
       }
+    },
+    {
+      "GHSA-25qv-j4h4-x525": {
+        "active": true,
+        "notes": "ws advisory in the copy govuk-prototype-kit bundles; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 bundles ws 8.21.0. Owner: Sam Farrington",
+        "expiry": "2027-01-07"
+      }
+    },
+    {
+      "GHSA-8862-65x6-997w": {
+        "active": true,
+        "notes": "ws advisory in the copy govuk-prototype-kit bundles; no fix the repo can take. Fix blocked upstream: govuk-prototype-kit 14.0.6 bundles ws 8.21.0. Owner: Sam Farrington",
+        "expiry": "2027-01-07"
+      }
     }
   ]
 }
