@@ -593,6 +593,8 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
 
 ## Handing pages to development
 
+Handing over is optional. Use it when a page is ready for developers to build, and skip it otherwise. Nothing else in the prototype depends on it: a journey with no `handoff:` dates runs, tests and walks the same. Today only the two example journeys (`trade-imports-example` and `apply-juggling-licence`) use it.
+
 When a page's design is ready to build, put the date on its entry in `journey.yaml`:
 
 ```yaml
