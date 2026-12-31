@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@govuk-prototype-kit/common-templates": "3.0.1",
-    "@ministryofjustice/frontend": "10.0.1",
+    "@ministryofjustice/frontend": "13.1.0",
     "accessible-autocomplete": "2.0.4",
     "archiver": "8.0.0",
     "cheerio": "1.2.0",
