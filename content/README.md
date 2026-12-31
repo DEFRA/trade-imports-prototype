@@ -16,7 +16,7 @@ content/
       ...
 ```
 
-**If you are changing copy, options, hints, error messages or button text, you only ever edit files in `pages/`.** You never need to touch `journey.yaml` for that.
+**A page's own words (its copy, options, hints, error messages and button text) are in its file in `pages/`.** The copy the pages share is in `journey.yaml`: the service name, the `text:` block and the header's links. Both are the content designer's, under the same copy rule: see [DESIGNERS.md "Who owns which words"](../DESIGNERS.md#who-owns-which-words).
 
 See the flow and every screen side by side at `/tools/journeys/apply-juggling-licence` while `npm run dev` is running. Save a page file or `journey.yaml` and the open browser tab reloads itself with the change; no refresh and no restart needed. The flow diagram keeps the default path (following each page's default `goto` from `start`) on a single row, with branches and exits hanging below it; nothing needs marking as "main" by hand.
 
