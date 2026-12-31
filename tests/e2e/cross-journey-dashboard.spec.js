@@ -67,6 +67,9 @@ test.describe('cross-journey dashboard', () => {
     await expect(page.locator('.govuk-error-summary')).toContainText(
       copy.error('notification-type')
     )
+    await expect(page.locator('.govuk-error-message')).toContainText(
+      copy.error('notification-type')
+    )
 
     await chooseNotificationType(page, copy, 'germinal-products')
     await expectOnPage(page, 'origin-of-the-import')
