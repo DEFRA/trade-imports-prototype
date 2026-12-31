@@ -359,14 +359,11 @@ function getEdges(journey) {
           })
         }
       } else if (isPageTarget(rule.goto, journey)) {
-        const isReturn =
-          Boolean(rule.when) &&
-          JSON.stringify(rule.when).includes('$navFromSummary')
         add({
           fromId: page.id,
           toId: rule.goto,
           label: ruleLabel(rule),
-          kind: isReturn ? 'return' : 'next'
+          kind: isReturnFromSummary(rule) ? 'return' : 'next'
         })
       } else if (isExternalTarget(rule.goto)) {
         add({
@@ -506,23 +503,25 @@ function orList(names) {
     : names[0]
 }
 
+function isReturnFromSummary(rule) {
+  return (
+    Boolean(rule.when) && JSON.stringify(rule.when).includes('$navFromSummary')
+  )
+}
+
 function rulesInto(journey, pageId) {
   return journey.pages.flatMap((page) =>
     (page.next || [])
-      .filter(
-        (rule) =>
-          rule.goto === pageId &&
-          !JSON.stringify(rule.when || {}).includes('$navFromSummary')
-      )
+      .filter((rule) => rule.goto === pageId && !isReturnFromSummary(rule))
       .map((rule) => ({ fromId: page.id, rule }))
   )
 }
 
 /**
  * The caption for one sample state of a page on the screen wall: "From
- * <pages>", naming the pages a form submission reaches it from whose rule
- * holds for the state's sample `data`, as does a rule into that page. Null
- * when the answers rule none of the ways in out, or all of them.
+ * <pages>", naming each page that leads to it by a rule the state's sample
+ * `data` meets, where that page can itself be reached with the same data.
+ * Null when the data meets no way in, or every way in.
  */
 function sampleVia(journey, pageId, data) {
   const ctx = { data }
