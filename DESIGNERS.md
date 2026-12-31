@@ -11,7 +11,7 @@ One page for everyone who designs in this prototype. The full reference for the 
 
 ## A journey is a folder
 
-`content/<journey>/journey.yaml` holds the flow, and `content/<journey>/pages/<page>.md` holds each page's words. The example in `content/trade-imports-example/` is the smallest one to copy. Run `npm run dev` and open `http://localhost:3000/tools/journeys/<journey>` to see the flow diagram and the screen wall.
+`content/<journey>/journey.yaml` holds the flow and the copy the pages share, and `content/<journey>/pages/<page>.md` holds each page's words. The example in `content/trade-imports-example/` is the smallest one to copy. Run `npm run dev` and open `http://localhost:3000/tools/journeys/<journey>` to see the flow diagram and the screen wall.
 
 ## Dates, reveals, task lists and lists
 
@@ -32,6 +32,7 @@ A journey has one live version: the one in `content/`. To keep an old design, do
 ## Who owns which words
 
 - The words on a journey's own pages belong to design: `content/<journey>/pages/*.md` and the copy in its `journey.yaml`. Engineering does not change them, and reports a problem in them to the designer instead.
+- The copy in a `journey.yaml` is its top-level `text:` block, and every `text`, `label`, `title`, `hint` and `heading` line outside its `homepage:` block, such as a link's text. An agent asks before it changes any of them, as it does for a page's words.
 - The pages that list the prototypes belong to engineering, who may change them: the homepage at `/`, the All versions of the import notification prototype page at `/heroku-pages/index` (`content/heroku-pages/`, its view and hooks), and their card and section data: each journey's `homepage:` block, the sections in `app/config/shared/journeys.js` and `content/heroku-pages/versions.yaml`.
 
 ## Heroku's versions
