@@ -25,7 +25,7 @@ Designers: read [DESIGNERS.md](./DESIGNERS.md). The content files are documented
 - Work goes into the latest version of a journey (the `homepage:` block's `family` and `version`).
 - Tests read copy from `content/` through `tests/e2e/helpers/journey.js`; never spell a heading or error out in a spec.
 - A change to the engine (`app/`, `scripts/`, workflows) gets unit tests. A change to `content/` only needs the content check.
-- `upstream.json` lists the commit last taken from upstream and the paths `sync:upstream` does not merge.
+- `upstream.json` lists the commit last taken from upstream (DEFRA/content-driven-prototype, which `sync:upstream` merges from), the paths `sync:upstream` does not merge, and `nrfChecked`: the last DEFRA/nrf-prototypes commit checked by hand for engine fixes (see README.md "Checking NRF's prototype for engine fixes").
 - Start each day's work on a new branch cut from the latest main.
 - Pull (`git pull --rebase origin main`) before every push.
 - If a pull shows someone else changed a page you changed, stop and ask the user before resolving it.

@@ -69,6 +69,27 @@ describe('sync:upstream', () => {
     expect(readRecordedCommit()).toBe(next)
   })
 
+  it('keeps the record of the NRF commit last checked when it moves the recorded commit', () => {
+    const nrfChecked = {
+      repository: 'https://github.com/DEFRA/nrf-prototypes.git',
+      branch: 'main',
+      commit: 'a'.repeat(40),
+      checkedOn: '2026-12-31'
+    }
+    const record = JSON.parse(readOurs('upstream.json'))
+    fs.writeFileSync(
+      path.join(repoRoot, 'upstream.json'),
+      JSON.stringify({ ...record, nrfChecked })
+    )
+    const next = commitFiles(upstreamDir, { 'untouched.txt': 'changed\n' })
+
+    syncUpstream({ repoRoot, upstreamDir })
+
+    const synced = JSON.parse(readOurs('upstream.json'))
+    expect(synced.commit).toBe(next)
+    expect(synced.nrfChecked).toEqual(nrfChecked)
+  })
+
   it('adds a file upstream added and removes one upstream removed', () => {
     fs.rmSync(path.join(upstreamDir, 'removed.txt'))
     commitFiles(upstreamDir, { 'added.txt': 'new\n' })
