@@ -82,3 +82,19 @@ describe('the full-width flag in a page model', () => {
     )
   })
 })
+
+describe('the no-JavaScript flag in a page model', () => {
+  const noJsOf = (query) => {
+    const journey = loadJourney('trade-imports-example')
+    const page = journey.byId.get(journey.start)
+    return buildModel(buildContext({ query }, {}, journey, page)).noJs
+  }
+
+  it('is set when the address carries _nojs', () => {
+    expect(noJsOf({ _nojs: '' })).toBe(true)
+  })
+
+  it('is not set when the address does not', () => {
+    expect(noJsOf({})).toBe(false)
+  })
+})

@@ -54,3 +54,23 @@ test.describe('the browser titles', () => {
     )
   })
 })
+
+test.describe('a page opened with ?_nojs', () => {
+  test('marks the page as running without JavaScript', async ({ page }) => {
+    await page.goto(`${base}/start?_nojs`)
+
+    await expect(page.locator('body')).not.toHaveClass(/js-enabled/)
+    await expect(page.locator('body')).not.toHaveClass(
+      /govuk-frontend-supported/
+    )
+  })
+
+  test('marks the same page as running JavaScript without it', async ({
+    page
+  }) => {
+    await page.goto(`${base}/start`)
+
+    await expect(page.locator('body')).toHaveClass(/js-enabled/)
+    await expect(page.locator('body')).toHaveClass(/govuk-frontend-supported/)
+  })
+})

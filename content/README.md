@@ -579,6 +579,7 @@ Each variant is a card of its own on the wall, opened with `?preview=1&variant=<
 - **Survey link**: `feedbackUrl:` at the top of `journey.yaml` (or on a page) adds a survey link to the phase banner.
 - **Turn errors off**: the footer link (or `?errors=false`) turns validation off for the session, so a participant can click through without filling anything in. Blank answers are then filled from `preview.data`, so keep the sample answers complete enough for every guard to pass.
 - **Seeing any screen**: `?preview=1` on any page shows it with the sample answers, without walking the journey. A summary page opened this way keeps its sample answers apart from the visitor's own: its Change links, and the pages they lead through, carry on with the sample answers and never change what the visitor gave. `?preview=1&error=1` shows a question page with its `required` error, and `?preview=1&error=<key>` any other error it defines.
+- **Without JavaScript**: `?_nojs` on any journey page shows it as a browser without JavaScript would: components such as details, tabs and the character count stay as their no-JavaScript fallback. It lasts for that request only, so it can go on a shared link.
 
 ## Things that need a developer
 

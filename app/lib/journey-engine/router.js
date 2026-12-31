@@ -507,6 +507,7 @@ function buildModel(ctx, extra = {}) {
     previewMarker: previewMarker(),
     preview: ctx.preview,
     embed: ctx.embed,
+    noJs: ctx.query._nojs !== undefined,
     variant: ctx.variant,
     copy: page.copyVariant ? page.copyVariant.id : null,
     routes: journey.routes,

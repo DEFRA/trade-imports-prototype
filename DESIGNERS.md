@@ -58,6 +58,7 @@ Each journey's words are in its own folder under `content/`:
 - `?preview=1` shows any page with sample answers, without walking the journey. A preview never changes the answers of the person looking.
 - The footer's **Turn errors off** link lets a participant click through without filling anything in. It applies to every journey.
 - `?copy=<variant>` shows a variation of a page for the session.
+- `?_nojs` shows a page as it looks without JavaScript, for that one link.
 
 ## Watching every journey
 
