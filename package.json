@@ -30,7 +30,7 @@
   "dependencies": {
     "@govuk-prototype-kit/common-templates": "3.0.1",
     "@ministryofjustice/frontend": "10.0.1",
-    "accessible-autocomplete": "2.0.4",
+    "accessible-autocomplete": "3.0.2",
     "archiver": "8.0.0",
     "cheerio": "1.2.0",
     "elkjs": "0.12.2",
