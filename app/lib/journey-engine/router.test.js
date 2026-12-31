@@ -1,7 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 const { buildContext, buildModel, pagePreviewOverride } = require('./router')
 const { loadJourney } = require('./loader')
+const {
+  trackTempDirs,
+  writeContentFolder,
+  loadableJourney
+} = require('../../../test-support/content-folder')
 
 describe('the preview data of a page', () => {
   it('is the data of a structured preview', () => {
@@ -96,5 +101,44 @@ describe('the no-JavaScript flag in a page model', () => {
 
   it('is not set when the address does not', () => {
     expect(noJsOf({})).toBe(false)
+  })
+})
+
+describe('a header link in a page model', () => {
+  const { track, removeAll } = trackTempDirs()
+  afterEach(removeAll)
+
+  const headerLinkHrefOf = (href) => {
+    const journey = loadableJourney('header-links')
+    const contentDir = writeContentFolder({
+      'header-links': {
+        ...journey,
+        yaml: journey.yaml.replace(
+          'pages:',
+          `header:\n  account:\n    - text: Your account\n      href: '${href}'\npages:`
+        )
+      }
+    })
+    track(contentDir)
+    const loaded = loadJourney('header-links', { contentDir })
+    const page = loaded.byId.get(loaded.start)
+    const ctx = buildContext({ query: {} }, {}, loaded, page)
+    return buildModel(ctx).journey.header.account[0].href
+  }
+
+  it('is the path of the page it names', () => {
+    expect(headerLinkHrefOf('choice')).toBe('/header-links/choice')
+  })
+
+  it('keeps the query after the page it names', () => {
+    expect(headerLinkHrefOf('choice?tab=account')).toBe(
+      '/header-links/choice?tab=account'
+    )
+  })
+
+  it('stays as written when it names no page', () => {
+    expect(headerLinkHrefOf('/elsewhere?tab=account')).toBe(
+      '/elsewhere?tab=account'
+    )
   })
 })

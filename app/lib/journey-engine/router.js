@@ -442,7 +442,12 @@ function resolveHeader(journey) {
     if (href === '$signOut') {
       return { ...link, href: journey.routes.SIGN_OUT || journey.basePath }
     }
-    return { ...link, href: toPath(href, journey) || href }
+    const [target, query] = href.split('?')
+    const targetPath = toPath(target, journey)
+    if (!targetPath) {
+      return { ...link, href }
+    }
+    return { ...link, href: query ? `${targetPath}?${query}` : targetPath }
   }
   const menu = header.menu || {}
   return {

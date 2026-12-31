@@ -687,7 +687,7 @@ header:
     - { text: Your account, href: '#' }
     - { text: Sign out, href: $signOut } # the sign-out route a hook registers
   menu:
-    links: # page ids, absolute paths or '#'
+    links: # page ids (a ?query after one is kept), absolute paths or '#'
       - { text: Applications, href: applications }
 ```
 
