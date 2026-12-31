@@ -29,7 +29,8 @@ const {
   VARIANT_PARAM,
   SCENARIO_PARAM,
   COPY_PARAM,
-  PREVIEW_COPY_PARAM
+  PREVIEW_COPY_PARAM,
+  isStructuredPreview
 } = require('./preview-params')
 
 const renderer = createRenderer({ labels: answerLabels })
@@ -52,9 +53,7 @@ function scrub(sessionData) {
 }
 
 const pagePreviewOverride = (pagePreview) =>
-  ['data', 'variants', 'label', 'description'].some((key) => key in pagePreview)
-    ? pagePreview.data || {}
-    : pagePreview
+  isStructuredPreview(pagePreview) ? pagePreview.data || {} : pagePreview
 
 function previewData(journey, page, requested) {
   const variantId =
