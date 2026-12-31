@@ -236,6 +236,11 @@ export const journeyContext = (journeyId) => {
       links: pageLinksOf(pageId)
     })
 
+  const contextForEnginePage = (pageId, options) => ({
+    ...contextForPage(pageId, options),
+    page: journey.byId.get(pageId)
+  })
+
   const viewContextForPage = (pageId, options) => ({
     ...contextForPage(pageId, options),
     res: { locals: {} }
@@ -309,6 +314,7 @@ export const journeyContext = (journeyId) => {
     pageLinksOf,
     completeSession,
     contextForPage,
+    contextForEnginePage,
     viewContextForPage,
     contextWithChosenImportType,
     withPageWords,

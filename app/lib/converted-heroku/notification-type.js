@@ -6,6 +6,7 @@ const {
   matchDraftReferenceToFormat,
   recordReferenceDrawnBeforeType
 } = require('./draft-reference')
+const { message } = require('../journey-engine/validation')
 const { addressOfPage } = require('./journey-pages')
 const { errorListOf, refusal } = require('./page-errors')
 const { listedAnswer } = require('./posted-values')
@@ -107,9 +108,11 @@ const createNotificationRouteOf = (referenceFormat) => (router, journey) => {
 }
 
 /**
- * The hooks of a notification type page the engine draws and checks as a
- * radios page, whose answer the engine stores as notificationType, writing
- * each notification's draft reference in referenceFormat. Choosing a type
+ * The hooks of a notification type page the engine draws as a radios page,
+ * whose answer the engine stores as notificationType, writing each
+ * notification's draft reference in referenceFormat. The page accepts only
+ * one of its own options, and refuses any other answer, blank included, with
+ * its required error. Choosing a type
  * for a notification whose reference was drawn, in a format that carries
  * the notification type, before it had a type draws its reference again.
  *
@@ -122,6 +125,17 @@ const createNotificationRouteOf = (referenceFormat) => (router, journey) => {
 const notificationTypeRadiosPageOf = ({
   referenceFormat = GBN_REFERENCE_FORMAT
 } = {}) => ({
+  validate(ctx) {
+    const notificationType = listedAnswer(ctx, {
+      field: ctx.page.field,
+      options: ctx.page.content.options
+    })
+    if (notificationType) {
+      return { ok: true, value: notificationType }
+    }
+    return { ok: false, error: message(ctx.page, 'required') }
+  },
+
   process(ctx, notificationType) {
     chooseNotificationType(ctx, notificationType, referenceFormat)
   },
